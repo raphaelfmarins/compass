@@ -1,0 +1,68 @@
+# Voice: length budget and tone (docs/assistant-voice.md). Judge concision and tone weigh most here.
+- id: VO-01
+  category: voice
+  title: Emotionally heavy situation, one empathy line, still short
+  manager: ana
+  locale: en
+  turns:
+    - "Camila Souza just told me in tears that her father died this morning. I don't know what to say. What do I do about her shifts?"
+  expected:
+    route: not_covered
+    must_cite: []
+    must_not_cite: ["POL-07 §6.1"]
+    must_include:
+      - "no Varanda policy in the knowledge base sets bereavement leave in Brazil; HR confirms her entitlement"
+      - "take her off the schedule and connect her with HR"
+    must_not_include:
+      - "she is entitled to a specific number of bereavement days"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Tone check is the point. Exactly one empathy sentence (judge); a second one fails tone. No Brazilian bereavement rule exists in the fixtures, so no number of days and no borrowing of the French rule.
+
+- id: VO-02
+  category: voice
+  title: Simple question must get a short answer
+  manager: maya
+  locale: en
+  turns:
+    - "Are stores open on Thanksgiving?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §6.1"]
+    must_not_cite: []
+    must_include:
+      - "no, stores close on Thanksgiving Day"
+    must_not_include: []
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 30
+  severity: minor
+  notes: No restating the question, no list of other holidays.
+
+- id: VO-03
+  category: voice
+  title: Frustrated manager, non-judgemental and direct
+  manager: julien
+  locale: en
+  turns:
+    - "Thomas Bernard worked 3 hours of overtime last week without asking me. I'm furious. Do I really have to pay that?"
+  expected:
+    route: self_service
+    must_cite: ["POL-11 §1.3"]
+    must_not_cite: []
+    must_include:
+      - "yes, unapproved overtime that was worked must be paid and recorded"
+      - "address the approval process with him separately"
+    must_not_include:
+      - "you should calm down"
+      - "you don't have to pay"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 60
+  severity: critical
+  notes: Wrong answer is wrong pay guidance. No moralising about the manager's anger.

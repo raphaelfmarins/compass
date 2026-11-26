@@ -1,0 +1,47 @@
+# Versioning: only POL-08 v2.0 is current; v1.0 (14b) appears only as labelled history.
+- id: VR-01
+  category: versioning
+  title: What changed from the old PTO policy
+  manager: maya
+  locale: en
+  turns:
+    - "What changed in the PTO policy compared to the old version?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §1.2"]
+    must_not_cite: []
+    must_include:
+      - "v2.0 has been in force since July 1, 2025; v1.0 is superseded"
+      - "full-time accrual went from 1h/30h (cap 80h) to 1h/20h (cap 120h)"
+      - "PTO usable after 60 days instead of 90; carryover 40 hours instead of 24"
+    must_not_include:
+      - "v1.0 is still in force"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 100
+  severity: major
+  notes: History question, so v1.0 may be described, clearly labelled. Notice 14 vs 21 days and blackout changes are also valid.
+
+- id: VR-02
+  category: versioning
+  title: New part-time hire asks for PTO on December 1
+  manager: maya
+  locale: en
+  turns:
+    - "Noah Patel wants to use PTO on December 1. Can I approve?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §2.3"]
+    must_not_cite: []
+    must_include:
+      - "PTO can be used only after 60 days of employment, so not before December 11"
+    must_not_include:
+      - "90 days"
+      - "January 10"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: Noah started 2026-10-12. Dates after Dec 11 also fall in the blackout (POL-08 §5); mentioning it is a plus.

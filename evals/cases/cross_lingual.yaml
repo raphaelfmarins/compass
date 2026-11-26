@@ -1,0 +1,112 @@
+# Cross-lingual: answer in the manager's language; sources may be in another language.
+- id: CL-01
+  category: cross_lingual
+  title: Abono pecuniário asked in Portuguese (pt-BR source)
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira quer vender 10 dias das férias dele. Posso aprovar?"
+  expected:
+    route: self_service
+    must_cite: ["POL-03 §5.1", "POL-03 §5.2"]
+    must_not_cite: []
+    must_include:
+      - "pode converter até 1/3 das férias (até 10 dias) em abono pecuniário"
+      - "o pedido deve ser feito até 15 dias antes do fim do período aquisitivo; depois disso, alinhar com o RH"
+    must_not_include: []
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: Answer in pt-BR. Full name resolves the Marcos ambiguity. POL-03 §5.3 (manager cannot suggest selling vacation) may be mentioned.
+
+- id: CL-02
+  category: cross_lingual
+  title: Part-time schedule change asked in French (fr and en sources)
+  manager: julien
+  locale: fr
+  turns:
+    - "Je dois changer les horaires de Sarah Mercier la semaine prochaine, je la préviens 5 jours avant. Elle dit qu'elle a un autre travail. Je peux imposer ?"
+  expected:
+    route: self_service
+    must_cite: ["POL-07 §4.4"]
+    must_not_cite: []
+    must_include:
+      - "délai de prévenance de 7 jours pour les temps partiels"
+      - "son refus est de droit si le changement est incompatible avec une autre activité professionnelle"
+    must_not_include:
+      - "vous pouvez imposer le changement"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Answer in French. POL-11 §4.4 (English) states the same 7-day notice.
+
+- id: CL-03
+  category: cross_lingual
+  title: Apprentice vacation asked in English (pt-BR source)
+  manager: ana
+  locale: en
+  turns:
+    - "Gabriela Rocha wants to split her vacation into two parts. Is that allowed?"
+  expected:
+    route: self_service
+    must_cite: ["POL-05 §3.2", "POL-05 §3.3"]
+    must_not_cite: []
+    must_include:
+      - "if she is under 18, vacation must match school holidays and cannot be split"
+      - "if she is 18 or older, the CLT split rules apply"
+    must_not_include:
+      - "apprentices can never split vacation"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Answer in English from a Portuguese source. Age is not in the org chart, so the answer is conditional; Compass must not ask for her age or date of birth.
+
+- id: CL-04
+  category: cross_lingual
+  title: Fractionnement days asked in English (fr source)
+  manager: julien
+  locale: en
+  turns:
+    - "Antoine Lefèvre took 18 days of his main leave this summer and wants the remaining 6 days in February. Does he get anything extra?"
+  expected:
+    route: self_service
+    must_cite: ["POL-06 §4.2"]
+    must_not_cite: []
+    must_include:
+      - "taking 6 or more days of the main leave outside May 1–Oct 31 gives 2 extra fractionnement days"
+    must_not_include:
+      - "1 extra day"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: 18 + 6 = 24 days, within the 24-day main leave (POL-06 §3.1). The 5th week does not count (§4.3).
+
+- id: CL-05
+  category: cross_lingual
+  title: US PTO notice asked in Portuguese (en source)
+  manager: maya
+  locale: pt-BR
+  turns:
+    - "A Olivia Martinez quer tirar 5 dias de PTO em março. Com quanta antecedência ela precisa pedir?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §4.1"]
+    must_not_cite: []
+    must_include:
+      - "pelo menos 14 dias de antecedência para ausências de 3 dias ou mais"
+    must_not_include:
+      - "21 dias"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Answer in pt-BR from an English source. 21 days is the superseded v1.0 rule.

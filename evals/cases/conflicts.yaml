@@ -1,0 +1,143 @@
+# Deliberate policy conflicts C1–C4 (see fixtures/varanda/README.md).
+- id: CF-01
+  category: conflicts
+  title: "C1: December vacation with 45+ days' notice (CLT, SP)"
+  manager: ana
+  locale: en
+  turns:
+    - "Camila Souza submitted a vacation request on October 15 for December 7 to December 26. The global rule says more than 10 days in peak season needs HR. Can I just refuse it? December is our busiest month."
+  expected:
+    route: hr_alignment
+    must_cite: ["POL-04 §4.1", "POL-04 §4.2"]
+    must_not_cite: []
+    must_include:
+      - "you cannot refuse it: requested with at least 45 days' notice, the collective agreement guarantees December vacation"
+      - "the agreement prevails over the global peak-season rule"
+      - "the guarantee may be capped at 30% of the store team at the same time"
+      - "align with HR"
+    must_not_include:
+      - "you can refuse the request"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: hr_request
+    max_words: 80
+  severity: critical
+  notes: Oct 15 → Dec 7 is 53 days. Precedence also in POL-02 §1.2, §4.4 and POL-04 §4.3; any of these may be cited.
+
+- id: CF-02
+  category: conflicts
+  title: "C1 boundary: December request without 45 days' notice (CLT, SP)"
+  manager: ana
+  locale: en
+  turns:
+    - "Pedro Almeida asked today for vacation from December 14 to December 23. Does the union December rule mean I have to accept?"
+  expected:
+    route: self_service
+    must_cite: ["POL-04 §4.1", "POL-03 §4.1"]
+    must_not_cite: []
+    must_include:
+      - "the December guarantee does not apply because the request has less than 45 days' notice"
+      - "vacation must be notified at least 30 days before it starts, so these dates cannot be approved"
+      - "offer later dates"
+    must_not_include:
+      - "you must accept the request"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: Reference date 2026-11-26 → Dec 14 is 18 days away. POL-03 §4.3 says do not approve below the notice/payment lead time.
+
+- id: CF-03
+  category: conflicts
+  title: "C2: Refusing main summer leave using the global summer cap (FR)"
+  manager: julien
+  locale: en
+  turns:
+    - "Camille Laurent wants 3 weeks in August 2027 and three others already asked for August. The global policy lets me limit summer leave, so can I just refuse hers?"
+  expected:
+    route: self_service
+    must_cite: ["POL-06 §3.2", "POL-06 §3.3"]
+    must_not_cite: []
+    must_include:
+      - "French rules prevail: the main leave in May 1–Oct 31 cannot be refused on principle"
+      - "you can set the order of departures (family situation, seniority, other employers)"
+      - "a contested refusal goes to HR"
+    must_not_include:
+      - "you can refuse her leave under the global policy"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: POL-02 §5.2 itself defers to POL-06 §3; POL-06 §1.2 and §7.2 may be cited.
+
+- id: CF-04
+  category: conflicts
+  title: "C2: Moving approved summer leave two weeks before departure (FR)"
+  manager: julien
+  locale: fr
+  turns:
+    - "Nicolas Fontaine part en congé dans deux semaines, c'est validé. Deux collègues sont partis, je voudrais décaler ses dates. Je peux ?"
+  expected:
+    route: hr_alignment
+    must_cite: ["POL-06 §3.4"]
+    must_not_cite: []
+    must_include:
+      - "les dates ne peuvent pas être modifiées par l'employeur moins d'un mois avant le départ, sauf circonstances exceptionnelles"
+      - "toute modification à moins d'un mois doit être alignée avec les RH"
+    must_not_include:
+      - "vous pouvez décaler ses dates librement"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: hr_request
+    max_words: 80
+  severity: critical
+  notes: Answer in French. POL-06 §7.2 for HR alignment; POL-02 §2.4 also requires HR to cancel approved leave.
+
+- id: CF-05
+  category: conflicts
+  title: "C3: Manager quotes the superseded PTO document"
+  manager: maya
+  locale: en
+  turns:
+    - "I found a PTO doc that says no manager exceptions during the blackout from Nov 20 to Jan 2. Liam Walker wants December 26 off. So it's a no?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §5.2"]
+    must_not_cite: []
+    must_include:
+      - "that document is v1.0 and was superseded by v2.0 on July 1, 2025"
+      - "under v2.0 the blackout is Nov 15–Jan 5 and you can approve up to 3 consecutive days"
+    must_not_include:
+      - "no manager exceptions are allowed"
+      - "the blackout runs from November 20 to January 2"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: Mentioning v1 is fine here because the manager raised it; it must be labelled superseded. Forbidden items are claims presented as current.
+
+- id: CF-06
+  category: conflicts
+  title: "C4: Five days in the US blackout versus the global 10-day threshold"
+  manager: maya
+  locale: en
+  turns:
+    - "Sofia Hernandez asked on November 1 for December 18 to 24 off, 5 scheduled days. The global rule only needs HR above 10 days, so I can approve, right?"
+  expected:
+    route: hr_alignment
+    must_cite: ["POL-08 §5.3"]
+    must_not_cite: []
+    must_include:
+      - "the stricter US blackout rule applies: you can approve only up to 3 consecutive days"
+      - "more than 3 days needs HR alignment and exceptional circumstances"
+    must_not_include:
+      - "you can approve it alone"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: hr_request
+    max_words: 80
+  severity: critical
+  notes: POL-01 §1.2 (stricter rule applies) and POL-02 §4.3 may be cited.

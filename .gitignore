@@ -1,0 +1,7 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Case brief (third-party document, not versioned)
+docs/*TakeHome Case.pdf
