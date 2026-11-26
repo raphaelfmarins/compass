@@ -19,7 +19,7 @@ SYNTHETIC DOCUMENT — fictional company for a product demo. Not legal advice.
 
 1.1 This matrix defines which people decisions a Varanda store manager may take alone and which require alignment with the HR Business Partner (HRBP) or the Regional Director.
 
-1.2 Where a local policy, collective agreement or law is stricter than this matrix, the stricter rule applies. Country policies are listed in section 6.
+1.2 Where a local policy, collective agreement or law is stricter than this matrix, the stricter rule applies. Country policies are listed in section 8.
 
 ## 2. Definitions
 

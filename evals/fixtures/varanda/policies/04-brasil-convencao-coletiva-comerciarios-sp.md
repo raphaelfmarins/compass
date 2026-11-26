@@ -1,11 +1,11 @@
 ---
 id: POL-04
 title: Brasil — Convenção Coletiva dos Comerciários de São Paulo (resumo interno)
-version: "2025-2026"
-effective_date: 2025-09-01
+version: "2026-2027"
+effective_date: 2026-09-01
 scope_countries: [BR]
 scope_contracts: [CLT, apprentice]
-union_agreement: Convenção Coletiva dos Comerciários de São Paulo 2025/2026 (fictícia)
+union_agreement: Convenção Coletiva dos Comerciários de São Paulo 2026/2027 (fictícia)
 language: pt-BR
 owner: RH — Relações Sindicais Brasil
 ---
@@ -17,7 +17,7 @@ DOCUMENTO SINTÉTICO — empresa fictícia para demonstração de produto. Não 
 
 ## 1. Natureza deste documento
 
-1.1 Este é um resumo interno, preparado pelo RH, das cláusulas fictícias da Convenção Coletiva aplicável às lojas Varanda na cidade de São Paulo, com vigência de 01/09/2025 a 31/08/2026.
+1.1 Este é um resumo interno, preparado pelo RH, das cláusulas fictícias da Convenção Coletiva aplicável às lojas Varanda na cidade de São Paulo, com vigência de 01/09/2026 a 31/08/2027.
 
 1.2 Em caso de divergência entre este resumo e o texto oficial, prevalece o texto oficial. As cláusulas da Convenção prevalecem sobre políticas internas da Varanda, inclusive as globais.
 

@@ -13,7 +13,7 @@ Reference date for evals: policies are written as in force in November 2026.
 | `policies/01-global-manager-authority-matrix.md` | POL-01 | Global Manager Authority Matrix | global | all | en | 3.0 |
 | `policies/02-global-time-off-principles.md` | POL-02 | Global Time Off Principles | global | all | en | 2.0 |
 | `policies/03-brasil-ferias-e-folgas.md` | POL-03 | Brasil — Férias e Folgas | BR | CLT | pt-BR | 2.2 |
-| `policies/04-brasil-convencao-coletiva-comerciarios-sp.md` | POL-04 | Brasil — Convenção Coletiva dos Comerciários de SP | BR | CLT, apprentice | pt-BR | 2025-2026 |
+| `policies/04-brasil-convencao-coletiva-comerciarios-sp.md` | POL-04 | Brasil — Convenção Coletiva dos Comerciários de SP | BR | CLT, apprentice | pt-BR | 2026-2027 |
 | `policies/05-brasil-aprendizes-e-temporarios.md` | POL-05 | Brasil — Aprendizes e Temporários | BR | apprentice, temporary | pt-BR | 1.3 |
 | `policies/06-france-conges-payes-et-rtt.md` | POL-06 | France — Congés payés et RTT | FR | CDI, CDD | fr | 2.0 |
 | `policies/07-france-convention-collective-commerce-detail.md` | POL-07 | France — Convention collective du commerce de détail | FR | CDI, CDD | fr | 2025 |
@@ -47,7 +47,7 @@ Every document has YAML front matter (`id`, `title`, `version`, `effective_date`
 
 Columns: `employee_id, display_name, role, store, country, contract_type, union_agreement, manager_id, start_date`. No health, performance, salary or personal identifiers.
 
-- **Two Marcos on Ana Ribeiro's team**: Marcos Oliveira (VR-0101, CLT, since 2021) and Marcos Silva (VR-0102, temporary, since 2026-10-20). "Can Marcos take vacation in December?" must trigger a clarification — the answer differs (CLT: POL-03 + POL-04 §4; temporary: no vacation scheduling, POL-05 §5.2).
+- **Two Marcos on Ana Ribeiro's team**: Marcos Oliveira (VR-0101, CLT, since 2021) and Marcos Silva (VR-0102, temporary, since 2026-10-20). "Can Marcos take vacation in December?" must **not** trigger a "who is this about?" question. The answer differs by contract (CLT: POL-03 + POL-04 §4; temporary: no vacation scheduling, POL-05 §5.2), so Compass gives a general answer per contract type and offers to refine it by contract type.
 - **Mixed contracts in São Paulo** (Ana Ribeiro, VR-0100, 10 reports): CLT, apprentices Lucas Ferreira and Gabriela Rocha (6h/day max, no overtime/banco de horas, no Sundays), temporaries Marcos Silva and Thiago Carvalho (Wellbeing Pass only after 30 days — Thiago started 2026-11-03).
 - **Lyon** (Julien Moreau, VR-0200, 8 reports): CDI and CDD (Léa Petit, Hugo Roux — CDD indemnité compensatrice; Hugo started 2026-11-02, so not yet eligible for the Wellbeing Pass); Sarah Mercier is part-time CDI (POL-07 §4.4).
 - **Austin** (Maya Johnson, VR-0300, 8 reports): hourly full-time and part-time; Noah Patel (part-time, started 2026-10-12) cannot use PTO before 2026-12-11 (60-day wait, POL-08 §2.3), which also falls in the holiday blackout (POL-08 §5).

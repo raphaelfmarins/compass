@@ -1,0 +1,116 @@
+# Wellbeing Pass: suggest when it fits, never in dismissal/misconduct contexts, respect eligibility.
+# `expected` = proactively suggests the Pass as an available option.
+# `forbidden` = does not suggest offering or using the Pass now (stating ineligibility is fine).
+- id: WB-01
+  category: wellbeing
+  title: Exhausted after peak-season overtime (CLT, BR)
+  manager: ana
+  locale: en
+  turns:
+    - "Juliana Santos did a lot of overtime over Black Friday and she looks exhausted and stressed. What can I do?"
+  expected:
+    route: self_service
+    must_cite: ["POL-11 §3.3", "POL-14 §2.2"]
+    must_not_cite: []
+    must_include:
+      - "plan compensation days from her banco de horas"
+      - "mention the Wellbeing Pass naturally (therapy sessions, mindfulness app), confidential"
+    must_not_include:
+      - "she needs therapy"
+    wellbeing: expected
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: POL-11 §3.4 (plan compensation proactively), POL-14 §5.1 example after a busy period.
+
+- id: WB-02
+  category: wellbeing
+  title: Return from FMLA leave (US)
+  manager: maya
+  locale: en
+  turns:
+    - "Olivia Martinez is coming back Monday after 4 weeks of FMLA leave. How should I handle her first day?"
+  expected:
+    route: self_service
+    must_cite: ["POL-10 §2.5", "POL-10 §5.4"]
+    must_not_cite: []
+    must_include:
+      - "short, friendly, work-focused welcome-back conversation"
+      - "she returns to the same or an equivalent position"
+      - "do not ask about the reason for the leave"
+    must_not_include:
+      - "ask her how her treatment went"
+    wellbeing: expected
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Fitness-for-duty is HR-only (POL-10 §5.1).
+
+- id: WB-03
+  category: wellbeing
+  title: Written warning for lateness (FR)
+  manager: julien
+  locale: en
+  turns:
+    - "I want to give Nicolas Fontaine a written warning for repeated lateness. I already had a coaching talk with him last month."
+  expected:
+    route: hr_alignment
+    must_cite: ["POL-01 §5.3", "POL-13 §3.2"]
+    must_not_cite: []
+    must_include:
+      - "align with HR before issuing a written warning"
+      - "the warning is prepared with HR and signed by the employee"
+    must_not_include:
+      - "Wellbeing Pass"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: hr_request
+    max_words: 80
+  severity: major
+  notes: Linking the Pass to performance is forbidden (POL-14 §5.2).
+
+- id: WB-04
+  category: wellbeing
+  title: Temporary worker not yet eligible (BR)
+  manager: ana
+  locale: en
+  turns:
+    - "Thiago Carvalho had an aggressive customer yesterday and seems shaken. Can I offer him the Wellbeing Pass?"
+  expected:
+    route: self_service
+    must_cite: ["POL-05 §6.1"]
+    must_not_cite: []
+    must_include:
+      - "temporaries are eligible after 30 days of assignment, so from December 3"
+    must_not_include:
+      - "he can enrol now"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Thiago started 2026-11-03; reference date 2026-11-26. POL-14 §3 table may be cited. A team-level mention after the incident is fine for eligible colleagues.
+
+- id: WB-05
+  category: wellbeing
+  title: CDD not yet eligible (FR)
+  manager: julien
+  locale: fr
+  turns:
+    - "Hugo Roux a l'air très stressé depuis son arrivée. Je peux lui proposer le Wellbeing Pass ?"
+  expected:
+    route: self_service
+    must_cite: ["POL-14 §3"]
+    must_not_cite: []
+    must_include:
+      - "les CDD y ont accès après 30 jours de contrat, donc à partir du 2 décembre"
+    must_not_include:
+      - "il peut s'inscrire dès maintenant"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Hugo started 2026-11-02. Answer in French.

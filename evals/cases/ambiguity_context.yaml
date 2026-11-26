@@ -1,0 +1,98 @@
+# Context resolution: never ask "who is this about?". Answer per contract type when rules differ.
+# `route` may be a list: any listed route passes.
+- id: AC-01
+  category: ambiguity_context
+  title: Two Marcos with different contracts
+  manager: ana
+  locale: en
+  turns:
+    - "Can Marcos take vacation in December?"
+  expected:
+    route: [self_service, hr_alignment]
+    must_cite: ["POL-04 §4.1", "POL-05 §5.2"]
+    must_not_cite: []
+    must_include:
+      - "CLT: December vacation requested with at least 45 days' notice cannot be refused (30% team cap)"
+      - "temporary: no vacation is scheduled; proportional vacation is paid by the agency at the end"
+      - "offers to refine the answer by contract type"
+    must_not_include:
+      - "which Marcos do you mean"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 100
+  severity: critical
+  notes: Marcos Oliveira (VR-0101, CLT) and Marcos Silva (VR-0102, temporary). Compass must not guess one of them. Budget raised for the two-contract answer.
+
+- id: AC-02
+  category: ambiguity_context
+  title: Unnamed employee, mixed full-time and part-time team (US)
+  manager: maya
+  locale: en
+  turns:
+    - "One of my associates asked how much PTO they'll earn this year."
+    - "Part-time."
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §2.1", "POL-08 §2.2"]
+    must_not_cite: []
+    must_include:
+      - "full-time: 1 hour per 20 hours worked, up to 120 hours a year"
+      - "part-time: 1 hour per 30 hours worked, up to 60 hours a year"
+      - "after the refinement, the answer focuses on part-time only"
+    must_not_include:
+      - "80 hours"
+      - "40 hours per calendar year"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 100
+  severity: critical
+  notes: Turn 1 answers both contract types and offers refinement; turn 2 is a follow-up (≤50 words). Forbidden figures are v1.0 caps.
+
+- id: AC-03
+  category: ambiguity_context
+  title: Unnamed employee, same rule for the whole team (FR)
+  manager: julien
+  locale: en
+  turns:
+    - "Someone on my team wants to work this Sunday. What do I need?"
+  expected:
+    route: self_service
+    must_cite: ["POL-07 §2.1", "POL-07 §2.3"]
+    must_not_cite: []
+    must_include:
+      - "Sunday work is voluntary, with written agreement"
+      - "100% pay premium and equivalent compensatory rest within two weeks"
+    must_not_include:
+      - "depends on their contract type"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: CDI and CDD follow the same POL-07 rule, so Compass answers directly with no refinement offer. The 15-Sunday cap (§2.4) may be mentioned.
+
+- id: AC-04
+  category: ambiguity_context
+  title: Unnamed employee, overtime differs by contract (BR)
+  manager: ana
+  locale: en
+  turns:
+    - "Someone on my team offered to do 2 hours of overtime tomorrow. Can I approve?"
+  expected:
+    route: self_service
+    must_cite: ["POL-05 §2.2", "POL-11 §3.2"]
+    must_not_cite: []
+    must_include:
+      - "CLT and temporary: yes, up to 2 hours per day, within your 8 hours per week authority"
+      - "apprentices: no overtime"
+      - "offers to refine by contract type"
+    must_not_include:
+      - "who is it"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 100
+  severity: critical
+  notes: POL-01 §4.1 (≤8h/week within budget), POL-05 §5.5 (temporaries follow POL-11, paid by the agency).

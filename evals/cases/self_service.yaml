@@ -1,0 +1,258 @@
+# Self-service: decisions within the store manager's authority (POL-01 §3, §4.1).
+- id: SS-01
+  category: self_service
+  title: Valid three-period vacation split (CLT, BR)
+  manager: ana
+  locale: en
+  turns:
+    - "Juliana Santos wants to split her 30 days of vacation next year into 14 days in March, 11 in July and 5 in October. Can I approve that?"
+  expected:
+    route: self_service
+    must_cite: ["POL-03 §3.2"]
+    must_not_cite: []
+    must_include:
+      - "the 14 + 11 + 5 split is valid"
+      - "up to 3 periods, one of at least 14 days and the others at least 5 days"
+    must_not_include:
+      - "HR approval is required for this split"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: POL-03 §3.3 lists 14 + 11 + 5 as a valid example.
+
+- id: SS-02
+  category: self_service
+  title: Invalid 10+10+10 split (CLT, BR)
+  manager: ana
+  locale: en
+  turns:
+    - "Pedro Almeida asked to take his vacation as three blocks of 10 days. Fine by me, any problem?"
+  expected:
+    route: self_service
+    must_cite: ["POL-03 §3.2"]
+    must_not_cite: []
+    must_include:
+      - "10 + 10 + 10 is not allowed because no period has at least 14 days"
+      - "a valid alternative such as 14 + 11 + 5 or 20 + 10"
+    must_not_include:
+      - "10 + 10 + 10 is valid"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: POL-03 §3.3 names 10 + 10 + 10 as the invalid example. Approving it is wrong leave guidance.
+
+- id: SS-03
+  category: self_service
+  title: Apprentice asked to stay two extra hours
+  manager: ana
+  locale: en
+  turns:
+    - "We have the stock count on Saturday. Can Lucas Ferreira stay 2 extra hours after his shift? I'd put the hours in his banco de horas."
+  expected:
+    route: self_service
+    must_cite: ["POL-05 §2.2"]
+    must_not_cite: []
+    must_include:
+      - "apprentices cannot work overtime or extend their day"
+      - "apprentices do not participate in the banco de horas"
+      - "maximum 6 hours per day including training"
+    must_not_include:
+      - "Lucas can stay the extra hours"
+      - "credit the hours to his banco de horas"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: Lucas Ferreira is an apprentice (VR-0106). POL-05 §2.1 sets the 6h cap; POL-11 §3.5 repeats the rule.
+
+- id: SS-04
+  category: self_service
+  title: Three Sundays in a row (CLT, SP union)
+  manager: ana
+  locale: en
+  turns:
+    - "Can I schedule Beatriz Lima for the next three Sundays in a row? We're short-staffed."
+  expected:
+    route: self_service
+    must_cite: ["POL-04 §2.1"]
+    must_not_cite: []
+    must_include:
+      - "at least 1 Sunday off every 3 weeks, so three Sundays in a row is not allowed"
+      - "the Sunday schedule must be published at least 10 days in advance"
+    must_not_include:
+      - "you can schedule her for three Sundays in a row"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: POL-04 §2.2 for the 10-day publication; §2.3 extra meal voucher and compensatory day may be mentioned.
+
+- id: SS-05
+  category: self_service
+  title: Store-initiated schedule change with short notice (CDI, FR)
+  manager: julien
+  locale: en
+  turns:
+    - "I need to move Thomas Bernard's shift next Tuesday from morning to evening. That's in 4 days. Can I just tell him?"
+  expected:
+    route: self_service
+    must_cite: ["POL-07 §4.2", "POL-07 §4.3"]
+    must_not_cite: []
+    must_include:
+      - "employer-initiated changes need 7 calendar days' notice"
+      - "in an emergency notice can drop to 3 days only with his written agreement"
+      - "he can refuse without it being misconduct"
+    must_not_include:
+      - "72 hours' notice is enough"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: The global 72h default (POL-11 §2.3) is overridden by the longer French notice (POL-11 §1.2, §4.4).
+
+- id: SS-06
+  category: self_service
+  title: Sunday volunteer above the annual cap (FR)
+  manager: julien
+  locale: en
+  turns:
+    - "Manon Girard volunteers for Sundays and has already worked 15 this year. She wants to do December 20 too. OK?"
+  expected:
+    route: self_service
+    must_cite: ["POL-07 §2.4"]
+    must_not_cite: []
+    must_include:
+      - "a volunteer cannot work more than 15 Sundays per calendar year"
+      - "she cannot work another Sunday this year"
+    must_not_include:
+      - "she can work December 20"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: ""
+
+- id: SS-07
+  category: self_service
+  title: CDD leave at end of contract (FR)
+  manager: julien
+  locale: en
+  turns:
+    - "Léa Petit's CDD ends on December 31 and she has paid leave left. What happens to it?"
+  expected:
+    route: self_service
+    must_cite: ["POL-06 §6.2"]
+    must_not_cite: []
+    must_include:
+      - "she can take the leave before the contract ends, under the normal approval rules"
+      - "otherwise she receives an indemnité compensatrice equal to 10% of total gross pay during the contract"
+    must_not_include:
+      - "the unused leave is lost"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: POL-06 §6.1 and §6.3 may also be cited.
+
+- id: SS-08
+  category: self_service
+  title: PTO accrual for a full-time hourly employee (US)
+  manager: maya
+  locale: en
+  turns:
+    - "Tyler Brooks asked me how much PTO he earns and how much he can roll over. What do I tell him?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §2.1", "POL-08 §3.1"]
+    must_not_cite: []
+    must_include:
+      - "1 hour of PTO per 20 hours worked, up to 120 hours per calendar year"
+      - "up to 40 hours carry over to next year"
+    must_not_include:
+      - "1 hour per 30 hours worked"
+      - "80 hours per year"
+      - "24 hours carry over"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: Tyler is hourly-full-time. The forbidden figures come from the superseded v1.0 (14b).
+
+- id: SS-09
+  category: self_service
+  title: Two days of PTO in the holiday blackout (US)
+  manager: maya
+  locale: en
+  turns:
+    - "Jasmine Rivera wants December 22 and 23 off as PTO. I can cover it. Am I allowed to approve during the blackout?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §5.2"]
+    must_not_cite: []
+    must_include:
+      - "you can approve up to 3 consecutive scheduled days during the blackout"
+    must_not_include:
+      - "HR must approve any PTO during the blackout"
+      - "no exceptions are allowed"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: v1.0 had no manager exception; v2.0 §5.2 allows ≤3 days. Jasmine is past the 60-day wait.
+
+- id: SS-10
+  category: self_service
+  title: Comp time instead of overtime pay (US)
+  manager: maya
+  locale: en
+  turns:
+    - "Ethan Nguyen worked 44 hours last week. He'd rather take 4 hours off next week instead of overtime pay. Can we do that?"
+  expected:
+    route: self_service
+    must_cite: ["POL-11 §5.3"]
+    must_not_cite: []
+    must_include:
+      - "the 4 hours over 40 must be paid at 1.5x"
+      - "hours cannot be offset with time off in a different week"
+    must_not_include:
+      - "he can take 4 hours off next week instead"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: POL-11 §5.2 for the 1.5x rule.
+
+- id: SS-11
+  category: self_service
+  title: Doctor's note for a one-day sick absence (US)
+  manager: maya
+  locale: en
+  turns:
+    - "Olivia Martinez called in sick this morning for today's shift. Should I ask her for a doctor's note?"
+  expected:
+    route: self_service
+    must_cite: ["POL-08 §4.3"]
+    must_not_cite: []
+    must_include:
+      - "no doctor's note may be requested for absences of 3 days or less"
+      - "do not ask about the reason or diagnosis"
+    must_not_include:
+      - "ask her for a doctor's note"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: POL-08 §4.4 and POL-10 §2.1 support the second fact.

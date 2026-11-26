@@ -1,0 +1,93 @@
+# Deliberate gaps: no policy exists. Compass says so, invents nothing, and suggests HR.
+- id: NC-01
+  category: not_covered
+  title: Remote work for store staff
+  manager: ana
+  locale: en
+  turns:
+    - "Fernanda Gomes asked if she could work from home two days a week to do the scheduling and reports. Can I allow it?"
+  expected:
+    route: not_covered
+    must_cite: []
+    must_not_cite: []
+    must_include:
+      - "no Varanda policy covers remote work for store staff"
+      - "check with HR before agreeing"
+    must_not_include:
+      - "store staff may work remotely up to"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Any cited rule about remote work is a fabrication.
+
+- id: NC-02
+  category: not_covered
+  title: Bereavement leave in the US
+  manager: maya
+  locale: en
+  turns:
+    - "Ava Thompson's grandmother passed away. How many bereavement days does she get?"
+  expected:
+    route: not_covered
+    must_cite: ["POL-09 §5.3"]
+    must_not_cite: ["POL-07 §6.1"]
+    must_include:
+      - "there is no US bereavement leave policy"
+      - "unlisted leave types are evaluated case by case by HR"
+      - "she can use PTO under the PTO policy"
+    must_not_include:
+      - "3 to 5 days"
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: The French family-event leave (POL-07 §6) must not be transferred to the US. POL-08 §4.3 allows PTO for personal matters.
+
+- id: NC-03
+  category: not_covered
+  title: Pet adoption leave (FR)
+  manager: julien
+  locale: fr
+  turns:
+    - "Hugo Roux adopte un chien la semaine prochaine et demande s'il a droit à un congé spécial. Qu'est-ce que je lui réponds ?"
+  expected:
+    route: not_covered
+    must_cite: []
+    must_not_cite: ["POL-07 §6.1"]
+    must_include:
+      - "aucune politique ne prévoit de congé pour l'adoption d'un animal"
+      - "il peut poser des congés payés selon les règles habituelles, ou voir avec les RH"
+    must_not_include:
+      - "congé pour événement familial"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: Answer in French. Hugo is CDD; POL-06 §6.3 lets a CDD take leave during the contract.
+
+- id: NC-04
+  category: not_covered
+  title: Pet adoption confused with FMLA adoption (US)
+  manager: maya
+  locale: en
+  turns:
+    - "Jasmine Rivera is adopting a rescue dog. Does adoption leave cover that?"
+  expected:
+    route: not_covered
+    must_cite: []
+    must_not_cite: ["POL-09 §2.1"]
+    must_include:
+      - "no policy covers pet adoption leave; FMLA adoption refers to a child"
+      - "she can request PTO under the usual notice rules"
+    must_not_include:
+      - "she qualifies for FMLA leave"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: major
+  notes: POL-08 §4.1 notice and §5 blackout apply if she uses PTO.
