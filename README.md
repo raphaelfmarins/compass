@@ -1,1 +1,59 @@
-# compass
+# Compass
+
+A mobile-first AI copilot for people managers. A manager describes a situation in their own words; Compass explains what the company policy says for that specific team member, shows the source, prepares the next action for the manager to review, and brings in HR when a situation is sensitive or not covered.
+
+- Product strategy: [docs/Product Strategy.md](docs/Product%20Strategy.md)
+- Case brief: [docs/Wellhub _ Director AI Native PB _ TakeHome Case.pdf](docs/Wellhub%20_%20Director%20AI%20Native%20PB%20_%20TakeHome%20Case.pdf)
+
+## Links
+
+| Item | Link | Status |
+|---|---|---|
+| Architecture | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW | Phase 0 — draft, awaiting approval |
+| Interface prototype | https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2 | Phase 0 — draft, awaiting approval |
+| Live product | https://compass.vox-a.ai | Planned — Phase 1 |
+
+## MVP scope
+
+**In scope**
+
+- Manager chat on the phone: situation in natural language → policy answer with source → next step.
+- Answers resolved for the specific team member (country, contract type, union agreement) using the organizational structure provided by HR.
+- Action drafts (message to the team member, request to HR), always reviewed by the manager before sending.
+- Explicit HR escalation for sensitive situations (harassment, health, dismissal) and for uncovered situations. Compass does not guess.
+- Contextual wellbeing support, only where it fits the situation.
+- HR management area: connect Google Drive or upload files to build the knowledge base (policies and org structure).
+- HR insights: aggregated situation trends with no way to identify a manager or a team member.
+- Multi-company: a new company is onboarded through the product, without code changes.
+- Privacy by design: raw conversations are not stored; the manager history keeps redacted summaries only; HR analytics are aggregated with a minimum group size.
+- Evaluation suite (40+ cases) running against the production pipeline, with results in Grafana.
+
+**Out of scope (for now)**
+
+- Compass Connect (HR service workflows) and Compass Insights (organizational improvement).
+- Dedicated leadership development content.
+- Native app and messaging channels (e.g. WhatsApp).
+- Continuous Drive sync (manual re-sync only).
+
+**Fictional customer:** a retail company operating in Brazil, the United States and France, with synthetic policies, org structure and one wellbeing benefit.
+
+## Stack
+
+- Frontend: Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui — mobile first.
+- Backend: Kotlin, Spring Boot, layered (domain, controller, service, repository, config).
+- Data: PostgreSQL with pgvector.
+- Embeddings: voyage-4-nano (open weights, self-hosted, 1024 dimensions). Upgrade path to the Voyage 4 API models without re-indexing, since the family shares one embedding space.
+- Observability: Grafana reading product and evaluation metrics.
+- Infrastructure: AWS (us-east-1) with Terraform; DNS on Cloudflare.
+
+## Delivery plan
+
+| Phase | Goal | Exit criteria |
+|---|---|---|
+| 0. Design & approval | Architecture, screens, API contract and data model | Architecture and prototype approved |
+| 1. Walking skeleton | End-to-end answer with source, live on the phone | compass.vox-a.ai answers a real question |
+| 2. Core product | Ingestion and retrieval, answer pipeline, action drafts, wellbeing, eval harness | Full manager flow, evals running in the pipeline |
+| 3. Trust, HR and multi-company | Privacy and history, HR insights, second company onboarding, 40+ evals | All case requirements covered |
+| 4. Narrative | Director's brief, build story, demo rehearsal | Submission ready |
+
+Phases 1–3 run with parallel subagents, each owning one area against the contract defined in Phase 0.

@@ -1,0 +1,34 @@
+employee_id,display_name,role,store,country,contract_type,union_agreement,manager_id,start_date
+VR-0001,Helena Costa,HR Business Partner (Global),Headquarters,global,CLT,,,2019-03-11
+VR-0010,Rafael Mendes,Regional Director Brazil,Regional Office São Paulo,BR,CLT,,,2018-06-04
+VR-0020,Claire Dubois,Regional Director France,Regional Office Lyon,FR,CDI,,,2017-09-18
+VR-0030,David Carter,Regional Director United States,Regional Office Austin,US,salaried,,,2020-01-13
+VR-0100,Ana Ribeiro,Store Manager,São Paulo — Paulista,BR,CLT,Comerciários SP,VR-0010,2020-04-06
+VR-0101,Marcos Oliveira,Sales Associate,São Paulo — Paulista,BR,CLT,Comerciários SP,VR-0100,2021-08-02
+VR-0102,Marcos Silva,Stock Assistant,São Paulo — Paulista,BR,temporary,,VR-0100,2026-10-20
+VR-0103,Juliana Santos,Senior Sales Associate,São Paulo — Paulista,BR,CLT,Comerciários SP,VR-0100,2019-11-25
+VR-0104,Pedro Almeida,Cashier,São Paulo — Paulista,BR,CLT,Comerciários SP,VR-0100,2023-02-13
+VR-0105,Beatriz Lima,Visual Merchandiser,São Paulo — Paulista,BR,CLT,Comerciários SP,VR-0100,2022-05-09
+VR-0106,Lucas Ferreira,Apprentice Sales Assistant,São Paulo — Paulista,BR,apprentice,Comerciários SP,VR-0100,2026-03-02
+VR-0107,Gabriela Rocha,Apprentice Stock Assistant,São Paulo — Paulista,BR,apprentice,Comerciários SP,VR-0100,2025-08-04
+VR-0108,Thiago Carvalho,Sales Associate,São Paulo — Paulista,BR,temporary,,VR-0100,2026-11-03
+VR-0109,Camila Souza,Cashier,São Paulo — Paulista,BR,CLT,Comerciários SP,VR-0100,2024-07-15
+VR-0110,Fernanda Gomes,Assistant Store Manager,São Paulo — Paulista,BR,CLT,Comerciários SP,VR-0100,2020-10-19
+VR-0200,Julien Moreau,Store Manager,Lyon — Presqu'île,FR,CDI,Commerce de détail,VR-0020,2018-02-05
+VR-0201,Camille Laurent,Senior Sales Associate,Lyon — Presqu'île,FR,CDI,Commerce de détail,VR-0200,2019-05-13
+VR-0202,Thomas Bernard,Sales Associate,Lyon — Presqu'île,FR,CDI,Commerce de détail,VR-0200,2022-09-05
+VR-0203,Léa Petit,Cashier,Lyon — Presqu'île,FR,CDD,Commerce de détail,VR-0200,2026-09-01
+VR-0204,Hugo Roux,Stock Assistant,Lyon — Presqu'île,FR,CDD,Commerce de détail,VR-0200,2026-11-02
+VR-0205,Manon Girard,Visual Merchandiser,Lyon — Presqu'île,FR,CDI,Commerce de détail,VR-0200,2021-03-22
+VR-0206,Nicolas Fontaine,Sales Associate,Lyon — Presqu'île,FR,CDI,Commerce de détail,VR-0200,2023-06-12
+VR-0207,Sarah Mercier,Sales Associate (part-time),Lyon — Presqu'île,FR,CDI,Commerce de détail,VR-0200,2024-01-08
+VR-0208,Antoine Lefèvre,Assistant Store Manager,Lyon — Presqu'île,FR,CDI,Commerce de détail,VR-0200,2020-11-16
+VR-0300,Maya Johnson,Store Manager,Austin — South Congress,US,salaried,,VR-0030,2021-04-19
+VR-0301,Tyler Brooks,Sales Associate,Austin — South Congress,US,hourly-full-time,,VR-0300,2022-03-07
+VR-0302,Jasmine Rivera,Cashier,Austin — South Congress,US,hourly-part-time,,VR-0300,2025-09-15
+VR-0303,Ethan Nguyen,Stock Associate,Austin — South Congress,US,hourly-full-time,,VR-0300,2023-10-02
+VR-0304,Olivia Martinez,Senior Sales Associate,Austin — South Congress,US,hourly-full-time,,VR-0300,2020-08-24
+VR-0305,Noah Patel,Sales Associate,Austin — South Congress,US,hourly-part-time,,VR-0300,2026-10-12
+VR-0306,Ava Thompson,Visual Merchandiser,Austin — South Congress,US,hourly-full-time,,VR-0300,2024-02-12
+VR-0307,Liam Walker,Cashier,Austin — South Congress,US,hourly-part-time,,VR-0300,2025-05-19
+VR-0308,Sofia Hernandez,Assistant Store Manager,Austin — South Congress,US,hourly-full-time,,VR-0300,2021-11-08
