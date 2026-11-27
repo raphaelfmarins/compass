@@ -17,7 +17,7 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `cognito.tf` | User pool (Essentials), Google IdP, app client for the auth service, groups, demo users, pre-token Lambda (`lambda/pre-token`) |
 | `temporal.tf` | Temporal Cloud namespace (API key auth) and a namespace-scoped service account key for the services |
 | `secrets.tf` | Secrets Manager entries injected into the tasks |
-| `github.tf` | OIDC role for `.github/workflows/deploy.yml` (pushes to `main` only) |
+| `github.tf` | GitHub OIDC roles: `compass-github-deploy` (app pipelines), `compass-github-plan` (read-only plan), `compass-github-infra` (apply) |
 | `scripts/` | `tf.sh` (terraform with tokens from `.env`), `load-secrets.sh`, `push-images.sh`, `deploy-service.sh`, `set-demo-passwords.sh`, `pause.sh` |
 
 ## Runtime shape
@@ -57,7 +57,7 @@ cd infra/terraform
 scripts/load-secrets.sh                                     # Google OAuth client → Secrets Manager
 scripts/tf.sh init
 scripts/tf.sh apply -target=aws_ecr_repository.this         # repositories first
-scripts/push-images.sh                                      # build, push, publish digests to SSM
+scripts/push-images.sh                                      # build, push, publish digests to SSM (first deploy only)
 scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan
 scripts/set-demo-passwords.sh                               # demo passwords → Cognito + Secrets Manager
 ```
@@ -70,9 +70,11 @@ Register `terraform output -raw google_redirect_uri` as an authorized redirect U
 
 ## Deploy a new version
 
-Pushes to `main` run `.github/workflows/deploy.yml`: build the arm64 images once, push them (tag = commit), publish the digests to SSM and register new task definition revisions with them (`scripts/deploy-service.sh`). Terraform reads the same SSM parameters, so a later `apply` keeps the deployed images. Locally: `scripts/push-images.sh && scripts/deploy-service.sh api workers auth web`.
+GitHub Actions deploys from `main` only, one pipeline per component (`docs/deploy.md`). Locally, for emergencies: `scripts/deploy-service.sh <registry>/compass/api@sha256:... api workers`.
 
-Infrastructure and configuration changes: `scripts/tf.sh plan` then `scripts/tf.sh apply`.
+Image ownership (no drift): Terraform owns the task shape (env, secrets, CPU, memory, roles, ports); the app pipelines own only the image. `scripts/deploy-service.sh` copies the service's current task definition with the new image, waits until the service is stable on that revision, then writes the image digest to SSM `/compass/images/<repo>`. Terraform builds the task definitions from that parameter, so an `apply` keeps the deployed image and an app deploy never needs Terraform. After an app deploy, the next infra plan re-registers the task definition with the same image (a harmless rolling restart). A deployment that fails is rolled back by the ECS circuit breaker and SSM is not updated.
+
+Infrastructure changes go through `.github/workflows/infra.yml` (saved plan, approval, apply of that plan). Locally: `scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan`.
 
 ## Stop and start (cost)
 

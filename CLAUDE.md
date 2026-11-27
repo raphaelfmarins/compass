@@ -25,12 +25,13 @@ Strictly follow YAGNI, KISS and DRY, in code and in communication.
 - **Integration:** mandatory for every API.
 - **End-to-end:** when closing a feature, update the Postman collection; create it if it does not exist.
 
-## Git flow
+## Branching
 
-- `main` holds released code only; `develop` is the integration branch.
-- Work happens in `feature/<short-name>` branches from `develop`, merged back into `develop` by pull request.
-- Each phase closes with `release/<version>` from `develop`, merged into `main` (tagged) and back into `develop`. Urgent fixes use `hotfix/<short-name>` from `main`.
-- Never commit directly to `main` or `develop`.
+- GitHub Flow: `main` is the only long-lived branch and is written only through pull requests.
+- Work happens in short-lived `feature/<short-name>` or `fix/<short-name>` branches from `main`.
+- Merging to `main` deploys the changed component after approval in the `production` environment (`docs/deploy.md`).
+- Bump the version in the component manifest inside the pull request.
+- A staging environment and `release/*` branches can be added later if needed.
 
 ## Default stack
 
