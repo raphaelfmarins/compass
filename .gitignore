@@ -8,3 +8,10 @@ docs/*TakeHome Case.pdf
 
 # Agent worktrees
 .claude/worktrees/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+infra/terraform/.build/
