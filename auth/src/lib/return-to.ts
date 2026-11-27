@@ -11,11 +11,21 @@ export function isAllowedOrigin(origin: string | null, allowedOrigins: readonly 
   return origin !== null && allowedOrigins.includes(origin);
 }
 
-/** Where Auth.js sends the browser after a successful sign-in. */
-export function continuePath(returnTo: string): string {
-  return `/continue?${new URLSearchParams({ returnTo })}`;
+/**
+ * Top-level GETs from the product apps are same-site (compass.vox-a.ai → auth.compass.vox-a.ai; ports do not
+ * count on localhost). Browsers that send no Fetch Metadata are let through: the endpoint only rotates the
+ * caller's own tokens and redirects to an allowed origin.
+ */
+export function isCrossSiteRequest(headers: Headers): boolean {
+  return headers.get("sec-fetch-site") === "cross-site";
 }
 
-export function signInPath(returnTo: string): string {
-  return `/?${new URLSearchParams({ returnTo })}`;
-}
+export const SIGN_IN_PATH = "/sign-in";
+export const REFRESH_PATH = "/session/refresh";
+
+const withReturnTo = (path: string, returnTo: string) => `${path}?${new URLSearchParams({ returnTo })}`;
+
+export const signInPath = (returnTo: string) => withReturnTo(SIGN_IN_PATH, returnTo);
+export const refreshPath = (returnTo: string) => withReturnTo(REFRESH_PATH, returnTo);
+/** Better Auth sends the browser here after the Cognito callback (see `src/auth.ts`). */
+export const handoffPath = (returnTo: string) => withReturnTo("/api/auth/handoff", returnTo);

@@ -1,73 +1,79 @@
-import NextAuth from "next-auth";
-import Cognito from "next-auth/providers/cognito";
-import Credentials from "next-auth/providers/credentials";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
+import { createAuthEndpoint } from "better-auth/api";
+import { getAccountCookie, parseCookies } from "better-auth/cookies";
+import { nextCookies } from "better-auth/next-js";
+import { z } from "zod";
+import type { Config } from "@/lib/config";
 import { getConfig } from "@/lib/config";
-import { authenticateWithPassword } from "@/lib/password-sign-in";
+import { resolveReturnTo, signInPath } from "@/lib/return-to";
+import { isBetterAuthCookie, sessionCookies, type TokenSet } from "@/lib/session-cookies";
 
-declare module "next-auth" {
-  interface User {
-    accessToken?: string;
-    expiresAt?: number;
-  }
-  interface Session {
-    accessToken?: string;
-    expiresAt?: number;
-  }
-}
+type AccountData = { accessToken?: string | null; accessTokenExpiresAt?: string | Date | null; refreshToken?: string | null };
 
-declare module "@auth/core/jwt" {
-  interface JWT {
-    accessToken?: string;
-    expiresAt?: number;
-  }
-}
-
-/** Session lifetime matches the access token's; there is no refresh yet. */
-const SESSION_MAX_AGE_SECONDS = 3600;
-
-export const { handlers, auth, signIn } = NextAuth(() => {
-  const config = getConfig();
+function tokenSetFrom(account: AccountData | null): TokenSet | null {
+  if (!account?.accessToken || !account.accessTokenExpiresAt) return null;
   return {
-    trustHost: true,
-    session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS },
-    pages: { signIn: "/", error: "/" },
-    providers: [
-      Credentials({
-        id: "password",
-        credentials: { email: {}, password: {} },
-        async authorize(credentials) {
-          const token = await authenticateWithPassword(config, credentials);
-          return token ? { accessToken: token.value, expiresAt: token.expiresAt } : null;
+    accessToken: account.accessToken,
+    expiresAt: Math.floor(new Date(account.accessTokenExpiresAt).getTime() / 1000),
+    refreshToken: account.refreshToken ?? undefined,
+  };
+}
+
+/**
+ * After the Cognito callback Better Auth holds the tokens in its (encrypted, short-lived) account cookie.
+ * This endpoint moves them into the Compass cookies, drops Better Auth's cookies and returns to the product.
+ */
+const handoff = (config: Config) =>
+  ({
+    id: "compass-handoff",
+    endpoints: {
+      handoff: createAuthEndpoint(
+        "/handoff",
+        { method: "GET", query: z.object({ returnTo: z.string().optional() }) },
+        async (ctx) => {
+          const returnTo = resolveReturnTo(ctx.query.returnTo, config.allowedOrigins);
+          const tokens = tokenSetFrom(await getAccountCookie(ctx));
+          for (const name of parseCookies(ctx.headers?.get("cookie") ?? "").keys()) {
+            if (isBetterAuthCookie(name)) ctx.setCookie(name, "", { path: "/", maxAge: 0, secure: true, httpOnly: true });
+          }
+          if (!tokens) throw ctx.redirect(new URL(signInPath(returnTo) + "&error=1", config.publicUrl).href);
+          for (const cookie of await sessionCookies(config, tokens)) ctx.setCookie(cookie.name, cookie.value, cookie.options);
+          throw ctx.redirect(returnTo);
         },
-      }),
-      ...(config.mode === "cognito"
-        ? [
-            Cognito({
+      ),
+    },
+  }) satisfies BetterAuthPlugin;
+
+function createAuth(config: Config) {
+  return betterAuth({
+    baseURL: config.publicUrl,
+    basePath: "/api/auth",
+    secret: config.secret,
+    trustedOrigins: config.allowedOrigins,
+    telemetry: { enabled: false },
+    socialProviders:
+      config.mode === "cognito"
+        ? {
+            cognito: {
               clientId: config.cognito.clientId,
               clientSecret: config.cognito.clientSecret,
-              issuer: config.cognito.issuer,
-            }),
-          ]
-        : []),
-    ],
-    callbacks: {
-      // Keep only the token in the (encrypted) session: no profile, email or picture.
-      jwt({ token, user, account }) {
-        if (account?.provider === "cognito") {
-          return { sub: token.sub, accessToken: account.access_token, expiresAt: account.expires_at };
-        }
-        if (user) return { sub: token.sub, accessToken: user.accessToken, expiresAt: user.expiresAt };
-        return token;
-      },
-      session({ session, token }) {
-        return { expires: session.expires, accessToken: token.accessToken, expiresAt: token.expiresAt } as typeof session;
-      },
-    },
-    // Error names only: Auth.js errors can carry emails or tokens in their details.
-    logger: {
-      error: (error) => console.error(`[auth] ${error.name}`),
-      warn: (code) => console.warn(`[auth] ${code}`),
-      debug: () => {},
-    },
-  };
-});
+              domain: config.cognito.domain,
+              region: config.cognito.region,
+              userPoolId: config.cognito.userPoolId,
+            },
+          }
+        : {},
+    onAPIError: { errorURL: `${config.publicUrl}/sign-in?error=1` },
+    // Levels and messages only, never the extra arguments (they can hold tokens or profiles).
+    logger: { level: "warn", log: (level, message) => console[level === "error" ? "error" : "warn"](`[auth] ${message}`) },
+    plugins: [handoff(config), nextCookies()],
+  });
+}
+
+let instance: ReturnType<typeof createAuth> | undefined;
+
+/** Created lazily: configuration is read at request time, not during `next build`. */
+export function getAuth() {
+  instance ??= createAuth(getConfig());
+  return instance;
+}
