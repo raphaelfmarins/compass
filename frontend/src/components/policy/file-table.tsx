@@ -1,0 +1,205 @@
+"use client";
+
+import { ChevronRight, Download, Pencil, Trash2, Upload } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useOptimistic, useRef, useState, useTransition } from "react";
+import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";
+import { countriesLabel, ruleScope } from "@/lib/format";
+import { ACCEPTED_FILES } from "@/lib/policy";
+import { cn } from "@/lib/utils";
+import { FileProgress } from "./progress";
+import { downloadHref } from "./source-link";
+
+const GRID = "grid items-center gap-3 px-4";
+const COLUMNS = "grid-cols-[32px_minmax(0,1fr)_56px_150px_40px]";
+const COLUMNS_WITH_COUNTRY = "grid-cols-[32px_minmax(0,2.4fr)_1fr_56px_150px_40px]";
+
+type Props = { files: PolicyFile[]; versionId: string; editable: boolean; country?: Country };
+
+/** Without a country filter, a Country column shows what each file covers. Removing hides the row at once (optimistic). */
+export function FileTable({ files, versionId, editable, country }: Props) {
+  const t = useTranslations("policy.files");
+  const tc = useTranslations("common");
+  const grid = cn(GRID, country ? COLUMNS : COLUMNS_WITH_COUNTRY);
+  const [shown, hide] = useOptimistic(files, (list, id: string) => list.filter((file) => file.id !== id));
+  const [error, setError] = useState<string>();
+  const [, startTransition] = useTransition();
+
+  const remove = (id: string) =>
+    startTransition(async () => {
+      setError(undefined);
+      hide(id);
+      const result = await removeFile(id);
+      if (result.error) setError(tc("error"));
+    });
+
+  const alert = error && (
+    <p role="alert" className="text-sm text-removed-foreground">
+      {error}
+    </p>
+  );
+  if (shown.length === 0) {
+    return (
+      <>
+        {alert}
+        <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">{t("empty")}</p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {alert}
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <div role="table" aria-label={t("label")} className="min-w-[560px]">
+          <div role="row" className={cn(grid, "py-3 text-[13px] font-semibold text-muted-foreground")}>
+            <span />
+            <span role="columnheader">{t("name")}</span>
+            {!country && <span role="columnheader">{t("country")}</span>}
+            <span role="columnheader" className="text-right">
+              {t("rules")}
+            </span>
+            <span role="columnheader">{t("status")}</span>
+            <span />
+          </div>
+          {shown.map((file) => (
+            <FileRow
+              key={file.id}
+              file={file}
+              versionId={versionId}
+              editable={editable}
+              country={country}
+              grid={grid}
+              onRemove={() => remove(file.id)}
+            />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+type RowProps = { file: PolicyFile; versionId: string; editable: boolean; country?: Country; grid: string; onRemove: () => void };
+
+function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProps) {
+  const t = useTranslations("policy.files");
+  const tp = useTranslations("policy");
+  const locale = useLocale();
+  const covered = file.countries ?? [];
+  const [expanded, setExpanded] = useState(false);
+  const [rules, setRules] = useState<Rule[]>();
+  const [pending, startTransition] = useTransition();
+  const replaceInput = useRef<HTMLInputElement>(null);
+
+  const toggle = () => {
+    setExpanded(!expanded);
+    if (!rules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
+  };
+
+  const replace = (list: FileList | null) => {
+    const chosen = list?.[0];
+    if (!chosen) return;
+    const form = new FormData();
+    form.append("file", chosen);
+    startTransition(async () => {
+      await replaceFile(file.id, form);
+    });
+  };
+
+  return (
+    <div role="rowgroup" className="border-t">
+      <div role="row" className={cn(grid, "min-h-[52px] text-sm")}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-expanded={expanded}
+          aria-label={t("showRules", { name: file.name })}
+          onClick={toggle}
+          className="text-muted-foreground"
+        >
+          <ChevronRight aria-hidden className={cn("transition-transform", expanded && "rotate-90")} />
+        </Button>
+        <span role="cell" className="truncate font-medium">
+          {file.name}
+        </span>
+        {!country && (
+          <span role="cell" className="truncate">
+            {countriesLabel(covered, COUNTRIES, locale, tp("allCountries"))}
+          </span>
+        )}
+        <span role="cell" className="text-right tabular-nums">
+          {file.ruleCount ?? "—"}
+        </span>
+        <span role="cell">
+          <FileProgress file={file} />
+        </span>
+        <span role="cell" className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="rounded-lg" aria-label={t("edit")} title={t("edit")} disabled={pending}>
+                <Pencil aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-40">
+              <DropdownMenuItem asChild>
+                <a href={downloadHref(file.id)}>
+                  <Download aria-hidden />
+                  {t("download")}
+                </a>
+              </DropdownMenuItem>
+              {editable && (
+                <>
+                  <DropdownMenuItem onSelect={() => replaceInput.current?.click()}>
+                    <Upload aria-hidden />
+                    {t("replace")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="text-removed-foreground" onSelect={onRemove}>
+                    <Trash2 aria-hidden className="text-removed-foreground" />
+                    {t("remove")}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {editable && (
+            <input
+              ref={replaceInput}
+              type="file"
+              accept={ACCEPTED_FILES}
+              className="hidden"
+              aria-hidden
+              tabIndex={-1}
+              onChange={(event) => replace(event.target.files)}
+            />
+          )}
+        </span>
+      </div>
+      {expanded && <FileRules rules={rules} />}
+    </div>
+  );
+}
+
+function FileRules({ rules }: { rules?: Rule[] }) {
+  const t = useTranslations("policy");
+  const locale = useLocale();
+  if (!rules) return <div className="h-10 bg-background/50" aria-busy />;
+
+  return (
+    <ul className="flex flex-col bg-[#FAFBFA] pr-4 pb-3.5 pl-[60px]">
+      {rules.length === 0 && <li className="py-2.5 text-sm text-muted-foreground">{t("files.noRules")}</li>}
+      {rules.map((rule) => (
+        <li key={rule.id} className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 border-b py-2.5 last:border-b-0">
+          <span className="w-14 shrink-0 text-xs font-semibold text-primary">{rule.source.section}</span>
+          <span className="flex min-w-0 flex-[1_1_360px] flex-col gap-0.5">
+            <span className="text-sm leading-5">{rule.text}</span>
+            <span className="text-xs text-muted-foreground">{t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}</span>
+          </span>
+          <span className="text-xs text-secondary-foreground">{rule.topic}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

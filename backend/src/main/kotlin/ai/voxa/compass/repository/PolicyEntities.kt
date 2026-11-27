@@ -1,0 +1,72 @@
+package ai.voxa.compass.repository
+
+import jakarta.persistence.CollectionTable
+import jakarta.persistence.Column
+import jakarta.persistence.ElementCollection
+import jakarta.persistence.Embeddable
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.OrderColumn
+import jakarta.persistence.Table
+import java.time.Instant
+import java.util.UUID
+
+@Entity
+@Table(name = "policy_version")
+class PolicyVersionEntity(
+    @Id val id: UUID,
+    val companyId: String,
+    val number: Int,
+    var status: String,
+    val createdAt: Instant,
+    @Column(name = "is_current") var current: Boolean,
+    var publishedAt: Instant? = null,
+    var publishedBy: String? = null,
+    @ElementCollection
+    @CollectionTable(name = "policy_version_file", joinColumns = [JoinColumn(name = "version_id")])
+    @OrderColumn(name = "position")
+    var files: MutableList<VersionFileRef> = mutableListOf(),
+)
+
+@Embeddable
+data class VersionFileRef(val companyId: String, val fileId: UUID)
+
+@Entity
+@Table(name = "policy_file")
+class PolicyFileEntity(
+    @Id val id: UUID,
+    val companyId: String,
+    val name: String,
+    val sizeBytes: Long,
+    val uploadedAt: Instant,
+    var status: String,
+    var progress: Int,
+    var error: String?,
+    @ElementCollection
+    @CollectionTable(name = "policy_rule", joinColumns = [JoinColumn(name = "file_id")])
+    @OrderColumn(name = "position")
+    var rules: MutableList<RuleEmbeddable> = mutableListOf(),
+)
+
+@Embeddable
+data class RuleEmbeddable(
+    val id: UUID,
+    val companyId: String,
+    val topic: String,
+    val country: String,
+    val contractType: String?,
+    val text: String,
+    val section: String?,
+)
+
+@Entity
+@Table(name = "policy_activation")
+class PolicyActivationEntity(
+    @Id val id: UUID,
+    val companyId: String,
+    val position: Int,
+    val country: String,
+    val versionNumber: Int,
+    val activatesAt: Instant,
+)

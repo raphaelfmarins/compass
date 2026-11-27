@@ -1,0 +1,60 @@
+# Compass backend
+
+Kotlin + Spring Boot REST API implementing the Admin contract in [`docs/api/openapi.yaml`](../docs/api/openapi.yaml), and the Temporal workers. Both are the same app: the `worker` Spring profile (`SPRING_PROFILES_ACTIVE=worker`) also polls the Temporal task queue `compass`, deployed as a separate service.
+
+## Layers
+
+| Package | Responsibility |
+|---|---|
+| `domain` | Pure business rules: policy versions, drafts, file processing, rule precedence, per-country rollouts (`policy`); manager access via Google groups (`access`). No framework code. |
+| `service` | Use cases, transactions and ports (`FileStorage`, `ProcessingStorage`, `TextExtractor`, `RuleExtractor`, `PolicyFileProcessing`, `DirectoryGroups`). |
+| `controller` | REST endpoints under `/api/admin/**`, DTOs and RFC 9457 problem responses. |
+| `worker` | Temporal workflows and activities (inbound, like `controller`), the workflow starter and the access sync schedule. |
+| `repository` | Outbound adapters: PostgreSQL via Spring Data JPA (maps domain ↔ entities), S3, Google Directory API and its configured stub, Apache Tika, the language model (Spring AI). |
+| `config` | Security, storage, Temporal and model clients, typed properties. |
+
+Each aggregate (a company's policy, a company's manager access) is loaded, changed in the domain and saved inside one transaction, serialised per company with a Postgres advisory lock. Every table carries `company_id`.
+
+## Integration points
+
+- **Policy file processing**: uploads call `PolicyFileProcessing.start(companyId, fileId)` after commit, which starts `PolicyFileProcessingWorkflow` (id `policy-file-{fileId}`, one per file). Activities, in order: read the original from S3 and extract its text with Apache Tika (progress 10, then 40), split it into sections, extract rules with the language model chunk by chunk (90), store them through `PolicyProcessingService.complete` (100, `PROCESSED`). Unreadable files fail at once with a short error; transient errors are retried 5 times with backoff, then the file is `FAILED`. A file that left the draft stops the workflow quietly.
+- **No document text in Temporal**: workflows carry only ids and S3 keys. Sections and rules pass between activities as JSON under `{companyId}/processing/{fileId}/`, deleted when the workflow ends.
+- **Rule extraction**: Spring AI with Amazon Bedrock (Converse), Claude Haiku. The prompt, model and settings live together in the prompt registry, [`src/main/resources/prompts/`](src/main/resources/prompts/) (one file per version). `RULE_EXTRACTION_PROMPT` selects the version, `RULE_EXTRACTION_MODEL` overrides its model (e.g. a regional inference profile). Rules are kept only for BR, FR and US. Embeddings are not computed yet: the seam is after `storeRules` in the workflow.
+- **Membership sync**: a Temporal schedule (`access-sync`) runs `AccessSyncWorkflow` every `ACCESS_SYNC_INTERVAL` (default `PT6H`, overlaps skipped), calling `ManagerAccessService.syncMembership` for every company with manager groups. The worker creates or updates the schedule at start. Enabling a group also syncs right away. Rollouts need no timers: a version's live state is computed from its activation dates.
+- **Directory**: `DIRECTORY_PROVIDER=google` uses the Google Directory API (Admin SDK, read-only scopes `admin.directory.group.readonly` and `admin.directory.group.member.readonly`) through a service account with domain-wide delegation acting as `GOOGLE_DIRECTORY_ADMIN_SUBJECT`. Group members have no name in that API, so the email stands in for it. `configured` (default) serves the demo groups in `application.yml`.
+- **Original files**: S3 key `{companyId}/policy-files/{fileId}`; downloads are 302 redirects to a 5-minute presigned URL. `S3_ENDPOINT` points to S3-compatible local storage.
+
+## Security
+
+JWT resource server. `JWT_ISSUER_URI` and `JWT_JWK_SET_URI` are required (Cognito in production). The company id, roles and display name come from the claims named by `JWT_COMPANY_CLAIM` (default `custom:company_id`), `JWT_ROLES_CLAIM` (default `cognito:groups`) and `JWT_NAME_CLAIM` (default `name`). Every `/api/admin/**` endpoint requires the `ADMIN` role (case-insensitive). Only `/actuator/health` is public.
+
+## Configuration
+
+See the API section of the root [`.env.example`](../.env.example). Local defaults match `docker-compose.yml` (Postgres on 5432, SeaweedFS S3 on 8333 with `S3_ENDPOINT=http://localhost:8333`, Temporal on 7233).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TEMPORAL_ADDRESS` | `localhost:7233` | Temporal frontend; Temporal Cloud: `<namespace>.<account>.tmprl.cloud:7233` or the regional endpoint |
+| `TEMPORAL_NAMESPACE` | `default` | Temporal namespace |
+| `TEMPORAL_API_KEY` | empty | Temporal Cloud API key (secret); when set, TLS and API key auth are used |
+| `ACCESS_SYNC_INTERVAL` | `PT6H` | Access sync schedule interval (ISO-8601) |
+| `RULE_EXTRACTION_PROMPT` | `classpath:prompts/rule-extraction/v1.yml` | Active prompt registry entry |
+| `RULE_EXTRACTION_MODEL` | from the prompt | Bedrock model or inference profile id override |
+| `DIRECTORY_PROVIDER` | `configured` | `configured` (demo groups) or `google` |
+| `GOOGLE_DIRECTORY_CREDENTIALS` | empty | Service account key JSON (secret) |
+| `GOOGLE_DIRECTORY_ADMIN_SUBJECT` | empty | Workspace admin the service account acts as |
+
+Bedrock uses `AWS_REGION` and the AWS default credentials chain (task role in ECS).
+
+Run the workers locally: `SPRING_PROFILES_ACTIVE=worker ./gradlew bootRun` (with AWS credentials for Bedrock).
+
+## Build and test
+
+Requires JDK 17+ to run Gradle; the Java 25 toolchain is downloaded automatically. Integration tests need Docker (Testcontainers: `pgvector/pgvector:0.8.7-pg18`, `chrislusf/seaweedfs:4.55`, `temporalio/temporal:1.10.1`). Workflow unit tests use Temporal's in-memory `TestWorkflowEnvironment`; the language model is always mocked, so tests never call Bedrock.
+
+```bash
+./gradlew build                     # tests + 85% line coverage verification
+./gradlew koverHtmlReport           # report at build/reports/kover/html/index.html
+```
+
+Container image: `Dockerfile` (layered Spring Boot jar on distroless Java 25, one image for api and workers); health at `GET /actuator/health`. See `docs/local-run.md`.

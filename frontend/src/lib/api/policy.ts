@@ -1,0 +1,69 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
+import { cacheLifeUntil, nextActivation } from "@/lib/cache-life";
+import { apiCachedJson, apiFetch, send, withCompanyCache } from "./client";
+import type { ChangeList, Country, PolicyFile, PolicyOverview, RolloutRequest, Rule, Topic } from "./types";
+
+const BASE = "/admin/policy";
+
+/**
+ * Reads are cached per company (tag) and deduplicated per request (React cache). A version goes live in a country
+ * when its activation date passes, with no event, so no policy read is cached beyond the next activation.
+ */
+export const getPolicy = cache(() => withCompanyCache("policy", cachedOverview));
+
+async function cachedOverview(token: string, tag: string): Promise<PolicyOverview> {
+  "use cache";
+  cacheTag(tag);
+  const overview = (await (await send(token, BASE)).json()) as PolicyOverview;
+  cacheLife(cacheLifeUntil(nextActivation(overview), Date.now()));
+  return overview;
+}
+
+async function read<T>(path: string): Promise<T> {
+  return apiCachedJson<T>(path, "policy", nextActivation(await getPolicy()));
+}
+
+export const listTopics = cache((versionId: string, country: Country) =>
+  read<Topic[]>(`${BASE}/versions/${versionId}/topics?${new URLSearchParams({ country })}`),
+);
+
+export const listRules = cache((versionId: string, country: Country, topic?: string, fileId?: string) => {
+  const query = new URLSearchParams({ country });
+  if (topic) query.set("topic", topic);
+  if (fileId) query.set("fileId", fileId);
+  return read<Rule[]>(`${BASE}/versions/${versionId}/rules?${query}`);
+});
+
+export const listFiles = cache((versionId: string) => read<PolicyFile[]>(`${BASE}/versions/${versionId}/files`));
+
+export const listChanges = cache((versionId: string, country: Country) =>
+  read<ChangeList>(`${BASE}/versions/${versionId}/changes?${new URLSearchParams({ country })}`),
+);
+
+export const downloadFile = (fileId: string) => apiFetch(`${BASE}/files/${fileId}/download`, { redirect: "manual" });
+
+export async function publishDraft(request: RolloutRequest) {
+  await apiFetch(`${BASE}/draft/publish`, { method: "POST", body: JSON.stringify(request) });
+}
+
+export async function restoreVersion(versionId: string, request: RolloutRequest) {
+  await apiFetch(`${BASE}/versions/${versionId}/restore`, { method: "POST", body: JSON.stringify(request) });
+}
+
+export async function discardDraft() {
+  await apiFetch(`${BASE}/draft`, { method: "DELETE" });
+}
+
+export async function uploadFiles(form: FormData) {
+  await apiFetch(`${BASE}/draft/files`, { method: "POST", body: form });
+}
+
+export async function replaceFile(fileId: string, form: FormData) {
+  await apiFetch(`${BASE}/draft/files/${fileId}`, { method: "PUT", body: form });
+}
+
+export async function removeFile(fileId: string) {
+  await apiFetch(`${BASE}/draft/files/${fileId}`, { method: "DELETE" });
+}
