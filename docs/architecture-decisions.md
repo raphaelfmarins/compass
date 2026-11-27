@@ -21,7 +21,8 @@ The architecture board shows only the decisions that are hard to reverse or affe
 | P1 | Manager profile | First access in chat: preferred language and home location (country + state from a valid ISO 3166-2 list). Only the manager changes it | Simple onboarding without HR work | Decided |
 | P1 | Situation location | Location is resolved per situation from the conversation (team members can be in other countries); the manager's home location is only a default; when unknown and relevant, Compass asks, never guesses. Same for contract type. No org chart file; full org chart comes with HRIS sync (P3) | Managers lead people in several countries; a wrong guess means a wrong policy | Decided |
 | P1 | HR settings | Settings holds only Managers: enabled Google groups and their members (name, email, location, status). No company setup fields; countries come from policies and manager locations | Nothing for HR to maintain beyond groups | Decided |
-| P1 | Demo access | Two shared accounts (manager, HR) in the fictional customer only | Lets reviewers test without a Workspace account | Decided |
+| P1 | Admin role | The Admin role (HR team) is a Google group configured in each customer's setup; Admins manage policy and settings | Same directory-based model as managers; "Admin" fits customers where policy owners are not only HR | Decided |
+| P1 | Demo access | Two shared accounts, `admin` and `manager`, in the fictional customer only | Lets reviewers test without a Workspace account | Decided |
 | P1 | Channel | Mobile + web, same Next.js app, mobile first | No install | Decided |
 | P1 | Web | Next.js BFF on ECS | api stays private; no auth code in the app | Decided |
 | P1 | LLM access | Spring AI + Bedrock | Data stays in the AWS account; model switch is configuration | Decided |

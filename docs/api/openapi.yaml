@@ -1,11 +1,11 @@
 openapi: 3.1.0
 info:
-  title: Compass API — HR policy and settings
+  title: Compass API — Admin policy and settings
   version: 0.1.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant) and
-    role come from the token; every endpoint here requires the HR role.
+    role come from the token; every endpoint here requires the Admin role.
     Countries are ISO 3166-1 alpha-2 (BR, FR, US). Timestamps are ISO 8601 UTC.
 servers:
   - url: /api
@@ -13,7 +13,7 @@ security:
   - bearer: []
 
 paths:
-  /hr/policy:
+  /admin/policy:
     get:
       summary: Version timeline and current draft summary
       operationId: getPolicy
@@ -24,7 +24,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PolicyOverview' }
 
-  /hr/policy/versions/{versionId}/topics:
+  /admin/policy/versions/{versionId}/topics:
     get:
       summary: Topics of a version in one country, with rule counts
       operationId: listTopics
@@ -40,7 +40,7 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/Topic' }
 
-  /hr/policy/versions/{versionId}/rules:
+  /admin/policy/versions/{versionId}/rules:
     get:
       summary: Rules of a version in one country, optionally filtered by topic
       operationId: listRules
@@ -59,7 +59,7 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/Rule' }
 
-  /hr/policy/versions/{versionId}/files:
+  /admin/policy/versions/{versionId}/files:
     get:
       summary: Source files of a version with processing status
       operationId: listFiles
@@ -74,7 +74,7 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/PolicyFile' }
 
-  /hr/policy/versions/{versionId}/restore:
+  /admin/policy/versions/{versionId}/restore:
     post:
       summary: Restore a previous version with per-country activation dates
       description: Cancels pending activation dates of the current rollout.
@@ -91,7 +91,7 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
 
-  /hr/policy/files/{fileId}/download:
+  /admin/policy/files/{fileId}/download:
     get:
       summary: Download the original file (redirect to a short-lived S3 URL)
       operationId: downloadFile
@@ -101,7 +101,7 @@ paths:
         '302': { description: Redirect to presigned URL }
         '404': { $ref: '#/components/responses/Problem' }
 
-  /hr/policy/draft:
+  /admin/policy/draft:
     delete:
       summary: Discard the draft
       operationId: discardDraft
@@ -109,7 +109,7 @@ paths:
         '204': { description: Discarded }
         '404': { $ref: '#/components/responses/Problem' }
 
-  /hr/policy/draft/files:
+  /admin/policy/draft/files:
     post:
       summary: Upload one or more files; creates the draft if none exists
       description: Processing starts asynchronously per file. Rejected with 409 while a rollout has pending dates.
@@ -136,7 +136,7 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '415': { $ref: '#/components/responses/Problem' }
 
-  /hr/policy/draft/files/{fileId}:
+  /admin/policy/draft/files/{fileId}:
     put:
       summary: Replace a draft file with a new upload (newest file wins)
       operationId: replaceFile
@@ -167,7 +167,7 @@ paths:
         '204': { description: Removed }
         '404': { $ref: '#/components/responses/Problem' }
 
-  /hr/policy/draft/changes:
+  /admin/policy/draft/changes:
     get:
       summary: Changes of the draft against the version live in one country
       operationId: listChanges
@@ -183,7 +183,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ChangeList' }
 
-  /hr/policy/draft/publish:
+  /admin/policy/draft/publish:
     post:
       summary: Publish the draft with per-country activation dates (default now)
       operationId: publishDraft
@@ -201,7 +201,7 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
 
-  /hr/settings/manager-groups:
+  /admin/settings/manager-groups:
     get:
       summary: Google groups enabled as manager groups
       operationId: listManagerGroups
@@ -232,7 +232,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ManagerGroup' }
 
-  /hr/settings/manager-groups/{groupEmail}:
+  /admin/settings/manager-groups/{groupEmail}:
     delete:
       summary: Disable a manager group; members outside other groups lose access at the next sync
       operationId: disableManagerGroup
@@ -244,7 +244,7 @@ paths:
       responses:
         '204': { description: Disabled }
 
-  /hr/settings/available-groups:
+  /admin/settings/available-groups:
     get:
       summary: Search the customer's Google Workspace groups
       operationId: searchAvailableGroups
@@ -266,7 +266,7 @@ paths:
                     email: { type: string, format: email }
                     name: { type: string }
 
-  /hr/settings/managers:
+  /admin/settings/managers:
     get:
       summary: Managers from enabled groups (paginated)
       operationId: listManagers
