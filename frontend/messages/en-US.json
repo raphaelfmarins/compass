@@ -6,6 +6,11 @@
     "collapse": "Collapse",
     "expand": "Expand"
   },
+  "session": {
+    "signOut": "Sign out",
+    "revoked": "You no longer have access to Compass. Talk to your admin.",
+    "otherAccount": "Sign in with another account"
+  },
   "common": {
     "cancel": "Cancel",
     "error": "Something went wrong. Try again."

@@ -34,6 +34,8 @@ npm run dev                  # http://localhost:3000/admin/policy
 
 The app has no auth code: `getAccessToken()` (`src/lib/auth.ts`) reads the cookie and redirects to `AUTH_URL?returnTo=<current page>` when it is missing or the API answers 401. The proxy (`src/proxy.ts`) passes the public page URL (honouring `X-Forwarded-Host`/`-Proto`) to Server Components for `returnTo`.
 
+Session refresh (contract in `auth/README.md`): the admin layout renders only the access token's expiry for `SessionControls`, which loads `src/lib/session-refresh.ts` after hydration and calls `POST AUTH_URL/session/refresh` 5 minutes before expiry (plus jitter, and when the tab becomes visible past that point). 200 schedules the next refresh; 401 redirects to `AUTH_URL/session/refresh?returnTo=<page>`; 403 shows a "no access" screen without redirecting; a network failure is retried once after 10 s, then the redirect runs on the next navigation. Sign out posts a form to `AUTH_URL/session/signout`. A future CSP must allow `connect-src AUTH_URL`.
+
 ## Performance
 
 Budgets (`docs/architecture-decisions.md`, "Frontend performance"), mid-range phone over 4G: LCP and in-app navigation (content ready) target p75 < 500 ms and fail at p95 > 800 ms; INP target 100 ms, fail 200 ms; BFF TTFB target 200 ms, fail 400 ms.
