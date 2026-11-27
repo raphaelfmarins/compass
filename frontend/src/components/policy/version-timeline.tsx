@@ -15,6 +15,10 @@ export async function VersionTimeline({ timeline, selectedId, draftFiles }: Prop
   const locale = await getLocale();
   const day = (iso: string) => formatDay(iso, locale);
   const { previous, live, draft } = timeline;
+  const published = (version: PolicyVersion, plain: "published" | "since") => {
+    const date = day(version.publishedAt ?? version.createdAt);
+    return version.publishedBy ? t(`${plain}By`, { date, name: version.publishedBy }) : t(plain, { date });
+  };
 
   const progress = draftProgress(draftFiles);
   const lastEdited = draftFiles.map((f) => f.uploadedAt).sort().at(-1) ?? draft?.createdAt;
@@ -23,7 +27,7 @@ export async function VersionTimeline({ timeline, selectedId, draftFiles }: Prop
     <nav aria-label={t("label")} className="flex flex-wrap items-stretch gap-2">
       {previous && (
         <Card version={previous} selected={previous.id === selectedId} tone="previous" label={t("previous")}>
-          {t("published", { date: day(previous.createdAt) })}
+          {published(previous, "published")}
         </Card>
       )}
       {previous && <Arrow />}
@@ -35,7 +39,7 @@ export async function VersionTimeline({ timeline, selectedId, draftFiles }: Prop
           label={t("live")}
           status={live.status === "ROLLING_OUT" ? <RolloutState version={live} locale={locale} /> : undefined}
         >
-          {t("since", { date: day(live.createdAt) })}
+          {published(live, "since")}
         </Card>
       )}
       {live && <Arrow />}

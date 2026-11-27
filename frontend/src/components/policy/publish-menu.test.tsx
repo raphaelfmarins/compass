@@ -32,6 +32,17 @@ describe("PublishMenu", () => {
     expect(publishDraft).toHaveBeenCalledWith({ BR: null, FR: null, US: null });
   });
 
+  it("summarises the changes vs live", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<PublishMenu countries={["BR"]} canPublish changes={{ added: 3, changed: 2, removed: 1 }} />);
+
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("+3 added")).toBeInTheDocument();
+    expect(within(dialog).getByText("2 changed")).toBeInTheDocument();
+    expect(within(dialog).getByText("1 removed")).toBeInTheDocument();
+  });
+
   it("offers Discard in the dropdown", async () => {
     const user = userEvent.setup();
     renderWithIntl(<PublishMenu countries={["BR"]} canPublish />);

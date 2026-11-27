@@ -9,16 +9,17 @@ export const getPolicy = () => apiJson<PolicyOverview>(BASE);
 export const listTopics = (versionId: string, country: Country) =>
   apiJson<Topic[]>(`${BASE}/versions/${versionId}/topics?${new URLSearchParams({ country })}`);
 
-export function listRules(versionId: string, country: Country, topic?: string) {
+export function listRules(versionId: string, country: Country, filter: { topic?: string; fileId?: string } = {}) {
   const query = new URLSearchParams({ country });
-  if (topic) query.set("topic", topic);
+  if (filter.topic) query.set("topic", filter.topic);
+  if (filter.fileId) query.set("fileId", filter.fileId);
   return apiJson<Rule[]>(`${BASE}/versions/${versionId}/rules?${query}`);
 }
 
 export const listFiles = (versionId: string) => apiJson<PolicyFile[]>(`${BASE}/versions/${versionId}/files`);
 
-export const listChanges = (country: Country) =>
-  apiJson<ChangeList>(`${BASE}/draft/changes?${new URLSearchParams({ country })}`);
+export const listChanges = (versionId: string, country: Country) =>
+  apiJson<ChangeList>(`${BASE}/versions/${versionId}/changes?${new URLSearchParams({ country })}`);
 
 export const downloadFile = (fileId: string) =>
   apiFetch(`${BASE}/files/${fileId}/download`, { redirect: "manual" });

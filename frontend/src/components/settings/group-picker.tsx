@@ -83,7 +83,7 @@ export function GroupPicker({ enabled }: { enabled: string[] }) {
                   <span className="min-w-0 flex-1 truncate" title={group.name}>
                     {group.email}
                   </span>
-                  {added && <span className="text-xs text-muted-foreground">{t("added")}</span>}
+                  <span className="text-xs text-muted-foreground">{added ? t("added") : t("members", { count: group.memberCount })}</span>
                 </label>
               </li>
             );

@@ -1,4 +1,4 @@
-import type { components } from "./schema";
+import type { components, operations } from "./schema";
 
 type Schemas = components["schemas"];
 
@@ -16,7 +16,9 @@ export type RolloutRequest = Schemas["RolloutRequest"];
 export type ManagerGroup = Schemas["ManagerGroup"];
 export type ManagerPage = Schemas["ManagerPage"];
 export type Manager = ManagerPage["items"][number];
-export type AvailableGroup = { email: string; name: string };
+export type ChangeCounts = NonNullable<PolicyVersion["changeCounts"]>[number];
+export type AvailableGroup =
+  operations["searchAvailableGroups"]["responses"][200]["content"]["application/json"][number];
 export type Problem = Schemas["Problem"];
 
 export const COUNTRIES: Country[] = ["BR", "FR", "US"];

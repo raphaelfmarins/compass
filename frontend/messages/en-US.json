@@ -19,7 +19,9 @@
       "draft": "Draft",
       "noDraft": "No draft",
       "published": "Published {date}",
+      "publishedBy": "Published {date} by {name}",
       "since": "Since {date}",
+      "sinceBy": "Since {date} · by {name}",
       "edited": "Last edited {date}",
       "processing": "Processing",
       "ready": "Ready",
@@ -35,6 +37,7 @@
       "changes": "Changes vs live ({count})"
     },
     "country": "Country",
+    "allCountries": "All",
     "goesLive": "Goes live {date}",
     "topics": "Topics",
     "allTopics": "All topics",
@@ -61,6 +64,7 @@
     "files": {
       "label": "Files",
       "name": "File",
+      "country": "Country",
       "rules": "Rules",
       "status": "Status",
       "ready": "Ready",
@@ -93,7 +97,10 @@
       "notReady": "Available when all files are processed",
       "title": "Publish this policy?",
       "description": "Managers will get answers from it right away.",
-      "confirm": "Publish policy"
+      "confirm": "Publish policy",
+      "added": "+{count} added",
+      "changed": "{count} changed",
+      "removed": "{count} removed"
     },
     "rollout": {
       "when": "When",
@@ -125,7 +132,8 @@
       "search": "Search your Google groups",
       "added": "Added",
       "confirm": "Add",
-      "none": "No groups found."
+      "none": "No groups found.",
+      "members": "{count, plural, one {# member} other {# members}}"
     },
     "managers": {
       "label": "Managers",
