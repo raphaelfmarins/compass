@@ -1,0 +1,499 @@
+openapi: 3.1.0
+info:
+  title: Compass API — HR policy and settings
+  version: 0.1.0
+  description: |
+    Internal REST API (api service). Called only by the web BFF, which forwards the
+    user's bearer token from the auth service (Cognito JWT). The company (tenant) and
+    role come from the token; every endpoint here requires the HR role.
+    Countries are ISO 3166-1 alpha-2 (BR, FR, US). Timestamps are ISO 8601 UTC.
+servers:
+  - url: /api
+security:
+  - bearer: []
+
+paths:
+  /hr/policy:
+    get:
+      summary: Version timeline and current draft summary
+      operationId: getPolicy
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyOverview' }
+
+  /hr/policy/versions/{versionId}/topics:
+    get:
+      summary: Topics of a version in one country, with rule counts
+      operationId: listTopics
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+        - $ref: '#/components/parameters/country'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Topic' }
+
+  /hr/policy/versions/{versionId}/rules:
+    get:
+      summary: Rules of a version in one country, optionally filtered by topic
+      operationId: listRules
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+        - $ref: '#/components/parameters/country'
+        - name: topic
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Rule' }
+
+  /hr/policy/versions/{versionId}/files:
+    get:
+      summary: Source files of a version with processing status
+      operationId: listFiles
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PolicyFile' }
+
+  /hr/policy/versions/{versionId}/restore:
+    post:
+      summary: Restore a previous version with per-country activation dates
+      description: Cancels pending activation dates of the current rollout.
+      operationId: restoreVersion
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RolloutRequest' }
+      responses:
+        '204': { description: Rollout created }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /hr/policy/files/{fileId}/download:
+    get:
+      summary: Download the original file (redirect to a short-lived S3 URL)
+      operationId: downloadFile
+      parameters:
+        - $ref: '#/components/parameters/fileId'
+      responses:
+        '302': { description: Redirect to presigned URL }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /hr/policy/draft:
+    delete:
+      summary: Discard the draft
+      operationId: discardDraft
+      responses:
+        '204': { description: Discarded }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /hr/policy/draft/files:
+    post:
+      summary: Upload one or more files; creates the draft if none exists
+      description: Processing starts asynchronously per file. Rejected with 409 while a rollout has pending dates.
+      operationId: uploadFiles
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items: { type: string, format: binary }
+      responses:
+        '201':
+          description: Files accepted
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PolicyFile' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+
+  /hr/policy/draft/files/{fileId}:
+    put:
+      summary: Replace a draft file with a new upload (newest file wins)
+      operationId: replaceFile
+      parameters:
+        - $ref: '#/components/parameters/fileId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: Replaced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyFile' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      summary: Remove a file from the draft
+      operationId: removeFile
+      parameters:
+        - $ref: '#/components/parameters/fileId'
+      responses:
+        '204': { description: Removed }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /hr/policy/draft/changes:
+    get:
+      summary: Changes of the draft against the version live in one country
+      operationId: listChanges
+      parameters:
+        - $ref: '#/components/parameters/country'
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/ChangeType' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChangeList' }
+
+  /hr/policy/draft/publish:
+    post:
+      summary: Publish the draft with per-country activation dates (default now)
+      operationId: publishDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RolloutRequest' }
+      responses:
+        '204': { description: Rollout created }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409':
+          description: Not every file is processed, or a rollout is pending
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /hr/settings/manager-groups:
+    get:
+      summary: Google groups enabled as manager groups
+      operationId: listManagerGroups
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ManagerGroup' }
+    post:
+      summary: Enable a Google group as a manager group (idempotent)
+      operationId: enableManagerGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '201':
+          description: Enabled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagerGroup' }
+
+  /hr/settings/manager-groups/{groupEmail}:
+    delete:
+      summary: Disable a manager group; members outside other groups lose access at the next sync
+      operationId: disableManagerGroup
+      parameters:
+        - name: groupEmail
+          in: path
+          required: true
+          schema: { type: string, format: email }
+      responses:
+        '204': { description: Disabled }
+
+  /hr/settings/available-groups:
+    get:
+      summary: Search the customer's Google Workspace groups
+      operationId: searchAvailableGroups
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [email, name]
+                  properties:
+                    email: { type: string, format: email }
+                    name: { type: string }
+
+  /hr/settings/managers:
+    get:
+      summary: Managers from enabled groups (paginated)
+      operationId: listManagers
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagerPage' }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    versionId:
+      name: versionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    fileId:
+      name: fileId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    country:
+      name: country
+      in: query
+      required: true
+      schema: { $ref: '#/components/schemas/Country' }
+
+  responses:
+    Problem:
+      description: Error (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Country:
+      type: string
+      enum: [BR, FR, US]
+
+    VersionStatus:
+      type: string
+      enum: [DRAFT, LIVE, ROLLING_OUT, PREVIOUS]
+
+    PolicyOverview:
+      type: object
+      required: [versions, rolloutPending]
+      properties:
+        versions:
+          type: array
+          description: Newest first
+          items: { $ref: '#/components/schemas/PolicyVersion' }
+        rolloutPending:
+          type: boolean
+          description: True while any country has a future activation; uploads are blocked.
+
+    PolicyVersion:
+      type: object
+      required: [id, number, status, createdAt, countries]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer }
+        status: { $ref: '#/components/schemas/VersionStatus' }
+        createdAt: { type: string, format: date-time }
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Draft only; average file progress.
+        countries:
+          type: array
+          items:
+            type: object
+            required: [country, state]
+            properties:
+              country: { $ref: '#/components/schemas/Country' }
+              state:
+                type: string
+                enum: [LIVE, SCHEDULED, SUPERSEDED, NOT_PUBLISHED]
+              activatesAt: { type: string, format: date-time }
+
+    Topic:
+      type: object
+      required: [name, ruleCount]
+      properties:
+        name: { type: string }
+        ruleCount: { type: integer }
+
+    Rule:
+      type: object
+      required: [id, topic, text, appliesTo, source]
+      properties:
+        id: { type: string, format: uuid }
+        topic: { type: string }
+        text: { type: string }
+        appliesTo:
+          type: object
+          required: [country]
+          properties:
+            country: { $ref: '#/components/schemas/Country' }
+            contractType:
+              type: string
+              description: Optional, e.g. CLT, APPRENTICE, TEMPORARY, CDI, CDD, HOURLY
+        source:
+          type: object
+          required: [fileId, fileName]
+          properties:
+            fileId: { type: string, format: uuid }
+            fileName: { type: string }
+            section: { type: string }
+        replaces:
+          description: Rule from an older file that this one replaces, if any
+          type: object
+          properties:
+            text: { type: string }
+            fileName: { type: string }
+
+    FileStatus:
+      type: string
+      enum: [QUEUED, PROCESSING, PROCESSED, FAILED]
+
+    PolicyFile:
+      type: object
+      required: [id, name, status, progress, uploadedAt, sizeBytes]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { $ref: '#/components/schemas/FileStatus' }
+        progress: { type: integer, minimum: 0, maximum: 100 }
+        uploadedAt: { type: string, format: date-time }
+        sizeBytes: { type: integer }
+        ruleCount: { type: integer }
+        error: { type: string, description: Present when FAILED }
+
+    ChangeType:
+      type: string
+      enum: [ADDED, CHANGED, REMOVED]
+
+    ChangeList:
+      type: object
+      required: [counts, items]
+      properties:
+        counts:
+          type: object
+          required: [added, changed, removed]
+          properties:
+            added: { type: integer }
+            changed: { type: integer }
+            removed: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [type, topic]
+            properties:
+              type: { $ref: '#/components/schemas/ChangeType' }
+              topic: { type: string }
+              before: { $ref: '#/components/schemas/Rule' }
+              after: { $ref: '#/components/schemas/Rule' }
+
+    RolloutRequest:
+      type: object
+      required: [activations]
+      properties:
+        activations:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [country]
+            properties:
+              country: { $ref: '#/components/schemas/Country' }
+              activatesAt:
+                type: string
+                format: date-time
+                description: Omit for now.
+
+    ManagerGroup:
+      type: object
+      required: [email, name, memberCount]
+      properties:
+        email: { type: string, format: email }
+        name: { type: string }
+        memberCount: { type: integer }
+
+    ManagerStatus:
+      type: string
+      enum: [INVITED, ACTIVE]
+
+    ManagerPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, email, status]
+            properties:
+              name: { type: string }
+              email: { type: string, format: email }
+              location:
+                type: string
+                description: ISO 3166-2 code set by the manager (e.g. BR-SP); absent while INVITED
+              status: { $ref: '#/components/schemas/ManagerStatus' }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }

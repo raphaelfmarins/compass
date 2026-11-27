@@ -11,26 +11,26 @@ The architecture board shows only the decisions that are hard to reverse or affe
 | P1 | AI orchestration | Plain Kotlin pipeline | Linear flow; LangGraph adds nothing yet | Decided |
 | P1 | Embeddings | voyage-4-nano, self-hosted (1024 dims) | No per-call cost; upgrade to the Voyage 4 API without re-indexing | Decided |
 | P1 | Answer model | Claude Haiku on Bedrock | Fast and low cost; evals gate quality, Sonnet as fallback | Decided |
-| P1 | Knowledge store | Postgres + pgvector | One database; exact filters by country, contract and union | Proposed |
+| P1 | Knowledge store | Postgres + pgvector | One database; exact filters by country, contract and union | Decided |
 | P1 | Source files | HR uploads files (PDF, DOCX, TXT); Google Drive removed; originals kept in S3 | Matches the case's live onboarding; fewer moving parts | Decided |
 | P1 | Policy versions | One live policy + one draft; previous versions kept in the backend; "Restore previous" in the UI; publish only after every file is processed; the newest file always wins and replaced rules are shown, with no in-app conflict resolution (HR edits the file and uploads again) | HR approves the whole policy in force, not file by file; simple and transparent | Decided |
 | P1 | Try as manager | HR previews the draft in the manager experience with synthetic contexts (country/contract); preview chats not saved, excluded from Insights | Test before publishing without exposing real people | Decided |
 | P1 | Rollout by country | Publish now for all countries, or set one date per country; one rollout at a time; restore cancels pending dates | Countries adopt policies on different dates; keeps the version model simple | Decided |
-| P1 | Document processing | Asynchronous per file, starting on upload, with progress shown | Large documents; may bring Temporal earlier (under review) | Proposed |
+| P1 | Document processing | Asynchronous per file, starting on upload, with progress shown | Large documents; runs on Temporal | Decided |
 | P1 | Manager access | Google Workspace sign-in (Cognito federation). HR enables the Google groups that define managers; group members show as Invited and become Active after first access. Membership re-checked at sign-in and every 6h (`ACCESS_SYNC_INTERVAL`, Temporal schedule). Read-only Directory API scopes | No manual manager registration; access follows the company directory | Decided |
 | P1 | Manager profile | First access in chat: preferred language and home location (country + state from a valid ISO 3166-2 list). Only the manager changes it | Simple onboarding without HR work | Decided |
 | P1 | Situation location | Location is resolved per situation from the conversation (team members can be in other countries); the manager's home location is only a default; when unknown and relevant, Compass asks, never guesses. Same for contract type. No org chart file; full org chart comes with HRIS sync (P3) | Managers lead people in several countries; a wrong guess means a wrong policy | Decided |
 | P1 | HR settings | Settings holds only Managers: enabled Google groups and their members (name, email, location, status). No company setup fields; countries come from policies and manager locations | Nothing for HR to maintain beyond groups | Decided |
 | P1 | Demo access | Two shared accounts (manager, HR) in the fictional customer only | Lets reviewers test without a Workspace account | Decided |
 | P1 | Channel | Mobile + web, same Next.js app, mobile first | No install | Decided |
-| P1 | Web | Next.js BFF on ECS | api stays private; no auth code in the app | Proposed |
-| P1 | LLM access | Spring AI + Bedrock | Data stays in the AWS account; model switch is configuration | Proposed |
-| P1 | Identity | Cognito with Google Workspace federation per customer, plus demo users | One shared pool; tenant mapping in our database | Proposed |
-| P1 | Login | Central auth service (auth.compass.vox-a.ai) + Cognito | Custom UX, reusable by other products; one more service to run | Proposed |
-| P1 | Container platform | ECS Fargate | EKS only if it is the Wellhub platform standard | Proposed |
-| P1 | Observability | Self-hosted LGTM (Grafana, Prometheus, Loki, Tempo, Alloy) on ECS | ~US$ 80/month; data stays in our AWS account | Proposed |
+| P1 | Web | Next.js BFF on ECS | api stays private; no auth code in the app | Decided |
+| P1 | LLM access | Spring AI + Bedrock | Data stays in the AWS account; model switch is configuration | Decided |
+| P1 | Identity | Cognito with Google Workspace federation per customer, plus demo users | One shared pool; tenant mapping in our database | Decided |
+| P1 | Login | Central auth service (auth.compass.vox-a.ai) + Cognito | Custom UX, reusable by other products; one more service to run | Decided |
+| P1 | Container platform | ECS Fargate | EKS only if it is the Wellhub platform standard | Decided |
+| P1 | Observability | Self-hosted LGTM (Grafana, Prometheus, Loki, Tempo, Alloy) on ECS | ~US$ 80/month; data stays in our AWS account | Decided |
 | P1 | Durable workflows | Temporal Cloud with a `workers` ECS service: one workflow per uploaded file, one per draft, a timer per country rollout | Long documents, retries, visible progress and scheduled activation that survive restarts; the same platform serves Connect in P3, so nothing is rebuilt | Decided |
-| P1 | Original files | S3, private, KMS-encrypted, one prefix per company | HR needs Download / Replace of the original file | Proposed |
+| P1 | Original files | S3, private, KMS-encrypted, one prefix per company | HR needs Download / Replace of the original file | Decided |
 | P1 | Evals | Golden set on every PR, pairwise A vs B for prompt/model changes, 20% production sampling and shadow mode (scores only) | Catch quality drops before managers do | Proposed |
 | P1 | Privacy | De-identify step (PII detector + LLM); manager history encrypted per customer key; anonymized copy for evals in a separate store | Keep history safely; verified by privacy evals; needs Legal review before the pilot | Proposed |
 | P1 | Prompt registry | Prompt + model + retrieval settings, versioned in Git, active and candidate by config | Every change reviewed by PR and comparable in evals | Proposed |
