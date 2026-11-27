@@ -226,7 +226,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Disable a manager group; members outside other groups lose access at the next sync */
+        /** Disable a manager group; members outside other enabled groups lose access immediately */
         delete: operations["disableManagerGroup"];
         options?: never;
         head?: never;
@@ -687,6 +687,7 @@ export interface operations {
                     "application/json": components["schemas"]["ChangeList"];
                 };
             };
+            404: components["responses"]["Problem"];
         };
     };
     publishDraft: {
@@ -766,6 +767,7 @@ export interface operations {
                     "application/json": components["schemas"]["ManagerGroup"];
                 };
             };
+            404: components["responses"]["Problem"];
         };
     };
     disableManagerGroup: {

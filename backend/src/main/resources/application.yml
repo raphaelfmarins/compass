@@ -18,6 +18,13 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 200MB
+  ai:
+    model:
+      # Only the worker profile calls a language model (application-worker.yml).
+      chat: none
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
   security:
     oauth2:
       resourceserver:
@@ -36,8 +43,22 @@ compass:
     endpoint: ${S3_ENDPOINT:}
     access-key-id: ${S3_ACCESS_KEY_ID:}
     secret-access-key: ${S3_SECRET_ACCESS_KEY:}
-  # Stand-in for the Google Directory API: demo groups of the fictional customer.
+  temporal:
+    # Local dev server by default; Temporal Cloud with its address, namespace and API key.
+    target: ${TEMPORAL_ADDRESS:localhost:7233}
+    namespace: ${TEMPORAL_NAMESPACE:default}
+    api-key: ${TEMPORAL_API_KEY:}
+  access-sync:
+    interval: ${ACCESS_SYNC_INTERVAL:PT6H}
+  rule-extraction:
+    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v1.yml}
+    model: ${RULE_EXTRACTION_MODEL:}
   directory:
+    # configured: the demo groups below (local and demo); google: Google Directory API.
+    provider: ${DIRECTORY_PROVIDER:configured}
+    google:
+      credentials: ${GOOGLE_DIRECTORY_CREDENTIALS:}
+      admin-subject: ${GOOGLE_DIRECTORY_ADMIN_SUBJECT:}
     groups:
       - email: store-managers@varanda.example
         name: Store managers
