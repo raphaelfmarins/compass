@@ -2,14 +2,14 @@
 
 import { ChevronRight, Download, Pencil, Trash2, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";
 import { countriesLabel, ruleScope } from "@/lib/format";
+import { ACCEPTED_FILES } from "@/lib/policy";
 import { cn } from "@/lib/utils";
-import { ACCEPTED_FILES } from "./add-files-drawer";
 import { FileProgress } from "./progress";
 import { downloadHref } from "./source-link";
 
@@ -19,36 +19,72 @@ const COLUMNS_WITH_COUNTRY = "grid-cols-[32px_minmax(0,2.4fr)_1fr_56px_150px_40p
 
 type Props = { files: PolicyFile[]; versionId: string; editable: boolean; country?: Country };
 
-/** Without a country filter, a Country column shows what each file covers. */
+/** Without a country filter, a Country column shows what each file covers. Removing hides the row at once (optimistic). */
 export function FileTable({ files, versionId, editable, country }: Props) {
   const t = useTranslations("policy.files");
+  const tc = useTranslations("common");
   const grid = cn(GRID, country ? COLUMNS : COLUMNS_WITH_COUNTRY);
-  if (files.length === 0) return <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">{t("empty")}</p>;
+  const [shown, hide] = useOptimistic(files, (list, id: string) => list.filter((file) => file.id !== id));
+  const [error, setError] = useState<string>();
+  const [, startTransition] = useTransition();
+
+  const remove = (id: string) =>
+    startTransition(async () => {
+      setError(undefined);
+      hide(id);
+      const result = await removeFile(id);
+      if (result.error) setError(tc("error"));
+    });
+
+  const alert = error && (
+    <p role="alert" className="text-sm text-removed-foreground">
+      {error}
+    </p>
+  );
+  if (shown.length === 0) {
+    return (
+      <>
+        {alert}
+        <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">{t("empty")}</p>
+      </>
+    );
+  }
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
-      <div role="table" aria-label={t("label")} className="min-w-[560px]">
-        <div role="row" className={cn(grid, "py-3 text-[13px] font-semibold text-muted-foreground")}>
-          <span />
-          <span role="columnheader">{t("name")}</span>
-          {!country && <span role="columnheader">{t("country")}</span>}
-          <span role="columnheader" className="text-right">
-            {t("rules")}
-          </span>
-          <span role="columnheader">{t("status")}</span>
-          <span />
+    <>
+      {alert}
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <div role="table" aria-label={t("label")} className="min-w-[560px]">
+          <div role="row" className={cn(grid, "py-3 text-[13px] font-semibold text-muted-foreground")}>
+            <span />
+            <span role="columnheader">{t("name")}</span>
+            {!country && <span role="columnheader">{t("country")}</span>}
+            <span role="columnheader" className="text-right">
+              {t("rules")}
+            </span>
+            <span role="columnheader">{t("status")}</span>
+            <span />
+          </div>
+          {shown.map((file) => (
+            <FileRow
+              key={file.id}
+              file={file}
+              versionId={versionId}
+              editable={editable}
+              country={country}
+              grid={grid}
+              onRemove={() => remove(file.id)}
+            />
+          ))}
         </div>
-        {files.map((file) => (
-          <FileRow key={file.id} file={file} versionId={versionId} editable={editable} country={country} grid={grid} />
-        ))}
       </div>
-    </div>
+    </>
   );
 }
 
-type RowProps = { file: PolicyFile; versionId: string; editable: boolean; country?: Country; grid: string };
+type RowProps = { file: PolicyFile; versionId: string; editable: boolean; country?: Country; grid: string; onRemove: () => void };
 
-function FileRow({ file, versionId, editable, country, grid }: RowProps) {
+function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProps) {
   const t = useTranslations("policy.files");
   const tp = useTranslations("policy");
   const locale = useLocale();
@@ -120,14 +156,7 @@ function FileRow({ file, versionId, editable, country, grid }: RowProps) {
                     <Upload aria-hidden />
                     {t("replace")}
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-removed-foreground"
-                    onSelect={() =>
-                      startTransition(async () => {
-                        await removeFile(file.id);
-                      })
-                    }
-                  >
+                  <DropdownMenuItem className="text-removed-foreground" onSelect={onRemove}>
                     <Trash2 aria-hidden className="text-removed-foreground" />
                     {t("remove")}
                   </DropdownMenuItem>

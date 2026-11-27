@@ -2,25 +2,46 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
-import { disableManagerGroup } from "@/app/admin/settings/actions";
+import { useOptimistic, useState, useTransition } from "react";
+import { disableManagerGroup, enableManagerGroups } from "@/app/admin/settings/actions";
+import type { ActionResult } from "@/lib/action-result";
 import type { ManagerGroup } from "@/lib/api/types";
 import { groupLabel } from "@/lib/format";
-import { visibleGroups } from "@/lib/groups";
+import { applyGroupChange, visibleGroups, type GroupChange } from "@/lib/groups";
 import { GroupPicker } from "./group-picker";
 
+/** Enabling and disabling show at once (optimistic) and roll back with an error message if the API refuses. */
 export function ManagerGroups({ groups }: { groups: ManagerGroup[] }) {
   const t = useTranslations("settings.groups");
+  const tc = useTranslations("common");
   const [expanded, setExpanded] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const { shown, hidden } = visibleGroups(groups, expanded);
+  const [shownGroups, apply] = useOptimistic(groups, applyGroupChange);
+  const [error, setError] = useState<string>();
+  const [, startTransition] = useTransition();
+  const { shown, hidden } = visibleGroups(shownGroups, expanded);
+
+  const change = (optimistic: GroupChange, action: () => Promise<ActionResult>) =>
+    startTransition(async () => {
+      setError(undefined);
+      apply(optimistic);
+      const result = await action();
+      if (result.error) setError(tc("error"));
+    });
+
+  const enable = (added: ManagerGroup[]) =>
+    change({ enable: added }, () => enableManagerGroups(added.map((group) => group.email)));
 
   return (
     <section className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[13px] font-semibold tracking-wider text-muted-foreground uppercase">{t("label")}</h2>
-        <GroupPicker enabled={groups.map((g) => g.email)} />
+        <GroupPicker enabled={shownGroups.map((g) => g.email)} onAdd={enable} />
       </div>
+      {error && (
+        <p role="alert" className="text-sm text-removed-foreground">
+          {error}
+        </p>
+      )}
       <div role="group" aria-label={t("label")} className="flex flex-wrap items-center gap-2">
         {shown.map((group) => {
           const name = groupLabel(group.name);
@@ -35,8 +56,7 @@ export function ManagerGroups({ groups }: { groups: ManagerGroup[] }) {
               <button
                 type="button"
                 aria-label={t("remove", { name })}
-                disabled={pending}
-                onClick={() => startTransition(async () => void (await disableManagerGroup(group.email)))}
+                onClick={() => change({ disable: group.email }, () => disableManagerGroup(group.email))}
                 className="inline-flex size-[22px] items-center justify-center rounded-full text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-muted"
               >
                 <X className="size-3.5" aria-hidden />

@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { uploadFiles } from "@/app/admin/policy/actions";
+import { removeFile, uploadFiles } from "@/app/admin/policy/actions";
 import { file } from "@/test/fixtures";
 import { renderWithIntl } from "@/test/render";
 import { AddFilesButton } from "./add-files-drawer";
@@ -47,12 +47,27 @@ describe("AddFilesButton", () => {
     const user = userEvent.setup();
     renderWithIntl(<AddFilesButton files={[file(), file({ id: "f-2", name: "17-us-pto.txt", status: "PROCESSING", progress: 40 })]} blocked={false} />);
 
-    expect(screen.getByText("Processing · 1 of 2 ready")).toBeInTheDocument();
+    expect(await screen.findByText("Processing · 1 of 2 ready")).toBeInTheDocument();
     expect(screen.getByText("Goes to a draft · managers keep the live policy until you publish.")).toBeInTheDocument();
 
     const chosen = [new File(["a"], "a.pdf"), new File(["b"], "b.docx")];
     await user.upload(screen.getByTestId("upload-input"), chosen);
     const form = vi.mocked(uploadFiles).mock.calls[0][0];
     expect(form.getAll("files")).toHaveLength(2);
+  });
+
+  it("hides a removed file at once and brings it back when removal fails", async () => {
+    navigation.params = new URLSearchParams("upload=1");
+    let fail!: () => void;
+    vi.mocked(removeFile).mockImplementationOnce(() => new Promise((resolve) => (fail = () => resolve({ error: "409" }))));
+    const user = userEvent.setup();
+    renderWithIntl(<AddFilesButton files={[file()]} blocked={false} />);
+
+    await user.click(await screen.findByRole("button", { name: "Remove 03-brasil-ferias-v4.docx from draft" }));
+    expect(screen.queryByText("03-brasil-ferias-v4.docx")).not.toBeInTheDocument();
+
+    fail();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Try again.");
+    expect(await screen.findByText("03-brasil-ferias-v4.docx")).toBeInTheDocument();
   });
 });

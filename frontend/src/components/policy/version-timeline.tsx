@@ -88,6 +88,7 @@ function Card({ version, selected, tone, label, status, children }: CardProps) {
   return (
     <Link
       href={policyHref({}, { v: version.id })}
+      prefetch
       aria-current={selected ? "page" : undefined}
       className={cn(
         "flex min-w-0 flex-[1_1_180px] flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-shadow hover:shadow-[0_0_0_3px_rgba(22,33,28,0.10)]",

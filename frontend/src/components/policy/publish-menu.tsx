@@ -1,59 +1,84 @@
 "use client";
 
 import { Check, ChevronDown, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
-import { discardDraft, publishDraft } from "@/app/admin/policy/actions";
+import { useState } from "react";
+import { publishDraft } from "@/app/admin/policy/actions";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useOptimisticAction } from "@/hooks/use-optimistic-action";
 import type { Country } from "@/lib/api/types";
 import type { ChangeTotals } from "@/lib/policy";
-import { RolloutDialog } from "./rollout-dialog";
+
+/** Dialog chunks load on hover/focus of their trigger, so they are ready when clicked. */
+const loadRolloutDialog = () => import("./rollout-dialog");
+const RolloutDialog = dynamic(() => loadRolloutDialog().then((m) => m.RolloutDialog));
+const loadDiscardDialog = () => import("./discard-dialog");
+const DiscardDialog = dynamic(() => loadDiscardDialog().then((m) => m.DiscardDialog));
 
 type Props = { countries: Country[]; canPublish: boolean; changes?: ChangeTotals };
+type DialogName = "publish" | "discard";
 
-/** Publish split button: Publish opens the rollout confirmation, ▾ holds Discard. */
+/** Publish split button: Publish opens the rollout confirmation, ▾ holds Discard. Dialogs load on first use. */
 export function PublishMenu({ countries, canPublish, changes }: Props) {
   const t = useTranslations("policy");
-  const [dialog, setDialog] = useState<"publish" | "discard" | null>(null);
+  const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [opened, setOpened] = useState<DialogName[]>([]);
+  const publish = useOptimisticAction();
+  const open = (name: DialogName) => {
+    setOpened((current) => (current.includes(name) ? current : [...current, name]));
+    setDialog(name);
+  };
+  const onOpenChange = (name: DialogName) => (next: boolean) => setDialog(next ? name : null);
 
   return (
-    <div className="flex">
-      <Button
-        className="h-10 rounded-l-[10px] rounded-r-none"
-        disabled={!canPublish}
-        title={canPublish ? undefined : t("publish.notReady")}
-        onClick={() => setDialog("publish")}
-      >
-        <Check aria-hidden />
-        {t("publish.action")}
-      </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button className="h-10 w-9 rounded-l-none rounded-r-[10px] border-l border-white/35" aria-label={t("publish.more")}>
-            <ChevronDown aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-44">
-          <DropdownMenuItem className="text-removed-foreground" onSelect={() => setDialog("discard")}>
-            <X aria-hidden className="text-removed-foreground" />
-            {t("discard.action")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <div className="flex flex-col items-end gap-1">
+      <div className="flex">
+        <Button
+          className="h-10 rounded-l-[10px] rounded-r-none"
+          disabled={!canPublish || publish.running}
+          title={canPublish ? undefined : t("publish.notReady")}
+          onPointerEnter={loadRolloutDialog}
+          onFocus={loadRolloutDialog}
+          onClick={() => open("publish")}
+        >
+          <Check aria-hidden />
+          {publish.running ? t("publish.publishing") : t("publish.action")}
+        </Button>
+        <DropdownMenu onOpenChange={(next) => next && loadDiscardDialog()}>
+          <DropdownMenuTrigger asChild>
+            <Button className="h-10 w-9 rounded-l-none rounded-r-[10px] border-l border-white/35" aria-label={t("publish.more")}>
+              <ChevronDown aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-44">
+            <DropdownMenuItem className="text-removed-foreground" onSelect={() => open("discard")}>
+              <X aria-hidden className="text-removed-foreground" />
+              {t("discard.action")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {publish.error && (
+        <p role="alert" className="text-sm text-removed-foreground">
+          {publish.error}
+        </p>
+      )}
 
-      <RolloutDialog
-        open={dialog === "publish"}
-        onOpenChange={(open) => setDialog(open ? "publish" : null)}
-        title={t("publish.title")}
-        description={t("publish.description")}
-        confirmLabel={t("publish.confirm")}
-        countries={countries}
-        summary={changes && <ChangeChips changes={changes} />}
-        onConfirm={publishDraft}
-      />
-      <DiscardDialog open={dialog === "discard"} onOpenChange={(open) => setDialog(open ? "discard" : null)} />
+      {opened.includes("publish") && (
+        <RolloutDialog
+          open={dialog === "publish"}
+          onOpenChange={onOpenChange("publish")}
+          title={t("publish.title")}
+          description={t("publish.description")}
+          confirmLabel={t("publish.confirm")}
+          countries={countries}
+          summary={changes && <ChangeChips changes={changes} />}
+          onConfirm={(dates) => publish.run(() => publishDraft(dates))}
+        />
+      )}
+      {opened.includes("discard") && <DiscardDialog open={dialog === "discard"} onOpenChange={onOpenChange("discard")} />}
     </div>
   );
 }
@@ -66,41 +91,5 @@ function ChangeChips({ changes }: { changes: ChangeTotals }) {
       <span className="rounded-[10px] bg-draft-soft px-2.5 py-1 text-draft-foreground">{t("changed", { count: changes.changed })}</span>
       <span className="rounded-[10px] bg-removed-soft px-2.5 py-1 text-removed-foreground">{t("removed", { count: changes.removed })}</span>
     </div>
-  );
-}
-
-function DiscardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const t = useTranslations("policy.discard");
-  const tc = useTranslations("common");
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string>();
-
-  const discard = () =>
-    startTransition(async () => {
-      const result = await discardDraft();
-      if (result.error) setError(tc("error"));
-      else onOpenChange(false);
-    });
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[520px] gap-3.5 rounded-[18px] p-7">
-        <DialogTitle className="font-heading text-2xl font-bold">{t("title")}</DialogTitle>
-        <DialogDescription className="text-[15px] text-secondary-foreground">{t("description")}</DialogDescription>
-        {error && (
-          <p role="alert" className="text-sm text-removed-foreground">
-            {error}
-          </p>
-        )}
-        <DialogFooter>
-          <Button variant="outline" size="lg" className="h-12 rounded-xl" onClick={() => onOpenChange(false)}>
-            {tc("cancel")}
-          </Button>
-          <Button variant="destructive" size="lg" className="h-12 rounded-xl" disabled={pending} onClick={discard}>
-            {t("confirm")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

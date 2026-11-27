@@ -22,7 +22,7 @@ describe("PublishMenu", () => {
     renderWithIntl(<PublishMenu countries={["BR", "FR", "US"]} canPublish />);
 
     await user.click(screen.getByRole("button", { name: "Publish" }));
-    const dialog = screen.getByRole("dialog", { name: "Publish this policy?" });
+    const dialog = await screen.findByRole("dialog", { name: "Publish this policy?" });
     const when = within(dialog).getByRole("group", { name: "When" });
     expect(within(when).getByRole("button", { name: "Brazil date: Now" })).toBeInTheDocument();
     expect(within(when).getByRole("button", { name: "France date: Now" })).toBeInTheDocument();
@@ -37,10 +37,25 @@ describe("PublishMenu", () => {
     renderWithIntl(<PublishMenu countries={["BR"]} canPublish changes={{ added: 3, changed: 2, removed: 1 }} />);
 
     await user.click(screen.getByRole("button", { name: "Publish" }));
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("+3 added")).toBeInTheDocument();
     expect(within(dialog).getByText("2 changed")).toBeInTheDocument();
     expect(within(dialog).getByText("1 removed")).toBeInTheDocument();
+  });
+
+  it("shows publishing at once and rolls back with an error when publishing fails", async () => {
+    let fail!: () => void;
+    vi.mocked(publishDraft).mockImplementationOnce(() => new Promise((resolve) => (fail = () => resolve({ error: "409" }))));
+    const user = userEvent.setup();
+    renderWithIntl(<PublishMenu countries={["BR"]} canPublish />);
+
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Publish policy" }));
+    expect(screen.getByRole("button", { name: "Publishing…" })).toBeDisabled();
+
+    fail();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Try again.");
+    expect(await screen.findByRole("button", { name: "Publish" })).toBeEnabled();
   });
 
   it("offers Discard in the dropdown", async () => {
@@ -49,6 +64,6 @@ describe("PublishMenu", () => {
 
     await user.click(screen.getByRole("button", { name: "More publish options" }));
     await user.click(await screen.findByRole("menuitem", { name: "Discard draft" }));
-    expect(screen.getByRole("dialog", { name: "Discard this draft?" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Discard this draft?" })).toBeInTheDocument();
   });
 });

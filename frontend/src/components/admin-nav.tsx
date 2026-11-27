@@ -40,6 +40,7 @@ export function AdminNav() {
             <TooltipTrigger asChild>
               <Link
                 href={href}
+                prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm",
