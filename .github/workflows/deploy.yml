@@ -30,6 +30,6 @@ jobs:
       - name: Build and push images
         run: infra/terraform/scripts/push-images.sh
       - name: Roll out services
-        run: infra/terraform/scripts/deploy-service.sh web auth api workers
+        run: infra/terraform/scripts/deploy-service.sh api workers auth web
       - name: Wait for services to stabilise
         run: aws ecs wait services-stable --cluster compass --services web auth api workers

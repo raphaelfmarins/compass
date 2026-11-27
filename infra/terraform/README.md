@@ -62,13 +62,15 @@ scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan
 scripts/set-demo-passwords.sh                               # demo passwords → Cognito + Secrets Manager
 ```
 
+Service Connect gives a client task only the endpoints that exist when it starts. After the first apply (when `web` and `api` start together), restart web once: `aws ecs update-service --cluster compass --service web --force-new-deployment`.
+
 On a fresh account the first full apply can stop at `ephemeral.aws_secretsmanager_secret_version.db` ("couldn't find resource"): the password is read back before its new secret version is visible. Run `scripts/tf.sh apply` again; it continues with RDS.
 
 Register `terraform output -raw google_redirect_uri` as an authorized redirect URI in the Google Cloud OAuth client.
 
 ## Deploy a new version
 
-Pushes to `main` run `.github/workflows/deploy.yml`: build the arm64 images once, push them (tag = commit), publish the digests to SSM and register new task definition revisions with them (`scripts/deploy-service.sh`). Terraform reads the same SSM parameters, so a later `apply` keeps the deployed images. Locally: `scripts/push-images.sh && scripts/deploy-service.sh web auth api workers`.
+Pushes to `main` run `.github/workflows/deploy.yml`: build the arm64 images once, push them (tag = commit), publish the digests to SSM and register new task definition revisions with them (`scripts/deploy-service.sh`). Terraform reads the same SSM parameters, so a later `apply` keeps the deployed images. Locally: `scripts/push-images.sh && scripts/deploy-service.sh api workers auth web`.
 
 Infrastructure and configuration changes: `scripts/tf.sh plan` then `scripts/tf.sh apply`.
 

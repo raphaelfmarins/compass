@@ -304,9 +304,10 @@ resource "aws_ecs_task_definition" "service" {
       image                  = each.value.image
       essential              = true
       readonlyRootFilesystem = false
-      environment            = [for name, value in each.value.environment : { name = name, value = value }]
-      secrets                = [for name, arn in each.value.secrets : { name = name, valueFrom = arn }]
-      portMappings           = each.value.port == null ? [] : [{ name = "http", containerPort = each.value.port, protocol = "tcp", appProtocol = "http" }]
+      # ECS overrides the image's HOSTNAME with the task hostname; Next.js must keep listening on all interfaces.
+      environment  = [for name, value in merge(each.value.environment, each.value.health == null ? {} : { HOSTNAME = "0.0.0.0" }) : { name = name, value = value }]
+      secrets      = [for name, arn in each.value.secrets : { name = name, valueFrom = arn }]
+      portMappings = each.value.port == null ? [] : [{ name = "http", containerPort = each.value.port, protocol = "tcp", appProtocol = "http" }]
       logConfiguration = {
         logDriver = "awslogs"
         options = {
