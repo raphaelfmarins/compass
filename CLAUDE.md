@@ -34,7 +34,7 @@ Strictly follow YAGNI, KISS and DRY, in code and in communication.
 - **Frontend tests:** Vitest, React Testing Library, and Playwright for critical end-to-end flows when needed.
 - **Local run:** Docker and Docker Compose.
 - **Infrastructure:** AWS, provisioned and versioned with Terraform.
-- **Versions:** prefer stable, compatible, pinned versions; follow the versions already in the repository before introducing upgrades.
+- **Versions:** always use the latest LTS release of every technology (runtimes, frameworks, databases, images, CI actions), or the latest stable release when there is no LTS. Pin exact versions. Use an older version only when the latest is broken for us, and record why next to the pin.
 - **Security:** Spring Security in Kotlin; Auth.js and Zod in Next.js; OAuth 2.0/OIDC where applicable, secure cookies, CSP, security headers, AWS Secrets Manager, IAM and KMS.
 - **Instrumentation:** OpenTelemetry as the standard; Micrometer and Spring Boot Actuator in Kotlin; OpenTelemetry SDK in Next.js server-side; Pino for structured logs in Next.js and Grafana Faro for browser monitoring.
 - **Observability:** Grafana for visualisation and alerts, Prometheus for metrics, Loki for logs and Tempo for distributed tracing. Use Grafana Alloy as the unified telemetry collector for frontend and backend when needed.

@@ -50,6 +50,9 @@ paths:
         - name: topic
           in: query
           schema: { type: string }
+        - name: fileId
+          in: query
+          schema: { type: string, format: uuid }
       responses:
         '200':
           description: OK
@@ -167,11 +170,12 @@ paths:
         '204': { description: Removed }
         '404': { $ref: '#/components/responses/Problem' }
 
-  /admin/policy/draft/changes:
+  /admin/policy/versions/{versionId}/changes:
     get:
-      summary: Changes of the draft against the version live in one country
+      summary: Changes of a version against the version live in one country
       operationId: listChanges
       parameters:
+        - $ref: '#/components/parameters/versionId'
         - $ref: '#/components/parameters/country'
         - name: type
           in: query
@@ -261,10 +265,11 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: [email, name]
+                  required: [email, name, memberCount]
                   properties:
                     email: { type: string, format: email }
                     name: { type: string }
+                    memberCount: { type: integer }
 
   /admin/settings/managers:
     get:
@@ -344,6 +349,19 @@ components:
         number: { type: integer }
         status: { $ref: '#/components/schemas/VersionStatus' }
         createdAt: { type: string, format: date-time }
+        publishedAt: { type: string, format: date-time }
+        publishedBy: { type: string, description: Admin display name }
+        changeCounts:
+          type: array
+          description: Changes against the live version, per country (draft and rolling-out versions)
+          items:
+            type: object
+            required: [country, added, changed, removed]
+            properties:
+              country: { $ref: '#/components/schemas/Country' }
+              added: { type: integer }
+              changed: { type: integer }
+              removed: { type: integer }
         progress:
           type: integer
           minimum: 0
@@ -412,6 +430,10 @@ components:
         uploadedAt: { type: string, format: date-time }
         sizeBytes: { type: integer }
         ruleCount: { type: integer }
+        countries:
+          type: array
+          description: Countries covered by the file's rules
+          items: { $ref: '#/components/schemas/Country' }
         error: { type: string, description: Present when FAILED }
 
     ChangeType:
