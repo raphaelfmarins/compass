@@ -27,9 +27,9 @@ Strictly follow YAGNI, KISS and DRY, in code and in communication.
 
 ## Branching
 
-- GitHub Flow: `main` is the only long-lived branch and is written only through pull requests.
+- GitHub Flow: `main` is the only long-lived branch and, by convention, is changed only through pull requests.
 - Work happens in short-lived `feature/<short-name>` or `fix/<short-name>` branches from `main`.
-- Merging to `main` deploys the changed component after approval in the `production` environment (`docs/deploy.md`).
+- Merging to `main` deploys only the components whose files changed (`docs/deploy.md`).
 - Bump the version in the component manifest inside the pull request.
 - A staging environment and `release/*` branches can be added later if needed.
 

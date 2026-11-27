@@ -17,7 +17,7 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `cognito.tf` | User pool (Essentials), Google IdP, app client for the auth service, groups, demo users, pre-token Lambda (`lambda/pre-token`) |
 | `temporal.tf` | Temporal Cloud namespace (API key auth) and a namespace-scoped service account key for the services |
 | `secrets.tf` | Secrets Manager entries injected into the tasks |
-| `github.tf` | GitHub OIDC roles: `compass-github-deploy` (app pipelines), `compass-github-plan` (read-only plan), `compass-github-infra` (apply) |
+| `github.tf` | GitHub OIDC roles: `compass-github-deploy` (app pipelines) and `compass-github-infra` (`infra.yml`) |
 | `scripts/` | `tf.sh` (terraform with tokens from `.env`), `load-secrets.sh`, `push-images.sh`, `deploy-service.sh`, `set-demo-passwords.sh`, `pause.sh` |
 
 ## Runtime shape
@@ -74,7 +74,7 @@ GitHub Actions deploys from `main` only, one pipeline per component (`docs/deplo
 
 Image ownership (no drift): Terraform owns the task shape (env, secrets, CPU, memory, roles, ports); the app pipelines own only the image. `scripts/deploy-service.sh` copies the service's current task definition with the new image, waits until the service is stable on that revision, then writes the image digest to SSM `/compass/images/<repo>`. Terraform builds the task definitions from that parameter, so an `apply` keeps the deployed image and an app deploy never needs Terraform. After an app deploy, the next infra plan re-registers the task definition with the same image (a harmless rolling restart). A deployment that fails is rolled back by the ECS circuit breaker and SSM is not updated.
 
-Infrastructure changes go through `.github/workflows/infra.yml` (saved plan, approval, apply of that plan). Locally: `scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan`.
+Infrastructure changes go through `.github/workflows/infra.yml` (saved plan, applied as is; stops on deletes of stateful resources). Locally: `scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan`.
 
 ## Stop and start (cost)
 

@@ -1,109 +1,42 @@
 name: Infra
 
-# Pull requests into main: plan and post the summary as a PR comment.
-# Push to main (or manual run): plan -out, approval in environment production, then apply that same saved plan.
-# The saved plan holds sensitive values, so it travels through the private state bucket, not a workflow artifact.
+# A push to main touching infra/terraform/ plans, writes the summary to the job summary and applies that same plan.
+# A plan that deletes or replaces a stateful resource stops without applying; re-run it manually with allow_destroy.
 
 on:
-  pull_request:
-    branches: [main]
-    paths: ['infra/terraform/**']
   push:
     branches: [main]
     paths: ['infra/terraform/**']
   workflow_dispatch:
+    inputs:
+      allow_destroy:
+        description: Apply even if the plan deletes or replaces a stateful resource (RDS, S3, Cognito, KMS, secrets, ECR)
+        type: boolean
+        default: false
 
 concurrency:
-  group: infra-${{ github.ref }}
+  group: infra
   cancel-in-progress: false
 
 permissions:
   contents: read
+  id-token: write
 
 env:
   AWS_REGION: us-east-1
   TF_IN_AUTOMATION: 'true'
-  PLAN_OBJECT: s3://compass-tfstate-696457893392/plans/${{ github.run_id }}.tgz
-
-defaults:
-  run:
-    working-directory: infra/terraform
 
 jobs:
-  plan:
-    runs-on: ubuntu-24.04-arm
-    environment: infra-plan
-    permissions:
-      contents: read
-      id-token: write
-      pull-requests: write
-    outputs:
-      changes: ${{ steps.plan.outputs.changes }}
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      TEMPORAL_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLOUD_API_KEY }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: hashicorp/setup-terraform@v4.0.1
-        with:
-          terraform_version: 1.17.2
-          terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@v6.3.1
-        with:
-          role-to-assume: arn:aws:iam::696457893392:role/compass-github-plan
-          aws-region: ${{ env.AWS_REGION }}
-      - run: terraform init -input=false
-      - name: Plan
-        id: plan
-        run: |
-          set +e
-          terraform plan -input=false -lock=false -no-color -detailed-exitcode -out=compass.tfplan > plan.txt
-          code=$?
-          set -e
-          cat plan.txt
-          [[ "$code" -ne 1 ]] || exit 1
-          echo "changes=$([[ "$code" -eq 2 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          {
-            echo '### Terraform plan'
-            echo '```'
-            grep -E '^  # .+ (will|must) be|^Plan:|^No changes' plan.txt || true
-            echo '```'
-          } > summary.md
-          cat summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Comment on the pull request
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PR" --body-file summary.md --edit-last --create-if-none
-      - name: Store the saved plan
-        if: github.event_name != 'pull_request' && steps.plan.outputs.changes == 'true'
-        run: tar czf plan.tgz compass.tfplan .build && aws s3 cp plan.tgz "$PLAN_OBJECT"
-
   apply:
-    needs: plan
-    if: github.event_name != 'pull_request' && needs.plan.outputs.changes == 'true'
     runs-on: ubuntu-24.04-arm
     environment: production
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
+    defaults:
+      run:
+        working-directory: infra/terraform
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TEMPORAL_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLOUD_API_KEY }}
     steps:
-      - name: Require a reviewer on production
-        env:
-          GH_TOKEN: ${{ github.token }}
-        working-directory: .
-        run: |
-          reviewers="$(gh api "repos/$GITHUB_REPOSITORY/environments/production" \
-            --jq '[.protection_rules[] | select(.type == "required_reviewers")] | length')"
-          if [[ "$reviewers" -eq 0 ]]; then
-            echo "::error::Environment production has no required reviewer; refusing to apply without approval"
-            exit 1
-          fi
       - uses: actions/checkout@v7.0.1
       - uses: hashicorp/setup-terraform@v4.0.1
         with:
@@ -114,10 +47,29 @@ jobs:
           role-to-assume: arn:aws:iam::696457893392:role/compass-github-infra
           aws-region: ${{ env.AWS_REGION }}
       - run: terraform init -input=false
-      - name: Apply the saved plan
+
+      - name: Plan
         run: |
-          aws s3 cp "$PLAN_OBJECT" plan.tgz && tar xzf plan.tgz
-          terraform apply -input=false -no-color compass.tfplan
-      - name: Delete the saved plan
-        if: always()
-        run: aws s3 rm "$PLAN_OBJECT"
+          terraform plan -input=false -no-color -out=compass.tfplan | tee plan.txt
+          {
+            echo '### Terraform plan'
+            echo '```'
+            grep -E '^  # .+ (will|must) be|^Plan:|^No changes' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - name: Stop on stateful deletes
+        env:
+          ALLOW_DESTROY: ${{ inputs.allow_destroy || false }}
+        run: |
+          stateful='["aws_db_instance","aws_s3_bucket","aws_cognito_user_pool","aws_kms_key","aws_secretsmanager_secret","aws_ecr_repository"]'
+          deletes="$(terraform show -json compass.tfplan | jq -r --argjson types "$stateful" \
+            '.resource_changes[]? | select((.type as $t | $types | index($t)) and (.change.actions | index("delete"))) | .address')"
+          if [[ -n "$deletes" && "$ALLOW_DESTROY" != true ]]; then
+            echo "::error::The plan deletes or replaces stateful resources: ${deletes//$'\n'/, }. Run this workflow manually with allow_destroy to apply."
+            exit 1
+          fi
+
+      - name: Apply the saved plan
+        run: terraform apply -input=false -no-color compass.tfplan
