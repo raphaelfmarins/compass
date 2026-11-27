@@ -2,9 +2,9 @@
 # Add a new file (v2.yml) for changes and select it with RULE_EXTRACTION_PROMPT, so versions can be compared in evals.
 id: rule-extraction
 version: 1
-# Claude Haiku on Amazon Bedrock (Converse API). RULE_EXTRACTION_MODEL overrides it, e.g. with a regional
-# inference profile id such as us.anthropic.claude-haiku-5-5.
-model: anthropic.claude-haiku-5-5
+# Claude Haiku 5.5 on Amazon Bedrock (Converse API). Bedrock serves this model only through inference
+# profiles; the US profile keeps processing in US regions (checked 2026-11-27). RULE_EXTRACTION_MODEL overrides it.
+model: us.anthropic.claude-haiku-5-5
 max-tokens: 16000
 system: |
   You extract the rules of a company's HR policy documents so that people managers can later get precise answers.
