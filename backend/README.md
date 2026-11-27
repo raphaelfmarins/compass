@@ -56,3 +56,5 @@ Requires JDK 17+ to run Gradle; the Java 25 toolchain is downloaded automaticall
 ./gradlew build                     # tests + 85% line coverage verification
 ./gradlew koverHtmlReport           # report at build/reports/kover/html/index.html
 ```
+
+Container image: `Dockerfile` (layered Spring Boot jar on distroless Java 25, one image for api and workers); health at `GET /actuator/health`. See `docs/local-run.md`.
