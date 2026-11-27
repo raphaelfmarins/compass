@@ -9,7 +9,8 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 
 | Item | Link | Status |
 |---|---|---|
-| Architecture | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW | Phase 0 — draft, awaiting approval |
+| Product & Architecture | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW | Phase 0 — draft, awaiting approval |
+| User journeys | https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf | Phase 0 — draft, awaiting approval |
 | Interface prototype | https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2 | Phase 0 — draft, awaiting approval |
 | Live product | https://compass.vox-a.ai | Planned — Phase 1 |
 
@@ -18,11 +19,12 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 **In scope**
 
 - Manager chat on the phone: situation in natural language → policy answer with source → next step.
-- Answers resolved for the specific team member (country, contract type, union agreement) using the organizational structure provided by HR.
+- Answers resolved for the specific situation (country, contract type, union agreement): Compass reads them from the conversation and asks when they are unknown and relevant, never guesses. Team members can be in different countries.
+- Manager access from the customer's Google Workspace: HR enables the groups that define managers; each manager sets language and home location on first access.
 - Action drafts (message to the team member, request to HR), always reviewed by the manager before sending.
 - Explicit HR escalation for sensitive situations (harassment, health, dismissal) and for uncovered situations. Compass does not guess.
 - Contextual wellbeing support, only where it fits the situation.
-- HR management area: connect Google Drive or upload files to build the knowledge base (policies and org structure).
+- HR policy management: upload many files, review the combined draft with the source of every rule and the changes against the live policy, preview it as a manager, publish now or per country on a date, and restore a previous version.
 - HR insights: aggregated situation trends with no way to identify a manager or a team member.
 - Multi-company: a new company is onboarded through the product, without code changes.
 - Privacy by design: raw conversations are not stored; the manager history keeps redacted summaries only; HR analytics are aggregated with a minimum group size.
@@ -33,9 +35,9 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 - Compass Connect (HR service workflows) and Compass Insights (organizational improvement).
 - Dedicated leadership development content.
 - Native app and messaging channels (e.g. WhatsApp).
-- Continuous Drive sync (manual re-sync only).
+- Connectors to Google Drive, SharePoint or intranets (files are uploaded).
 
-**Fictional customer:** a retail company operating in Brazil, the United States and France, with synthetic policies, org structure and one wellbeing benefit.
+**Fictional customer:** a retail company operating in Brazil, the United States and France, with synthetic policies and one wellbeing benefit. The full org chart comes later through HRIS sync.
 
 ## Stack
 
