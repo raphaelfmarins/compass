@@ -35,12 +35,12 @@ The architecture board shows only the decisions that are hard to reverse or affe
 | P1 | Observability | Self-hosted LGTM (Grafana, Prometheus, Loki, Tempo, Alloy) on ECS | ~US$ 80/month; data stays in our AWS account | Decided |
 | P1 | Durable workflows | Temporal Cloud with a `workers` ECS service: one workflow per uploaded file, one per draft | Long documents, retries, visible progress and scheduled activation that survive restarts; the same platform serves Connect in P3, so nothing is rebuilt | Decided |
 | P1 | Original files | S3, private, KMS-encrypted, one prefix per company | HR needs Download / Replace of the original file | Decided |
-| P1 | Evals | Golden set on every PR, pairwise A vs B for prompt/model changes, 20% production sampling and shadow mode (scores only) | Catch quality drops before managers do | Proposed |
-| P1 | Privacy | De-identify step (PII detector + LLM); manager history encrypted per customer key; anonymized copy for evals in a separate store | Keep history safely; verified by privacy evals; needs Legal review before the pilot | Proposed |
-| P1 | Prompt registry | Prompt + model + retrieval settings, versioned in Git, active and candidate by config | Every change reviewed by PR and comparable in evals | Proposed |
+| P1 | Evals | Golden set on every PR, pairwise A vs B for prompt/model changes, 20% production sampling and shadow mode (scores only) | Catch quality drops before managers do | Decided |
+| P1 | Privacy | De-identify step (PII detector + LLM); manager history encrypted per customer key; anonymized copy for evals in a separate store | Keep history safely; verified by privacy evals; needs Legal review before the pilot | Decided |
+| P1 | Prompt registry | Prompt + model + retrieval settings, versioned in Git, active and candidate by config | Every change reviewed by PR and comparable in evals | Decided |
 | — | Canary by customer | Not planned yet | Only useful with 3+ paying customers | Proposed |
 | P1 | Manager history | Full history in "See all", paginated | Within retention, deletable by the manager | Decided |
-| P1 | Experiments | OpenFeature flags in api and web (team-level assignment, prompt active/candidate); variant attached to every metric and trace via OpenTelemetry, so Grafana compares variants | Vendor-neutral flag API; one telemetry stack; no new service in P1 | Proposed |
+| P1 | Experiments | OpenFeature flags in api and web (team-level assignment, prompt active/candidate); variant attached to every metric and trace via OpenTelemetry, so Grafana compares variants | Vendor-neutral flag API; one telemetry stack; no new service in P1 | Decided |
 | P2 | Experiments platform | GrowthBook self-hosted as the OpenFeature provider, stats computed from Postgres | Causal readout (wellbeing test) when there are several experiments; swap provider without code changes | Proposed |
 | P3 | Channels API | MCP server over the REST contract | Opens Claude, ChatGPT, Slack, Teams | Proposed |
 | P3 | API gateway | AWS API Gateway or Envoy, decided in P3 | For MCP and public API clients; AWS is cheaper below ~30M requests/month | Proposed |
