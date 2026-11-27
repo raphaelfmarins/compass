@@ -186,6 +186,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChangeList' }
+        '404': { $ref: '#/components/responses/Problem' }
 
   /admin/policy/draft/publish:
     post:
@@ -235,10 +236,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ManagerGroup' }
+        '404': { $ref: '#/components/responses/Problem' }
 
   /admin/settings/manager-groups/{groupEmail}:
     delete:
-      summary: Disable a manager group; members outside other groups lose access at the next sync
+      summary: Disable a manager group; members outside other enabled groups lose access immediately
       operationId: disableManagerGroup
       parameters:
         - name: groupEmail
