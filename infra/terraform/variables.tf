@@ -24,9 +24,11 @@ variable "auth_host" {
   default = "auth.vox-a.ai"
 }
 
-variable "github_repository" {
+# The repo uses GitHub's immutable OIDC subjects (owner and repo ids), so tokens don't carry the plain name.
+# Read it with: gh api repos/<owner>/<repo>/actions/oidc/customization/sub
+variable "github_oidc_subject_prefix" {
   type    = string
-  default = "raphaelfmarins/compass"
+  default = "repo:raphaelfmarins@1062495/compass@1473056530"
 }
 
 variable "bedrock_inference_profile" {
