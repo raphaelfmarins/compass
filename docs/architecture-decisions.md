@@ -28,6 +28,7 @@ The architecture board shows only the decisions that are hard to reverse or affe
 | P1 | LLM access | Spring AI + Bedrock | Data stays in the AWS account; model switch is configuration | Decided |
 | P1 | Identity | Cognito with Google Workspace federation per customer, plus demo users | One shared pool; tenant mapping in our database | Decided |
 | P1 | Login | Central auth service (auth.compass.vox-a.ai) + Cognito | Custom UX, reusable by other products; one more service to run | Decided |
+| P1 | Container images | Distroless `nonroot` runtimes pinned by digest (java25-debian13 for api/workers, nodejs26-debian13 for web/auth with Next.js standalone), arm64, multi-stage builds; CI builds the production image on every PR and smoke-tests `/health`; the same digest is deployed (build once) | Smallest attack surface without native-image risk; tests the exact artifact | Decided |
 | P1 | Container platform | ECS Fargate | EKS only if it is the Wellhub platform standard | Decided |
 | P1 | Observability | Self-hosted LGTM (Grafana, Prometheus, Loki, Tempo, Alloy) on ECS | ~US$ 80/month; data stays in our AWS account | Decided |
 | P1 | Durable workflows | Temporal Cloud with a `workers` ECS service: one workflow per uploaded file, one per draft, a timer per country rollout | Long documents, retries, visible progress and scheduled activation that survive restarts; the same platform serves Connect in P3, so nothing is rebuilt | Decided |
