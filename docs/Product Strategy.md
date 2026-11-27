@@ -116,7 +116,7 @@ Assist must deliver standalone value through three support pathways:
 
 The MVP includes contextual wellbeing support and an aggregated, non-identifiable view of managers' needs for HR. Dedicated leadership development is deferred; in the MVP it appears only as the reasoning behind each recommendation.
 
-The MVP is Assist plus the essential capabilities of the Foundation: knowledge ingestion from company files (policies and organizational structure) connected by HR from Google Drive or uploaded directly, grounded answers with sources, and privacy by design. Connect and Insights will be developed based on evidence of customer demand and commercial viability.
+The MVP is Assist plus the essential capabilities of the Foundation: knowledge ingestion from company files (policies and organizational structure) uploaded by HR, who reviews and publishes the whole policy, grounded answers with sources, and privacy by design. Connect and Insights will be developed based on evidence of customer demand and commercial viability.
 
 ## 8. Business & Growth Strategy
 
