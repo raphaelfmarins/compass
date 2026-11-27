@@ -48,7 +48,7 @@ locals {
         AUTH_MODE                   = "cognito"
         AUTH_URL                    = "https://${var.auth_host}"
         AUTH_COOKIE_NAME            = "compass_access_token"
-        AUTH_COOKIE_DOMAIN          = ".${var.web_host}"
+        AUTH_COOKIE_DOMAIN          = ".${var.zone_name}"
         AUTH_ALLOWED_ORIGINS        = "https://${var.web_host}"
         AUTH_REFRESH_TOKEN_TTL_DAYS = "7"
         AUTH_COGNITO_ID             = aws_cognito_user_pool_client.auth.id

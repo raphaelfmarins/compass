@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const AUTH_URL = "https://auth.compass.vox-a.ai";
+const AUTH_URL = "https://auth.vox-a.ai";
 
 describe("SessionControls", () => {
   afterEach(() => vi.unstubAllGlobals());

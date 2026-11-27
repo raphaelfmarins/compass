@@ -11,7 +11,7 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `network.tf` | VPC `10.60.0.0/16` in 2 AZs, public + private subnets, NAT instance (t4g.nano), S3 gateway endpoint |
 | `ecr.tf` | Repositories `compass/{api,web,auth}` (immutable tags, scan on push); image digests read from SSM `/compass/images/<repo>` |
 | `ecs.tf` | Fargate ARM cluster, services `web`, `auth`, `api`, `workers` (one task each), security groups, execution and task roles, CloudWatch logs |
-| `alb.tf` | ALB, ACM certificate, Cloudflare DNS and the optional Full (strict) TLS rule |
+| `alb.tf` | ALB (ingress from Cloudflare only), ACM certificate, Cloudflare DNS and zone SSL mode |
 | `database.tf` | RDS PostgreSQL 18, db.t4g.small, single-AZ, gp3, encrypted |
 | `storage.tf` | Policy files bucket: private, SSE-KMS, versioned, one prefix per company (`{companyId}/...`) |
 | `cognito.tf` | User pool (Essentials), Google IdP, app client for the auth service, groups, demo users, pre-token Lambda (`lambda/pre-token`) |
@@ -22,8 +22,8 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 
 ## Runtime shape
 
-- `https://compass.vox-a.ai` → Cloudflare (proxied, Free Managed Ruleset) → ALB → `web` (3000). The zone's SSL mode is Full; the host-scoped Full (strict) rule needs a Cloudflare token with "Config Rules: Edit", then `-var cloudflare_strict_tls_rule=true` (the ALB certificate is valid, so strict works).
-- `https://auth.compass.vox-a.ai` → ALB → `auth` (3001). DNS-only: Cloudflare's free Universal SSL covers one subdomain level (`*.vox-a.ai`), so the edge cannot serve this host; TLS ends at the ALB with ACM.
+- `https://compass.vox-a.ai` → Cloudflare → ALB → `web` (3000); `https://auth.vox-a.ai` → Cloudflare → ALB → `auth` (3001). Both proxied (Universal SSL `*.vox-a.ai`, Free Managed Ruleset), zone SSL mode Full (strict) against the ACM certificate. The ALB security group accepts 80/443 from Cloudflare's IP ranges only.
+- Cookies: the access token is set for `.vox-a.ai` (read by `web`); the refresh token stays host-only on `auth.vox-a.ai` with `Path=/session`.
 - `api` has no public path: `web` reaches it at `http://api:8080` through ECS Service Connect; only `web`'s security group may connect.
 - `workers` is the api image with `SPRING_PROFILES_ACTIVE=worker`; no inbound traffic.
 - Tasks run in private subnets and reach the internet (Cognito, Temporal Cloud, Bedrock, ECR) through the NAT instance; S3 goes through the gateway endpoint.
@@ -87,7 +87,7 @@ scripts/pause.sh start   # RDS started, then services and NAT back
 
 ```sh
 curl -sI https://compass.vox-a.ai/health                    # 200 (web)
-curl -sI https://auth.compass.vox-a.ai/sign-in              # 200 (auth)
+curl -sI https://auth.vox-a.ai/sign-in                      # 200 (auth)
 aws ecs execute-command --cluster compass --task <web task> --container web --interactive \
   --command "/nodejs/bin/node -e \"fetch('http://api:8080/actuator/health').then(r=>r.text()).then(console.log)\""
 ```

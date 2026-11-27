@@ -8,7 +8,7 @@ Status: proposed. Rough estimate for planning, AWS us-east-1, cost-optimized cho
 - **Fargate Spot** for interruptible work: observability stack, evals runner, GrowthBook.
 - Tasks in **private subnets with a NAT instance** (t4g.nano) instead of a NAT Gateway or one public IPv4 per task.
 - **RDS t4g.small, single-AZ**, gp3 storage.
-- One ALB for all public hosts; Cloudflare free plan for DNS, proxy and WAF. `auth.compass.vox-a.ai` is DNS-only (TLS at the ALB): free Universal SSL covers one subdomain level; proxying it needs Advanced Certificate Manager (~US$ 10/month).
+- One ALB for all public hosts; Cloudflare free plan for DNS, proxy and WAF. `compass.vox-a.ai` and `auth.vox-a.ai` are both covered by the free Universal SSL (`*.vox-a.ai`).
 - Deployed P1 infrastructure and its running cost: [`infra/terraform/README.md`](../infra/terraform/README.md).
 - Cognito free tier (demo users in P1).
 - Compute Savings Plan once usage is stable (P2+).

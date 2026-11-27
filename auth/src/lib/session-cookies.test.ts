@@ -16,7 +16,7 @@ describe("sessionCookies", () => {
     expect(access).toEqual({
       name: "compass_access_token",
       value: "jwt",
-      options: { httpOnly: true, secure: true, sameSite: "lax", path: "/", domain: ".compass.vox-a.ai", maxAge: 3600 },
+      options: { httpOnly: true, secure: true, sameSite: "lax", path: "/", domain: ".vox-a.ai", maxAge: 3600 },
     });
   });
 
@@ -40,7 +40,7 @@ describe("sessionCookies", () => {
       {
         name: "compass_access_token",
         value: "",
-        options: { httpOnly: true, secure: true, sameSite: "lax", path: "/", domain: ".compass.vox-a.ai", maxAge: 0 },
+        options: { httpOnly: true, secure: true, sameSite: "lax", path: "/", domain: ".vox-a.ai", maxAge: 0 },
       },
       {
         name: "compass_refresh_token",

@@ -1,6 +1,6 @@
 import { fallbackUrl, refreshDelay, startSessionRefresh, type SessionRefreshDeps } from "./session-refresh";
 
-const AUTH_URL = "https://auth.compass.vox-a.ai";
+const AUTH_URL = "https://auth.vox-a.ai";
 const PAGE = "https://compass.vox-a.ai/admin/policy?view=files";
 const NOW = Date.parse("2026-11-27T12:00:00Z");
 const inMinutes = (minutes: number) => (NOW + minutes * 60_000) / 1000;
@@ -21,7 +21,7 @@ describe("refreshDelay", () => {
 describe("fallbackUrl", () => {
   it("points to the refresh endpoint with returnTo", () => {
     expect(fallbackUrl(AUTH_URL, PAGE)).toBe(
-      "https://auth.compass.vox-a.ai/session/refresh?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fadmin%2Fpolicy%3Fview%3Dfiles",
+      "https://auth.vox-a.ai/session/refresh?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fadmin%2Fpolicy%3Fview%3Dfiles",
     );
   });
 });

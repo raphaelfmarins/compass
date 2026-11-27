@@ -1,6 +1,5 @@
-# One ALB for both public hosts, TLS with an ACM certificate, DNS on Cloudflare.
-# compass.vox-a.ai is proxied (Full strict TLS). auth.compass.vox-a.ai is DNS-only: Cloudflare's free
-# Universal SSL covers only one subdomain level, so the edge cannot terminate TLS for it.
+# One ALB for both public hosts, TLS with an ACM certificate. Both hosts are proxied by Cloudflare
+# (Full strict TLS to the origin) and the ALB accepts traffic from Cloudflare's IP ranges only.
 
 data "cloudflare_zone" "main" {
   filter = { name = var.zone_name }
@@ -12,14 +11,24 @@ resource "aws_security_group" "alb" {
   vpc_id      = aws_vpc.main.id
 }
 
+data "cloudflare_ip_ranges" "main" {}
+
+locals {
+  cloudflare_ingress = {
+    for pair in setproduct(concat(data.cloudflare_ip_ranges.main.ipv4_cidrs, data.cloudflare_ip_ranges.main.ipv6_cidrs), [80, 443]) :
+    "${pair[0]}:${pair[1]}" => { cidr = pair[0], port = pair[1] }
+  }
+}
+
 resource "aws_vpc_security_group_ingress_rule" "alb" {
-  for_each          = toset(["80", "443"])
+  for_each          = local.cloudflare_ingress
   security_group_id = aws_security_group.alb.id
-  cidr_ipv4         = "0.0.0.0/0"
+  cidr_ipv4         = strcontains(each.value.cidr, ":") ? null : each.value.cidr
+  cidr_ipv6         = strcontains(each.value.cidr, ":") ? each.value.cidr : null
   ip_protocol       = "tcp"
-  from_port         = tonumber(each.key)
-  to_port           = tonumber(each.key)
-  description       = "Public ${each.key}"
+  from_port         = each.value.port
+  to_port           = each.value.port
+  description       = "Cloudflare ${each.value.port}"
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_to_service" {
@@ -145,24 +154,14 @@ resource "cloudflare_dns_record" "auth" {
   name    = var.auth_host
   type    = "CNAME"
   content = aws_lb.main.dns_name
-  ttl     = 300
-  proxied = false
+  ttl     = 1
+  proxied = true
 }
 
-# Full (strict) TLS to the origin for the Compass host only; other hosts in the zone keep their mode.
+# Full (strict) TLS to the origin for the whole zone (vox-a.ai serves only Compass; tunnels are unaffected).
 # Cloudflare's Free Managed Ruleset (WAF) is applied to proxied traffic by default on the free plan.
-# Needs a token with the zone "Config Rules: Edit" permission (var.cloudflare_strict_tls_rule).
-resource "cloudflare_ruleset" "config" {
-  count   = var.cloudflare_strict_tls_rule ? 1 : 0
-  zone_id = data.cloudflare_zone.main.zone_id
-  name    = "compass-config"
-  kind    = "zone"
-  phase   = "http_config_settings"
-  rules = [{
-    description       = "Compass: Full (strict) TLS to the origin"
-    expression        = "(http.host eq \"${var.web_host}\")"
-    action            = "set_config"
-    action_parameters = { ssl = "strict" }
-    enabled           = true
-  }]
+resource "cloudflare_zone_setting" "ssl" {
+  zone_id    = data.cloudflare_zone.main.zone_id
+  setting_id = "ssl"
+  value      = "strict"
 }

@@ -29,7 +29,7 @@ npm run dev                  # http://localhost:3000/admin/policy
 |---|---|---|
 | `API_BASE_URL` | `http://localhost:4010` | API base URL **including any path prefix**; the app appends `/admin/...`. The real API serves under `/api` (e.g. `http://api:8080/api`); the Prism mock has no prefix. |
 | `AUTH_COOKIE_NAME` | `compass_access_token` | HTTP-only cookie holding the access token, set by the separate auth service. |
-| `AUTH_URL` | `https://auth.compass.vox-a.ai` | Where users are sent when the cookie is missing or the API answers 401. |
+| `AUTH_URL` | `https://auth.vox-a.ai` | Where users are sent when the cookie is missing or the API answers 401. |
 | `FARO_URL` | `https://faro-collector.example/collect/<key>` | Optional. Grafana Faro collector; Web Vitals are sent only when set. |
 
 The app has no auth code: `getAccessToken()` (`src/lib/auth.ts`) reads the cookie and redirects to `AUTH_URL?returnTo=<current page>` when it is missing or the API answers 401. The proxy (`src/proxy.ts`) passes the public page URL (honouring `X-Forwarded-Host`/`-Proto`) to Server Components for `returnTo`.

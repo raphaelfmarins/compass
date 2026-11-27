@@ -21,13 +21,7 @@ variable "web_host" {
 
 variable "auth_host" {
   type    = string
-  default = "auth.compass.vox-a.ai"
-}
-
-variable "cloudflare_strict_tls_rule" {
-  description = "Create the Full (strict) TLS configuration rule for the web host; the token needs Config Rules: Edit."
-  type        = bool
-  default     = false
+  default = "auth.vox-a.ai"
 }
 
 variable "github_repository" {
