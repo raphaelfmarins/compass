@@ -1,16 +1,22 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { updateTag } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
+import { companyTag } from "@/lib/api/client";
 import * as api from "@/lib/api/policy";
 import type { Country, Rule } from "@/lib/api/types";
-import { POLICY_PATH } from "@/lib/policy-url";
 import { toRolloutRequest, type RolloutDates } from "@/lib/rollout";
 
+/** Runs a mutation, then expires the company's cached policy data so every admin reads fresh data. */
 async function mutate(run: () => Promise<unknown>) {
   const result = await toActionResult(run);
-  revalidatePath(POLICY_PATH);
+  await refreshPolicy();
   return result;
+}
+
+/** Re-reads the policy from the API; used while draft files are processed outside this app. */
+export async function refreshPolicy() {
+  updateTag(await companyTag("policy"));
 }
 
 export async function publishDraft(dates: RolloutDates) {
@@ -39,6 +45,6 @@ export async function removeFile(fileId: string) {
 
 /** Rules require a country, so one call is made per country the file covers (usually one). */
 export async function listFileRules(versionId: string, fileId: string, countries: Country[]): Promise<Rule[]> {
-  const perCountry = await Promise.all(countries.map((country) => api.listRules(versionId, country, { fileId })));
+  const perCountry = await Promise.all(countries.map((country) => api.listRules(versionId, country, undefined, fileId)));
   return perCountry.flat();
 }

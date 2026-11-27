@@ -1,13 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { refreshPolicy } from "@/app/admin/policy/actions";
 import { usePolling } from "@/hooks/use-polling";
 import type { PolicyFile } from "@/lib/api/types";
 import { POLL_INTERVAL_MS, shouldPoll } from "@/lib/polling";
 
-/** Re-renders the page from the server while draft files are being processed. */
+/** Re-reads the policy from the API, past the BFF cache, while draft files are being processed. */
 export function DraftPoller({ files }: { files: PolicyFile[] }) {
-  const router = useRouter();
-  usePolling(shouldPoll(files), POLL_INTERVAL_MS, () => router.refresh());
+  usePolling(shouldPoll(files), POLL_INTERVAL_MS, () => void refreshPolicy());
   return null;
 }

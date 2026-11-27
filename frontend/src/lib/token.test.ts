@@ -1,0 +1,20 @@
+import { companyOf } from "./token";
+
+const jwt = (payload: unknown) =>
+  ["{}", JSON.stringify(payload), "sig"].map((part) => Buffer.from(part).toString("base64url")).join(".");
+
+describe("companyOf", () => {
+  it("reads the company claim", () => {
+    expect(companyOf(jwt({ "custom:company_id": "varanda" }))).toBe("varanda");
+  });
+
+  it("falls back when the claim is missing or empty", () => {
+    expect(companyOf(jwt({ sub: "1" }))).toBe("unknown");
+    expect(companyOf(jwt({ "custom:company_id": "" }))).toBe("unknown");
+  });
+
+  it("falls back when the token is not a JWT", () => {
+    expect(companyOf("dev")).toBe("unknown");
+    expect(companyOf("a.!!!.c")).toBe("unknown");
+  });
+});
