@@ -97,8 +97,17 @@ class WorkerIntegrationTest : IntegrationTest() {
         assertEquals(100, file["progress"])
         assertEquals(listOf("US"), file["countries"])
         assertTrue((file["ruleCount"] as Int) >= 1, file.toString())
-        val keys = s3Keys("$companyId/processing/$fileId/")
-        assertEquals(emptyList(), keys, "intermediate results are deleted")
+        assertEquals(emptyList(), awaitNoKeys("$companyId/processing/$fileId/"), "intermediate results are deleted")
+    }
+
+    // Cleanup is the workflow's last step and can finish just after the file is marked PROCESSED.
+    private fun awaitNoKeys(prefix: String): List<String> {
+        val deadline = Instant.now().plus(Duration.ofSeconds(10))
+        while (Instant.now().isBefore(deadline)) {
+            if (s3Keys(prefix).isEmpty()) return emptyList()
+            Thread.sleep(200)
+        }
+        return s3Keys(prefix)
     }
 
     @Test
