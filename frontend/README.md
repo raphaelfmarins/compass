@@ -4,7 +4,9 @@ Next.js App Router app that serves the Admin screens (Policy, Settings). It is a
 
 ## Run
 
-Requires Node 24 (`nvm use`).
+Requires Node 26 LTS (`nvm use`, pinned in `.nvmrc`).
+
+Versions are the latest stable, pinned exactly, except TypeScript: it stays on 5.9.3 because `openapi-typescript` (peer `^5`) and `typescript-eslint` (peer `<6.1`) do not support TypeScript 6/7 yet. `eslint-config-next` plugins still declare an ESLint 9 peer; ESLint 10 works with them (npm prints an override warning).
 
 ```sh
 npm ci
