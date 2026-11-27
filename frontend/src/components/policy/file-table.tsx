@@ -1,0 +1,161 @@
+"use client";
+
+import { ChevronRight, Download, Pencil, Trash2, Upload } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRef, useState, useTransition } from "react";
+import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import type { PolicyFile, Rule } from "@/lib/api/types";
+import { ruleScope } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { ACCEPTED_FILES } from "./add-files-drawer";
+import { FileProgress } from "./progress";
+import { downloadHref } from "./source-link";
+
+const GRID = "grid grid-cols-[32px_minmax(0,1fr)_56px_150px_40px] items-center gap-3 px-4";
+
+type Props = { files: PolicyFile[]; versionId: string; editable: boolean };
+
+export function FileTable({ files, versionId, editable }: Props) {
+  const t = useTranslations("policy.files");
+  if (files.length === 0) return <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">{t("empty")}</p>;
+
+  return (
+    <div className="overflow-x-auto rounded-xl border bg-card">
+      <div role="table" aria-label={t("label")} className="min-w-[560px]">
+        <div role="row" className={cn(GRID, "py-3 text-[13px] font-semibold text-muted-foreground")}>
+          <span />
+          <span role="columnheader">{t("name")}</span>
+          <span role="columnheader" className="text-right">
+            {t("rules")}
+          </span>
+          <span role="columnheader">{t("status")}</span>
+          <span />
+        </div>
+        {files.map((file) => (
+          <FileRow key={file.id} file={file} versionId={versionId} editable={editable} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FileRow({ file, versionId, editable }: { file: PolicyFile; versionId: string; editable: boolean }) {
+  const t = useTranslations("policy.files");
+  const [expanded, setExpanded] = useState(false);
+  const [rules, setRules] = useState<Rule[]>();
+  const [pending, startTransition] = useTransition();
+  const replaceInput = useRef<HTMLInputElement>(null);
+
+  const toggle = () => {
+    setExpanded(!expanded);
+    if (!rules) startTransition(async () => setRules(await listFileRules(versionId, file.id)));
+  };
+
+  const replace = (list: FileList | null) => {
+    const chosen = list?.[0];
+    if (!chosen) return;
+    const form = new FormData();
+    form.append("file", chosen);
+    startTransition(async () => {
+      await replaceFile(file.id, form);
+    });
+  };
+
+  return (
+    <div role="rowgroup" className="border-t">
+      <div role="row" className={cn(GRID, "min-h-[52px] text-sm")}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-expanded={expanded}
+          aria-label={t("showRules", { name: file.name })}
+          onClick={toggle}
+          className="text-muted-foreground"
+        >
+          <ChevronRight aria-hidden className={cn("transition-transform", expanded && "rotate-90")} />
+        </Button>
+        <span role="cell" className="truncate font-medium">
+          {file.name}
+        </span>
+        <span role="cell" className="text-right tabular-nums">
+          {file.ruleCount ?? "—"}
+        </span>
+        <span role="cell">
+          <FileProgress file={file} />
+        </span>
+        <span role="cell" className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="rounded-lg" aria-label={t("edit")} title={t("edit")} disabled={pending}>
+                <Pencil aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-40">
+              <DropdownMenuItem asChild>
+                <a href={downloadHref(file.id)}>
+                  <Download aria-hidden />
+                  {t("download")}
+                </a>
+              </DropdownMenuItem>
+              {editable && (
+                <>
+                  <DropdownMenuItem onSelect={() => replaceInput.current?.click()}>
+                    <Upload aria-hidden />
+                    {t("replace")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="text-removed-foreground"
+                    onSelect={() =>
+                      startTransition(async () => {
+                        await removeFile(file.id);
+                      })
+                    }
+                  >
+                    <Trash2 aria-hidden className="text-removed-foreground" />
+                    {t("remove")}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {editable && (
+            <input
+              ref={replaceInput}
+              type="file"
+              accept={ACCEPTED_FILES}
+              className="hidden"
+              aria-hidden
+              tabIndex={-1}
+              onChange={(event) => replace(event.target.files)}
+            />
+          )}
+        </span>
+      </div>
+      {expanded && <FileRules rules={rules} />}
+    </div>
+  );
+}
+
+function FileRules({ rules }: { rules?: Rule[] }) {
+  const t = useTranslations("policy");
+  const locale = useLocale();
+  if (!rules) return <div className="h-10 bg-background/50" aria-busy />;
+
+  return (
+    <ul className="flex flex-col bg-[#FAFBFA] pr-4 pb-3.5 pl-[60px]">
+      {rules.length === 0 && <li className="py-2.5 text-sm text-muted-foreground">{t("files.noRules")}</li>}
+      {rules.map((rule) => (
+        <li key={rule.id} className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 border-b py-2.5 last:border-b-0">
+          <span className="w-14 shrink-0 text-xs font-semibold text-primary">{rule.source.section}</span>
+          <span className="flex min-w-0 flex-[1_1_360px] flex-col gap-0.5">
+            <span className="text-sm leading-5">{rule.text}</span>
+            <span className="text-xs text-muted-foreground">{t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}</span>
+          </span>
+          <span className="text-xs text-secondary-foreground">{rule.topic}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

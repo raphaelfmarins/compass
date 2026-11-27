@@ -1,0 +1,146 @@
+{
+  "nav": {
+    "product": "Compass Admin",
+    "policy": "Policy",
+    "settings": "Settings",
+    "collapse": "Collapse",
+    "expand": "Expand"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "error": "Something went wrong. Try again."
+  },
+  "policy": {
+    "empty": "No policy yet. Add files to start a draft.",
+    "timeline": {
+      "label": "Policy timeline",
+      "previous": "Previous",
+      "live": "Live",
+      "draft": "Draft",
+      "noDraft": "No draft",
+      "published": "Published {date}",
+      "since": "Since {date}",
+      "edited": "Last edited {date}",
+      "processing": "Processing",
+      "ready": "Ready",
+      "processingTip": "{percent}% processed · {ready} of {total} files ready. You can publish at 100%.",
+      "rollingOut": "rolling out {live}/{total}",
+      "countryLive": "{country} · live",
+      "countryScheduled": "{country} · {date}"
+    },
+    "views": {
+      "label": "Policy views",
+      "rules": "Rules ({count})",
+      "files": "Files ({count})",
+      "changes": "Changes vs live ({count})"
+    },
+    "country": "Country",
+    "goesLive": "Goes live {date}",
+    "topics": "Topics",
+    "allTopics": "All topics",
+    "changeFilter": "Filter by change",
+    "changeType": {
+      "ADDED": "Added",
+      "CHANGED": "Changed",
+      "REMOVED": "Removed"
+    },
+    "progress": {
+      "processing": "Processing policy · {ready} of {total} files",
+      "ready": "Ready to publish · {total} files"
+    },
+    "rules": {
+      "appliesTo": "Applies to · {scope}",
+      "replaces": "Replaces · {text}",
+      "empty": "No rules here."
+    },
+    "changes": {
+      "live": "Old · live",
+      "draft": "New · draft",
+      "empty": "No changes here."
+    },
+    "files": {
+      "label": "Files",
+      "name": "File",
+      "rules": "Rules",
+      "status": "Status",
+      "ready": "Ready",
+      "queued": "Queued",
+      "processing": "Processing {percent}%",
+      "failed": "Can't read this file",
+      "showRules": "Show rules from {name}",
+      "noRules": "Rules extracted from this file appear here.",
+      "edit": "Edit file",
+      "download": "Download",
+      "replace": "Replace",
+      "remove": "Remove",
+      "empty": "No files yet."
+    },
+    "upload": {
+      "add": "Add files",
+      "drop": "Drop PDF, DOCX or TXT",
+      "choose": "Choose files",
+      "hint": "Need a different result? Edit the file and upload it again.",
+      "done": "Done",
+      "note": "Goes to a draft · managers keep the live policy until you publish.",
+      "blocked": "A new draft can start after the rollout finishes",
+      "removeFile": "Remove {name} from draft",
+      "draftReady": "Draft ready",
+      "processing": "Processing · {ready} of {total} ready"
+    },
+    "publish": {
+      "action": "Publish",
+      "more": "More publish options",
+      "notReady": "Available when all files are processed",
+      "title": "Publish this policy?",
+      "description": "Managers will get answers from it right away.",
+      "confirm": "Publish policy"
+    },
+    "rollout": {
+      "when": "When",
+      "whenTip": "Managers keep the current policy until their country's date.",
+      "now": "Now",
+      "dateLabel": "{country} date: {value}"
+    },
+    "discard": {
+      "action": "Discard draft",
+      "title": "Discard this draft?",
+      "description": "Uploaded files and changes will be removed.",
+      "confirm": "Discard draft"
+    },
+    "restore": {
+      "action": "Restore",
+      "title": "Restore this policy?",
+      "description": "Managers will get answers from it right away. The current live policy becomes the previous one.",
+      "rolloutNote": "Pending country dates of the current rollout are cancelled.",
+      "confirm": "Restore policy"
+    }
+  },
+  "settings": {
+    "groups": {
+      "label": "Manager groups",
+      "add": "Group",
+      "remove": "Remove {name}",
+      "more": "+{count} more",
+      "less": "Show less",
+      "search": "Search your Google groups",
+      "added": "Added",
+      "confirm": "Add",
+      "none": "No groups found."
+    },
+    "managers": {
+      "label": "Managers",
+      "name": "Name",
+      "email": "Email",
+      "location": "Location",
+      "locationTip": "Set by the manager",
+      "status": "Status",
+      "INVITED": "Invited",
+      "ACTIVE": "Active",
+      "invitedTip": "Never signed in · no location yet",
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "empty": "No managers yet."
+    }
+  }
+}

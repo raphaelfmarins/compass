@@ -1,0 +1,43 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { publishDraft } from "@/app/admin/policy/actions";
+import { renderWithIntl } from "@/test/render";
+import { PublishMenu } from "./publish-menu";
+
+vi.mock("@/app/admin/policy/actions", () => ({
+  publishDraft: vi.fn(async () => ({})),
+  discardDraft: vi.fn(async () => ({})),
+}));
+
+describe("PublishMenu", () => {
+  it("is disabled until every file is processed", () => {
+    renderWithIntl(<PublishMenu countries={["BR", "FR", "US"]} canPublish={false} />);
+    const publish = screen.getByRole("button", { name: "Publish" });
+    expect(publish).toBeDisabled();
+    expect(publish).toHaveAttribute("title", "Available when all files are processed");
+  });
+
+  it("lists every country with Now by default and publishes now", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<PublishMenu countries={["BR", "FR", "US"]} canPublish />);
+
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    const dialog = screen.getByRole("dialog", { name: "Publish this policy?" });
+    const when = within(dialog).getByRole("group", { name: "When" });
+    expect(within(when).getByRole("button", { name: "Brazil date: Now" })).toBeInTheDocument();
+    expect(within(when).getByRole("button", { name: "France date: Now" })).toBeInTheDocument();
+    expect(within(when).getByRole("button", { name: "United States date: Now" })).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Publish policy" }));
+    expect(publishDraft).toHaveBeenCalledWith({ BR: null, FR: null, US: null });
+  });
+
+  it("offers Discard in the dropdown", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<PublishMenu countries={["BR"]} canPublish />);
+
+    await user.click(screen.getByRole("button", { name: "More publish options" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Discard draft" }));
+    expect(screen.getByRole("dialog", { name: "Discard this draft?" })).toBeInTheDocument();
+  });
+});
