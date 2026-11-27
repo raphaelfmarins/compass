@@ -27,6 +27,10 @@ output "github_deploy_role_arn" {
   value = aws_iam_role.github_deploy.arn
 }
 
+output "github_infra_role_arn" {
+  value = aws_iam_role.github_infra.arn
+}
+
 output "policy_files_bucket" {
   value = aws_s3_bucket.policy_files.bucket
 }

@@ -3,6 +3,7 @@
 A mobile-first AI copilot for people managers. A manager describes a situation in their own words; Compass explains what the company policy says for that specific team member, shows the source, prepares the next action for the manager to review, and brings in HR when a situation is sensitive or not covered.
 
 - Product strategy: [docs/Product Strategy.md](docs/Product%20Strategy.md)
+- Deploy and release: [docs/deploy.md](docs/deploy.md)
 - Case brief: provided by the hiring team (kept locally, not versioned)
 
 ## Links

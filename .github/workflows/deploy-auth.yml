@@ -1,0 +1,27 @@
+name: Deploy auth
+
+# A push to main touching auth/ releases the manifest version; run manually with a version to roll back.
+
+on:
+  push:
+    branches: [main]
+    paths: ['auth/**']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version already in ECR to deploy (empty = release the manifest version)
+        required: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      component: auth
+      repository: auth
+      services: auth
+      smoke-url: https://auth.vox-a.ai/sign-in
+      version: ${{ inputs.version }}

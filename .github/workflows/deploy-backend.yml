@@ -1,0 +1,27 @@
+name: Deploy backend
+
+# A push to main touching backend/ releases the manifest version to api and workers (same image);
+# run manually with a version to roll back.
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version already in ECR to deploy (empty = release the manifest version)
+        required: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      component: backend
+      repository: api
+      services: api workers
+      version: ${{ inputs.version }}

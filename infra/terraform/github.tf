@@ -1,26 +1,35 @@
-# Role for .github/workflows/deploy.yml (pushes to main only): push images to ECR, publish their digests
-# and roll the ECS services onto them. The account's GitHub OIDC provider already exists.
+# GitHub Actions roles (OIDC, no AWS keys in GitHub). The account's GitHub OIDC provider already exists.
+# - deploy: app pipelines (deploy-backend/web/auth.yml) push images and roll ECS services onto them.
+# - infra:  infra.yml plans and applies Terraform.
+# Both trust only jobs in environment production, which only main can use (see docs/deploy.md).
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
+data "aws_iam_policy_document" "github_production" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type        = "Federated"
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.github_repository}:environment:production"]
+    }
+  }
+}
+
 resource "aws_iam_role" "github_deploy" {
-  name = "${local.name}-github-deploy"
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Federated = data.aws_iam_openid_connect_provider.github.arn }
-      Action    = "sts:AssumeRoleWithWebIdentity"
-      Condition = {
-        StringEquals = {
-          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/main"
-        }
-      }
-    }]
-  })
+  name               = "${local.name}-github-deploy"
+  assume_role_policy = data.aws_iam_policy_document.github_production.json
 }
 
 resource "aws_iam_role_policy" "github_deploy" {
@@ -34,11 +43,12 @@ resource "aws_iam_role_policy" "github_deploy" {
         Effect = "Allow"
         Action = [
           "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:DescribeImages",
-          "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart",
+          "ecr:GetDownloadUrlForLayer", "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart",
         ]
         Resource = [for repository in aws_ecr_repository.this : repository.arn]
       },
       {
+        # The deployed image digest, which Terraform reads so an apply keeps it (ecr.tf).
         Effect   = "Allow"
         Action   = ["ssm:GetParameter", "ssm:PutParameter"]
         Resource = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${local.name}/images/*"
@@ -55,6 +65,33 @@ resource "aws_iam_role_policy" "github_deploy" {
         Action    = "iam:PassRole"
         Resource  = concat([for role in aws_iam_role.execution : role.arn], [for role in aws_iam_role.task : role.arn])
         Condition = { StringEquals = { "iam:PassedToService" = "ecs-tasks.amazonaws.com" } }
+      },
+    ]
+  })
+}
+
+# Infra: applies any plan, so it needs broad rights: PowerUserAccess plus IAM for the compass roles.
+resource "aws_iam_role" "github_infra" {
+  name               = "${local.name}-github-infra"
+  assume_role_policy = data.aws_iam_policy_document.github_production.json
+}
+
+resource "aws_iam_role_policy_attachment" "github_infra" {
+  role       = aws_iam_role.github_infra.name
+  policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
+}
+
+resource "aws_iam_role_policy" "github_infra" {
+  name = "terraform"
+  role = aws_iam_role.github_infra.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = ["iam:Get*", "iam:List*"], Resource = "*" },
+      {
+        Effect   = "Allow"
+        Action   = "iam:*"
+        Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${local.name}-*"
       },
     ]
   })
