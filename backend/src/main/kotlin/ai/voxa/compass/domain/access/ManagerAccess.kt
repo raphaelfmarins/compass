@@ -1,6 +1,6 @@
 package ai.voxa.compass.domain.access
 
-/** A company's manager access: the Google groups that define managers and the resulting managers. */
+/** A company's manager access: the Google groups Admin enables to define managers, and the resulting managers. */
 class ManagerAccess(val companyId: String) {
     private val groups = linkedSetOf<String>()
     private val managersByEmail = linkedMapOf<String, Manager>()

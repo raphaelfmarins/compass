@@ -24,7 +24,7 @@ class Manager internal constructor(val email: String) {
 
     val canSignIn: Boolean get() = status != ManagerStatus.REVOKED
 
-    /** The manager's own action; HR has no operation to change these. */
+    /** The manager's own action; Admin has no operation to change these. */
     fun updatePreferences(language: Language, homeLocation: HomeLocation) {
         check(canSignIn) { "Access revoked" }
         this.language = language
