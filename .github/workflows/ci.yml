@@ -48,6 +48,24 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
 
+  auth:
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: auth
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: auth/.nvmrc
+          cache: npm
+          cache-dependency-path: auth/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+
   compose:
     runs-on: ubuntu-24.04-arm
     steps:
