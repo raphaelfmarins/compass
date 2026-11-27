@@ -15,15 +15,15 @@ class ManagerAccessTest {
     inner class Groups {
         @Test
         fun `enabling a group twice is a no-op`() {
-            access.enableGroup(stores)
-            access.enableGroup(" Store-Managers@ACME.com ")
+            access.enableGroup(stores, "Group")
+            access.enableGroup(" Store-Managers@ACME.com ", "Group")
 
             assertEquals(setOf(stores), access.enabledGroups)
         }
 
         @Test
         fun `disabling a group removes it`() {
-            access.enableGroup(stores)
+            access.enableGroup(stores, "Group")
 
             access.disableGroup(stores)
 
@@ -32,30 +32,73 @@ class ManagerAccessTest {
 
         @Test
         fun `group must be an email`() {
-            assertThrows<IllegalArgumentException> { access.enableGroup("store managers") }
+            assertThrows<IllegalArgumentException> { access.enableGroup("store managers", "Group") }
         }
 
         @Test
         fun `disabling a group revokes managers who are in no other enabled group`() {
-            access.enableGroup(stores)
-            access.enableGroup(offices)
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com", "bob@acme.com"), offices to setOf("bob@acme.com")))
+            access.enableGroup(stores, "Group")
+            access.enableGroup(offices, "Group")
+            access.syncMembership(mapOf(stores to members("ana@acme.com", "bob@acme.com"), offices to members("bob@acme.com")))
 
             access.disableGroup(stores)
 
             assertEquals(ManagerStatus.REVOKED, access.manager("ana@acme.com")!!.status)
             assertEquals(ManagerStatus.INVITED, access.manager("bob@acme.com")!!.status)
         }
+
+        @Test
+        fun `enabling a group again updates its name`() {
+            access.enableGroup(stores, "Stores")
+
+            access.enableGroup(stores, "Store managers")
+
+            assertEquals(listOf(ManagerGroup(stores, "Store managers")), access.groups)
+        }
+
+        @Test
+        fun `member count is the number of managers currently in the group`() {
+            access.enableGroup(stores, "Stores")
+            access.enableGroup(offices, "Offices")
+            access.syncMembership(mapOf(stores to members("ana@acme.com", "bob@acme.com"), offices to members("bob@acme.com")))
+
+            assertEquals(2, access.memberCount(stores))
+            assertEquals(1, access.memberCount(offices))
+            assertEquals(0, access.memberCount("unknown@acme.com"))
+        }
+    }
+
+    @Test
+    fun `sync refreshes manager names from the directory`() {
+        access.enableGroup(stores, "Stores")
+        access.syncMembership(mapOf(stores to setOf(Member("ana@acme.com", "Ana"))))
+
+        access.syncMembership(mapOf(stores to setOf(Member("ana@acme.com", "Ana Souza"))))
+
+        assertEquals("Ana Souza", access.manager("ana@acme.com")!!.name)
+    }
+
+    @Test
+    fun `rehydrated access keeps groups, managers and their status`() {
+        val ana = Manager.rehydrate(
+            "ana@acme.com", "Ana", ManagerStatus.ACTIVE, Language.PT_BR, HomeLocation("BR-SP"), setOf(stores),
+        )
+
+        val stored = ManagerAccess.rehydrate("acme", listOf(ManagerGroup(stores, "Stores")), listOf(ana))
+
+        assertEquals(setOf(stores), stored.enabledGroups)
+        assertEquals(ManagerStatus.ACTIVE, stored.manager("ana@acme.com")!!.status)
+        assertEquals(1, stored.memberCount(stores))
     }
 
     @Nested
     inner class Sync {
         @Test
         fun `members of enabled groups become invited managers`() {
-            access.enableGroup(stores)
-            access.enableGroup(offices)
+            access.enableGroup(stores, "Group")
+            access.enableGroup(offices, "Group")
 
-            access.syncMembership(mapOf(stores to setOf("Ana@acme.com"), offices to setOf("ana@acme.com", "bob@acme.com")))
+            access.syncMembership(mapOf(stores to members("Ana@acme.com"), offices to members("ana@acme.com", "bob@acme.com")))
 
             assertEquals(listOf("ana@acme.com", "bob@acme.com"), access.managers.map { it.email })
             assertEquals(setOf(ManagerStatus.INVITED), access.managers.map { it.status }.toSet())
@@ -63,19 +106,19 @@ class ManagerAccessTest {
 
         @Test
         fun `members of groups that are not enabled are ignored`() {
-            access.enableGroup(stores)
+            access.enableGroup(stores, "Group")
 
-            access.syncMembership(mapOf(offices to setOf("bob@acme.com")))
+            access.syncMembership(mapOf(offices to members("bob@acme.com")))
 
             assertEquals(emptyList(), access.managers)
         }
 
         @Test
         fun `people no longer in any enabled group are revoked`() {
-            access.enableGroup(stores)
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com", "bob@acme.com")))
+            access.enableGroup(stores, "Group")
+            access.syncMembership(mapOf(stores to members("ana@acme.com", "bob@acme.com")))
 
-            access.syncMembership(mapOf(stores to setOf("bob@acme.com")))
+            access.syncMembership(mapOf(stores to members("bob@acme.com")))
 
             assertEquals(ManagerStatus.REVOKED, access.manager("ana@acme.com")!!.status)
             assertEquals(ManagerStatus.INVITED, access.manager("bob@acme.com")!!.status)
@@ -83,11 +126,11 @@ class ManagerAccessTest {
 
         @Test
         fun `existing managers keep their status and preferences`() {
-            access.enableGroup(stores)
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com")))
+            access.enableGroup(stores, "Group")
+            access.syncMembership(mapOf(stores to members("ana@acme.com")))
             access.signIn("ana@acme.com").updatePreferences(Language.PT_BR, HomeLocation("BR-SP"))
 
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com")))
+            access.syncMembership(mapOf(stores to members("ana@acme.com")))
 
             val ana = access.manager("ana@acme.com")!!
             assertEquals(ManagerStatus.ACTIVE, ana.status)
@@ -96,12 +139,12 @@ class ManagerAccessTest {
 
         @Test
         fun `returning managers regain access with their previous preferences`() {
-            access.enableGroup(stores)
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com", "bob@acme.com")))
+            access.enableGroup(stores, "Group")
+            access.syncMembership(mapOf(stores to members("ana@acme.com", "bob@acme.com")))
             access.signIn("ana@acme.com").updatePreferences(Language.FR_FR, HomeLocation("FR-IDF"))
             access.syncMembership(mapOf(stores to emptySet()))
 
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com", "bob@acme.com")))
+            access.syncMembership(mapOf(stores to members("ana@acme.com", "bob@acme.com")))
 
             assertEquals(ManagerStatus.ACTIVE, access.manager("ana@acme.com")!!.status)
             assertEquals(ManagerStatus.INVITED, access.manager("bob@acme.com")!!.status)
@@ -112,8 +155,8 @@ class ManagerAccessTest {
     inner class SignIn {
         @Test
         fun `invited and active managers can sign in`() {
-            access.enableGroup(stores)
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com")))
+            access.enableGroup(stores, "Group")
+            access.syncMembership(mapOf(stores to members("ana@acme.com")))
 
             val ana = access.signIn("ANA@acme.com")
             ana.updatePreferences(Language.EN_US, HomeLocation("US-TX"))
@@ -123,8 +166,8 @@ class ManagerAccessTest {
 
         @Test
         fun `revoked managers cannot sign in`() {
-            access.enableGroup(stores)
-            access.syncMembership(mapOf(stores to setOf("ana@acme.com")))
+            access.enableGroup(stores, "Group")
+            access.syncMembership(mapOf(stores to members("ana@acme.com")))
             access.syncMembership(emptyMap())
 
             assertThrows<IllegalStateException> { access.signIn("ana@acme.com") }

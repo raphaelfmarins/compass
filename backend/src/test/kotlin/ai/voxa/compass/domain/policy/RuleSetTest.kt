@@ -16,6 +16,8 @@ class RuleSetTest {
 
         assertEquals(listOf(newer), rules.active)
         assertEquals(listOf(older), rules.replaced)
+        assertEquals(older, rules.replacedBy(newer))
+        assertEquals(null, rules.replacedBy(Rule("parking", brazil, "free", "addendum.pdf")))
     }
 
     @Test
@@ -30,5 +32,5 @@ class RuleSetTest {
         assertEquals(emptyList(), rules.replaced)
     }
 
-    private fun processed(name: String, vararg rules: Rule) = PolicyFile(name).processed(rules.toList())
+    private fun processed(name: String, vararg rules: Rule) = file(name).processed(rules.toList())
 }

@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: compass-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/compass}
+    username: ${POSTGRES_USER:compass}
+    password: ${POSTGRES_PASSWORD:compass}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 200MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI}
+          jwk-set-uri: ${JWT_JWK_SET_URI}
+
+compass:
+  security:
+    company-claim: ${JWT_COMPANY_CLAIM:custom:company_id}
+    roles-claim: ${JWT_ROLES_CLAIM:cognito:groups}
+    name-claim: ${JWT_NAME_CLAIM:name}
+  storage:
+    bucket: ${S3_BUCKET:compass-policy-files}
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${S3_ENDPOINT:}
+    access-key-id: ${S3_ACCESS_KEY_ID:}
+    secret-access-key: ${S3_SECRET_ACCESS_KEY:}
+  # Stand-in for the Google Directory API: demo groups of the fictional customer.
+  directory:
+    groups:
+      - email: store-managers@varanda.example
+        name: Store managers
+        members:
+          - { email: ana.ribeiro@varanda.example, name: Ana Ribeiro }
+          - { email: julien.moreau@varanda.example, name: Julien Moreau }
+          - { email: maya.johnson@varanda.example, name: Maya Johnson }
+      - email: regional-directors@varanda.example
+        name: Regional directors
+        members:
+          - { email: rafael.mendes@varanda.example, name: Rafael Mendes }
+          - { email: claire.dubois@varanda.example, name: Claire Dubois }
+          - { email: david.carter@varanda.example, name: David Carter }
+      - email: hr-team@varanda.example
+        name: HR team
+        members:
+          - { email: helena.costa@varanda.example, name: Helena Costa }
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

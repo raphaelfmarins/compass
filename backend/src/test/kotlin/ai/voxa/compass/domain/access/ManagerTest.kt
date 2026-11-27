@@ -10,8 +10,8 @@ class ManagerTest {
 
     private fun invitedManager(): Manager {
         val access = ManagerAccess("acme")
-        access.enableGroup(stores)
-        access.syncMembership(mapOf(stores to setOf("ana@acme.com")))
+        access.enableGroup(stores, "Group")
+        access.syncMembership(mapOf(stores to members("ana@acme.com")))
         return access.manager("ana@acme.com")!!
     }
 
@@ -49,8 +49,8 @@ class ManagerTest {
     @Test
     fun `revoked manager cannot change preferences`() {
         val access = ManagerAccess("acme")
-        access.enableGroup(stores)
-        access.syncMembership(mapOf(stores to setOf("ana@acme.com")))
+        access.enableGroup(stores, "Group")
+        access.syncMembership(mapOf(stores to members("ana@acme.com")))
         access.syncMembership(emptyMap())
 
         assertThrows<IllegalStateException> {

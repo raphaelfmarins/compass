@@ -21,7 +21,7 @@ class PolicyTest {
         Rule(topic, Scope(country, contractType), text, file)
 
     private fun uploadProcessed(name: String, vararg rules: Rule) {
-        policy.addFiles(listOf(name))
+        policy.addFiles(files(name))
         policy.markProcessed(name, rules.toList())
     }
 
@@ -36,7 +36,7 @@ class PolicyTest {
         fun `adding files creates a draft when none exists`() {
             assertNull(policy.draft)
 
-            policy.addFiles(listOf("handbook.pdf", "benefits.pdf"))
+            policy.addFiles(files("handbook.pdf", "benefits.pdf"))
 
             val draft = assertNotNull(policy.draft)
             assertEquals(1, draft.number)
@@ -46,10 +46,10 @@ class PolicyTest {
 
         @Test
         fun `adding more files reuses the existing draft`() {
-            policy.addFiles(listOf("handbook.pdf"))
+            policy.addFiles(files("handbook.pdf"))
             val draft = policy.draft
 
-            policy.addFiles(listOf("benefits.pdf"))
+            policy.addFiles(files("benefits.pdf"))
 
             assertEquals(draft, policy.draft)
             assertEquals(listOf("handbook.pdf", "benefits.pdf"), policy.draft!!.files.map { it.name })
@@ -62,7 +62,7 @@ class PolicyTest {
 
         @Test
         fun `draft progress is the average of its files`() {
-            policy.addFiles(listOf("a.pdf", "b.pdf", "c.pdf"))
+            policy.addFiles(files("a.pdf", "b.pdf", "c.pdf"))
             policy.startProcessing("a.pdf", 50)
             policy.markProcessed("b.pdf", emptyList())
 
@@ -71,9 +71,9 @@ class PolicyTest {
 
         @Test
         fun `publishing requires every file to be processed`() {
-            policy.addFiles(listOf("a.pdf", "b.pdf"))
+            policy.addFiles(files("a.pdf", "b.pdf"))
             policy.markProcessed("a.pdf", listOf(rule("vacation", "BR", "30 days", "a.pdf")))
-            policy.markFailed("b.pdf")
+            policy.markFailed("b.pdf", "Unreadable")
 
             assertFalse(policy.draft!!.isReadyToPublish)
             assertThrows<IllegalStateException> { policy.publish() }
@@ -84,7 +84,7 @@ class PolicyTest {
             uploadProcessed("handbook.pdf", rule("vacation", "BR", "30 days", "handbook.pdf"))
             uploadProcessed("addendum.pdf", rule("vacation", "BR", "25 days", "addendum.pdf"))
 
-            policy.addFiles(listOf("handbook.pdf"))
+            policy.addFiles(files("handbook.pdf"))
             policy.markProcessed("handbook.pdf", listOf(rule("vacation", "BR", "20 days", "handbook.pdf")))
 
             val draft = policy.draft!!
@@ -97,7 +97,7 @@ class PolicyTest {
         fun `replaced file goes back to the queue`() {
             uploadProcessed("handbook.pdf")
 
-            policy.addFiles(listOf("handbook.pdf"))
+            policy.addFiles(files("handbook.pdf"))
 
             assertEquals(FileStatus.QUEUED, policy.draft!!.files.single().status)
         }
@@ -114,7 +114,7 @@ class PolicyTest {
 
         @Test
         fun `removing an unknown file is rejected`() {
-            policy.addFiles(listOf("a.pdf"))
+            policy.addFiles(files("a.pdf"))
 
             assertThrows<IllegalArgumentException> { policy.removeFile("missing.pdf") }
         }
@@ -128,12 +128,12 @@ class PolicyTest {
 
         @Test
         fun `discarding the draft removes it`() {
-            policy.addFiles(listOf("a.pdf"))
+            policy.addFiles(files("a.pdf"))
 
             policy.discardDraft()
 
             assertNull(policy.draft)
-            policy.addFiles(listOf("b.pdf"))
+            policy.addFiles(files("b.pdf"))
             assertEquals(1, policy.draft!!.number)
         }
 
@@ -141,7 +141,7 @@ class PolicyTest {
         fun `new draft starts from the files of the current version`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
 
-            policy.addFiles(listOf("benefits.pdf"))
+            policy.addFiles(files("benefits.pdf"))
 
             val draft = policy.draft!!
             assertEquals(2, draft.number)
@@ -153,7 +153,7 @@ class PolicyTest {
         fun `editing the draft does not change the published version`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
 
-            policy.addFiles(listOf("benefits.pdf"))
+            policy.addFiles(files("benefits.pdf"))
             policy.removeFile("handbook.pdf")
 
             assertEquals(listOf("handbook.pdf"), policy.liveVersion("BR")!!.files.map { it.name })
@@ -161,7 +161,7 @@ class PolicyTest {
 
         @Test
         fun `empty draft cannot be published`() {
-            policy.addFiles(listOf("a.pdf"))
+            policy.addFiles(files("a.pdf"))
             policy.removeFile("a.pdf")
 
             assertThrows<IllegalStateException> { policy.publish() }
@@ -188,7 +188,7 @@ class PolicyTest {
                 rule("parking", "BR", "free", "handbook.pdf"),
                 rule("vacation", "FR", "25 jours", "handbook.pdf"),
             )
-            policy.addFiles(listOf("handbook.pdf"))
+            policy.addFiles(files("handbook.pdf"))
             policy.markProcessed(
                 "handbook.pdf",
                 listOf(
@@ -283,16 +283,16 @@ class PolicyTest {
         fun `new draft cannot be created while an activation is pending`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"), scheduled = mapOf("BR" to nextWeek))
 
-            assertThrows<IllegalStateException> { policy.addFiles(listOf("benefits.pdf")) }
+            assertThrows<IllegalStateException> { policy.addFiles(files("benefits.pdf")) }
         }
 
         @Test
         fun `files cannot be added to an existing draft while an activation is pending`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
-            policy.addFiles(listOf("benefits.pdf"))
+            policy.addFiles(files("benefits.pdf"))
             policy.restore(1, mapOf("BR" to nextWeek))
 
-            assertThrows<IllegalStateException> { policy.addFiles(listOf("other.pdf")) }
+            assertThrows<IllegalStateException> { policy.addFiles(files("other.pdf")) }
             assertThrows<IllegalStateException> { policy.publish() }
         }
 
@@ -301,7 +301,7 @@ class PolicyTest {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"), scheduled = mapOf("BR" to nextWeek))
 
             clock.advance(Duration.ofDays(7))
-            policy.addFiles(listOf("benefits.pdf"))
+            policy.addFiles(files("benefits.pdf"))
 
             assertNotNull(policy.draft)
         }
@@ -366,7 +366,7 @@ class PolicyTest {
             publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
             policy.restore(1)
 
-            policy.addFiles(listOf("benefits.pdf"))
+            policy.addFiles(files("benefits.pdf"))
 
             assertEquals(3, policy.draft!!.number)
             assertEquals(listOf("30 days"), policy.draft!!.rules.active.map { it.text })
@@ -374,7 +374,7 @@ class PolicyTest {
 
         @Test
         fun `only published versions can be restored`() {
-            policy.addFiles(listOf("a.pdf"))
+            policy.addFiles(files("a.pdf"))
 
             assertThrows<IllegalArgumentException> { policy.restore(1) }
             assertThrows<IllegalArgumentException> { policy.restore(99) }
@@ -384,9 +384,132 @@ class PolicyTest {
         fun `published versions are listed in order`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
             publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
-            policy.addFiles(listOf("draft.pdf"))
+            policy.addFiles(files("draft.pdf"))
 
             assertEquals(listOf(1, 2), policy.publishedVersions.map { it.number })
+        }
+    }
+
+    @Nested
+    inner class ReplaceFile {
+        @Test
+        fun `replacing a file swaps it for the new upload at the end`() {
+            uploadProcessed("a.pdf", rule("vacation", "BR", "30 days", "a.pdf"))
+            uploadProcessed("b.pdf")
+            val replacement = file("a-v2.pdf")
+
+            policy.replaceFile("a.pdf", replacement)
+
+            assertEquals(listOf("b.pdf", "a-v2.pdf"), policy.draft!!.files.map { it.name })
+            assertEquals(replacement, policy.draft!!.file(replacement.id))
+        }
+
+        @Test
+        fun `replacing is blocked while a rollout is pending`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            policy.addFiles(files("benefits.pdf"))
+            policy.restore(1, mapOf("BR" to nextWeek))
+
+            assertThrows<IllegalStateException> { policy.replaceFile("benefits.pdf", file("benefits-v2.pdf")) }
+        }
+
+        @Test
+        fun `replacing an unknown file is rejected`() {
+            policy.addFiles(files("a.pdf"))
+
+            assertThrows<IllegalArgumentException> { policy.replaceFile("missing.pdf", file("b.pdf")) }
+        }
+
+        @Test
+        fun `failed file keeps the error until it is processed again`() {
+            policy.addFiles(files("a.pdf"))
+            policy.markFailed("a.pdf", "Unreadable")
+
+            assertEquals("Unreadable", policy.draft!!.files.single().error)
+            policy.startProcessing("a.pdf", 10)
+            assertNull(policy.draft!!.files.single().error)
+        }
+    }
+
+    @Nested
+    inner class Timeline {
+        @Test
+        fun `draft is shown as draft with unpublished countries`() {
+            uploadProcessed("a.pdf", rule("vacation", "BR", "30 days", "a.pdf"))
+            val draft = policy.draft!!
+
+            assertEquals(VersionState.DRAFT, policy.stateOf(draft))
+            assertEquals(listOf(CountryRollout("BR", CountryState.NOT_PUBLISHED)), policy.rolloutOf(draft))
+            assertEquals(draft, policy.version(draft.id))
+            assertEquals(clock.now, draft.createdAt)
+        }
+
+        @Test
+        fun `versions are live, rolling out or previous depending on their countries`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"), rule("vacation", "FR", "25 jours", "handbook.pdf"))
+            publishVersion(
+                rule("vacation", "BR", "20 days", "handbook.pdf"),
+                rule("vacation", "FR", "20 jours", "handbook.pdf"),
+                scheduled = mapOf("FR" to nextWeek),
+            )
+            val (first, second) = policy.allVersions
+
+            assertEquals(VersionState.LIVE, policy.stateOf(first))
+            assertEquals(
+                listOf(CountryRollout("BR", CountryState.SUPERSEDED), CountryRollout("FR", CountryState.LIVE, clock.now)),
+                policy.rolloutOf(first),
+            )
+            assertEquals(VersionState.ROLLING_OUT, policy.stateOf(second))
+            assertEquals(
+                listOf(CountryRollout("BR", CountryState.LIVE, clock.now), CountryRollout("FR", CountryState.SCHEDULED, nextWeek)),
+                policy.rolloutOf(second),
+            )
+
+            clock.now = nextWeek
+
+            assertEquals(VersionState.PREVIOUS, policy.stateOf(first))
+            assertEquals(VersionState.LIVE, policy.stateOf(second))
+        }
+
+        @Test
+        fun `publishing records when and by whom`() {
+            uploadProcessed("a.pdf", rule("vacation", "BR", "30 days", "a.pdf"))
+
+            policy.publish(publishedBy = "Helena Costa")
+
+            val version = policy.publishedVersions.single()
+            assertEquals(clock.now, version.publishedAt)
+            assertEquals("Helena Costa", version.publishedBy)
+        }
+
+        @Test
+        fun `a rolling-out version is compared with the version live in each country`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"), rule("vacation", "FR", "25 jours", "handbook.pdf"))
+            publishVersion(
+                rule("vacation", "BR", "20 days", "handbook.pdf"),
+                rule("vacation", "FR", "20 jours", "handbook.pdf"),
+                scheduled = mapOf("FR" to nextWeek),
+            )
+            val rollingOut = policy.allVersions.last()
+
+            assertEquals(PolicyChanges(emptyList(), emptyList(), emptyList()), policy.changesAgainstLive("BR", rollingOut))
+            assertEquals(listOf("20 jours"), policy.changesAgainstLive("FR", rollingOut).changed.map { it.after.text })
+        }
+
+        @Test
+        fun `rehydrated policy keeps versions, activations and the current version`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
+            policy.restore(1)
+
+            val stored = Policy.rehydrate(
+                "acme", clock, policy.allVersions, policy.activations, policy.currentVersionNumber,
+            )
+
+            assertEquals(1, stored.currentVersionNumber)
+            assertEquals(1, stored.liveVersion("BR")!!.number)
+            stored.addFiles(files("benefits.pdf"))
+            assertEquals(listOf("30 days"), stored.draft!!.rules.active.map { it.text })
         }
     }
 }

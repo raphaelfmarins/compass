@@ -2,7 +2,10 @@ package ai.voxa.compass.domain.access
 
 enum class ManagerStatus { INVITED, ACTIVE, REVOKED }
 
-class Manager internal constructor(val email: String) {
+class Manager internal constructor(val email: String, name: String) {
+    /** Display name from the directory, refreshed at every sync. */
+    var name: String = name
+        internal set
     var status = ManagerStatus.INVITED
         private set
     var language: Language? = null
@@ -11,8 +14,8 @@ class Manager internal constructor(val email: String) {
         private set
 
     /** Enabled groups the manager belonged to at the last sync. */
-    internal var groups: Set<String> = emptySet()
-        set(value) {
+    var groups: Set<String> = emptySet()
+        internal set(value) {
             field = value
             status = when {
                 value.isEmpty() -> ManagerStatus.REVOKED
@@ -30,5 +33,21 @@ class Manager internal constructor(val email: String) {
         this.language = language
         this.homeLocation = homeLocation
         status = ManagerStatus.ACTIVE
+    }
+
+    internal companion object {
+        fun rehydrate(
+            email: String,
+            name: String,
+            status: ManagerStatus,
+            language: Language?,
+            homeLocation: HomeLocation?,
+            groups: Set<String>,
+        ) = Manager(email, name).also {
+            it.language = language
+            it.homeLocation = homeLocation
+            it.groups = groups
+            it.status = status
+        }
     }
 }
