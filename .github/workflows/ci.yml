@@ -72,3 +72,57 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Validate docker-compose
         run: cp .env.example .env && docker compose config --quiet
+
+  # Builds the production images, runs the whole stack on them and smoke-tests it. No registry push yet (ECR comes with Terraform).
+  images:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build api image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: backend
+          platforms: linux/arm64
+          tags: compass/api:local
+          load: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Build web image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: frontend
+          platforms: linux/arm64
+          tags: compass/web:local
+          load: true
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+      - name: Build auth image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: auth
+          platforms: linux/arm64
+          tags: compass/auth:local
+          load: true
+          cache-from: type=gha,scope=auth
+          cache-to: type=gha,scope=auth,mode=max
+      - name: Image sizes
+        run: docker image ls 'compass/*'
+      - name: Start the stack
+        run: docker compose up -d --no-build --wait --wait-timeout 300
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/actuator/health | grep -q '"status":"UP"' && break
+            sleep 2
+          done
+          curl -sf http://localhost:8080/actuator/health | grep -q '"status":"UP"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/health)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3001/.well-known/jwks.json)" = 200
+          docker compose ps -a
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
