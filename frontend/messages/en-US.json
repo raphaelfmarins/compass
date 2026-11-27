@@ -6,6 +6,11 @@
     "collapse": "Collapse",
     "expand": "Expand"
   },
+  "session": {
+    "signOut": "Sign out",
+    "revoked": "You no longer have access to Compass. Talk to your admin.",
+    "otherAccount": "Sign in with another account"
+  },
   "common": {
     "cancel": "Cancel",
     "error": "Something went wrong. Try again."
@@ -98,6 +103,7 @@
       "title": "Publish this policy?",
       "description": "Managers will get answers from it right away.",
       "confirm": "Publish policy",
+      "publishing": "Publishing…",
       "added": "+{count} added",
       "changed": "{count} changed",
       "removed": "{count} removed"
@@ -119,7 +125,8 @@
       "title": "Restore this policy?",
       "description": "Managers will get answers from it right away. The current live policy becomes the previous one.",
       "rolloutNote": "Pending country dates of the current rollout are cancelled.",
-      "confirm": "Restore policy"
+      "confirm": "Restore policy",
+      "restoring": "Restoring…"
     }
   },
   "settings": {

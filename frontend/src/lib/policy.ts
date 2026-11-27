@@ -4,6 +4,8 @@ import { COUNTRIES } from "./api/types";
 export type Timeline = { previous?: PolicyVersion; live?: PolicyVersion; draft?: PolicyVersion };
 export type PolicyView = "rules" | "files" | "changes";
 export const CHANGE_TYPES: ChangeType[] = ["ADDED", "CHANGED", "REMOVED"];
+/** File types the API ingests. */
+export const ACCEPTED_FILES = ".pdf,.docx,.txt";
 
 /** Versions come newest first: the newest non-draft is live (or rolling out), the next one is previous. */
 export function pickTimeline(versions: PolicyVersion[]): Timeline {

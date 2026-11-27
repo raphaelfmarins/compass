@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { Faro } from "@/components/faro";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -18,6 +20,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider>
           <TooltipProvider delayDuration={150}>{children}</TooltipProvider>
         </NextIntlClientProvider>
+        <Suspense>
+          <Faro />
+        </Suspense>
       </body>
     </html>
   );

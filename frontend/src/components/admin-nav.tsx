@@ -13,8 +13,8 @@ const ITEMS = [
   { href: "/admin/settings", key: "settings", Icon: Settings },
 ] as const;
 
-/** Left nav; collapses to an icon rail (always a rail on small screens). */
-export function AdminNav() {
+/** Left nav; collapses to an icon rail (always a rail on small screens). `session` holds the sign-out control. */
+export function AdminNav({ session }: { session?: React.ReactNode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -24,8 +24,9 @@ export function AdminNav() {
   return (
     <nav
       aria-label={t("product")}
+      data-collapsed={collapsed}
       className={cn(
-        "sticky top-0 flex h-dvh shrink-0 flex-col gap-0.5 border-r bg-card px-3 py-5 transition-[width]",
+        "group sticky top-0 flex h-dvh shrink-0 flex-col gap-0.5 border-r bg-card px-3 py-5 transition-[width]",
         collapsed ? "w-[72px]" : "w-[72px] md:w-[232px]",
       )}
     >
@@ -40,6 +41,7 @@ export function AdminNav() {
             <TooltipTrigger asChild>
               <Link
                 href={href}
+                prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm",
@@ -57,12 +59,13 @@ export function AdminNav() {
           </Tooltip>
         );
       })}
+      <div className="mt-auto">{session}</div>
       <button
         type="button"
         onClick={() => setCollapsed(!collapsed)}
         aria-expanded={!collapsed}
         className={cn(
-          "mt-auto hidden min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-muted md:flex",
+          "hidden min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-muted md:flex",
           collapsed && "justify-center",
         )}
       >

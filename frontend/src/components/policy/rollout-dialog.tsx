@@ -2,11 +2,10 @@
 
 import { CalendarDays } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { ActionResult } from "@/lib/action-result";
 import type { Country } from "@/lib/api/types";
 import { countryName, formatDate } from "@/lib/format";
 import { defaultRolloutDates, isoDay, type RolloutDates } from "@/lib/rollout";
@@ -20,7 +19,8 @@ type Props = {
   summary?: React.ReactNode;
   confirmLabel: string;
   countries: Country[];
-  onConfirm: (dates: RolloutDates) => Promise<ActionResult>;
+  /** Called on confirm; the dialog closes at once and the caller shows progress or errors (optimistic). */
+  onConfirm: (dates: RolloutDates) => void;
 };
 
 /** Confirmation with one activation date per country (default "Now"); shared by Publish and Restore. */
@@ -29,24 +29,17 @@ export function RolloutDialog({ open, onOpenChange, title, description, note, su
   const tc = useTranslations("common");
   const locale = useLocale();
   const [dates, setDates] = useState<RolloutDates>(() => defaultRolloutDates(countries));
-  const [error, setError] = useState<string>();
-  const [pending, startTransition] = useTransition();
 
-  const confirm = () =>
-    startTransition(async () => {
-      const result = await onConfirm(dates);
-      if (result.error) setError(tc("error"));
-      else onOpenChange(false);
-    });
+  const confirm = () => {
+    onConfirm(dates);
+    onOpenChange(false);
+  };
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) {
-          setDates(defaultRolloutDates(countries));
-          setError(undefined);
-        }
+        if (next) setDates(defaultRolloutDates(countries));
         onOpenChange(next);
       }}
     >
@@ -82,16 +75,11 @@ export function RolloutDialog({ open, onOpenChange, title, description, note, su
             </div>
           ))}
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-removed-foreground">
-            {error}
-          </p>
-        )}
         <DialogFooter>
           <Button variant="outline" size="lg" className="h-12 rounded-xl" onClick={() => onOpenChange(false)}>
             {tc("cancel")}
           </Button>
-          <Button size="lg" className="h-12 rounded-xl" disabled={pending} onClick={confirm}>
+          <Button size="lg" className="h-12 rounded-xl" onClick={confirm}>
             {confirmLabel}
           </Button>
         </DialogFooter>

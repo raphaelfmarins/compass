@@ -1,28 +1,48 @@
 import "server-only";
-import { apiFetch, apiJson } from "./client";
+import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
+import { cacheLifeUntil, nextActivation } from "@/lib/cache-life";
+import { apiCachedJson, apiFetch, send, withCompanyCache } from "./client";
 import type { ChangeList, Country, PolicyFile, PolicyOverview, RolloutRequest, Rule, Topic } from "./types";
 
 const BASE = "/admin/policy";
 
-export const getPolicy = () => apiJson<PolicyOverview>(BASE);
+/**
+ * Reads are cached per company (tag) and deduplicated per request (React cache). A version goes live in a country
+ * when its activation date passes, with no event, so no policy read is cached beyond the next activation.
+ */
+export const getPolicy = cache(() => withCompanyCache("policy", cachedOverview));
 
-export const listTopics = (versionId: string, country: Country) =>
-  apiJson<Topic[]>(`${BASE}/versions/${versionId}/topics?${new URLSearchParams({ country })}`);
-
-export function listRules(versionId: string, country: Country, filter: { topic?: string; fileId?: string } = {}) {
-  const query = new URLSearchParams({ country });
-  if (filter.topic) query.set("topic", filter.topic);
-  if (filter.fileId) query.set("fileId", filter.fileId);
-  return apiJson<Rule[]>(`${BASE}/versions/${versionId}/rules?${query}`);
+async function cachedOverview(token: string, tag: string): Promise<PolicyOverview> {
+  "use cache";
+  cacheTag(tag);
+  const overview = (await (await send(token, BASE)).json()) as PolicyOverview;
+  cacheLife(cacheLifeUntil(nextActivation(overview), Date.now()));
+  return overview;
 }
 
-export const listFiles = (versionId: string) => apiJson<PolicyFile[]>(`${BASE}/versions/${versionId}/files`);
+async function read<T>(path: string): Promise<T> {
+  return apiCachedJson<T>(path, "policy", nextActivation(await getPolicy()));
+}
 
-export const listChanges = (versionId: string, country: Country) =>
-  apiJson<ChangeList>(`${BASE}/versions/${versionId}/changes?${new URLSearchParams({ country })}`);
+export const listTopics = cache((versionId: string, country: Country) =>
+  read<Topic[]>(`${BASE}/versions/${versionId}/topics?${new URLSearchParams({ country })}`),
+);
 
-export const downloadFile = (fileId: string) =>
-  apiFetch(`${BASE}/files/${fileId}/download`, { redirect: "manual" });
+export const listRules = cache((versionId: string, country: Country, topic?: string, fileId?: string) => {
+  const query = new URLSearchParams({ country });
+  if (topic) query.set("topic", topic);
+  if (fileId) query.set("fileId", fileId);
+  return read<Rule[]>(`${BASE}/versions/${versionId}/rules?${query}`);
+});
+
+export const listFiles = cache((versionId: string) => read<PolicyFile[]>(`${BASE}/versions/${versionId}/files`));
+
+export const listChanges = cache((versionId: string, country: Country) =>
+  read<ChangeList>(`${BASE}/versions/${versionId}/changes?${new URLSearchParams({ country })}`),
+);
+
+export const downloadFile = (fileId: string) => apiFetch(`${BASE}/files/${fileId}/download`, { redirect: "manual" });
 
 export async function publishDraft(request: RolloutRequest) {
   await apiFetch(`${BASE}/draft/publish`, { method: "POST", body: JSON.stringify(request) });

@@ -1,5 +1,8 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { getAccessToken, redirectToSignIn, requiredEnv } from "@/lib/auth";
+import { cacheLifeUntil } from "@/lib/cache-life";
+import { companyOf } from "@/lib/token";
 import type { Problem } from "./types";
 
 export class ApiError extends Error {
@@ -11,21 +14,65 @@ export class ApiError extends Error {
   }
 }
 
-/** Calls the Compass API with the user's bearer token. Paths start after API_BASE_URL, e.g. "/admin/policy". */
+/** Cached reads are grouped per company and area; a mutation invalidates its area for the whole company. */
+export type CacheArea = "policy" | "settings";
+
+export const areaTag = (company: string, area: CacheArea) => `company:${company}:${area}`;
+
+/** Tag of an area for the signed-in user's company. */
+export async function companyTag(area: CacheArea): Promise<string> {
+  return areaTag(companyOf(await getAccessToken()), area);
+}
+
+/** Calls the Compass API with the user's bearer token, uncached. Paths start after API_BASE_URL, e.g. "/admin/policy". */
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  return signInOnUnauthorized(async () => send(await getAccessToken(), path, init));
+}
+
+export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await apiFetch(path, init)).json() as Promise<T>;
+}
+
+/**
+ * Runs a cached read with the user's token and the company tag of an area. Cache entries are keyed by the token (a user
+ * only ever reads what the API returned for their own token) and tagged for invalidation after mutations.
+ * The token never leaves the server.
+ */
+export async function withCompanyCache<T>(area: CacheArea, read: (token: string, tag: string) => Promise<T>): Promise<T> {
   const token = await getAccessToken();
+  return signInOnUnauthorized(() => read(token, areaTag(companyOf(token), area)));
+}
+
+/** Cached GET; `until` (ISO date) caps the lifetime so the entry does not outlive it. */
+export async function apiCachedJson<T>(path: string, area: CacheArea, until?: string): Promise<T> {
+  return withCompanyCache(area, (token, tag) => cachedJson<T>(token, path, tag, until));
+}
+
+async function cachedJson<T>(token: string, path: string, tag: string, until?: string): Promise<T> {
+  "use cache";
+  cacheLife(cacheLifeUntil(until, Date.now()));
+  cacheTag(tag);
+  return (await send(token, path)).json() as Promise<T>;
+}
+
+/** Request with an explicit token, for use inside cached functions. */
+export async function send(token: string, path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
   if (typeof init.body === "string") headers.set("Content-Type", "application/json");
 
   const response = await fetch(`${requiredEnv("API_BASE_URL")}${path}`, { ...init, headers, cache: "no-store" });
-  if (response.status === 401) redirectToSignIn();
   if (!response.ok && response.status !== 302) throw new ApiError(response.status, await readProblem(response));
   return response;
 }
 
-export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
-  return (await apiFetch(path, init)).json() as Promise<T>;
+async function signInOnUnauthorized<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return redirectToSignIn();
+    throw error;
+  }
 }
 
 async function readProblem(response: Response): Promise<Problem | undefined> {
