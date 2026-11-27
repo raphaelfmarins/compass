@@ -24,6 +24,8 @@ class ManagerAccessRepository(
         managers.findByCompanyId(companyId).map { it.toDomain() },
     )
 
+    fun companiesWithGroups(): List<String> = groups.findCompanyIds()
+
     /** Loads the access and blocks other changes to it until the transaction ends. */
     fun loadForUpdate(companyId: String): ManagerAccess {
         lock.acquire("access", companyId)

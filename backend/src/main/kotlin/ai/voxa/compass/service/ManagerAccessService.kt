@@ -59,6 +59,10 @@ class ManagerAccessService(
         return ManagerPage(items, managers.size, page, size)
     }
 
+    /** Companies whose manager access the scheduled sync refreshes. */
+    @Transactional(readOnly = true)
+    fun companiesWithManagerGroups(): List<String> = repository.companiesWithGroups()
+
     /** Re-reads the members of every enabled group; scheduled every ACCESS_SYNC_INTERVAL by the workers. */
     @Transactional
     fun syncMembership(companyId: String) = sync(repository.loadForUpdate(companyId))

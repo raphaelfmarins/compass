@@ -23,6 +23,9 @@ interface PolicyActivationJpaRepository : JpaRepository<PolicyActivationEntity, 
 
 interface ManagerGroupJpaRepository : JpaRepository<ManagerGroupEntity, UUID> {
     fun findByCompanyId(companyId: String): List<ManagerGroupEntity>
+
+    @Query("select distinct g.companyId from ManagerGroupEntity g order by g.companyId")
+    fun findCompanyIds(): List<String>
 }
 
 interface ManagerJpaRepository : JpaRepository<ManagerEntity, UUID> {

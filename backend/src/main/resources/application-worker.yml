@@ -1,0 +1,7 @@
+# Temporal workers: same app as the api, run with SPRING_PROFILES_ACTIVE=worker as a separate service.
+spring:
+  application:
+    name: compass-workers
+  ai:
+    model:
+      chat: bedrock-converse

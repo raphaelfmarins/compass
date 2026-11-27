@@ -1,6 +1,7 @@
 package ai.voxa.compass.service
 
 import ai.voxa.compass.domain.policy.Policy
+import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.repository.PolicyRepository
@@ -19,6 +20,13 @@ data class ExtractedRule(
 /** Entry points for the processing workers to report on a draft file. */
 @Service
 class PolicyProcessingService(private val repository: PolicyRepository) {
+    /** Fails with [NotFoundException] when the file left the draft. */
+    @Transactional(readOnly = true)
+    fun draftFile(fileId: UUID): PolicyFile {
+        val companyId = repository.companyOfFile(fileId) ?: throw NotFoundException("File not found")
+        return repository.load(companyId).draft?.file(fileId) ?: throw NotFoundException("File not found in the draft")
+    }
+
     @Transactional
     fun reportProgress(fileId: UUID, progress: Int) = updateDraftFile(fileId) { policy, name ->
         policy.startProcessing(name, progress)
