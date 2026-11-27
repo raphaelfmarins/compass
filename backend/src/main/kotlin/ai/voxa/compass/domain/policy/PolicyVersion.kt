@@ -1,9 +1,26 @@
 package ai.voxa.compass.domain.policy
 
+import java.time.Instant
+import java.util.UUID
+
 enum class VersionStatus { DRAFT, PUBLISHED }
 
-class PolicyVersion internal constructor(val number: Int, files: List<PolicyFile>) {
-    var status = VersionStatus.DRAFT
+class PolicyVersion internal constructor(
+    val id: UUID,
+    val number: Int,
+    val createdAt: Instant,
+    files: List<PolicyFile>,
+    status: VersionStatus = VersionStatus.DRAFT,
+    publishedAt: Instant? = null,
+    publishedBy: String? = null,
+) {
+    var status = status
+        private set
+    var publishedAt = publishedAt
+        private set
+
+    /** Display name of the Admin who published the version. */
+    var publishedBy = publishedBy
         private set
 
     private val uploads = files.toMutableList()
@@ -19,9 +36,11 @@ class PolicyVersion internal constructor(val number: Int, files: List<PolicyFile
 
     val countries: Set<String> get() = rules.active.map { it.scope.country }.toSet()
 
-    internal fun upload(name: String) {
-        uploads.removeIf { it.name == name }
-        uploads.add(PolicyFile(name))
+    fun file(id: UUID): PolicyFile? = uploads.firstOrNull { it.id == id }
+
+    internal fun upload(file: PolicyFile) {
+        uploads.removeIf { it.name == file.name }
+        uploads.add(file)
     }
 
     internal fun remove(name: String) {
@@ -34,7 +53,9 @@ class PolicyVersion internal constructor(val number: Int, files: List<PolicyFile
         uploads[index] = change(uploads[index])
     }
 
-    internal fun markPublished() {
+    internal fun markPublished(at: Instant, by: String?) {
         status = VersionStatus.PUBLISHED
+        publishedAt = at
+        publishedBy = by
     }
 }
