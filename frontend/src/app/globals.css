@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Palette from the approved prototype (Compass green, amber draft, red removal). */
+:root {
+  --radius: 0.75rem;
+  --background: #f4f6f3;
+  --foreground: #16211c;
+  --card: #ffffff;
+  --card-foreground: #16211c;
+  --popover: #ffffff;
+  --popover-foreground: #16211c;
+  --primary: #1d5b4c;
+  --primary-foreground: #ffffff;
+  --secondary: #edf0ed;
+  --secondary-foreground: #3b4640;
+  --muted: #edf0ed;
+  --muted-foreground: #55615a;
+  --accent: #e2eee9;
+  --accent-foreground: #123d33;
+  --destructive: #b4432f;
+  --border: #dce2dc;
+  --input: #c9d1ca;
+  --ring: #1d5b4c;
+
+  --draft: #c9a04a;
+  --draft-soft: #fbf1dc;
+  --draft-foreground: #6e4b0c;
+  --added: #5e9c86;
+  --removed: #c47b6e;
+  --removed-soft: #f8e6e2;
+  --removed-foreground: #8a2e1f;
+  --pending: #9aa69e;
+  --previous: #6b756f;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-inter), sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-draft: var(--draft);
+  --color-draft-soft: var(--draft-soft);
+  --color-draft-foreground: var(--draft-foreground);
+  --color-added: var(--added);
+  --color-removed: var(--removed);
+  --color-removed-soft: var(--removed-soft);
+  --color-removed-foreground: var(--removed-foreground);
+  --color-pending: var(--pending);
+  --color-previous: var(--previous);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}

@@ -1,0 +1,42 @@
+package ai.voxa.compass.worker
+
+import ai.voxa.compass.config.WORKER_PROFILE
+import ai.voxa.compass.service.NotFoundException
+import ai.voxa.compass.service.PolicyFilePipeline
+import ai.voxa.compass.service.UnprocessableFileException
+import io.temporal.activity.Activity
+import io.temporal.failure.ApplicationFailure
+import org.springframework.context.annotation.Profile
+import org.springframework.stereotype.Component
+
+/** Runs the pipeline steps and turns errors that retrying cannot fix into non-retryable failures. */
+@Component
+@Profile(WORKER_PROFILE)
+class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : PolicyFileActivities {
+    override fun extractSections(file: PolicyFileRef): String = translated {
+        pipeline.extractSections(file.companyId, file.fileId)
+    }
+
+    override fun extractRules(file: PolicyFileRef, sectionsKey: String): String = translated {
+        val context = Activity.getExecutionContext()
+        pipeline.extractRules(file.companyId, file.fileId, sectionsKey) { context.heartbeat(null) }
+    }
+
+    override fun storeRules(file: PolicyFileRef, rulesKey: String) = translated {
+        pipeline.storeRules(file.fileId, rulesKey)
+    }
+
+    override fun failFile(file: PolicyFileRef, error: String) = translated {
+        pipeline.fail(file.fileId, error)
+    }
+
+    override fun discardResults(file: PolicyFileRef) = pipeline.discardResults(file.companyId, file.fileId)
+
+    private fun <T> translated(step: () -> T): T = try {
+        step()
+    } catch (e: NotFoundException) {
+        throw ApplicationFailure.newNonRetryableFailure(e.message, Failures.FILE_LEFT_DRAFT)
+    } catch (e: UnprocessableFileException) {
+        throw ApplicationFailure.newNonRetryableFailure(e.message, Failures.UNPROCESSABLE)
+    }
+}

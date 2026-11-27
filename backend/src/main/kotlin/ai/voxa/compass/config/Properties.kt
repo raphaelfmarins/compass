@@ -1,0 +1,65 @@
+package ai.voxa.compass.config
+
+import org.springframework.boot.context.properties.ConfigurationProperties
+import java.time.Duration
+
+@ConfigurationProperties("compass.storage")
+data class StorageProperties(
+    val bucket: String,
+    val region: String,
+    /** Set only for S3-compatible local storage; AWS S3 is used when empty. */
+    val endpoint: String? = null,
+    /** Static keys for local storage; the AWS default credentials chain is used when empty. */
+    val accessKeyId: String? = null,
+    val secretAccessKey: String? = null,
+    val downloadUrlTtl: Duration = Duration.ofMinutes(5),
+)
+
+@ConfigurationProperties("compass.security")
+data class SecurityProperties(
+    val companyClaim: String,
+    val rolesClaim: String,
+    val nameClaim: String,
+)
+
+/**
+ * The customer's directory. `provider` is `configured` (demo groups below, for local and demo runs)
+ * or `google` (Google Directory API, read-only, through a service account with domain-wide delegation).
+ */
+@ConfigurationProperties("compass.directory")
+data class DirectoryProperties(
+    val provider: String = "configured",
+    val groups: List<Group> = emptyList(),
+    val google: Google = Google(),
+) {
+    data class Group(val email: String, val name: String, val members: List<Member> = emptyList())
+
+    data class Member(val email: String, val name: String)
+
+    data class Google(
+        /** Service account key JSON. */
+        val credentials: String = "",
+        /** Workspace admin the service account acts as. */
+        val adminSubject: String = "",
+        val customer: String = "my_customer",
+        val apiUrl: String = "https://admin.googleapis.com",
+    )
+}
+
+/** Local dev server by default; Temporal Cloud when an API key is set. */
+@ConfigurationProperties("compass.temporal")
+data class TemporalProperties(
+    val target: String,
+    val namespace: String,
+    val apiKey: String? = null,
+)
+
+@ConfigurationProperties("compass.access-sync")
+data class AccessSyncProperties(val interval: Duration = Duration.ofHours(6))
+
+/** The active prompt version from the prompt registry (`prompts/`); [model] overrides the prompt's model when set. */
+@ConfigurationProperties("compass.rule-extraction")
+data class RuleExtractionProperties(
+    val prompt: String,
+    val model: String? = null,
+)

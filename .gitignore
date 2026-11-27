@@ -5,3 +5,6 @@
 
 # Case brief (third-party document, not versioned)
 docs/*TakeHome Case.pdf
+
+# Agent worktrees
+.claude/worktrees/
