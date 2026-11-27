@@ -96,8 +96,8 @@ describe("secretHash", () => {
 
 describe("logoutUrl", () => {
   it("targets the hosted domain logout endpoint", () => {
-    expect(logoutUrl(cognitoConfig, "https://auth.compass.vox-a.ai/sign-in")).toBe(
-      "https://login.compass.vox-a.ai/logout?client_id=client-1&logout_uri=https%3A%2F%2Fauth.compass.vox-a.ai%2Fsign-in",
+    expect(logoutUrl(cognitoConfig, "https://auth.vox-a.ai/sign-in")).toBe(
+      "https://login.compass.vox-a.ai/logout?client_id=client-1&logout_uri=https%3A%2F%2Fauth.vox-a.ai%2Fsign-in",
     );
   });
 });

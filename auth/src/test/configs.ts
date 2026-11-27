@@ -18,7 +18,7 @@ export const devConfig: Extract<Config, { mode: "dev" }> = {
 
 export const cognitoConfig: Extract<Config, { mode: "cognito" }> = {
   ...base,
-  cookieDomain: ".compass.vox-a.ai",
+  cookieDomain: ".vox-a.ai",
   mode: "cognito",
   cognito: {
     clientId: "client-1",

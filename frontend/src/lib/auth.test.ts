@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 describe("getAccessToken", () => {
   beforeEach(() => {
     vi.stubEnv("AUTH_COOKIE_NAME", "compass_access_token");
-    vi.stubEnv("AUTH_URL", "https://auth.compass.vox-a.ai");
+    vi.stubEnv("AUTH_URL", "https://auth.vox-a.ai");
     vi.mocked(redirect).mockClear();
   });
 
@@ -30,7 +30,7 @@ describe("getAccessToken", () => {
     request.returnTo = "https://compass.vox-a.ai/admin/policy?view=files";
     await expect(getAccessToken()).rejects.toThrow("NEXT_REDIRECT");
     expect(redirect).toHaveBeenCalledWith(
-      "https://auth.compass.vox-a.ai/?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fadmin%2Fpolicy%3Fview%3Dfiles",
+      "https://auth.vox-a.ai/?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fadmin%2Fpolicy%3Fview%3Dfiles",
     );
   });
 });

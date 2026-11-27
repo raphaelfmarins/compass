@@ -14,7 +14,7 @@ const devEnv = { ...common, AUTH_MODE: "dev", AUTH_DEV_PASSWORD: "compass-demo" 
 const cognitoEnv = {
   ...common,
   AUTH_MODE: "cognito",
-  AUTH_COOKIE_DOMAIN: ".compass.vox-a.ai",
+  AUTH_COOKIE_DOMAIN: ".vox-a.ai",
   AUTH_COGNITO_ID: "client-1",
   AUTH_COGNITO_SECRET: "secret-1",
   AUTH_COGNITO_ISSUER: "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_pool",
@@ -47,7 +47,7 @@ describe("parseConfig", () => {
   it("reads cognito mode, deriving region and pool from the issuer", () => {
     expect(parseConfig(cognitoEnv)).toMatchObject({
       mode: "cognito",
-      cookieDomain: ".compass.vox-a.ai",
+      cookieDomain: ".vox-a.ai",
       federatedDomains: { "acme.com": "Google-Acme", "beta.io": "Google-Beta" },
       cognito: {
         clientId: "client-1",

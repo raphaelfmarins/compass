@@ -12,7 +12,7 @@ export function isAllowedOrigin(origin: string | null, allowedOrigins: readonly 
 }
 
 /**
- * Top-level GETs from the product apps are same-site (compass.vox-a.ai → auth.compass.vox-a.ai; ports do not
+ * Top-level GETs from the product apps are same-site (compass.vox-a.ai → auth.vox-a.ai; ports do not
  * count on localhost). Browsers that send no Fetch Metadata are let through: the endpoint only rotates the
  * caller's own tokens and redirects to an allowed origin.
  */

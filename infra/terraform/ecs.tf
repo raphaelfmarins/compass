@@ -1,0 +1,387 @@
+# ECS Fargate on Graviton: web and auth behind the ALB, api private (Service Connect, reached by web only),
+# workers (api image, worker profile) with no inbound traffic. One task each.
+# Logs go to CloudWatch for now; the self-hosted LGTM stack comes in a later step.
+
+locals {
+  cognito_issuer = "https://cognito-idp.${var.region}.amazonaws.com/${aws_cognito_user_pool.main.id}"
+
+  backend_environment = {
+    AWS_REGION         = var.region
+    DATABASE_URL       = "jdbc:postgresql://${aws_db_instance.main.address}:5432/${aws_db_instance.main.db_name}"
+    S3_BUCKET          = aws_s3_bucket.policy_files.bucket
+    TEMPORAL_ADDRESS   = temporalcloud_namespace.compass.endpoints.grpc_address
+    TEMPORAL_NAMESPACE = temporalcloud_namespace.compass.id
+    JWT_ISSUER_URI     = local.cognito_issuer
+    JWT_JWK_SET_URI    = "${local.cognito_issuer}/.well-known/jwks.json"
+    DIRECTORY_PROVIDER = "configured"
+  }
+
+  backend_secrets = {
+    POSTGRES_USER     = "${aws_secretsmanager_secret.db.arn}:username::"
+    POSTGRES_PASSWORD = "${aws_secretsmanager_secret.db.arn}:password::"
+    TEMPORAL_API_KEY  = aws_secretsmanager_secret.temporal_api_key.arn
+  }
+
+  node_health = "fetch('http://localhost:%d%s').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+
+  services = {
+    web = {
+      image  = local.images.web
+      cpu    = 512
+      memory = 1024
+      port   = 3000
+      health = "/health"
+      environment = {
+        API_BASE_URL     = "http://api:8080/api"
+        AUTH_COOKIE_NAME = "compass_access_token"
+        AUTH_URL         = "https://${var.auth_host}"
+      }
+      secrets = {}
+    }
+    auth = {
+      image  = local.images.auth
+      cpu    = 256
+      memory = 512
+      port   = 3001
+      health = "/sign-in"
+      environment = {
+        AUTH_MODE                   = "cognito"
+        AUTH_URL                    = "https://${var.auth_host}"
+        AUTH_COOKIE_NAME            = "compass_access_token"
+        AUTH_COOKIE_DOMAIN          = ".${var.zone_name}"
+        AUTH_ALLOWED_ORIGINS        = "https://${var.web_host}"
+        AUTH_REFRESH_TOKEN_TTL_DAYS = "7"
+        AUTH_COGNITO_ID             = aws_cognito_user_pool_client.auth.id
+        AUTH_COGNITO_ISSUER         = local.cognito_issuer
+        AUTH_COGNITO_DOMAIN         = "https://${aws_cognito_user_pool_domain.main.domain}.auth.${var.region}.amazoncognito.com"
+        AUTH_FEDERATED_DOMAINS      = var.federated_domains
+      }
+      secrets = {
+        AUTH_SECRET         = aws_secretsmanager_secret.auth_secret.arn
+        AUTH_COGNITO_SECRET = aws_secretsmanager_secret.cognito_client_secret.arn
+      }
+    }
+    api = {
+      image       = local.images.api
+      cpu         = 1024
+      memory      = 2048
+      port        = 8080
+      health      = null
+      environment = local.backend_environment
+      secrets     = local.backend_secrets
+    }
+    workers = {
+      image       = local.images.api
+      cpu         = 512
+      memory      = 1024
+      port        = null
+      health      = null
+      environment = merge(local.backend_environment, { SPRING_PROFILES_ACTIVE = "worker" })
+      secrets     = local.backend_secrets
+    }
+  }
+
+  public_services = toset(["web", "auth"])
+  exec_services   = toset(["web", "api"]) # ECS Exec for diagnostics (web reaches api over Service Connect)
+}
+
+resource "aws_ecs_cluster" "main" {
+  name = local.name
+
+  setting {
+    name  = "containerInsights"
+    value = "disabled"
+  }
+
+  service_connect_defaults {
+    namespace = aws_service_discovery_http_namespace.main.arn
+  }
+}
+
+resource "aws_ecs_cluster_capacity_providers" "main" {
+  cluster_name       = aws_ecs_cluster.main.name
+  capacity_providers = ["FARGATE"]
+}
+
+resource "aws_service_discovery_http_namespace" "main" {
+  name = local.name
+}
+
+resource "aws_cloudwatch_log_group" "service" {
+  for_each          = local.services
+  name              = "/ecs/${local.name}/${each.key}"
+  retention_in_days = 14
+}
+
+# --- Security groups ---
+
+resource "aws_security_group" "service" {
+  for_each    = local.services
+  name        = "${local.name}-${each.key}"
+  description = "ECS service ${each.key}"
+  vpc_id      = aws_vpc.main.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "from_alb" {
+  for_each                     = local.public_services
+  security_group_id            = aws_security_group.service[each.key].id
+  referenced_security_group_id = aws_security_group.alb.id
+  ip_protocol                  = "tcp"
+  from_port                    = local.services[each.key].port
+  to_port                      = local.services[each.key].port
+  description                  = "From the ALB"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "api_from_web" {
+  security_group_id            = aws_security_group.service["api"].id
+  referenced_security_group_id = aws_security_group.service["web"].id
+  ip_protocol                  = "tcp"
+  from_port                    = 8080
+  to_port                      = 8080
+  description                  = "From web over Service Connect"
+}
+
+resource "aws_vpc_security_group_egress_rule" "https" {
+  for_each          = local.services
+  security_group_id = aws_security_group.service[each.key].id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "HTTPS to AWS APIs, Cognito and ECR"
+}
+
+resource "aws_vpc_security_group_egress_rule" "web_to_api" {
+  security_group_id            = aws_security_group.service["web"].id
+  referenced_security_group_id = aws_security_group.service["api"].id
+  ip_protocol                  = "tcp"
+  from_port                    = 8080
+  to_port                      = 8080
+  description                  = "To api over Service Connect"
+}
+
+resource "aws_vpc_security_group_egress_rule" "backend_to_db" {
+  for_each                     = toset(["api", "workers"])
+  security_group_id            = aws_security_group.service[each.key].id
+  referenced_security_group_id = aws_security_group.db.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+  description                  = "To PostgreSQL"
+}
+
+resource "aws_vpc_security_group_egress_rule" "backend_to_temporal" {
+  for_each          = toset(["api", "workers"])
+  security_group_id = aws_security_group.service[each.key].id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 7233
+  to_port           = 7233
+  description       = "To Temporal Cloud (gRPC)"
+}
+
+# --- IAM ---
+
+data "aws_iam_policy_document" "ecs_tasks_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ecs-tasks.amazonaws.com"]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = ["arn:aws:ecs:${var.region}:${data.aws_caller_identity.current.account_id}:*"]
+    }
+  }
+}
+
+# Execution roles: pull images, write logs, read only the service's own secrets.
+resource "aws_iam_role" "execution" {
+  for_each           = local.services
+  name               = "${local.name}-${each.key}-execution"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "execution" {
+  for_each   = local.services
+  role       = aws_iam_role.execution[each.key].name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+resource "aws_iam_role_policy" "execution_secrets" {
+  for_each = { for name, service in local.services : name => service if length(service.secrets) > 0 }
+  name     = "read-own-secrets"
+  role     = aws_iam_role.execution[each.key].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = "secretsmanager:GetSecretValue"
+      # valueFrom may select a JSON key (arn:...:secret:name:key::); the policy needs the secret ARN.
+      Resource = distinct([for value in values(each.value.secrets) : join(":", slice(split(":", value), 0, 7))])
+    }]
+  })
+}
+
+# Task roles: what the application itself may call.
+resource "aws_iam_role" "task" {
+  for_each           = local.services
+  name               = "${local.name}-${each.key}-task"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+}
+
+data "aws_iam_policy_document" "policy_files" {
+  statement {
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["${aws_s3_bucket.policy_files.arn}/*"]
+  }
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.policy_files.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "policy_files" {
+  for_each = toset(["api", "workers"])
+  name     = "policy-files"
+  role     = aws_iam_role.task[each.key].id
+  policy   = data.aws_iam_policy_document.policy_files.json
+}
+
+data "aws_bedrock_inference_profile" "answer" {
+  inference_profile_id = var.bedrock_inference_profile
+}
+
+resource "aws_iam_role_policy" "bedrock" {
+  name = "bedrock-invoke"
+  role = aws_iam_role.task["workers"].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+      Resource = concat([data.aws_bedrock_inference_profile.answer.inference_profile_arn], data.aws_bedrock_inference_profile.answer.models[*].model_arn)
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "exec" {
+  for_each = local.exec_services
+  name     = "ecs-exec"
+  role     = aws_iam_role.task[each.key].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel", "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]
+      Resource = "*"
+    }]
+  })
+}
+
+# --- Task definitions and services ---
+
+resource "aws_ecs_task_definition" "service" {
+  for_each                 = local.services
+  family                   = "${local.name}-${each.key}"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = each.value.cpu
+  memory                   = each.value.memory
+  execution_role_arn       = aws_iam_role.execution[each.key].arn
+  task_role_arn            = aws_iam_role.task[each.key].arn
+
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "ARM64"
+  }
+
+  container_definitions = jsonencode([merge(
+    {
+      name                   = each.key
+      image                  = each.value.image
+      essential              = true
+      readonlyRootFilesystem = false
+      # ECS overrides the image's HOSTNAME with the task hostname; Next.js must keep listening on all interfaces.
+      environment  = [for name, value in merge(each.value.environment, each.value.health == null ? {} : { HOSTNAME = "0.0.0.0" }) : { name = name, value = value }]
+      secrets      = [for name, arn in each.value.secrets : { name = name, valueFrom = arn }]
+      portMappings = each.value.port == null ? [] : [{ name = "http", containerPort = each.value.port, protocol = "tcp", appProtocol = "http" }]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          awslogs-group         = aws_cloudwatch_log_group.service[each.key].name
+          awslogs-region        = var.region
+          awslogs-stream-prefix = each.key
+        }
+      }
+    },
+    # Distroless images have no shell or curl: probe with the image's own Node runtime.
+    each.value.health == null ? {} : {
+      healthCheck = {
+        command     = ["CMD", "/nodejs/bin/node", "-e", format(local.node_health, each.value.port, each.value.health)]
+        interval    = 15
+        timeout     = 5
+        retries     = 3
+        startPeriod = 30
+      }
+    }
+  )])
+}
+
+resource "aws_ecs_service" "service" {
+  for_each               = local.services
+  name                   = each.key
+  cluster                = aws_ecs_cluster.main.id
+  task_definition        = aws_ecs_task_definition.service[each.key].arn
+  desired_count          = var.running ? 1 : 0
+  launch_type            = "FARGATE"
+  enable_execute_command = contains(local.exec_services, each.key)
+  propagate_tags         = "SERVICE"
+
+  health_check_grace_period_seconds = contains(local.public_services, each.key) ? 60 : null
+
+  network_configuration {
+    subnets          = aws_subnet.private[*].id
+    security_groups  = [aws_security_group.service[each.key].id]
+    assign_public_ip = false
+  }
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  dynamic "load_balancer" {
+    for_each = contains(local.public_services, each.key) ? [each.key] : []
+    content {
+      target_group_arn = aws_lb_target_group.service[each.key].arn
+      container_name   = each.key
+      container_port   = each.value.port
+    }
+  }
+
+  # web is a client; api is the only server. auth and workers need no Service Connect.
+  dynamic "service_connect_configuration" {
+    for_each = contains(["web", "api"], each.key) ? [each.key] : []
+    content {
+      enabled   = true
+      namespace = aws_service_discovery_http_namespace.main.arn
+
+      dynamic "service" {
+        for_each = each.key == "api" ? [each.key] : []
+        content {
+          port_name      = "http"
+          discovery_name = "api"
+          client_alias {
+            port     = 8080
+            dns_name = "api"
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [aws_lb_listener.https]
+}

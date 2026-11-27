@@ -41,7 +41,7 @@ describe("POST /session/refresh (background)", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe(WEB);
     expect(response.headers.get("access-control-allow-credentials")).toBe("true");
     const [access, refresh] = setCookies(response);
-    expect(access).toMatch(/^compass_access_token=jwt-2; Path=\/; .*Domain=\.compass\.vox-a\.ai/);
+    expect(access).toMatch(/^compass_access_token=jwt-2; Path=\/; .*Domain=\.vox-a\.ai/);
     expect(access).toMatch(/Max-Age=3600; .*Secure; HttpOnly; SameSite=lax/);
     expect(refresh).toMatch(/^compass_refresh_token=[^;]+; Path=\/session; .*Max-Age=604800; .*Secure; HttpOnly; SameSite=lax/);
     expect(refresh).not.toContain("Domain");

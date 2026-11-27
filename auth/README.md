@@ -1,4 +1,4 @@
-# Compass auth (auth.compass.vox-a.ai)
+# Compass auth (auth.vox-a.ai)
 
 Central sign-in for Compass and future products. Next.js App Router + Better Auth (stateless, no database); Amazon Cognito is the identity provider (Google Workspace federated per customer, plus Cognito-native demo users). Products never handle credentials or refresh tokens: they read one HTTP-only cookie and call this service to renew it.
 
@@ -106,9 +106,9 @@ Scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage
 |---|---|---|
 | `AUTH_MODE` | `dev` / `cognito` | Local signer or Cognito |
 | `AUTH_SECRET` | random 32 bytes | Better Auth secret; encrypts the refresh cookie (min. 32 chars) |
-| `AUTH_URL` | `https://auth.compass.vox-a.ai` | Public URL of this service; dev token issuer |
+| `AUTH_URL` | `https://auth.vox-a.ai` | Public URL of this service; dev token issuer |
 | `AUTH_COOKIE_NAME` | `compass_access_token` | Shared access cookie name (same value in the web app) |
-| `AUTH_COOKIE_DOMAIN` | `.compass.vox-a.ai` | Access cookie domain; empty = host-only (localhost) |
+| `AUTH_COOKIE_DOMAIN` | `.vox-a.ai` | Access cookie domain; empty = host-only (localhost) |
 | `AUTH_ALLOWED_ORIGINS` | `https://compass.vox-a.ai` | Comma-separated origins for `returnTo`, refresh (CORS) and sign-out; the first is the default |
 | `AUTH_REFRESH_TOKEN_TTL_DAYS` | `7` | Refresh cookie lifetime (dev: refresh token lifetime) |
 | `AUTH_ACCESS_TOKEN_TTL_MINUTES` | `60` | Dev mode: access token lifetime |

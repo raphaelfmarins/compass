@@ -86,7 +86,7 @@ describe("federated sign-in through Better Auth", () => {
     expect(handoff.headers.get("location")).toBe(RETURN_TO);
     const cookies = handoff.headers.getSetCookie();
     expect(cookies.find((c) => c.startsWith("compass_access_token="))).toMatch(
-      /^compass_access_token=cognito-access;.*Domain=\.compass\.vox-a\.ai/,
+      /^compass_access_token=cognito-access;.*Domain=\.vox-a\.ai/,
     );
     const refresh = cookies.find((c) => c.startsWith("compass_refresh_token="))!;
     expect(refresh).toMatch(/Path=\/session/);

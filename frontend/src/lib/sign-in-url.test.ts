@@ -2,8 +2,8 @@ import { publicUrl, signInUrl } from "./sign-in-url";
 
 describe("signInUrl", () => {
   it("appends returnTo, encoded", () => {
-    expect(signInUrl("https://auth.compass.vox-a.ai", "https://compass.vox-a.ai/admin/policy?view=files&country=BR")).toBe(
-      "https://auth.compass.vox-a.ai/?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fadmin%2Fpolicy%3Fview%3Dfiles%26country%3DBR",
+    expect(signInUrl("https://auth.vox-a.ai", "https://compass.vox-a.ai/admin/policy?view=files&country=BR")).toBe(
+      "https://auth.vox-a.ai/?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fadmin%2Fpolicy%3Fview%3Dfiles%26country%3DBR",
     );
   });
 
@@ -14,7 +14,7 @@ describe("signInUrl", () => {
   });
 
   it("omits returnTo when unknown", () => {
-    expect(signInUrl("https://auth.compass.vox-a.ai", undefined)).toBe("https://auth.compass.vox-a.ai/");
+    expect(signInUrl("https://auth.vox-a.ai", undefined)).toBe("https://auth.vox-a.ai/");
   });
 });
 
