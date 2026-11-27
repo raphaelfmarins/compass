@@ -17,13 +17,14 @@ type Props = {
   title: string;
   description: string;
   note?: string;
+  summary?: React.ReactNode;
   confirmLabel: string;
   countries: Country[];
   onConfirm: (dates: RolloutDates) => Promise<ActionResult>;
 };
 
 /** Confirmation with one activation date per country (default "Now"); shared by Publish and Restore. */
-export function RolloutDialog({ open, onOpenChange, title, description, note, confirmLabel, countries, onConfirm }: Props) {
+export function RolloutDialog({ open, onOpenChange, title, description, note, summary, confirmLabel, countries, onConfirm }: Props) {
   const t = useTranslations("policy.rollout");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -52,6 +53,7 @@ export function RolloutDialog({ open, onOpenChange, title, description, note, co
       <DialogContent className="max-w-[520px] gap-3.5 rounded-[18px] p-7">
         <DialogTitle className="font-heading text-2xl font-bold">{title}</DialogTitle>
         <DialogDescription className="text-[15px] leading-[22px] text-secondary-foreground">{description}</DialogDescription>
+        {summary}
         {note && <p className="text-sm text-muted-foreground">{note}</p>}
         <div role="group" aria-labelledby="rollout-when" className="flex flex-col">
           <span className="flex items-center gap-1.5 pb-1.5 text-sm font-semibold">

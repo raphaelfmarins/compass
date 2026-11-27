@@ -4,7 +4,9 @@ import {
   changeTopics,
   countChanges,
   draftProgress,
+  filesIn,
   filterChanges,
+  totalChangeCounts,
   pickTimeline,
   rolloutStatus,
   scheduledDate,
@@ -43,9 +45,27 @@ describe("selectVersion", () => {
   });
 });
 
-it("offers changes vs live only on the draft", () => {
+it("offers changes vs live on the draft and previous versions", () => {
   expect(viewsFor(draft)).toEqual(["rules", "files", "changes"]);
+  expect(viewsFor(previous)).toEqual(["rules", "files", "changes"]);
   expect(viewsFor(live)).toEqual(["rules", "files"]);
+});
+
+it("sums change counts across countries", () => {
+  const counted = version({
+    changeCounts: [
+      { country: "BR", added: 2, changed: 1, removed: 0 },
+      { country: "FR", added: 1, changed: 1, removed: 1 },
+    ],
+  });
+  expect(totalChangeCounts(counted)).toEqual({ added: 3, changed: 2, removed: 1 });
+  expect(totalChangeCounts(live)).toBeUndefined();
+});
+
+it("filters files by covered country", () => {
+  const files = [file({ id: "a", countries: ["BR"] }), file({ id: "b", countries: ["BR", "FR", "US"] }), file({ id: "c" })];
+  expect(filesIn(files, "FR").map((f) => f.id)).toEqual(["b"]);
+  expect(filesIn(files)).toBe(files);
 });
 
 it("lists the version countries, or all when none yet", () => {

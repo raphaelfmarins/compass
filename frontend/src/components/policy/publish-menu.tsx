@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Country } from "@/lib/api/types";
+import type { ChangeTotals } from "@/lib/policy";
 import { RolloutDialog } from "./rollout-dialog";
 
-type Props = { countries: Country[]; canPublish: boolean };
+type Props = { countries: Country[]; canPublish: boolean; changes?: ChangeTotals };
 
 /** Publish split button: Publish opens the rollout confirmation, ▾ holds Discard. */
-export function PublishMenu({ countries, canPublish }: Props) {
+export function PublishMenu({ countries, canPublish, changes }: Props) {
   const t = useTranslations("policy");
   const [dialog, setDialog] = useState<"publish" | "discard" | null>(null);
 
@@ -49,9 +50,21 @@ export function PublishMenu({ countries, canPublish }: Props) {
         description={t("publish.description")}
         confirmLabel={t("publish.confirm")}
         countries={countries}
+        summary={changes && <ChangeChips changes={changes} />}
         onConfirm={publishDraft}
       />
       <DiscardDialog open={dialog === "discard"} onOpenChange={(open) => setDialog(open ? "discard" : null)} />
+    </div>
+  );
+}
+
+function ChangeChips({ changes }: { changes: ChangeTotals }) {
+  const t = useTranslations("policy.publish");
+  return (
+    <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
+      <span className="rounded-[10px] bg-accent px-2.5 py-1 text-primary">{t("added", { count: changes.added })}</span>
+      <span className="rounded-[10px] bg-draft-soft px-2.5 py-1 text-draft-foreground">{t("changed", { count: changes.changed })}</span>
+      <span className="rounded-[10px] bg-removed-soft px-2.5 py-1 text-removed-foreground">{t("removed", { count: changes.removed })}</span>
     </div>
   );
 }

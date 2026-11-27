@@ -17,9 +17,11 @@ import type { ChangeType, Country } from "@/lib/api/types";
 import {
   CHANGE_TYPES,
   canPublish,
+  filesIn,
   filterChanges,
   pickTimeline,
   selectVersion,
+  totalChangeCounts,
   versionCountries,
   viewsFor,
   type PolicyView,
@@ -52,20 +54,22 @@ export default async function PolicyPage({ searchParams }: { searchParams: Searc
   const country = countries.includes(query.country as Country) ? (query.country as Country) : countries[0];
   const topic = query.topic || undefined;
   const type = CHANGE_TYPES.includes(query.type as ChangeType) ? (query.type as ChangeType) : undefined;
-  const params: PolicyParams = { v: query.v, view, country, topic, type };
+  const fileCountry = query.country === country ? country : undefined;
+  const params: PolicyParams = { v: query.v, view, country: view === "files" ? fileCountry : country, topic, type };
 
   const [files, topics, changes, rules] = await Promise.all([
     isDraft ? draftFiles : listFiles(version.id),
     listTopics(version.id, country),
-    isDraft ? listChanges(country) : undefined,
-    view === "rules" ? listRules(version.id, country, topic) : undefined,
+    views.includes("changes") ? listChanges(version.id, country) : undefined,
+    view === "rules" ? listRules(version.id, country, { topic }) : undefined,
   ]);
   const counts = {
     rules: topics.reduce((sum, item) => sum + item.ruleCount, 0),
     files: files.length,
     changes: changes?.items.length ?? 0,
   };
-  const showCountries = view !== "files";
+  const fileCounts = Object.fromEntries(countries.map((c) => [c, filesIn(files, c).length]));
+  const changeTotals = timeline.draft && totalChangeCounts(timeline.draft);
 
   return (
     <>
@@ -75,7 +79,7 @@ export default async function PolicyPage({ searchParams }: { searchParams: Searc
       <div className="flex flex-wrap items-center justify-between gap-3 border-b">
         <ViewTabs views={views} current={view} counts={counts} params={params} />
         <div className="mb-1.5 flex items-center gap-2.5">
-          {isDraft && <PublishMenu countries={countries} canPublish={canPublish(draftFiles)} />}
+          {isDraft && <PublishMenu countries={countries} canPublish={canPublish(draftFiles)} changes={changeTotals} />}
           {version.status === "PREVIOUS" && (
             <RestoreButton versionId={version.id} countries={countries} rolloutPending={overview.rolloutPending} />
           )}
@@ -90,7 +94,11 @@ export default async function PolicyPage({ searchParams }: { searchParams: Searc
         </div>
       )}
 
-      {showCountries && <CountryTabs countries={countries} current={country} params={params} live={timeline.live} />}
+      {view === "files" ? (
+        <CountryTabs countries={countries} current={fileCountry} params={params} counts={fileCounts} allCount={files.length} />
+      ) : (
+        <CountryTabs countries={countries} current={country} params={params} live={timeline.live} />
+      )}
 
       {view === "rules" && rules && (
         <Section aside={<TopicSidebar topics={topics} current={topic} params={params} />}>
@@ -102,7 +110,9 @@ export default async function PolicyPage({ searchParams }: { searchParams: Searc
           <ChangeList items={filterChanges(changes.items, topic, type)} />
         </Section>
       )}
-      {view === "files" && <FileTable files={files} versionId={version.id} editable={isDraft} />}
+      {view === "files" && (
+        <FileTable files={filesIn(files, fileCountry)} versionId={version.id} editable={isDraft} country={fileCountry} />
+      )}
     </>
   );
 }

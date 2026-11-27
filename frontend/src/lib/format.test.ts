@@ -1,4 +1,5 @@
 import {
+  countriesLabel,
   countryName,
   formatBytes,
   formatDate,
@@ -22,6 +23,13 @@ describe("format", () => {
     expect(formatLocation("US", "en-US")).toBe("United States");
     expect(formatLocation(undefined, "en-US")).toBeUndefined();
     expect(countryName("not-a-code", "en-US")).toBe("not-a-code");
+  });
+
+  it("labels the countries a file covers", () => {
+    const all = ["BR", "FR", "US"];
+    expect(countriesLabel(["BR", "FR", "US"], all, "en-US", "All")).toBe("All");
+    expect(countriesLabel(["BR", "FR"], all, "en-US", "All")).toBe("Brazil, France");
+    expect(countriesLabel([], all, "en-US", "All")).toBe("");
   });
 
   it("describes rule scope and source", () => {

@@ -164,14 +164,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/policy/draft/changes": {
+    "/admin/policy/versions/{versionId}/changes": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Changes of the draft against the version live in one country */
+        /** Changes of a version against the version live in one country */
         get: operations["listChanges"];
         put?: never;
         post?: never;
@@ -288,6 +288,17 @@ export interface components {
             status: components["schemas"]["VersionStatus"];
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** @description Admin display name */
+            publishedBy?: string;
+            /** @description Changes against the live version, per country (draft and rolling-out versions) */
+            changeCounts?: {
+                country: components["schemas"]["Country"];
+                added: number;
+                changed: number;
+                removed: number;
+            }[];
             /** @description Draft only; average file progress. */
             progress?: number;
             countries: {
@@ -336,6 +347,8 @@ export interface components {
             uploadedAt: string;
             sizeBytes: number;
             ruleCount?: number;
+            /** @description Countries covered by the file's rules */
+            countries?: components["schemas"]["Country"][];
             /** @description Present when FAILED */
             error?: string;
         };
@@ -463,6 +476,7 @@ export interface operations {
             query: {
                 country: components["parameters"]["country"];
                 topic?: string;
+                fileId?: string;
             };
             header?: never;
             path: {
@@ -657,7 +671,9 @@ export interface operations {
                 type?: components["schemas"]["ChangeType"];
             };
             header?: never;
-            path?: never;
+            path: {
+                versionId: components["parameters"]["versionId"];
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -793,6 +809,7 @@ export interface operations {
                         /** Format: email */
                         email: string;
                         name: string;
+                        memberCount: number;
                     }[];
                 };
             };

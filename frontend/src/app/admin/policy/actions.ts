@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
 import * as api from "@/lib/api/policy";
-import { COUNTRIES, type Rule } from "@/lib/api/types";
+import type { Country, Rule } from "@/lib/api/types";
 import { POLICY_PATH } from "@/lib/policy-url";
 import { toRolloutRequest, type RolloutDates } from "@/lib/rollout";
 
@@ -37,8 +37,8 @@ export async function removeFile(fileId: string) {
   return mutate(() => api.removeFile(fileId));
 }
 
-/** The contract has no file filter on rules, so rules of every country are fetched and matched by source file. */
-export async function listFileRules(versionId: string, fileId: string): Promise<Rule[]> {
-  const perCountry = await Promise.all(COUNTRIES.map((country) => api.listRules(versionId, country)));
-  return perCountry.flat().filter((rule) => rule.source.fileId === fileId);
+/** Rules require a country, so one call is made per country the file covers (usually one). */
+export async function listFileRules(versionId: string, fileId: string, countries: Country[]): Promise<Rule[]> {
+  const perCountry = await Promise.all(countries.map((country) => api.listRules(versionId, country, { fileId })));
+  return perCountry.flat();
 }

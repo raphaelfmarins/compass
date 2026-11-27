@@ -6,27 +6,32 @@ import { useRef, useState, useTransition } from "react";
 import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import type { PolicyFile, Rule } from "@/lib/api/types";
-import { ruleScope } from "@/lib/format";
+import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";
+import { countriesLabel, ruleScope } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ACCEPTED_FILES } from "./add-files-drawer";
 import { FileProgress } from "./progress";
 import { downloadHref } from "./source-link";
 
-const GRID = "grid grid-cols-[32px_minmax(0,1fr)_56px_150px_40px] items-center gap-3 px-4";
+const GRID = "grid items-center gap-3 px-4";
+const COLUMNS = "grid-cols-[32px_minmax(0,1fr)_56px_150px_40px]";
+const COLUMNS_WITH_COUNTRY = "grid-cols-[32px_minmax(0,2.4fr)_1fr_56px_150px_40px]";
 
-type Props = { files: PolicyFile[]; versionId: string; editable: boolean };
+type Props = { files: PolicyFile[]; versionId: string; editable: boolean; country?: Country };
 
-export function FileTable({ files, versionId, editable }: Props) {
+/** Without a country filter, a Country column shows what each file covers. */
+export function FileTable({ files, versionId, editable, country }: Props) {
   const t = useTranslations("policy.files");
+  const grid = cn(GRID, country ? COLUMNS : COLUMNS_WITH_COUNTRY);
   if (files.length === 0) return <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">{t("empty")}</p>;
 
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
       <div role="table" aria-label={t("label")} className="min-w-[560px]">
-        <div role="row" className={cn(GRID, "py-3 text-[13px] font-semibold text-muted-foreground")}>
+        <div role="row" className={cn(grid, "py-3 text-[13px] font-semibold text-muted-foreground")}>
           <span />
           <span role="columnheader">{t("name")}</span>
+          {!country && <span role="columnheader">{t("country")}</span>}
           <span role="columnheader" className="text-right">
             {t("rules")}
           </span>
@@ -34,15 +39,20 @@ export function FileTable({ files, versionId, editable }: Props) {
           <span />
         </div>
         {files.map((file) => (
-          <FileRow key={file.id} file={file} versionId={versionId} editable={editable} />
+          <FileRow key={file.id} file={file} versionId={versionId} editable={editable} country={country} grid={grid} />
         ))}
       </div>
     </div>
   );
 }
 
-function FileRow({ file, versionId, editable }: { file: PolicyFile; versionId: string; editable: boolean }) {
+type RowProps = { file: PolicyFile; versionId: string; editable: boolean; country?: Country; grid: string };
+
+function FileRow({ file, versionId, editable, country, grid }: RowProps) {
   const t = useTranslations("policy.files");
+  const tp = useTranslations("policy");
+  const locale = useLocale();
+  const covered = file.countries ?? [];
   const [expanded, setExpanded] = useState(false);
   const [rules, setRules] = useState<Rule[]>();
   const [pending, startTransition] = useTransition();
@@ -50,7 +60,7 @@ function FileRow({ file, versionId, editable }: { file: PolicyFile; versionId: s
 
   const toggle = () => {
     setExpanded(!expanded);
-    if (!rules) startTransition(async () => setRules(await listFileRules(versionId, file.id)));
+    if (!rules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
   };
 
   const replace = (list: FileList | null) => {
@@ -65,7 +75,7 @@ function FileRow({ file, versionId, editable }: { file: PolicyFile; versionId: s
 
   return (
     <div role="rowgroup" className="border-t">
-      <div role="row" className={cn(GRID, "min-h-[52px] text-sm")}>
+      <div role="row" className={cn(grid, "min-h-[52px] text-sm")}>
         <Button
           variant="ghost"
           size="icon-sm"
@@ -79,6 +89,11 @@ function FileRow({ file, versionId, editable }: { file: PolicyFile; versionId: s
         <span role="cell" className="truncate font-medium">
           {file.name}
         </span>
+        {!country && (
+          <span role="cell" className="truncate">
+            {countriesLabel(covered, COUNTRIES, locale, tp("allCountries"))}
+          </span>
+        )}
         <span role="cell" className="text-right tabular-nums">
           {file.ruleCount ?? "—"}
         </span>

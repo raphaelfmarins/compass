@@ -26,6 +26,12 @@ export function formatLocation(code: string | undefined, locale: string): string
   return subdivision ? `${subdivision}, ${name}` : name;
 }
 
+/** Countries a file covers, or allLabel when it covers every given country. */
+export function countriesLabel(codes: string[], all: string[], locale: string, allLabel: string): string {
+  if (all.length > 0 && all.every((c) => codes.includes(c))) return allLabel;
+  return codes.map((c) => countryName(c, locale)).join(", ");
+}
+
 /** Who a rule applies to, e.g. "Brazil · CLT". */
 export function ruleScope(appliesTo: { country: string; contractType?: string }, locale: string): string {
   return [countryName(appliesTo.country, locale), appliesTo.contractType].filter(Boolean).join(" · ");
