@@ -25,6 +25,13 @@ Strictly follow YAGNI, KISS and DRY, in code and in communication.
 - **Integration:** mandatory for every API.
 - **End-to-end:** when closing a feature, update the Postman collection; create it if it does not exist.
 
+## Git flow
+
+- `main` holds released code only; `develop` is the integration branch.
+- Work happens in `feature/<short-name>` branches from `develop`, merged back into `develop` by pull request.
+- Each phase closes with `release/<version>` from `develop`, merged into `main` (tagged) and back into `develop`. Urgent fixes use `hotfix/<short-name>` from `main`.
+- Never commit directly to `main` or `develop`.
+
 ## Default stack
 
 - **Backend:** Kotlin, Spring Boot, Gradle Kotlin DSL, REST and JSON.
