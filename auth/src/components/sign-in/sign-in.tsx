@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DEMO_USERS } from "@/lib/demo-users";
+import type { SignInError } from "@/lib/sign-in-error";
 
-type Props = { returnTo: string; failed: boolean };
+type Props = { returnTo: string; error?: SignInError };
 
-export function SignIn({ returnTo, failed }: Props) {
+export function SignIn({ returnTo, error }: Props) {
   const [emailState, submitEmail, emailPending] = useActionState(continueWithEmail, {});
   const [dismissed, setDismissed] = useState<EmailStepState | null>(null);
   const passwordEmail = emailState.step === "password" && emailState !== dismissed ? emailState.email : undefined;
@@ -39,7 +40,7 @@ export function SignIn({ returnTo, failed }: Props) {
               aria-describedby="email-message"
               className="h-12 bg-card text-base"
             />
-            <EmailMessage state={emailState} failed={failed && !emailState.error} />
+            <EmailMessage state={emailState} pageError={emailState.error ? undefined : error} />
           </div>
           <Button type="submit" disabled={emailPending} className="h-12 rounded-xl text-base">
             Continue
@@ -55,7 +56,15 @@ export function SignIn({ returnTo, failed }: Props) {
   );
 }
 
-function EmailMessage({ state, failed }: { state: EmailStepState; failed: boolean }) {
+function EmailMessage({ state, pageError }: { state: EmailStepState; pageError?: SignInError }) {
+  if (pageError === "access_revoked") {
+    return (
+      <div id="email-message" role="alert" className="mt-1 rounded-xl bg-removed-soft p-3.5 text-sm text-removed-foreground">
+        <p className="font-semibold">No access to Compass</p>
+        <p>Your access was removed. If this is a mistake, ask HR.</p>
+      </div>
+    );
+  }
   if (state.error === "unknown") {
     return (
       <div id="email-message" role="alert" className="mt-1 rounded-xl bg-removed-soft p-3.5 text-sm text-removed-foreground">
@@ -65,7 +74,7 @@ function EmailMessage({ state, failed }: { state: EmailStepState; failed: boolea
     );
   }
   const text =
-    state.error === "invalid" ? "Enter a valid email." : failed ? "Sign-in didn't finish. Try again." : undefined;
+    state.error === "invalid" ? "Enter a valid email." : pageError ? "Sign-in didn't finish. Try again." : undefined;
   return (
     <p id="email-message" role={text ? "alert" : undefined} className={text ? "text-sm text-removed-foreground" : "text-sm text-muted-foreground"}>
       {text ?? "We'll find your company from it."}

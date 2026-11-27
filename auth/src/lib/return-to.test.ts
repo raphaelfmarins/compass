@@ -1,12 +1,9 @@
-import { continuePath, isAllowedOrigin, resolveReturnTo, signInPath } from "./return-to";
+import { handoffPath, isAllowedOrigin, isCrossSiteRequest, refreshPath, resolveReturnTo, signInPath } from "./return-to";
 
 const allowed = ["https://compass.vox-a.ai", "http://localhost:3000"];
 
 describe("resolveReturnTo", () => {
-  it.each([
-    "https://compass.vox-a.ai/admin/policy?tab=draft",
-    "http://localhost:3000/",
-  ])("keeps %s", (url) => {
+  it.each(["https://compass.vox-a.ai/admin/policy?tab=draft", "http://localhost:3000/"])("keeps %s", (url) => {
     expect(resolveReturnTo(url, allowed)).toBe(url);
   });
 
@@ -38,11 +35,20 @@ describe("isAllowedOrigin", () => {
   });
 });
 
+describe("isCrossSiteRequest", () => {
+  it("rejects only explicit cross-site requests", () => {
+    expect(isCrossSiteRequest(new Headers({ "sec-fetch-site": "cross-site" }))).toBe(true);
+    expect(isCrossSiteRequest(new Headers({ "sec-fetch-site": "same-site" }))).toBe(false);
+    expect(isCrossSiteRequest(new Headers({ "sec-fetch-site": "none" }))).toBe(false);
+    expect(isCrossSiteRequest(new Headers())).toBe(false);
+  });
+});
+
 describe("paths", () => {
   it("encode returnTo", () => {
-    expect(continuePath("https://compass.vox-a.ai/a?b=1")).toBe(
-      "/continue?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fa%3Fb%3D1",
-    );
-    expect(signInPath("https://compass.vox-a.ai/")).toBe("/?returnTo=https%3A%2F%2Fcompass.vox-a.ai%2F");
+    const encoded = "returnTo=https%3A%2F%2Fcompass.vox-a.ai%2Fa%3Fb%3D1";
+    expect(signInPath("https://compass.vox-a.ai/a?b=1")).toBe(`/sign-in?${encoded}`);
+    expect(refreshPath("https://compass.vox-a.ai/a?b=1")).toBe(`/session/refresh?${encoded}`);
+    expect(handoffPath("https://compass.vox-a.ai/a?b=1")).toBe(`/api/auth/handoff?${encoded}`);
   });
 });

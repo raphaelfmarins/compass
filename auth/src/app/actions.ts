@@ -1,10 +1,13 @@
 "use server";
 
-import { AuthError } from "next-auth";
-import { signIn } from "@/auth";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getAuth } from "@/auth";
 import { getConfig } from "@/lib/config";
 import { emailSchema, routeEmail } from "@/lib/email-routing";
-import { continuePath, resolveReturnTo } from "@/lib/return-to";
+import { authenticateWithPassword } from "@/lib/password-sign-in";
+import { handoffPath, resolveReturnTo } from "@/lib/return-to";
+import { sessionCookies } from "@/lib/session-cookies";
 
 // Server Actions only accept same-origin POSTs (Next.js checks Origin against Host), which covers CSRF.
 
@@ -20,29 +23,32 @@ export async function continueWithEmail(_: EmailStepState, form: FormData): Prom
   if (route.kind === "unknown") return { error: "unknown", email: email.data };
   if (route.kind === "password") return { step: "password", email: email.data };
 
-  await signIn(
-    "cognito",
-    { redirectTo: continuePath(returnTo) },
-    { identity_provider: route.identityProvider, login_hint: email.data },
-  );
-  return {};
+  const { url } = await getAuth().api.signInSocial({
+    body: {
+      provider: "cognito",
+      callbackURL: handoffPath(returnTo),
+      // Cognito's provider ignores `loginHint`, so it travels as a plain authorization parameter.
+      additionalParams: { identity_provider: route.identityProvider, login_hint: email.data },
+      disableRedirect: true,
+    },
+    headers: await headers(),
+  });
+  redirect(url!);
 }
 
-/** `redirectTo` is followed with a full page load: /continue is a route handler, which client navigation cannot render. */
+/** `redirectTo` is followed with a full page load: it is another origin, which client navigation cannot render. */
 export type PasswordStepState = { error?: "credentials"; redirectTo?: string };
 
 export async function continueWithPassword(_: PasswordStepState, form: FormData): Promise<PasswordStepState> {
-  const returnTo = resolveReturnTo(form.get("returnTo"), getConfig().allowedOrigins);
-  try {
-    const redirectTo = await signIn("password", {
-      email: form.get("email"),
-      password: form.get("password"),
-      redirectTo: continuePath(returnTo),
-      redirect: false,
-    });
-    return { redirectTo };
-  } catch (error) {
-    if (error instanceof AuthError) return { error: "credentials" };
-    throw error;
-  }
+  const config = getConfig();
+  const returnTo = resolveReturnTo(form.get("returnTo"), config.allowedOrigins);
+  const tokens = await authenticateWithPassword(config, {
+    email: form.get("email"),
+    password: form.get("password"),
+  });
+  if (!tokens) return { error: "credentials" };
+
+  const jar = await cookies();
+  for (const cookie of await sessionCookies(config, tokens)) jar.set(cookie.name, cookie.value, cookie.options);
+  return { redirectTo: returnTo };
 }

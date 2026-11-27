@@ -1,10 +1,15 @@
 import { getConfig, parseConfig } from "./config";
 
+const secret = "test-secret-that-is-at-least-32-characters";
+
 const common = {
+  AUTH_SECRET: secret,
   AUTH_URL: "http://localhost:3001",
   AUTH_COOKIE_NAME: "compass_access_token",
   AUTH_ALLOWED_ORIGINS: "http://localhost:3000/, https://compass.vox-a.ai",
 };
+
+const devEnv = { ...common, AUTH_MODE: "dev", AUTH_DEV_PASSWORD: "compass-demo" };
 
 const cognitoEnv = {
   ...common,
@@ -18,19 +23,28 @@ const cognitoEnv = {
 };
 
 describe("parseConfig", () => {
-  it("reads dev mode without federation", () => {
-    expect(parseConfig({ ...common, AUTH_MODE: "dev", AUTH_DEV_PASSWORD: "compass-demo", AUTH_COOKIE_DOMAIN: "" })).toEqual({
+  it("reads dev mode with default lifetimes and no federation", () => {
+    expect(parseConfig({ ...devEnv, AUTH_COOKIE_DOMAIN: "" })).toEqual({
       mode: "dev",
+      secret,
       publicUrl: "http://localhost:3001",
       cookieName: "compass_access_token",
       cookieDomain: undefined,
       allowedOrigins: ["http://localhost:3000", "https://compass.vox-a.ai"],
+      refreshTokenTtlSeconds: 604_800,
+      accessTokenTtlSeconds: 3600,
       devPassword: "compass-demo",
       federatedDomains: {},
     });
   });
 
-  it("reads cognito mode with federated domains", () => {
+  it("reads configured lifetimes", () => {
+    expect(
+      parseConfig({ ...devEnv, AUTH_ACCESS_TOKEN_TTL_MINUTES: "15", AUTH_REFRESH_TOKEN_TTL_DAYS: "1" }),
+    ).toMatchObject({ accessTokenTtlSeconds: 900, refreshTokenTtlSeconds: 86_400 });
+  });
+
+  it("reads cognito mode, deriving region and pool from the issuer", () => {
     expect(parseConfig(cognitoEnv)).toMatchObject({
       mode: "cognito",
       cookieDomain: ".compass.vox-a.ai",
@@ -39,6 +53,8 @@ describe("parseConfig", () => {
         clientId: "client-1",
         clientSecret: "secret-1",
         issuer: cognitoEnv.AUTH_COGNITO_ISSUER,
+        region: "us-east-1",
+        userPoolId: "us-east-1_pool",
         domain: "https://login.compass.vox-a.ai",
       },
     });
@@ -52,11 +68,13 @@ describe("parseConfig", () => {
   it.each([
     ["no mode", { ...common }],
     ["unknown mode", { ...common, AUTH_MODE: "prod" }],
-    ["short dev password", { ...common, AUTH_MODE: "dev", AUTH_DEV_PASSWORD: "short" }],
-    ["no allowed origins", { ...common, AUTH_MODE: "dev", AUTH_DEV_PASSWORD: "compass-demo", AUTH_ALLOWED_ORIGINS: " , " }],
-    ["bad origin", { ...common, AUTH_MODE: "dev", AUTH_DEV_PASSWORD: "compass-demo", AUTH_ALLOWED_ORIGINS: "ftp://x" }],
-    ["bad cookie name", { ...common, AUTH_MODE: "dev", AUTH_DEV_PASSWORD: "compass-demo", AUTH_COOKIE_NAME: "a;b" }],
-    ["http issuer", { ...cognitoEnv, AUTH_COGNITO_ISSUER: "http://cognito" }],
+    ["short secret", { ...devEnv, AUTH_SECRET: "short" }],
+    ["short dev password", { ...devEnv, AUTH_DEV_PASSWORD: "short" }],
+    ["zero lifetime", { ...devEnv, AUTH_REFRESH_TOKEN_TTL_DAYS: "0" }],
+    ["no allowed origins", { ...devEnv, AUTH_ALLOWED_ORIGINS: " , " }],
+    ["bad origin", { ...devEnv, AUTH_ALLOWED_ORIGINS: "ftp://x" }],
+    ["bad cookie name", { ...devEnv, AUTH_COOKIE_NAME: "a;b" }],
+    ["non-Cognito issuer", { ...cognitoEnv, AUTH_COGNITO_ISSUER: "https://example.com/pool" }],
     ["bad federation entry", { ...cognitoEnv, AUTH_FEDERATED_DOMAINS: "acme.com" }],
   ])("rejects %s, naming only the fields", (_, env) => {
     expect(() => parseConfig(env)).toThrow(/^Invalid auth configuration: /);
@@ -71,9 +89,7 @@ describe("parseConfig", () => {
 
 describe("getConfig", () => {
   it("reads process.env once", () => {
-    vi.stubEnv("AUTH_MODE", "dev");
-    vi.stubEnv("AUTH_DEV_PASSWORD", "compass-demo");
-    for (const [key, value] of Object.entries(common)) vi.stubEnv(key, value);
+    for (const [key, value] of Object.entries(devEnv)) vi.stubEnv(key, value);
     expect(getConfig()).toBe(getConfig());
     vi.unstubAllEnvs();
   });
