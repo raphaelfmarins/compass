@@ -10,6 +10,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "budget:js": "node scripts/check-bundle-budget.mjs",
+    "test:perf": "playwright test",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -17,6 +19,7 @@
     "api:types": "openapi-typescript ../docs/api/openapi.yaml -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@grafana/faro-web-sdk": "2.14.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.82.0",
@@ -29,6 +32,7 @@
     "tailwind-merge": "3.7.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
