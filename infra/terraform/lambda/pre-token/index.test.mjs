@@ -20,15 +20,15 @@ test("users without a company are unknown", () => {
   assert.equal(companyFor({}), undefined);
 });
 
-test("adds company id and name to access and ID tokens", async () => {
-  const result = await handler(event({ "custom:company_id": "varanda", name: "Demo admin" }));
-  const expected = { "custom:company_id": "varanda", name: "Demo admin" };
+test("adds company id, name and email to access and ID tokens", async () => {
+  const result = await handler(event({ "custom:company_id": "varanda", name: "Demo admin", email: "admin@varanda.example" }));
+  const expected = { "custom:company_id": "varanda", name: "Demo admin", email: "admin@varanda.example" };
   assert.deepEqual(result.response.claimsAndScopeOverrideDetails.accessTokenGeneration.claimsToAddOrOverride, expected);
   assert.deepEqual(result.response.claimsAndScopeOverrideDetails.idTokenGeneration.claimsToAddOrOverride, expected);
 });
 
-test("omits name when the user has none", async () => {
-  const result = await handler(event({ email: "ana@beta.io" }));
+test("omits name and email when the user has none", async () => {
+  const result = await handler(event({ "custom:company_id": "beta" }));
   assert.deepEqual(result.response.claimsAndScopeOverrideDetails.accessTokenGeneration.claimsToAddOrOverride, {
     "custom:company_id": "beta",
   });

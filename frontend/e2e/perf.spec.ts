@@ -20,7 +20,7 @@ const TOKEN = ["{}", JSON.stringify({ "custom:company_id": "perf" }), "sig"]
   .map((part) => Buffer.from(part).toString("base64url"))
   .join(".");
 
-type Screen = "rules" | "files" | "changes" | "settings";
+type Screen = "rules" | "files" | "changes" | "settings" | "insights" | "insightsBrazil";
 
 /** Content ready = the screen's data is rendered and no skeleton is left. */
 const READY: Record<Screen, string> = {
@@ -28,6 +28,8 @@ const READY: Record<Screen, string> = {
   files: 'main [role="table"] [role="rowgroup"]',
   changes: 'main section a[href$="/download"]',
   settings: 'main [role="table"] [role="row"]:nth-of-type(2)',
+  insights: 'main [data-insights="all"] li',
+  insightsBrazil: 'main [data-insights="BR"] li',
 };
 
 const results: Record<string, number[]> = {};
@@ -110,12 +112,18 @@ test("admin screens meet the performance budgets", async ({ browser }) => {
     await navigate(policy, "policy changes → rules", 'a[href*="view=rules"]', "rules");
     await navigate(policy, "policy → settings", 'nav a[href="/admin/settings"]', "settings");
     await navigate(policy, "settings → policy", 'nav a[href="/admin/policy"]', "rules");
+    await navigate(policy, "policy → insights", 'nav a[href="/admin/insights"]', "insights");
+    await navigate(policy, "insights → Brazil", 'main a[href="/admin/insights?country=BR"]', "insightsBrazil");
     record("INP (max interaction)", await policy.evaluate(() => (window as unknown as { __inp: number }).__inp));
     await policy.context().close();
 
     const settings = await openPage(browser);
     await load(settings, "/admin/settings", "settings");
     await settings.context().close();
+
+    const insights = await openPage(browser);
+    await load(insights, "/admin/insights", "insights");
+    await insights.context().close();
   }
 
   const summary = Object.entries(results).map(([name, values]) => {

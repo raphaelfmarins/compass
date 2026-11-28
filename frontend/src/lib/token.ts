@@ -20,6 +20,20 @@ export function companyOf(token: string): string {
   return typeof company === "string" && company ? company : UNKNOWN_COMPANY;
 }
 
+export type Account = { name?: string; email?: string };
+
+/** Name and email of the signed-in user, shown in the account menu. Only these values reach the browser. */
+export function accountOf(token: string): Account {
+  const payload = payloadOf(token);
+  const text = (claim: string) => {
+    const value = payload?.[claim];
+    return typeof value === "string" && value ? value : undefined;
+  };
+  const name = text("name");
+  const email = text("email");
+  return { ...(name && { name }), ...(email && { email }) };
+}
+
 /** Expiry of the access token in epoch seconds (`exp`), used only to schedule the session refresh. */
 export function expiryOf(token: string): number | undefined {
   const exp = payloadOf(token)?.exp;

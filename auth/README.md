@@ -55,7 +55,7 @@ const response = await fetch(`${AUTH_URL}/session/refresh`, { method: "POST", cr
 - Token lifetimes: access 60 min, refresh 7 days (keep `AUTH_REFRESH_TOKEN_TTL_DAYS` equal to the refresh validity).
 - **Refresh token rotation** enabled (`RefreshTokenRotation.Feature = ENABLED`, grace period ≤ 60 s). Refresh uses `GetTokensFromRefreshToken`, which returns a new refresh token and invalidates the old one after the grace period, so a replayed token is rejected. Any rejected refresh ends the session here.
 - Groups `ADMIN` and `MANAGER`; the demo users are members of one each. Access tokens include `cognito:groups` natively.
-- **Pre-token-generation Lambda** (event V2_0, which can change access tokens; needs the Essentials feature plan). It runs on sign-in and on every refresh: sets `custom:company_id` and `name`, and for federated users overrides `cognito:groups` from the customer's Admin and Manager Google groups (through the api's tenant mapping and access status). For a user without access it throws an error whose message contains `ACCESS_REVOKED`; Cognito then fails the sign-in or refresh, and this service maps it to `access_revoked`.
+- **Pre-token-generation Lambda** (event V2_0, which can change access tokens; needs the Essentials feature plan). It runs on sign-in and on every refresh: sets `custom:company_id`, `name` and `email`, and for federated users overrides `cognito:groups` from the customer's Admin and Manager Google groups (through the api's tenant mapping and access status). For a user without access it throws an error whose message contains `ACCESS_REVOKED`; Cognito then fails the sign-in or refresh, and this service maps it to `access_revoked`.
 
 ### Token claims (what the api reads)
 
@@ -64,6 +64,7 @@ const response = await fetch(`${AUTH_URL}/session/refresh`, { method: "POST", cr
 | `custom:company_id` | tenant id, e.g. `varanda` | `JWT_COMPANY_CLAIM` |
 | `cognito:groups` | `["ADMIN"]` and/or `["MANAGER"]` | `JWT_ROLES_CLAIM` |
 | `name` | display name | `JWT_NAME_CLAIM` |
+| `email` | the user's email | not read by the api; the web BFF shows it, with `name`, in the account menu |
 
 ### When access sync revokes a manager
 

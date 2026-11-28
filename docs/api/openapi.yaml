@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Compass API — Admin policy and settings
+  title: Compass API — Admin policy, insights and settings
   version: 0.1.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
@@ -205,6 +205,30 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
+
+  /admin/insights:
+    get:
+      summary: Anonymous counts of manager situations
+      description: |
+        Counts for the period ending today (UTC), in one country or all of them. Any count from
+        fewer than 5 managers is hidden (left out), and so is the next smallest count of the same
+        breakdown when only one would be hidden. Empty groups show 0.
+      operationId: getInsights
+      parameters:
+        - name: country
+          in: query
+          description: Omit for all countries.
+          schema: { $ref: '#/components/schemas/Country' }
+        - name: period
+          in: query
+          schema: { $ref: '#/components/schemas/InsightsPeriod' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Insights' }
+        '400': { $ref: '#/components/responses/Problem' }
 
   /admin/settings/manager-groups:
     get:
@@ -480,6 +504,70 @@ components:
                 type: string
                 format: date-time
                 description: Omit for now.
+
+    InsightsPeriod:
+      type: string
+      enum: [P4W, P12W, P6M, P12M]
+      default: P4W
+      description: Last 4 weeks, 12 weeks, 6 months (182 days) or 12 months (364 days).
+
+    Category:
+      type: string
+      enum: [TIME_OFF, SCHEDULING, SICK_LEAVE_AND_RETURN, PERFORMANCE, CONDUCT_AND_HARASSMENT, PAY, OTHER]
+
+    OutcomeCounts:
+      type: object
+      description: Each count is absent when hidden (fewer than 5 managers).
+      properties:
+        solvedByManagers: { type: integer }
+        broughtToHr: { type: integer }
+        notKnown: { type: integer, description: Compass didn't know }
+
+    Insights:
+      type: object
+      required: [period, outcomes, weeks, categories, gaps]
+      properties:
+        period: { $ref: '#/components/schemas/InsightsPeriod' }
+        country: { $ref: '#/components/schemas/Country' }
+        total: { type: integer, description: Situations in the period; absent when hidden }
+        trendPercent:
+          type: integer
+          description: Change of the total against the previous period of the same length; absent when either total is hidden or the previous one is 0
+        outcomes: { $ref: '#/components/schemas/OutcomeCounts' }
+        weeks:
+          type: array
+          description: One per week (Monday to Sunday), oldest first, ending with the current week; at least 8
+          items:
+            type: object
+            required: [week, outcomes]
+            properties:
+              week: { type: string, description: 'ISO week, e.g. 2026-W47' }
+              total: { type: integer }
+              outcomes: { $ref: '#/components/schemas/OutcomeCounts' }
+        categories:
+          type: array
+          description: Every category, in display order
+          items:
+            type: object
+            required: [category]
+            properties:
+              category: { $ref: '#/components/schemas/Category' }
+              count: { type: integer, description: Absent when hidden }
+        gaps:
+          type: array
+          description: Questions no policy covers, most asked first. Empty until the manager answer pipeline reports them.
+          items: { $ref: '#/components/schemas/Gap' }
+
+    Gap:
+      type: object
+      required: [title, category, count, diagnosis, impact, suggestedAction]
+      properties:
+        title: { type: string, example: 'Bereavement leave, France' }
+        category: { $ref: '#/components/schemas/Category' }
+        count: { type: integer, description: Questions asked }
+        diagnosis: { type: string }
+        impact: { type: string }
+        suggestedAction: { type: string }
 
     ManagerGroup:
       type: object

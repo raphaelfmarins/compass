@@ -34,6 +34,15 @@
   --removed-foreground: #8a2e1f;
   --pending: #9aa69e;
   --previous: #6b756f;
+  --track: #e4e9e4;
+  --gap: #8a4a12;
+  --gap-soft: #fbeedf;
+  --gap-foreground: #4a2808;
+  --gap-chip: #f5ddc2;
+  --gap-chip-foreground: #6b3a0f;
+  --gap-line: #ebd3b8;
+  --chart-hr: #8fb9ac;
+  --chart-unknown: #c98a4b;
 }
 
 @theme inline {
@@ -70,6 +79,15 @@
   --color-removed-foreground: var(--removed-foreground);
   --color-pending: var(--pending);
   --color-previous: var(--previous);
+  --color-track: var(--track);
+  --color-gap: var(--gap);
+  --color-gap-soft: var(--gap-soft);
+  --color-gap-foreground: var(--gap-foreground);
+  --color-gap-chip: var(--gap-chip);
+  --color-gap-chip-foreground: var(--gap-chip-foreground);
+  --color-gap-line: var(--gap-line);
+  --color-chart-hr: var(--chart-hr);
+  --color-chart-unknown: var(--chart-unknown);
 }
 
 @layer base {

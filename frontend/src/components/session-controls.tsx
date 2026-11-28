@@ -1,18 +1,19 @@
 "use client";
 
-import { LogOut } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { SessionRefresh } from "@/lib/session-refresh";
+import type { Account } from "@/lib/token";
+import { AccountMenu } from "./account-lazy";
 
-type Props = { authUrl: string; expiresAt?: number };
+type Props = { authUrl: string; expiresAt?: number; account: Account };
 
 /**
- * Sign-out and silent session refresh. The refresh logic loads after hydration, off the critical path; only the token
- * expiry reaches the browser, never the token.
+ * Sidebar account menu (with sign-out) and silent session refresh. The refresh logic loads after hydration, off the
+ * critical path; only the token expiry, name and email reach the browser, never the token.
  */
-export function SessionControls({ authUrl, expiresAt }: Props) {
+export function SessionControls({ authUrl, expiresAt, account }: Props) {
   const t = useTranslations("session");
   const [revoked, setRevoked] = useState(false);
   const session = useRef<SessionRefresh>(undefined);
@@ -59,23 +60,8 @@ export function SessionControls({ authUrl, expiresAt }: Props) {
   }
 
   return (
-    <form
-      method="post"
-      action={new URL("/session/signout", authUrl).toString()}
-      onSubmit={(event) => {
-        event.currentTarget.returnTo.value = location.href;
-      }}
-    >
-      <input type="hidden" name="returnTo" />
-      <button
-        type="submit"
-        aria-label={t("signOut")}
-        title={t("signOut")}
-        className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground group-data-[collapsed=true]:justify-center hover:bg-muted max-md:justify-center"
-      >
-        <LogOut className="size-[18px]" aria-hidden />
-        <span className="hidden truncate group-data-[collapsed=true]:hidden md:inline">{t("signOut")}</span>
-      </button>
-    </form>
+    <div className="max-md:hidden">
+      <AccountMenu account={account} authUrl={authUrl} />
+    </div>
   );
 }

@@ -129,6 +129,8 @@ services:
       # Tokens carry the public issuer; keys are fetched over the Compose network.
       JWT_ISSUER_URI: ${AUTH_URL:-http://localhost:3001}
       JWT_JWK_SET_URI: http://auth:3001/.well-known/jwks.json
+      # Seeds synthetic Insights situations for the demo company (local only; workers override this).
+      SPRING_PROFILES_ACTIVE: demo-data
     ports:
       - "8080:8080"
     depends_on: &backend-deps
