@@ -4,6 +4,11 @@ import {
   changeTopics,
   countChanges,
   draftProgress,
+  gapFixFor,
+  gapNote,
+  isSettled,
+  mergeTopics,
+  stripState,
   filesIn,
   filterChanges,
   totalChangeCounts,
@@ -77,8 +82,8 @@ describe("draft progress and publishing", () => {
   const files = [file(), file({ id: "f-2", status: "PROCESSING", progress: 40 }), file({ id: "f-3", status: "QUEUED", progress: 0 })];
 
   it("averages progress and counts ready files", () => {
-    expect(draftProgress(files)).toEqual({ ready: 1, total: 3, percent: 47 });
-    expect(draftProgress([])).toEqual({ ready: 0, total: 0, percent: 0 });
+    expect(draftProgress(files)).toEqual({ ready: 1, blocked: 0, total: 3, percent: 47 });
+    expect(draftProgress([])).toEqual({ ready: 0, blocked: 0, total: 0, percent: 0 });
   });
 
   it("allows publishing only when every file is processed", () => {
@@ -136,4 +141,60 @@ describe("changes", () => {
     expect(countChanges(items)).toEqual({ ADDED: 2, CHANGED: 1, REMOVED: 1, total: 4 });
     expect(countChanges(items, "Time off")).toEqual({ ADDED: 1, CHANGED: 1, REMOVED: 0, total: 2 });
   });
+});
+
+describe("status strip", () => {
+  const blocked = file({ id: "f-b", status: "BLOCKED", progress: 40, error: "Malware detected" });
+
+  it("counts blocked files and is settled once nothing is processing", () => {
+    const progress = draftProgress([file(), blocked]);
+    expect(progress).toMatchObject({ ready: 1, blocked: 1, total: 2 });
+    expect(isSettled(progress)).toBe(true);
+    expect(isSettled(draftProgress([]))).toBe(false);
+  });
+
+  it("is processing, ready or blocked", () => {
+    expect(stripState(draftProgress([file(), file({ status: "PROCESSING", progress: 20 })]))).toBe("processing");
+    expect(stripState(draftProgress([file(), blocked, file({ status: "QUEUED", progress: 0 })]))).toBe("processing");
+    expect(stripState(draftProgress([file()]))).toBe("ready");
+    expect(stripState(draftProgress([file(), blocked]))).toBe("blocked");
+  });
+
+  it("never allows publishing with a blocked file", () => {
+    expect(canPublish([file(), blocked])).toBe(false);
+  });
+});
+
+describe("coverage gap fix", () => {
+  it("keeps the previous version or sets the trimmed contact", () => {
+    expect(gapFixFor("KEEP_PREVIOUS", "")).toEqual({ type: "KEEP_PREVIOUS" });
+    expect(gapFixFor("SET_HERE", "  people@varanda.example ")).toEqual({ type: "SET_HERE", contact: "people@varanda.example" });
+  });
+
+  it("has no fix until one is complete; Upload waits for processing", () => {
+    expect(gapFixFor(undefined, "")).toBeUndefined();
+    expect(gapFixFor("SET_HERE", "   ")).toBeUndefined();
+    expect(gapFixFor("UPLOAD", "x")).toBeUndefined();
+  });
+
+  it("explains what Publish needs", () => {
+    expect(gapNote(undefined, "")).toBe("choose");
+    expect(gapNote("SET_HERE", " ")).toBe("addContact");
+    expect(gapNote("UPLOAD", "")).toBe("upload");
+    expect(gapNote("SET_HERE", "#hr-care")).toBe("applies");
+    expect(gapNote("KEEP_PREVIOUS", "")).toBe("applies");
+  });
+});
+
+it("merges topics of several countries by name", () => {
+  expect(
+    mergeTopics([
+      [{ name: "pto", ruleCount: 2 }, { name: "sick", ruleCount: 1 }],
+      [{ name: "sick", ruleCount: 3 }, { name: "rtt", ruleCount: 4 }],
+    ]),
+  ).toEqual([
+    { name: "pto", ruleCount: 2 },
+    { name: "sick", ruleCount: 4 },
+    { name: "rtt", ruleCount: 4 },
+  ]);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Download, Pencil, Trash2, Upload } from "lucide-react";
+import { ChevronRight, Download, Pencil, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
@@ -92,11 +92,15 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
   const [expanded, setExpanded] = useState(false);
   const [rules, setRules] = useState<Rule[]>();
   const [pending, startTransition] = useTransition();
+  const [notice, setNotice] = useState<string>();
   const replaceInput = useRef<HTMLInputElement>(null);
+  const tu = useTranslations("policy.upload");
+  const tc = useTranslations("common");
+  const blocked = file.status === "BLOCKED";
 
   const toggle = () => {
     setExpanded(!expanded);
-    if (!rules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
+    if (!rules && !blocked) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
   };
 
   const replace = (list: FileList | null) => {
@@ -105,7 +109,10 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
     const form = new FormData();
     form.append("file", chosen);
     startTransition(async () => {
-      await replaceFile(file.id, form);
+      setNotice(undefined);
+      const result = await replaceFile(file.id, form);
+      if (result.rejected) setNotice(tu("notAccepted", { reason: tu(`reasons.${result.rejected}`) }));
+      else if (result.error) setNotice(tc("error"));
     });
   };
 
@@ -131,7 +138,7 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
           </span>
         )}
         <span role="cell" className="text-right tabular-nums">
-          {file.ruleCount ?? "—"}
+          {blocked ? "—" : (file.ruleCount ?? "—")}
         </span>
         <span role="cell">
           <FileProgress file={file} />
@@ -177,12 +184,27 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
           )}
         </span>
       </div>
-      {expanded && <FileRules rules={rules} />}
+      {notice && (
+        <p role="alert" className="pb-3 pl-[60px] text-sm font-semibold text-removed-foreground">
+          {notice}
+        </p>
+      )}
+      {expanded &&
+        (blocked ? (
+          <div className="bg-[#FAFBFA] pr-4 pb-3.5 pl-[60px]">
+            <p className="flex items-center gap-2 py-3 text-sm leading-5 text-removed-foreground">
+              <ShieldAlert className="size-4 shrink-0" aria-hidden />
+              {t("finding", { finding: file.error ?? t("blocked") })}
+            </p>
+          </div>
+        ) : (
+          <FileRules rules={rules} hiddenLinks={file.hiddenLinkCount} />
+        ))}
     </div>
   );
 }
 
-function FileRules({ rules }: { rules?: Rule[] }) {
+function FileRules({ rules, hiddenLinks }: { rules?: Rule[]; hiddenLinks?: number }) {
   const t = useTranslations("policy");
   const locale = useLocale();
   if (!rules) return <div className="h-10 bg-background/50" aria-busy />;
@@ -192,7 +214,7 @@ function FileRules({ rules }: { rules?: Rule[] }) {
       {rules.length === 0 && <li className="py-2.5 text-sm text-muted-foreground">{t("files.noRules")}</li>}
       {rules.map((rule) => (
         <li key={rule.id} className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 border-b py-2.5 last:border-b-0">
-          <span className="w-14 shrink-0 text-xs font-semibold text-primary">{rule.source.section}</span>
+          <span className="w-14 shrink-0 text-xs font-semibold text-primary">{rule.source?.section}</span>
           <span className="flex min-w-0 flex-[1_1_360px] flex-col gap-0.5">
             <span className="text-sm leading-5">{rule.text}</span>
             <span className="text-xs text-muted-foreground">{t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}</span>
@@ -200,6 +222,7 @@ function FileRules({ rules }: { rules?: Rule[] }) {
           <span className="text-xs text-secondary-foreground">{rule.topic}</span>
         </li>
       ))}
+      {!!hiddenLinks && <li className="pt-2.5 text-[13px] text-muted-foreground">{t("files.hiddenLinks", { count: hiddenLinks })}</li>}
     </ul>
   );
 }

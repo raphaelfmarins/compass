@@ -1,9 +1,11 @@
-import type { Change, ChangeType, Country, CountryRollout, PolicyFile, PolicyVersion } from "./api/types";
+import type { Change, ChangeType, Country, CountryRollout, GapFix, PolicyFile, PolicyVersion, Topic } from "./api/types";
 import { COUNTRIES } from "./api/types";
 
 export type Timeline = { previous?: PolicyVersion; live?: PolicyVersion; draft?: PolicyVersion };
 export type PolicyView = "rules" | "files" | "changes";
-export const CHANGE_TYPES: ChangeType[] = ["ADDED", "CHANGED", "REMOVED"];
+/** Change types the sidebar filters by; KEPT rules show only unfiltered. */
+export type FilterType = Exclude<ChangeType, "KEPT">;
+export const CHANGE_TYPES: FilterType[] = ["ADDED", "CHANGED", "REMOVED"];
 /** File types the API ingests. */
 export const ACCEPTED_FILES = ".pdf,.docx,.txt";
 
@@ -47,18 +49,57 @@ export function versionCountries(version: PolicyVersion): Country[] {
   return listed.length > 0 ? listed : COUNTRIES;
 }
 
-export type DraftProgress = { ready: number; total: number; percent: number };
+export type DraftProgress = { ready: number; blocked: number; total: number; percent: number };
 
 export function draftProgress(files: PolicyFile[]): DraftProgress {
   const total = files.length;
   const ready = files.filter((f) => f.status === "PROCESSED").length;
+  const blocked = files.filter((f) => f.status === "BLOCKED").length;
   const percent = total === 0 ? 0 : Math.round(files.reduce((sum, f) => sum + f.progress, 0) / total);
-  return { ready, total, percent };
+  return { ready, blocked, total, percent };
+}
+
+/** Nothing is left to process: every file is processed or blocked. */
+export function isSettled({ ready, blocked, total }: DraftProgress): boolean {
+  return total > 0 && ready + blocked === total;
+}
+
+export type StripState = "processing" | "ready" | "blocked";
+
+/** The draft status strip: processing until settled, then ready, or blocked when a file is blocked. */
+export function stripState(progress: DraftProgress): StripState {
+  if (!isSettled(progress)) return "processing";
+  return progress.blocked > 0 ? "blocked" : "ready";
 }
 
 /** The API rejects publishing until every file is processed. */
 export function canPublish(files: PolicyFile[]): boolean {
   return files.length > 0 && files.every((f) => f.status === "PROCESSED");
+}
+
+export type GapChoice = "KEEP_PREVIOUS" | "UPLOAD" | "SET_HERE";
+
+/** The fix to send with Publish; undefined while none is complete (Upload publishes only after the file is processed). */
+export function gapFixFor(choice: GapChoice | undefined, contact: string): GapFix | undefined {
+  if (choice === "KEEP_PREVIOUS") return { type: "KEEP_PREVIOUS" };
+  const trimmed = contact.trim();
+  if (choice === "SET_HERE" && trimmed) return { type: "SET_HERE", contact: trimmed };
+  return undefined;
+}
+
+export type GapNote = "choose" | "addContact" | "upload" | "applies";
+
+export function gapNote(choice: GapChoice | undefined, contact: string): GapNote {
+  if (!choice) return "choose";
+  if (choice === "UPLOAD") return "upload";
+  return gapFixFor(choice, contact) ? "applies" : "addContact";
+}
+
+/** Topics of several countries: rule counts summed by topic name, in first-seen order. */
+export function mergeTopics(lists: Topic[][]): Topic[] {
+  const merged = new Map<string, number>();
+  for (const topic of lists.flat()) merged.set(topic.name, (merged.get(topic.name) ?? 0) + topic.ruleCount);
+  return [...merged].map(([name, ruleCount]) => ({ name, ruleCount }));
 }
 
 export type RolloutStatus = { live: number; total: number; scheduled: CountryRollout[] };
@@ -85,8 +126,8 @@ export function filterChanges(items: Change[], topic?: string, type?: ChangeType
   return items.filter((c) => (!topic || c.topic === topic) && (!type || c.type === type));
 }
 
-export function countChanges(items: Change[], topic?: string): Record<ChangeType, number> & { total: number } {
+export function countChanges(items: Change[], topic?: string): Record<FilterType, number> & { total: number } {
   const inTopic = filterChanges(items, topic);
-  const count = (type: ChangeType) => inTopic.filter((c) => c.type === type).length;
+  const count = (type: FilterType) => inTopic.filter((c) => c.type === type).length;
   return { ADDED: count("ADDED"), CHANGED: count("CHANGED"), REMOVED: count("REMOVED"), total: inTopic.length };
 }

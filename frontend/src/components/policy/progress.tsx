@@ -23,26 +23,42 @@ export function ProgressBar({ value, label, done, failed, className }: BarProps)
   );
 }
 
-/** Bar plus percentage for one file; a failed file shows "!" with the reason in a tooltip. */
+/** Bar plus percentage for one file; a failed file shows "!" with the reason in a tooltip, a blocked one "Blocked". */
 export function FileProgress({ file }: { file: PolicyFile }) {
   const t = useTranslations("policy.files");
   const failed = file.status === "FAILED";
+  const blocked = file.status === "BLOCKED";
   const done = file.status === "PROCESSED";
-  const label = failed ? t("failed") : done ? t("ready") : file.status === "QUEUED" ? t("queued") : t("processing", { percent: file.progress });
+  const label = blocked
+    ? t("blocked")
+    : failed
+      ? t("failed")
+      : done
+        ? t("ready")
+        : file.status === "QUEUED"
+          ? t("queued")
+          : t("processing", { percent: file.progress });
   const pct = (
     <span
       className={cn(
-        "w-10 text-right text-xs font-semibold tabular-nums",
-        failed ? "text-removed-foreground" : done ? "text-primary" : "text-muted-foreground",
+        "text-right text-xs tabular-nums",
+        blocked ? "w-[52px] font-bold text-removed-foreground" : "w-10 font-semibold",
+        failed ? "text-removed-foreground" : done ? "text-primary" : !blocked && "text-muted-foreground",
       )}
     >
-      {failed ? "!" : `${file.progress}%`}
+      {blocked ? t("blocked") : failed ? "!" : `${file.progress}%`}
     </span>
   );
 
   return (
     <span className="flex w-[150px] items-center gap-2">
-      <ProgressBar value={failed ? 0 : file.progress} label={label} done={done} failed={failed} className="flex-1" />
+      <ProgressBar
+        value={failed || blocked ? 0 : file.progress}
+        label={label}
+        done={done}
+        failed={failed || blocked}
+        className="flex-1"
+      />
       {failed ? (
         <Tooltip>
           <TooltipTrigger asChild>{pct}</TooltipTrigger>

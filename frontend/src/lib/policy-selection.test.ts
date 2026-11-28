@@ -38,4 +38,12 @@ describe("selectPolicy", () => {
     expect(filtered.fileCountry).toBe("US");
     expect(filtered.params.country).toBe("US");
   });
+
+  it("shows the rules of every country on the All tab", () => {
+    const all = selectPolicy(overview(draft, live), { country: "all" })!;
+    expect(all.ruleCountries).toEqual(["BR", "FR", "US"]);
+    expect(all.params.country).toBe("all");
+    expect(selectPolicy(overview(draft, live), { country: "FR" })!.ruleCountries).toEqual(["FR"]);
+    expect(selectPolicy(overview(draft, live), { view: "changes", country: "all" })!.params.country).toBe("BR");
+  });
 });

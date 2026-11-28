@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { PolicyFile, PolicyVersion } from "@/lib/api/types";
 import { countryName, formatDay } from "@/lib/format";
-import { draftProgress, rolloutStatus, type Timeline } from "@/lib/policy";
+import { draftProgress, isSettled, rolloutStatus, type Timeline } from "@/lib/policy";
 import { policyHref } from "@/lib/policy-url";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ export async function VersionTimeline({ timeline, selectedId, draftFiles }: Prop
           tone="draft"
           label={t("draft")}
           status={
-            progress.ready === progress.total && progress.total > 0 ? (
+            isSettled(progress) ? (
               t("ready")
             ) : (
               <Hint tip={t("processingTip", progress)}>{t("processing")}</Hint>

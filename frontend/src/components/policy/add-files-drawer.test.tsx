@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/app/admin/policy/actions", () => ({
-  uploadFiles: vi.fn(async () => ({})),
+  uploadFiles: vi.fn(async () => ({ rejected: [] })),
   removeFile: vi.fn(async () => ({})),
 }));
 
@@ -69,5 +69,28 @@ describe("AddFilesButton", () => {
     fail();
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Try again.");
     expect(await screen.findByText("03-brasil-ferias-v4.docx")).toBeInTheDocument();
+  });
+
+  it("shows rejected files with their reason and counts only accepted files", async () => {
+    navigation.params = new URLSearchParams("upload=1");
+    vi.mocked(uploadFiles).mockResolvedValueOnce({
+      rejected: [
+        { name: "benefits-2026.docm", reason: "MACROS" },
+        { name: "handbook.pdf", reason: "PASSWORD_PROTECTED" },
+      ],
+    });
+    const user = userEvent.setup();
+    renderWithIntl(<AddFilesButton files={[file(), file({ id: "f-2", name: "17-us-pto.txt" })]} blocked={false} />);
+    expect(await screen.findByRole("button", { name: "Done" })).toBeInTheDocument();
+
+    await user.upload(screen.getByTestId("upload-input"), [new File(["a"], "benefits-2026.docm"), new File(["b"], "handbook.pdf")]);
+    expect(await screen.findByText("Not accepted: contains macros")).toBeInTheDocument();
+    expect(screen.getByText("Not accepted: password protected")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add 2 files" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Remove benefits-2026.docm from draft" }));
+    expect(screen.queryByText("benefits-2026.docm")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove handbook.pdf from draft" }));
+    expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
   });
 });

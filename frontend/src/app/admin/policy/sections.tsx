@@ -5,17 +5,19 @@ import { ChangeList } from "@/components/policy/change-list";
 import { ChangeSidebar } from "@/components/policy/change-sidebar";
 import { CountryTabs } from "@/components/policy/country-tabs";
 import { DraftPoller } from "@/components/policy/draft-poller";
-import { DraftProgressBar } from "@/components/policy/draft-progress";
 import { FileTable } from "@/components/policy/file-table";
 import { PublishMenu } from "@/components/policy/publish-menu";
 import { RestoreButton } from "@/components/policy/restore-button";
 import { RuleList } from "@/components/policy/rule-list";
+import { StatusStrip } from "@/components/policy/status-strip";
 import { TopicSidebar } from "@/components/policy/topic-sidebar";
 import { VersionTimeline } from "@/components/policy/version-timeline";
 import { ViewTabs } from "@/components/policy/view-tabs";
 import { getPolicy, listChanges, listFiles, listRules, listTopics } from "@/lib/api/policy";
-import { canPublish, filesIn, filterChanges, totalChangeCounts } from "@/lib/policy";
+import type { Country } from "@/lib/api/types";
+import { canPublish, draftProgress, filesIn, filterChanges, mergeTopics, totalChangeCounts } from "@/lib/policy";
 import { selectPolicy, type PolicyQuery } from "@/lib/policy-selection";
+import { ALL_COUNTRIES, uploadHref } from "@/lib/policy-url";
 
 export type SearchParams = Promise<PolicyQuery>;
 
@@ -25,17 +27,22 @@ const loadSelection = cache(async (searchParams: SearchParams) => {
   return { overview, selection: selectPolicy(overview, query) };
 });
 
-/** Timeline, view tabs with counts, actions and country tabs: one parallel fetch after the overview. */
+/** Topics of the rules view; the "All" tab sums them across countries. */
+async function topicsIn(versionId: string, countries: Country[]) {
+  return mergeTopics(await Promise.all(countries.map((country) => listTopics(versionId, country))));
+}
+
+/** Timeline, status strip, view tabs with counts, actions and country tabs: one parallel fetch after the overview. */
 export async function PolicyHeader({ searchParams }: { searchParams: SearchParams }) {
   const { overview, selection } = await loadSelection(searchParams);
   if (!selection) return <EmptyPolicy blocked={overview.rolloutPending} />;
 
-  const { timeline, version, views, view, countries, country, fileCountry, params } = selection;
+  const { timeline, version, views, view, countries, country, fileCountry, ruleCountries, params } = selection;
   const isDraft = version.status === "DRAFT";
   const [draftFiles, files, topics, changes] = await Promise.all([
     timeline.draft ? listFiles(timeline.draft.id) : [],
     listFiles(version.id),
-    listTopics(version.id, country),
+    topicsIn(version.id, ruleCountries),
     views.includes("changes") ? listChanges(version.id, country) : undefined,
   ]);
   const counts = {
@@ -45,32 +52,46 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
   };
   const fileCounts = Object.fromEntries(countries.map((c) => [c, filesIn(files, c).length]));
   const changeTotals = timeline.draft && totalChangeCounts(timeline.draft);
+  const blockedFiles = isDraft ? draftProgress(draftFiles).blocked : 0;
+  const addFiles = (isDraft || !timeline.draft) && <AddFilesButton files={draftFiles} blocked={overview.rolloutPending} />;
 
   return (
     <>
       <DraftPoller files={draftFiles} />
       <VersionTimeline timeline={timeline} selectedId={version.id} draftFiles={draftFiles} />
+      {isDraft && <StatusStrip files={draftFiles} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b">
-        <ViewTabs views={views} current={view} counts={counts} params={params} />
+        <ViewTabs views={views} current={view} counts={counts} params={params} blockedFiles={blockedFiles} />
         <div className="mb-1.5 flex items-center gap-2.5">
-          {isDraft && <PublishMenu countries={countries} canPublish={canPublish(draftFiles)} changes={changeTotals} />}
+          {isDraft && (
+            <PublishMenu
+              countries={countries}
+              canPublish={canPublish(draftFiles)}
+              blockedFiles={blockedFiles}
+              changes={changeTotals}
+              gap={version.coverageGap}
+              uploadHref={uploadHref(params)}
+            />
+          )}
           {version.status === "PREVIOUS" && (
             <RestoreButton versionId={version.id} countries={countries} rolloutPending={overview.rolloutPending} />
           )}
-          {!isDraft && !timeline.draft && <AddFilesButton files={draftFiles} blocked={overview.rolloutPending} />}
         </div>
       </div>
 
-      {isDraft && (
-        <div className="flex flex-wrap items-center gap-4">
-          <DraftProgressBar files={draftFiles} />
-          <AddFilesButton files={draftFiles} blocked={overview.rolloutPending} />
-        </div>
-      )}
-
       {view === "files" ? (
-        <CountryTabs countries={countries} current={fileCountry} params={params} counts={fileCounts} allCount={files.length} />
+        <CountryTabs
+          countries={countries}
+          current={fileCountry}
+          params={params}
+          all="files"
+          counts={fileCounts}
+          allCount={files.length}
+          action={addFiles}
+        />
+      ) : view === "rules" ? (
+        <CountryTabs countries={countries} current={params.country === ALL_COUNTRIES ? undefined : country} params={params} live={timeline.live} all="rules" />
       ) : (
         <CountryTabs countries={countries} current={country} params={params} live={timeline.live} />
       )}
@@ -83,7 +104,7 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
   const { selection } = await loadSelection(searchParams);
   if (!selection) return null;
 
-  const { version, view, country, fileCountry, topic, type, params } = selection;
+  const { version, view, country, fileCountry, ruleCountries, topic, type, params } = selection;
   if (view === "files") {
     const files = await listFiles(version.id);
     return <FileTable files={filesIn(files, fileCountry)} versionId={version.id} editable={version.status === "DRAFT"} country={fileCountry} />;
@@ -96,7 +117,10 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
       </Section>
     );
   }
-  const [topics, rules] = await Promise.all([listTopics(version.id, country), listRules(version.id, country, topic)]);
+  const [topics, rules] = await Promise.all([
+    topicsIn(version.id, ruleCountries),
+    Promise.all(ruleCountries.map((c) => listRules(version.id, c, topic))).then((lists) => lists.flat()),
+  ]);
   return (
     <Section aside={<TopicSidebar topics={topics} current={topic} params={params} />}>
       <RuleList rules={rules} />

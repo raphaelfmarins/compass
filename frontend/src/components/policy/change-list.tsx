@@ -9,8 +9,14 @@ const BADGE: Record<ChangeType, string> = {
   ADDED: "bg-accent text-primary",
   CHANGED: "bg-draft-soft text-draft-foreground",
   REMOVED: "bg-removed-soft text-removed-foreground",
+  KEPT: "bg-muted text-secondary-foreground",
 };
-const EDGE: Record<ChangeType, string> = { ADDED: "border-l-added", CHANGED: "border-l-draft", REMOVED: "border-l-removed" };
+const EDGE: Record<ChangeType, string> = {
+  ADDED: "border-l-added",
+  CHANGED: "border-l-draft",
+  REMOVED: "border-l-removed",
+  KEPT: "border-l-pending",
+};
 
 export async function ChangeList({ items }: { items: Change[] }) {
   const t = await getTranslations("policy");
@@ -31,7 +37,7 @@ export async function ChangeList({ items }: { items: Change[] }) {
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               {change.before && <Side head={t("changes.live")} rule={change.before} muted={change.type === "REMOVED"} />}
-              {change.after && <Side head={t("changes.draft")} rule={change.after} />}
+              {change.after && <Side head={change.type === "KEPT" ? t("changes.kept") : t("changes.draft")} rule={change.after} />}
             </div>
             {rule && (
               <span className="text-[13px] text-secondary-foreground">

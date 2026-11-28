@@ -5,55 +5,67 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Country, PolicyVersion } from "@/lib/api/types";
 import { countryName, formatDate } from "@/lib/format";
 import { scheduledDate } from "@/lib/policy";
-import { policyHref, type PolicyParams } from "@/lib/policy-url";
+import { ALL_COUNTRIES, policyHref, type PolicyParams } from "@/lib/policy-url";
 import { cn } from "@/lib/utils";
 
 type Props = {
   countries: Country[];
+  /** Undefined selects the "All" tab. */
   current?: Country;
   params: PolicyParams;
   live?: PolicyVersion;
-  /** With counts, an "All" tab comes first and every tab shows its count. */
+  /** "files" filters by dropping the country; "rules" selects every country explicitly. */
+  all?: "files" | "rules";
+  /** With counts, every tab shows its count. */
   counts?: Partial<Record<Country, number>>;
   allCount?: number;
+  /** Shown right-aligned on the tabs row, e.g. Add files. */
+  action?: React.ReactNode;
 };
 
-export async function CountryTabs({ countries, current, params, live, counts, allCount }: Props) {
+export async function CountryTabs({ countries, current, params, live, all, counts, allCount, action }: Props) {
   const t = await getTranslations("policy");
   const locale = await getLocale();
   return (
-    <nav aria-label={t("country")} className="flex gap-2 overflow-x-auto border-b border-input">
-      {counts && (
-        <Tab href={policyHref(params, { country: undefined })} active={!current} count={allCount}>
-          {t("allCountries")}
-        </Tab>
-      )}
-      {countries.map((country) => {
-        const pending = scheduledDate(live, country);
-        const goesLive = pending && t("goesLive", { date: formatDate(pending, locale) });
-        return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-input">
+      <nav aria-label={t("country")} className="flex gap-2 overflow-x-auto">
+        {all && (
           <Tab
-            key={country}
-            href={policyHref(params, { country, topic: undefined, type: undefined })}
-            active={country === current}
-            count={counts?.[country]}
+            href={policyHref(params, { country: all === "rules" ? ALL_COUNTRIES : undefined, topic: undefined })}
+            active={!current}
+            count={allCount}
           >
-            {countryName(country, locale)}
-            {goesLive && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="inline-flex text-draft-foreground">
-                    <Clock className="size-3.5" aria-hidden />
-                    <span className="sr-only">{goesLive}</span>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>{goesLive}</TooltipContent>
-              </Tooltip>
-            )}
+            {t("allCountries")}
           </Tab>
-        );
-      })}
-    </nav>
+        )}
+        {countries.map((country) => {
+          const pending = scheduledDate(live, country);
+          const goesLive = pending && t("goesLive", { date: formatDate(pending, locale) });
+          return (
+            <Tab
+              key={country}
+              href={policyHref(params, { country, topic: undefined, type: undefined })}
+              active={country === current}
+              count={counts?.[country]}
+            >
+              {countryName(country, locale)}
+              {goesLive && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex text-draft-foreground">
+                      <Clock className="size-3.5" aria-hidden />
+                      <span className="sr-only">{goesLive}</span>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>{goesLive}</TooltipContent>
+                </Tooltip>
+              )}
+            </Tab>
+          );
+        })}
+      </nav>
+      {action && <div className="mb-1.5 shrink-0">{action}</div>}
+    </div>
   );
 }
 

@@ -34,6 +34,7 @@ const rule = (country, i) => ({
   topic: TOPICS[i % TOPICS.length],
   text: `Employees in ${country} are entitled to the benefit described in section ${i + 1}, subject to the conditions of their contract and local law.`,
   appliesTo: { country },
+  origin: "FILE",
   source: { fileId: files[i % files.length].id, fileName: files[i % files.length].name, section: `§${i + 1}` },
 });
 const rules = (country) => Array.from({ length: 40 }, (_, i) => rule(country, i));

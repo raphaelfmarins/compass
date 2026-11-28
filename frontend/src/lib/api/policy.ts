@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { cacheLifeUntil, nextActivation } from "@/lib/cache-life";
 import { apiCachedJson, apiFetch, send, withCompanyCache } from "./client";
-import type { ChangeList, Country, PolicyFile, PolicyOverview, RolloutRequest, Rule, Topic } from "./types";
+import type { ChangeList, Country, PolicyFile, PolicyOverview, PublishRequest, RolloutRequest, Rule, Topic, UploadResult } from "./types";
 
 const BASE = "/admin/policy";
 
@@ -44,7 +44,7 @@ export const listChanges = cache((versionId: string, country: Country) =>
 
 export const downloadFile = (fileId: string) => apiFetch(`${BASE}/files/${fileId}/download`, { redirect: "manual" });
 
-export async function publishDraft(request: RolloutRequest) {
+export async function publishDraft(request: PublishRequest) {
   await apiFetch(`${BASE}/draft/publish`, { method: "POST", body: JSON.stringify(request) });
 }
 
@@ -56,8 +56,8 @@ export async function discardDraft() {
   await apiFetch(`${BASE}/draft`, { method: "DELETE" });
 }
 
-export async function uploadFiles(form: FormData) {
-  await apiFetch(`${BASE}/draft/files`, { method: "POST", body: form });
+export async function uploadFiles(form: FormData): Promise<UploadResult> {
+  return (await apiFetch(`${BASE}/draft/files`, { method: "POST", body: form })).json() as Promise<UploadResult>;
 }
 
 export async function replaceFile(fileId: string, form: FormData) {

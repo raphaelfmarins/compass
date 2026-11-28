@@ -1,0 +1,29 @@
+import { screen } from "@testing-library/react";
+import { file } from "@/test/fixtures";
+import { renderWithIntl } from "@/test/render";
+import { StatusStrip } from "./status-strip";
+
+describe("StatusStrip", () => {
+  const strip = () => screen.getByRole("region", { name: "Policy status" });
+
+  it("shows processing progress", () => {
+    renderWithIntl(<StatusStrip files={[file(), file({ id: "f-2", status: "PROCESSING", progress: 50 })]} />);
+    expect(strip()).toHaveTextContent("Processing policy · 1 of 2 files");
+    expect(screen.getByRole("progressbar", { name: "Processing policy · 1 of 2 files" })).toHaveAttribute("aria-valuenow", "75");
+    expect(strip()).toHaveTextContent("75%");
+  });
+
+  it("shows ready at 100%", () => {
+    renderWithIntl(<StatusStrip files={[file(), file({ id: "f-2" })]} />);
+    expect(strip()).toHaveTextContent("Ready · 2 of 2 files");
+    expect(strip()).toHaveTextContent("100%");
+  });
+
+  it("shows blocked files in the error tone without a percentage", () => {
+    renderWithIntl(<StatusStrip files={[file(), file({ id: "f-2", status: "BLOCKED", progress: 40 })]} />);
+    expect(strip()).toHaveTextContent("Ready · 1 of 2 files · 1 blocked");
+    expect(screen.getByText("1 blocked")).toHaveClass("text-removed-foreground");
+    expect(screen.getByRole("progressbar", { name: "1 of 2 files ready, 1 blocked" })).toBeInTheDocument();
+    expect(strip()).not.toHaveTextContent("%");
+  });
+});

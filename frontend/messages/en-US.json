@@ -39,7 +39,9 @@
       "label": "Policy views",
       "rules": "Rules ({count})",
       "files": "Files ({count})",
-      "changes": "Changes vs live ({count})"
+      "changes": "Changes vs live ({count})",
+      "filesBlocked": "{count, plural, one {# file blocked} other {# files blocked}}",
+      "blockedSuffix": ", {count} blocked"
     },
     "country": "Country",
     "allCountries": "All",
@@ -50,11 +52,15 @@
     "changeType": {
       "ADDED": "Added",
       "CHANGED": "Changed",
-      "REMOVED": "Removed"
+      "REMOVED": "Removed",
+      "KEPT": "From previous version"
     },
     "progress": {
+      "label": "Policy status",
       "processing": "Processing policy · {ready} of {total} files",
-      "ready": "Ready to publish · {total} files"
+      "ready": "Ready · {ready} of {total} files",
+      "blocked": "{count} blocked",
+      "blockedBar": "{ready} of {total} files ready, {blocked} blocked"
     },
     "rules": {
       "appliesTo": "Applies to · {scope}",
@@ -64,7 +70,8 @@
     "changes": {
       "live": "Old · live",
       "draft": "New · draft",
-      "empty": "No changes here."
+      "empty": "No changes here.",
+      "kept": "Draft"
     },
     "files": {
       "label": "Files",
@@ -82,7 +89,10 @@
       "download": "Download",
       "replace": "Replace",
       "remove": "Remove",
-      "empty": "No files yet."
+      "empty": "No files yet.",
+      "blocked": "Blocked",
+      "finding": "{finding}. This file can't be used.",
+      "hiddenLinks": "{count, plural, one {# link won't} other {# links won't}} be shown to managers"
     },
     "upload": {
       "add": "Add files",
@@ -94,7 +104,17 @@
       "blocked": "A new draft can start after the rollout finishes",
       "removeFile": "Remove {name} from draft",
       "draftReady": "Draft ready",
-      "processing": "Processing · {ready} of {total} ready"
+      "processing": "Processing · {ready} of {total} ready",
+      "addCount": "{count, plural, one {Add # file} other {Add # files}}",
+      "notAccepted": "Not accepted: {reason}",
+      "reasons": {
+        "UNSUPPORTED_TYPE": "not a PDF, DOCX or TXT file",
+        "TOO_LARGE": "larger than 50 MB",
+        "PASSWORD_PROTECTED": "password protected",
+        "MACROS": "contains macros",
+        "EMBEDDED_CONTENT": "contains embedded files",
+        "ZIP_BOMB": "suspicious compression"
+      }
     },
     "publish": {
       "action": "Publish",
@@ -106,7 +126,9 @@
       "publishing": "Publishing…",
       "added": "+{count} added",
       "changed": "{count} changed",
-      "removed": "{count} removed"
+      "removed": "{count} removed",
+      "blocked": "Remove or replace blocked files to publish",
+      "confirmGap": "Publish"
     },
     "rollout": {
       "when": "When",
@@ -127,6 +149,23 @@
       "rolloutNote": "Pending country dates of the current rollout are cancelled.",
       "confirm": "Restore policy",
       "restoring": "Restoring…"
+    },
+    "gap": {
+      "title": "No HR contact for sensitive cases",
+      "keep": "Keep previous version",
+      "recommended": "Recommended",
+      "previousContact": "“{contact}”",
+      "upload": "Upload a file",
+      "uploadHint": "Only this file is processed.",
+      "chooseFile": "Choose file",
+      "set": "Set it here",
+      "contact": "Link, email or channel",
+      "notes": {
+        "choose": "Choose a fix to publish.",
+        "addContact": "Add a link, email or channel to publish.",
+        "upload": "Publish becomes available once the file is processed.",
+        "applies": "Publish applies this fix and publishes the policy."
+      }
     }
   },
   "settings": {

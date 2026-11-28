@@ -1,4 +1,4 @@
-import { policyHref } from "./policy-url";
+import { policyHref, uploadHref } from "./policy-url";
 
 describe("policyHref", () => {
   it("merges the patch into current params", () => {
@@ -11,4 +11,8 @@ describe("policyHref", () => {
     );
     expect(policyHref({}, {})).toBe("/admin/policy");
   });
+});
+
+it("opens the Add files drawer on the files view", () => {
+  expect(uploadHref({ v: "v-draft", view: "rules", country: "BR", topic: "pto" })).toBe("/admin/policy?v=v-draft&view=files&upload=1");
 });
