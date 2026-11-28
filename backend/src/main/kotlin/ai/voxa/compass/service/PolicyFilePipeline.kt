@@ -1,8 +1,10 @@
 package ai.voxa.compass.service
 
 import ai.voxa.compass.config.WORKER_PROFILE
+import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.PolicySections
 import ai.voxa.compass.domain.policy.Section
+import ai.voxa.compass.domain.policy.TextScreening
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 import tools.jackson.core.type.TypeReference
@@ -10,7 +12,8 @@ import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 /**
- * The steps that turn an uploaded policy file into rules, run one by one by the processing workflow.
+ * The steps that turn an uploaded policy file into rules, run one by one by the processing workflow:
+ * malware scan, text, screening (hidden instructions, links), sections, rules.
  * Steps hand document text to each other through [ProcessingStorage] keys, never through the workflow.
  */
 @Service
@@ -20,15 +23,57 @@ class PolicyFilePipeline(
     private val results: ProcessingStorage,
     private val textExtractor: TextExtractor,
     private val ruleExtractor: RuleExtractor,
+    private val malwareScan: MalwareScan,
+    private val injectionDetector: InjectionDetector,
+    private val linkReputation: LinkReputation,
+    private val findings: SecurityFindings,
     private val processing: PolicyProcessingService,
     private val json: JsonMapper,
 ) {
-    /** Reads the original, extracts its text and stores it split into sections. Returns the sections key. */
-    fun extractSections(companyId: String, fileId: UUID): String {
+    /** The malware scan status of the original; stops when the file left the draft. */
+    fun malwareScanStatus(companyId: String, fileId: UUID): ScanStatus {
+        processing.draftFile(fileId)
+        return malwareScan.status(companyId, fileId)
+    }
+
+    /** Reads the original and stores its text by page, without hidden characters. Returns the text key. */
+    fun extractText(companyId: String, fileId: UUID): String {
         val file = processing.draftFile(fileId)
         val content = files.read(companyId, fileId)
         processing.reportProgress(fileId, Progress.READ)
-        val sections = PolicySections.split(textExtractor.extract(file.name, content))
+        val extracted = textExtractor.extract(file.name, content)
+        val text = extracted.copy(pages = extracted.pages.map(TextScreening::stripHiddenCharacters))
+        if (text.pages.all { it.isBlank() }) throw UnprocessableFileException("The file has no readable text")
+        return results.putResult(companyId, fileId, TEXT_RESULT, json.writeValueAsBytes(text))
+    }
+
+    /**
+     * Looks for hidden instructions page by page, calling [afterCheck] after each model check, and returns the
+     * reason to block the file, if any. Otherwise records the links that must not be recommended.
+     */
+    fun screenText(companyId: String, fileId: UUID, textKey: String, afterCheck: () -> Unit = {}): BlockReason? {
+        val text = json.readValue(results.getResult(textKey), ExtractedText::class.java)
+        text.pages.forEachIndexed { index, page ->
+            page.chunked(MAX_SCREENED_CHARS).forEach { chunk ->
+                val found = chunk.isNotBlank() && injectionDetector.containsInjection(chunk)
+                afterCheck()
+                if (found) return BlockReason(BlockReason.Kind.HIDDEN_INSTRUCTIONS, (index + 1).takeIf { text.paged })
+            }
+        }
+        val unsafe = linkReputation.unsafe(TextScreening.links(text.text)).toList()
+        if (unsafe.isNotEmpty()) {
+            val file = processing.draftFile(fileId)
+            processing.recordUnsafeLinks(fileId, unsafe)
+            findings.record(SecurityFinding(companyId, fileId, file.name, FindingKind.UNSAFE_LINKS, linkCount = unsafe.size))
+        }
+        processing.reportProgress(fileId, Progress.SCREENED)
+        return null
+    }
+
+    /** Splits the screened text into sections and stores them. Returns the sections key. */
+    fun extractSections(companyId: String, fileId: UUID, textKey: String): String {
+        val text = json.readValue(results.getResult(textKey), ExtractedText::class.java)
+        val sections = PolicySections.split(text.text)
         if (sections.isEmpty()) throw UnprocessableFileException("The file has no readable text")
         processing.reportProgress(fileId, Progress.EXTRACTED)
         return results.putResult(companyId, fileId, SECTIONS_RESULT, json.writeValueAsBytes(sections))
@@ -51,6 +96,15 @@ class PolicyFilePipeline(
         processing.complete(fileId, rules)
     }
 
+    /** Blocks the file, records the finding for audit and deletes the original when it carries malware. */
+    fun block(companyId: String, fileId: UUID, reason: BlockReason) {
+        val file = processing.draftFile(fileId)
+        processing.block(fileId, reason)
+        val kind = if (reason.kind == BlockReason.Kind.MALWARE) FindingKind.MALWARE else FindingKind.HIDDEN_INSTRUCTIONS
+        findings.record(SecurityFinding(companyId, fileId, file.name, kind, page = reason.page))
+        if (reason.deletesOriginal) files.purge(companyId, fileId)
+    }
+
     fun fail(fileId: UUID, error: String) = processing.fail(fileId, error)
 
     fun discardResults(companyId: String, fileId: UUID) = results.deleteResults(companyId, fileId)
@@ -71,6 +125,7 @@ class PolicyFilePipeline(
 
     object Progress {
         const val READ = 10
+        const val SCREENED = 25
         const val EXTRACTED = 40
         const val RULES = 90
     }
@@ -78,6 +133,10 @@ class PolicyFilePipeline(
     private companion object {
         val COUNTRIES = setOf("BR", "FR", "US")
         const val MAX_CHUNK_CHARS = 20_000
+
+        /** Below the ApplyGuardrail default of 25 text units (1,000 characters each) per second. */
+        const val MAX_SCREENED_CHARS = 10_000
+        const val TEXT_RESULT = "text.json"
         const val SECTIONS_RESULT = "sections.json"
         const val RULES_RESULT = "rules.json"
     }

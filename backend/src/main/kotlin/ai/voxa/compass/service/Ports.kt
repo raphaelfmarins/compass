@@ -16,6 +16,43 @@ interface FileStorage {
     fun downloadUrl(companyId: String, fileId: UUID, fileName: String): URI
 
     fun delete(companyId: String, fileIds: Collection<UUID>)
+
+    /** Deletes the original with every stored version of it (the bucket is versioned), e.g. when it carries malware. */
+    fun purge(companyId: String, fileId: UUID)
+}
+
+enum class ScanStatus { PENDING, CLEAN, THREATS_FOUND, UNSCANNABLE }
+
+/** The malware scan of an uploaded original (GuardDuty Malware Protection for S3 in AWS). */
+fun interface MalwareScan {
+    fun status(companyId: String, fileId: UUID): ScanStatus
+}
+
+/** Detects prompt-injection attempts hidden in document text (Bedrock Guardrails prompt-attack filter in AWS). */
+fun interface InjectionDetector {
+    fun containsInjection(text: String): Boolean
+}
+
+/** Checks the reputation of links found in documents; returns the ones that must not be recommended. */
+fun interface LinkReputation {
+    fun unsafe(links: List<String>): Set<String>
+}
+
+enum class FindingKind { REJECTED, MALWARE, HIDDEN_INSTRUCTIONS, UNSAFE_LINKS }
+
+/** An audit record of a file security finding; never carries file content (no text, no links). */
+data class SecurityFinding(
+    val companyId: String,
+    val fileId: UUID?,
+    val fileName: String,
+    val kind: FindingKind,
+    val reason: String? = null,
+    val page: Int? = null,
+    val linkCount: Int? = null,
+)
+
+fun interface SecurityFindings {
+    fun record(finding: SecurityFinding)
 }
 
 /**
@@ -31,9 +68,14 @@ interface ProcessingStorage {
     fun deleteResults(companyId: String, fileId: UUID)
 }
 
+/** Document text by page; [paged] is false when the format has no pages (DOCX, TXT) and [pages] holds one entry. */
+data class ExtractedText(val pages: List<String>, val paged: Boolean) {
+    val text: String get() = pages.joinToString("\n\n")
+}
+
 /** Reads the plain text of a PDF, DOCX or TXT file. */
 fun interface TextExtractor {
-    fun extract(fileName: String, content: ByteArray): String
+    fun extract(fileName: String, content: ByteArray): ExtractedText
 }
 
 /** Extracts policy rules from document sections with a language model. */

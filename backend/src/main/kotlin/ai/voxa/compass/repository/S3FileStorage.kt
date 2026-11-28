@@ -57,6 +57,18 @@ class S3FileStorage(
         }
     }
 
+    override fun purge(companyId: String, fileId: UUID) {
+        val key = key(companyId, fileId)
+        val versions = s3.listObjectVersionsPaginator { it.bucket(properties.bucket).prefix(key) }
+        val identifiers = (versions.versions().filter { it.key() == key }.map { it.versionId() } +
+            versions.deleteMarkers().filter { it.key() == key }.map { it.versionId() })
+            .map { ObjectIdentifier.builder().key(key).versionId(it).build() }
+        if (identifiers.isEmpty()) return
+        identifiers.chunked(MAX_DELETE_BATCH).forEach { batch ->
+            s3.deleteObjects { request -> request.bucket(properties.bucket).delete { it.objects(batch) } }
+        }
+    }
+
     override fun putResult(companyId: String, fileId: UUID, name: String, content: ByteArray): String {
         val key = resultsPrefix(companyId, fileId) + name
         s3.putObject({ it.bucket(properties.bucket).key(key).contentType(JSON_CONTENT_TYPE) }, RequestBody.fromBytes(content))
@@ -76,12 +88,14 @@ class S3FileStorage(
     private fun get(key: String): ByteArray =
         s3.getObjectAsBytes { it.bucket(properties.bucket).key(key) }.asByteArray()
 
-    private fun key(companyId: String, fileId: UUID) = "$companyId/policy-files/$fileId"
-
     private fun resultsPrefix(companyId: String, fileId: UUID) = "$companyId/processing/$fileId/"
 
-    private companion object {
-        const val DEFAULT_CONTENT_TYPE = "application/octet-stream"
-        const val JSON_CONTENT_TYPE = "application/json"
+    companion object {
+        private const val DEFAULT_CONTENT_TYPE = "application/octet-stream"
+        private const val JSON_CONTENT_TYPE = "application/json"
+        private const val MAX_DELETE_BATCH = 1000
+
+        /** The object key of an original policy file. */
+        fun key(companyId: String, fileId: UUID) = "$companyId/policy-files/$fileId"
     }
 }

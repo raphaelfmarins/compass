@@ -45,6 +45,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("software.amazon.awssdk:s3")
+    implementation("software.amazon.awssdk:bedrockruntime")
     implementation("io.temporal:temporal-sdk:1.41.1")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.springframework.ai:spring-ai-starter-model-bedrock-converse")

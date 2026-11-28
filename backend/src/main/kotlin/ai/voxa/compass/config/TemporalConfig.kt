@@ -1,5 +1,6 @@
 package ai.voxa.compass.config
 
+import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.module.kotlin.KotlinModule
 import io.temporal.client.WorkflowClient
 import io.temporal.client.WorkflowClientOptions
@@ -31,10 +32,15 @@ class TemporalConfig(private val properties: TemporalProperties) {
         return WorkflowServiceStubs.newServiceStubs(options.build())
     }
 
-    /** Temporal's JSON converter (Jackson 2) with Kotlin support, so payloads can be Kotlin data classes. */
+    /**
+     * Temporal's JSON converter (Jackson 2) with Kotlin support, so payloads can be Kotlin data classes.
+     * Unknown properties (computed ones, or fields added by a newer deploy) are ignored when reading.
+     */
     @Bean
     fun temporalDataConverter(): DataConverter {
-        val mapper = JacksonJsonPayloadConverter.newDefaultObjectMapper().registerModule(KotlinModule.Builder().build())
+        val mapper = JacksonJsonPayloadConverter.newDefaultObjectMapper()
+            .registerModule(KotlinModule.Builder().build())
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
         return DefaultDataConverter.newDefaultInstance().withPayloadConverterOverrides(JacksonJsonPayloadConverter(mapper))
     }
 

@@ -57,6 +57,24 @@ data class TemporalProperties(
 @ConfigurationProperties("compass.access-sync")
 data class AccessSyncProperties(val interval: Duration = Duration.ofHours(6))
 
+/**
+ * File security checks during processing. Each AWS check is off unless configured, for local runs without AWS:
+ * then every file counts as clean, without hidden instructions and with safe links.
+ */
+@ConfigurationProperties("compass.file-security")
+data class FileSecurityProperties(
+    /** Wait for GuardDuty Malware Protection for S3 to tag each original. */
+    val malwareScan: Boolean = false,
+    /** Bedrock guardrail with the prompt-attack filter; checked when an id is set. */
+    val guardrailId: String = "",
+    val guardrailVersion: String = "DRAFT",
+    /** Check link domains against the Route 53 Resolver DNS Firewall of the VPC. */
+    val dnsFirewall: Boolean = false,
+    /** The CNAME the DNS Firewall answers for blocked domains. */
+    val blockedDomainSentinel: String = "blocked.compass.invalid",
+    val dnsTimeout: Duration = Duration.ofSeconds(2),
+)
+
 /** The active prompt version from the prompt registry (`prompts/`); [model] overrides the prompt's model when set. */
 @ConfigurationProperties("compass.rule-extraction")
 data class RuleExtractionProperties(

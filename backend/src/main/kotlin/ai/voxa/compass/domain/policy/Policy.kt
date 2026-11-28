@@ -61,6 +61,19 @@ class Policy(val companyId: String, private val clock: Clock) {
 
     fun markFailed(name: String, error: String) = requireDraft().updateFile(name) { it.failed(error) }
 
+    fun markBlocked(name: String, reason: BlockReason) = requireDraft().updateFile(name) { it.blocked(reason) }
+
+    fun recordUnsafeLinks(name: String, links: List<String>) = requireDraft().updateFile(name) { it.withUnsafeLinks(links) }
+
+    /**
+     * The draft's coverage gap, checked once no file is queued or processing; the previous version is the one
+     * the draft started from.
+     */
+    fun coverageGap(): CoverageGap? {
+        val draft = draft?.takeIf { it.isSettled } ?: return null
+        return CoverageGap.find(draft.rules.active, currentVersion?.rules?.active.orEmpty())
+    }
+
     fun discardDraft() {
         versions.remove(requireDraft())
     }
@@ -72,14 +85,28 @@ class Policy(val companyId: String, private val clock: Clock) {
         return PolicyChanges.between(liveRules, versionRules)
     }
 
-    /** Activates the draft now in every country it covers, unless a later date is given for that country. */
-    fun publish(scheduled: Map<String, Instant> = emptyMap(), publishedBy: String? = null) {
+    /**
+     * Activates the draft now in every country it covers, unless a later date is given for that country.
+     * A coverage gap needs [gapFix], which is applied in the same step.
+     */
+    fun publish(scheduled: Map<String, Instant> = emptyMap(), publishedBy: String? = null, gapFix: GapFix? = null) {
         val draft = requireDraft()
+        check(!draft.hasBlockedFiles) { "Remove or replace blocked files to publish" }
         check(draft.isReadyToPublish) { "Every file must be processed before publishing" }
         check(!hasPendingRollout()) { "A rollout is in progress" }
+        requireValidRollout(draft, scheduled)
+        val gap = coverageGap()
+        if (gap != null) {
+            checkNotNull(gapFix) { "Choose how managers reach HR for sensitive cases before publishing" }
+            draft.addVersionRules(gap.rulesFor(gapFix, ::fileIdOf))
+        }
         rollOut(draft, scheduled)
         draft.markPublished(clock.instant(), publishedBy)
     }
+
+    /** The id of the file a previous version's rule was extracted from. */
+    private fun fileIdOf(rule: Rule): UUID? =
+        currentVersion?.files?.firstOrNull { it.name == rule.sourceFile }?.id
 
     /** Rolls out a published version again, cancelling pending activations of the current rollout. */
     fun restore(versionNumber: Int, scheduled: Map<String, Instant> = emptyMap()) {
@@ -124,21 +151,30 @@ class Policy(val companyId: String, private val clock: Clock) {
             .lastOrNull()
     }
 
-    private fun rollOut(version: PolicyVersion, scheduled: Map<String, Instant>) {
+    private fun requireValidRollout(version: PolicyVersion, scheduled: Map<String, Instant>) {
         val countries = version.countries
-        val now = clock.instant()
         require(countries.isNotEmpty()) { "Version has no rules" }
         require(countries.containsAll(scheduled.keys)) { "Activation dates must target countries covered by the version" }
-        require(scheduled.values.none { it.isBefore(now) }) { "Activation dates cannot be in the past" }
+        require(scheduled.values.none { it.isBefore(clock.instant()) }) { "Activation dates cannot be in the past" }
+    }
+
+    private fun rollOut(version: PolicyVersion, scheduled: Map<String, Instant>) {
+        requireValidRollout(version, scheduled)
+        val countries = version.countries
+        val now = clock.instant()
         rollout.removeIf { it.activatesAt.isAfter(now) }
         countries.forEach { rollout.add(Activation(it, version.number, scheduled[it] ?: now)) }
         currentVersion = version
     }
 
+    /** A new draft starts from the current version's files and its kept or Admin-set rules. */
     private fun createDraft(): PolicyVersion {
         val number = (versions.maxOfOrNull { it.number } ?: 0) + 1
-        return PolicyVersion(UUID.randomUUID(), number, clock.instant(), currentVersion?.files.orEmpty())
-            .also(versions::add)
+        val current = currentVersion
+        return PolicyVersion(
+            UUID.randomUUID(), number, clock.instant(), current?.files.orEmpty(),
+            versionRules = current?.versionRules.orEmpty(),
+        ).also(versions::add)
     }
 
     private fun requireDraft(): PolicyVersion = checkNotNull(draft) { "No draft" }

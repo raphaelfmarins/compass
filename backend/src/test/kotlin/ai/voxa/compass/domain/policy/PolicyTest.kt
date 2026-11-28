@@ -17,6 +17,9 @@ class PolicyTest {
 
     private val nextWeek get() = clock.now.plus(Duration.ofDays(7))
 
+    /** These tests cover versions and rollouts; the HR contact gap is closed at publish (see PolicyGuardTest). */
+    private val CONTACT = GapFix.SetHere("#people-care")
+
     private fun rule(topic: String, country: String, text: String, file: String, contractType: String? = null) =
         Rule(topic, Scope(country, contractType), text, file)
 
@@ -27,7 +30,7 @@ class PolicyTest {
 
     private fun publishVersion(vararg rules: Rule, scheduled: Map<String, Instant> = emptyMap()) {
         uploadProcessed("handbook.pdf", *rules)
-        policy.publish(scheduled)
+        policy.publish(scheduled, gapFix = CONTACT)
     }
 
     @Nested
@@ -253,7 +256,7 @@ class PolicyTest {
             uploadProcessed("a.pdf", rule("vacation", "BR", "30 days", "a.pdf"))
 
             assertThrows<IllegalArgumentException> {
-                policy.publish(mapOf("BR" to clock.now.minusSeconds(1)))
+                policy.publish(mapOf("BR" to clock.now.minusSeconds(1)), gapFix = CONTACT)
             }
         }
 
@@ -261,7 +264,7 @@ class PolicyTest {
         fun `activation dates must target countries covered by the version`() {
             uploadProcessed("a.pdf", rule("vacation", "BR", "30 days", "a.pdf"))
 
-            assertThrows<IllegalArgumentException> { policy.publish(mapOf("FR" to nextWeek)) }
+            assertThrows<IllegalArgumentException> { policy.publish(mapOf("FR" to nextWeek), gapFix = CONTACT) }
         }
 
         @Test
@@ -369,7 +372,7 @@ class PolicyTest {
             policy.addFiles(files("benefits.pdf"))
 
             assertEquals(3, policy.draft!!.number)
-            assertEquals(listOf("30 days"), policy.draft!!.rules.active.map { it.text })
+            assertEquals(listOf("30 days"), policy.draft!!.rules.active.filter { it.origin == RuleOrigin.FILE }.map { it.text })
         }
 
         @Test
@@ -475,7 +478,7 @@ class PolicyTest {
         fun `publishing records when and by whom`() {
             uploadProcessed("a.pdf", rule("vacation", "BR", "30 days", "a.pdf"))
 
-            policy.publish(publishedBy = "Helena Costa")
+            policy.publish(publishedBy = "Helena Costa", gapFix = CONTACT)
 
             val version = policy.publishedVersions.single()
             assertEquals(clock.now, version.publishedAt)
@@ -509,7 +512,7 @@ class PolicyTest {
             assertEquals(1, stored.currentVersionNumber)
             assertEquals(1, stored.liveVersion("BR")!!.number)
             stored.addFiles(files("benefits.pdf"))
-            assertEquals(listOf("30 days"), stored.draft!!.rules.active.map { it.text })
+            assertEquals(listOf("30 days"), stored.draft!!.rules.active.filter { it.origin == RuleOrigin.FILE }.map { it.text })
         }
     }
 }

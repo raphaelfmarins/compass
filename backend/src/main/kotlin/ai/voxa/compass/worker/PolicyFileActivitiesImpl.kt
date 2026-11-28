@@ -1,8 +1,10 @@
 package ai.voxa.compass.worker
 
 import ai.voxa.compass.config.WORKER_PROFILE
+import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.service.NotFoundException
 import ai.voxa.compass.service.PolicyFilePipeline
+import ai.voxa.compass.service.ScanStatus
 import ai.voxa.compass.service.UnprocessableFileException
 import io.temporal.activity.Activity
 import io.temporal.failure.ApplicationFailure
@@ -13,8 +15,21 @@ import org.springframework.stereotype.Component
 @Component
 @Profile(WORKER_PROFILE)
 class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : PolicyFileActivities {
-    override fun extractSections(file: PolicyFileRef): String = translated {
-        pipeline.extractSections(file.companyId, file.fileId)
+    override fun malwareScanStatus(file: PolicyFileRef): ScanStatus = translated {
+        pipeline.malwareScanStatus(file.companyId, file.fileId)
+    }
+
+    override fun extractText(file: PolicyFileRef): String = translated {
+        pipeline.extractText(file.companyId, file.fileId)
+    }
+
+    override fun screenText(file: PolicyFileRef, textKey: String): BlockReason? = translated {
+        val context = Activity.getExecutionContext()
+        pipeline.screenText(file.companyId, file.fileId, textKey) { context.heartbeat(null) }
+    }
+
+    override fun extractSections(file: PolicyFileRef, textKey: String): String = translated {
+        pipeline.extractSections(file.companyId, file.fileId, textKey)
     }
 
     override fun extractRules(file: PolicyFileRef, sectionsKey: String): String = translated {
@@ -24,6 +39,10 @@ class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : Polic
 
     override fun storeRules(file: PolicyFileRef, rulesKey: String) = translated {
         pipeline.storeRules(file.fileId, rulesKey)
+    }
+
+    override fun blockFile(file: PolicyFileRef, reason: BlockReason) = translated {
+        pipeline.block(file.companyId, file.fileId, reason)
     }
 
     override fun failFile(file: PolicyFileRef, error: String) = translated {

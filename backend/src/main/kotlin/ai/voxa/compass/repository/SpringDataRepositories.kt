@@ -21,6 +21,10 @@ interface PolicyActivationJpaRepository : JpaRepository<PolicyActivationEntity, 
     fun deleteByCompany(companyId: String)
 }
 
+interface FileSecurityFindingJpaRepository : JpaRepository<FileSecurityFindingEntity, UUID> {
+    fun findByCompanyIdOrderByFoundAt(companyId: String): List<FileSecurityFindingEntity>
+}
+
 interface ManagerGroupJpaRepository : JpaRepository<ManagerGroupEntity, UUID> {
     fun findByCompanyId(companyId: String): List<ManagerGroupEntity>
 

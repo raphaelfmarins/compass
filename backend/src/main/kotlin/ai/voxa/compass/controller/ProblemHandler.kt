@@ -1,7 +1,7 @@
 package ai.voxa.compass.controller
 
+import ai.voxa.compass.service.FileRejectedException
 import ai.voxa.compass.service.NotFoundException
-import ai.voxa.compass.service.UnsupportedFileTypeException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.security.access.AccessDeniedException
@@ -15,8 +15,12 @@ class ProblemHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler
     fun notFound(e: NotFoundException) = problem(HttpStatus.NOT_FOUND, e.message)
 
+    /** A rejected upload carries its reason, so the web app can say why ("Not accepted: contains macros"). */
     @ExceptionHandler
-    fun unsupportedFile(e: UnsupportedFileTypeException) = problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, e.message)
+    fun rejected(e: FileRejectedException) = problem(HttpStatus.UNPROCESSABLE_CONTENT, e.message).apply {
+        title = "File not accepted"
+        setProperty("reason", e.reason.name)
+    }
 
     @ExceptionHandler
     fun conflict(e: IllegalStateException) = problem(HttpStatus.CONFLICT, e.message)

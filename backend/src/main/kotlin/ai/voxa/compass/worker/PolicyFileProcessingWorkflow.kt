@@ -1,5 +1,7 @@
 package ai.voxa.compass.worker
 
+import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.service.ScanStatus
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityOptions
 import io.temporal.common.RetryOptions
@@ -22,26 +24,38 @@ object Failures {
     const val UNPROCESSABLE = "Unprocessable"
 
     const val RETRIES_EXHAUSTED_MESSAGE = "Processing failed; replace the file to try again"
+    const val UNSCANNABLE_MESSAGE = "The file could not be scanned for malware; replace it to try again"
+    const val SCAN_TIMEOUT_MESSAGE = "The malware scan took too long; replace the file to try again"
 }
 
 data class PolicyFileRef(val companyId: String, val fileId: UUID)
 
 @ActivityInterface
 interface PolicyFileActivities {
+    fun malwareScanStatus(file: PolicyFileRef): ScanStatus
+
+    /** Returns the storage key of the extracted, cleaned text. */
+    fun extractText(file: PolicyFileRef): String
+
+    /** Returns why the file must be blocked, or null when the text is safe to send to the rule model. */
+    fun screenText(file: PolicyFileRef, textKey: String): BlockReason?
+
     /** Returns the storage key of the extracted sections. */
-    fun extractSections(file: PolicyFileRef): String
+    fun extractSections(file: PolicyFileRef, textKey: String): String
 
     /** Returns the storage key of the extracted rules. */
     fun extractRules(file: PolicyFileRef, sectionsKey: String): String
 
     fun storeRules(file: PolicyFileRef, rulesKey: String)
 
+    fun blockFile(file: PolicyFileRef, reason: BlockReason)
+
     fun failFile(file: PolicyFileRef, error: String)
 
     fun discardResults(file: PolicyFileRef)
 }
 
-/** One run per uploaded file: text, sections, rules, then the processed status. */
+/** One run per uploaded file: malware scan, text, screening, sections, rules, then the processed status. */
 @WorkflowInterface
 interface PolicyFileProcessingWorkflow {
     @WorkflowMethod
@@ -49,6 +63,10 @@ interface PolicyFileProcessingWorkflow {
 
     companion object {
         fun workflowId(fileId: UUID) = "policy-file-$fileId"
+
+        /** GuardDuty usually tags an object within seconds to a few minutes. */
+        val SCAN_POLL_INTERVAL: Duration = Duration.ofSeconds(10)
+        val SCAN_TIMEOUT: Duration = Duration.ofMinutes(30)
     }
 }
 
@@ -66,7 +84,7 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
     )
 
     /** Model calls take long; the activity heartbeats after every chunk. */
-    private val ruleActivities = Workflow.newActivityStub(
+    private val modelActivities = Workflow.newActivityStub(
         PolicyFileActivities::class.java,
         ActivityOptions.newBuilder()
             .setStartToCloseTimeout(Duration.ofMinutes(30))
@@ -77,8 +95,15 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
 
     override fun process(file: PolicyFileRef) {
         try {
-            val sectionsKey = activities.extractSections(file)
-            val rulesKey = ruleActivities.extractRules(file, sectionsKey)
+            if (!passesMalwareScan(file)) return
+            val textKey = activities.extractText(file)
+            val blocked = modelActivities.screenText(file, textKey)
+            if (blocked != null) {
+                activities.blockFile(file, blocked)
+                return
+            }
+            val sectionsKey = activities.extractSections(file, textKey)
+            val rulesKey = modelActivities.extractRules(file, sectionsKey)
             activities.storeRules(file, rulesKey)
             // Embeddings seam: index the stored rules here once the manager answer pipeline is approved.
         } catch (e: ActivityFailure) {
@@ -90,6 +115,31 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
             }
         } finally {
             activities.discardResults(file)
+        }
+    }
+
+    /** Waits for the scan result; blocks the file on malware. Returns true when processing can go on. */
+    private fun passesMalwareScan(file: PolicyFileRef): Boolean {
+        val deadline = Workflow.currentTimeMillis() + PolicyFileProcessingWorkflow.SCAN_TIMEOUT.toMillis()
+        while (true) {
+            when (activities.malwareScanStatus(file)) {
+                ScanStatus.CLEAN -> return true
+                ScanStatus.THREATS_FOUND -> {
+                    activities.blockFile(file, BlockReason.MALWARE)
+                    return false
+                }
+                ScanStatus.UNSCANNABLE -> {
+                    failFile(file, Failures.UNSCANNABLE_MESSAGE)
+                    return false
+                }
+                ScanStatus.PENDING -> {
+                    if (Workflow.currentTimeMillis() >= deadline) {
+                        failFile(file, Failures.SCAN_TIMEOUT_MESSAGE)
+                        return false
+                    }
+                    Workflow.sleep(PolicyFileProcessingWorkflow.SCAN_POLL_INTERVAL)
+                }
+            }
         }
     }
 

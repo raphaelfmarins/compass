@@ -27,10 +27,28 @@ class PolicyVersionEntity(
     @CollectionTable(name = "policy_version_file", joinColumns = [JoinColumn(name = "version_id")])
     @OrderColumn(name = "position")
     var files: MutableList<VersionFileRef> = mutableListOf(),
+    @ElementCollection
+    @CollectionTable(name = "policy_version_rule", joinColumns = [JoinColumn(name = "version_id")])
+    @OrderColumn(name = "position")
+    var rules: MutableList<VersionRuleEmbeddable> = mutableListOf(),
 )
 
 @Embeddable
 data class VersionFileRef(val companyId: String, val fileId: UUID)
+
+@Embeddable
+data class VersionRuleEmbeddable(
+    val id: UUID,
+    val companyId: String,
+    val topic: String,
+    val country: String,
+    val contractType: String?,
+    val text: String,
+    val section: String?,
+    val origin: String,
+    val sourceFileId: UUID?,
+    val sourceFileName: String?,
+)
 
 @Entity
 @Table(name = "policy_file")
@@ -43,10 +61,17 @@ class PolicyFileEntity(
     var status: String,
     var progress: Int,
     var error: String?,
+    var blockReason: String? = null,
+    var blockPage: Int? = null,
     @ElementCollection
     @CollectionTable(name = "policy_rule", joinColumns = [JoinColumn(name = "file_id")])
     @OrderColumn(name = "position")
     var rules: MutableList<RuleEmbeddable> = mutableListOf(),
+    @ElementCollection
+    @CollectionTable(name = "policy_file_unsafe_link", joinColumns = [JoinColumn(name = "file_id")])
+    @OrderColumn(name = "position")
+    @Column(name = "url")
+    var unsafeLinks: MutableList<String> = mutableListOf(),
 )
 
 @Embeddable
@@ -69,4 +94,18 @@ class PolicyActivationEntity(
     val country: String,
     val versionNumber: Int,
     val activatesAt: Instant,
+)
+
+@Entity
+@Table(name = "file_security_finding")
+class FileSecurityFindingEntity(
+    @Id val id: UUID,
+    val companyId: String,
+    val fileId: UUID?,
+    val fileName: String,
+    val kind: String,
+    val reason: String?,
+    val page: Int?,
+    val linkCount: Int?,
+    val foundAt: Instant,
 )
