@@ -10,9 +10,10 @@ export function formatDate(iso: string, locale: string): string {
   );
 }
 
-export function countryName(code: string, locale: string): string {
+/** Country name; the short style abbreviates long names (e.g. "US"). */
+export function countryName(code: string, locale: string, style: "long" | "short" = "long"): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+    return new Intl.DisplayNames([locale], { type: "region", style }).of(code) ?? code;
   } catch {
     return code;
   }

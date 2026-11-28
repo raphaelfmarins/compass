@@ -60,6 +60,23 @@ const managers = (page, size) => ({
   })),
 });
 
+const CATEGORIES = ["TIME_OFF", "SCHEDULING", "SICK_LEAVE_AND_RETURN", "PERFORMANCE", "CONDUCT_AND_HARASSMENT", "PAY", "OTHER"];
+const WEEKS = { P4W: 8, P12W: 12, P6M: 26, P12M: 52 };
+const insights = (country, period) => ({
+  period,
+  ...(country && { country }),
+  total: 412,
+  trendPercent: 26,
+  outcomes: { solvedByManagers: 264, broughtToHr: 115, notKnown: 33 },
+  weeks: Array.from({ length: WEEKS[period] ?? 8 }, (_, i) => ({
+    week: `2026-W${String(i + 1).padStart(2, "0")}`,
+    total: 60 + i * 5,
+    outcomes: { solvedByManagers: 40 + i * 3, broughtToHr: 15 + i, notKnown: i < 2 ? undefined : 5 + i },
+  })),
+  categories: CATEGORIES.map((category, i) => ({ category, ...(i === 6 ? {} : { count: 128 - i * 15 }) })),
+  gaps: [],
+});
+
 function route(method, url) {
   const p = url.pathname;
   const country = url.searchParams.get("country") ?? "BR";
@@ -72,6 +89,7 @@ function route(method, url) {
     return [200, rules(country).filter((r) => !topic || r.topic === topic)];
   }
   if (/\/versions\/[^/]+\/changes$/.test(p)) return [200, changes(country)];
+  if (p === "/admin/insights") return [200, insights(url.searchParams.get("country"), url.searchParams.get("period") ?? "P4W")];
   if (p === "/admin/settings/manager-groups") return [200, groups];
   if (p === "/admin/settings/available-groups") return [200, groups];
   if (p === "/admin/settings/managers") return [200, managers(Number(url.searchParams.get("page") ?? 0), Number(url.searchParams.get("size") ?? 20))];

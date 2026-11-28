@@ -9,7 +9,7 @@ const verify = async (token: string, issuer = settings.issuer) =>
   (await jwtVerify(token, createLocalJWKSet(await devJwks()), { issuer })).payload;
 
 describe("signDevTokens", () => {
-  it("issues an access token with the claims the api reads", async () => {
+  it("issues an access token with the claims the api and the account menu read", async () => {
     const tokens = await signDevTokens(admin, settings);
     const payload = await verify(tokens.accessToken);
 
@@ -19,9 +19,9 @@ describe("signDevTokens", () => {
       "cognito:groups": ["ADMIN"],
       "custom:company_id": "varanda",
       name: "Demo admin",
+      email: "admin@varanda.example",
     });
     expect(payload.exp).toBe(tokens.expiresAt);
-    expect(payload).not.toHaveProperty("email");
   });
 
   it("carries the manager role for the manager", async () => {

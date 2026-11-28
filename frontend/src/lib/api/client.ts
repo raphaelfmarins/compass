@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 /** Cached reads are grouped per company and area; a mutation invalidates its area for the whole company. */
-export type CacheArea = "policy" | "settings";
+export type CacheArea = "policy" | "settings" | "insights";
 
 export const areaTag = (company: string, area: CacheArea) => `company:${company}:${area}`;
 

@@ -1,138 +1,606 @@
 {
   "info": {
-    "name": "Compass API — Admin policy",
-    "description": "End-to-end flows of docs/api/openapi.yaml against a running api. Set baseUrl (e.g. http://localhost:8080/api) and token (an Admin access token from the auth service). Use only synthetic files.",
+    "name": "Compass API",
+    "description": "Admin API (docs/api/openapi.yaml). Local run: sign in at http://localhost:3001 as admin@varanda.example, copy the compass_access_token cookie into the `token` variable. Insights shows synthetic data for the demo company when the api runs with the demo-data profile (docker compose).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
     "type": "bearer",
-    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api" },
-    { "key": "token", "value": "" },
-    { "key": "versionId", "value": "" },
-    { "key": "fileId", "value": "" },
-    { "key": "country", "value": "BR" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "versionId",
+      "value": ""
+    },
+    {
+      "key": "fileId",
+      "value": ""
+    },
+    {
+      "key": "country",
+      "value": "BR"
+    }
   ],
   "item": [
     {
-      "name": "Overview",
-      "event": [{
-        "listen": "test",
-        "script": { "exec": [
-          "pm.test('200', () => pm.response.to.have.status(200));",
-          "const versions = pm.response.json().versions;",
-          "if (versions.length) pm.collectionVariables.set('versionId', versions[0].id);",
-          "const gap = versions.find(v => v.status === 'DRAFT')?.coverageGap;",
-          "if (gap) console.log('Coverage gap in', gap.missingCountries.join(', '));"
-        ] }
-      }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy" }
+      "name": "Insights",
+      "item": [
+        {
+          "name": "Insights · all countries, last 4 weeks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/insights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "insights"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"filters echo the query\", () => { pm.expect(body.period).to.eql(pm.request.url.query.get(\"period\") || \"P4W\"); });",
+                  "pm.test(\"one bar per week, at least 8\", () => pm.expect(body.weeks.length).to.be.at.least(8));",
+                  "pm.test(\"every category listed\", () => pm.expect(body.categories.map((c) => c.category)).to.eql([\"TIME_OFF\", \"SCHEDULING\", \"SICK_LEAVE_AND_RETURN\", \"PERFORMANCE\", \"CONDUCT_AND_HARASSMENT\", \"PAY\", \"OTHER\"]));",
+                  "pm.test(\"hidden counts are left out, shown ones are 0 or at least 5\", () => body.categories.filter((c) => c.count !== undefined).forEach((c) => pm.expect(c.count === 0 || c.count >= 5).to.be.true));",
+                  "pm.test(\"no gaps until the manager pipeline reports them\", () => pm.expect(body.gaps).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insights · one country and period",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/insights?country=FR&period=P12W",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "insights"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "FR"
+                },
+                {
+                  "key": "period",
+                  "value": "P12W"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"filters echo the query\", () => { pm.expect(body.period).to.eql(pm.request.url.query.get(\"period\") || \"P4W\"); });",
+                  "pm.test(\"one bar per week, at least 8\", () => pm.expect(body.weeks.length).to.be.at.least(8));",
+                  "pm.test(\"every category listed\", () => pm.expect(body.categories.map((c) => c.category)).to.eql([\"TIME_OFF\", \"SCHEDULING\", \"SICK_LEAVE_AND_RETURN\", \"PERFORMANCE\", \"CONDUCT_AND_HARASSMENT\", \"PAY\", \"OTHER\"]));",
+                  "pm.test(\"hidden counts are left out, shown ones are 0 or at least 5\", () => body.categories.filter((c) => c.count !== undefined).forEach((c) => pm.expect(c.count === 0 || c.count >= 5).to.be.true));",
+                  "pm.test(\"no gaps until the manager pipeline reports them\", () => pm.expect(body.gaps).to.eql([]));",
+                  "pm.test(\"country filter\", () => pm.expect(body.country).to.eql(\"FR\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insights · unknown period is rejected",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/insights?period=P3W",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "insights"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "P3W"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "Upload files (per-file result)",
-      "description": "Accepted files join the draft; rejected ones (type, size, password, macros, embedded content, zip bomb) come back with a reason and are not stored.",
-      "event": [{
-        "listen": "test",
-        "script": { "exec": [
-          "pm.test('200 with a result per file', () => {",
-          "  pm.response.to.have.status(200);",
-          "  const body = pm.response.json();",
-          "  pm.expect(body).to.have.keys('accepted', 'rejected');",
-          "  if (body.accepted.length) pm.collectionVariables.set('fileId', body.accepted[0].id);",
-          "});"
-        ] }
-      }],
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/admin/policy/draft/files",
-        "body": { "mode": "formdata", "formdata": [
-          { "key": "files", "type": "file", "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md" }
-        ] }
-      }
+      "name": "Policy",
+      "item": [
+        {
+          "name": "Overview",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const versions = pm.response.json().versions;",
+                  "if (versions.length) pm.collectionVariables.set('versionId', versions[0].id);",
+                  "const gap = versions.find(v => v.status === 'DRAFT')?.coverageGap;",
+                  "if (gap) console.log('Coverage gap in', gap.missingCountries.join(', '));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy"
+          }
+        },
+        {
+          "name": "Topics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/topics?country={{country}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "topics"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "{{country}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload files (per-file result)",
+          "description": "Accepted files join the draft; rejected ones (type, size, password, macros, embedded content, zip bomb) come back with a reason and are not stored.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 with a result per file', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.keys('accepted', 'rejected');",
+                  "  if (body.accepted.length) pm.collectionVariables.set('fileId', body.accepted[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/policy/draft/files",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Draft files (status, BLOCKED findings, hidden links)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.response.json().filter(f => f.status === 'BLOCKED').forEach(f => console.log(f.name, 'blocked:', f.error));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/files"
+          }
+        },
+        {
+          "name": "Rules of a version",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}"
+          }
+        },
+        {
+          "name": "Changes vs live (KEPT = from previous version)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}"
+          }
+        },
+        {
+          "name": "Replace a draft file (422 when not accepted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('replaced, or rejected with a reason', () => {",
+                  "  pm.expect([200, 422]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 422) pm.expect(pm.response.json().reason).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publish now",
+          "description": "409 while a file is not processed or is BLOCKED, or while the coverage gap has no fix.",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/policy/draft/publish",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }]\n}"
+            }
+          }
+        },
+        {
+          "name": "Publish with gap fix: keep previous version",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/policy/draft/publish",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"KEEP_PREVIOUS\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Publish with gap fix: set it here",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('published', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/policy/draft/publish",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"SET_HERE\", \"contact\": \"people-care@varanda.example\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Restore version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "restore"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [\n    {\n      \"country\": \"BR\"\n    },\n    {\n      \"country\": \"FR\"\n    },\n    {\n      \"country\": \"US\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Remove a draft file",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}"
+          }
+        },
+        {
+          "name": "Download original (302; 404 when deleted for malware)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/files/{{fileId}}/download"
+          }
+        },
+        {
+          "name": "Discard draft",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/policy/draft"
+          }
+        }
+      ],
+      "description": "Policy flows, including per-file upload results, BLOCKED files and publishing with a coverage gap fix. Use only synthetic files."
     },
     {
-      "name": "Draft files (status, BLOCKED findings, hidden links)",
-      "event": [{
-        "listen": "test",
-        "script": { "exec": [
-          "pm.test('200', () => pm.response.to.have.status(200));",
-          "pm.response.json().filter(f => f.status === 'BLOCKED').forEach(f => console.log(f.name, 'blocked:', f.error));"
-        ] }
-      }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/files" }
-    },
-    {
-      "name": "Rules of a version",
-      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}" }
-    },
-    {
-      "name": "Changes vs live (KEPT = from previous version)",
-      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}" }
-    },
-    {
-      "name": "Replace a draft file (422 when not accepted)",
-      "event": [{
-        "listen": "test",
-        "script": { "exec": [
-          "pm.test('replaced, or rejected with a reason', () => {",
-          "  pm.expect([200, 422]).to.include(pm.response.code);",
-          "  if (pm.response.code === 422) pm.expect(pm.response.json().reason).to.be.a('string');",
-          "});"
-        ] }
-      }],
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
-        "body": { "mode": "formdata", "formdata": [
-          { "key": "file", "type": "file", "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md" }
-        ] }
-      }
-    },
-    {
-      "name": "Publish now",
-      "description": "409 while a file is not processed or is BLOCKED, or while the coverage gap has no fix.",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/admin/policy/draft/publish",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }]\n}" }
-      }
-    },
-    {
-      "name": "Publish with gap fix: keep previous version",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/admin/policy/draft/publish",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"KEEP_PREVIOUS\" }\n}" }
-      }
-    },
-    {
-      "name": "Publish with gap fix: set it here",
-      "event": [{
-        "listen": "test",
-        "script": { "exec": ["pm.test('published', () => pm.response.to.have.status(204));"] }
-      }],
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/admin/policy/draft/publish",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"SET_HERE\", \"contact\": \"people-care@varanda.example\" }\n}" }
-      }
-    },
-    {
-      "name": "Remove a draft file",
-      "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}" }
-    },
-    {
-      "name": "Download original (302; 404 when deleted for malware)",
-      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/files/{{fileId}}/download" }
-    },
-    {
-      "name": "Discard draft",
-      "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/policy/draft" }
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Manager groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/manager-groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "manager-groups"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Available groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/available-groups?q=store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "available-groups"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "store"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enable group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/manager-groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "manager-groups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"store-managers@varanda.example\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Managers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/managers?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "managers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disable group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/manager-groups/store-managers@varanda.example",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "manager-groups",
+                "store-managers@varanda.example"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -209,6 +209,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Anonymous counts of manager situations
+         * @description Counts for the period ending today (UTC), in one country or all of them. Any count from
+         *     fewer than 5 managers is hidden (left out), and so is the next smallest count of the same
+         *     breakdown when only one would be hidden. Empty groups show 0.
+         */
+        get: operations["getInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/settings/manager-groups": {
         parameters: {
             query?: never;
@@ -440,6 +462,55 @@ export interface components {
                  */
                 activatesAt?: string;
             }[];
+        };
+        /**
+         * @description Last 4 weeks, 12 weeks, 6 months (182 days) or 12 months (364 days).
+         * @default P4W
+         * @enum {string}
+         */
+        InsightsPeriod: "P4W" | "P12W" | "P6M" | "P12M";
+        /** @enum {string} */
+        Category: "TIME_OFF" | "SCHEDULING" | "SICK_LEAVE_AND_RETURN" | "PERFORMANCE" | "CONDUCT_AND_HARASSMENT" | "PAY" | "OTHER";
+        /** @description Each count is absent when hidden (fewer than 5 managers). */
+        OutcomeCounts: {
+            solvedByManagers?: number;
+            broughtToHr?: number;
+            /** @description Compass didn't know */
+            notKnown?: number;
+        };
+        Insights: {
+            period: components["schemas"]["InsightsPeriod"];
+            country?: components["schemas"]["Country"];
+            /** @description Situations in the period; absent when hidden */
+            total?: number;
+            /** @description Change of the total against the previous period of the same length; absent when either total is hidden or the previous one is 0 */
+            trendPercent?: number;
+            outcomes: components["schemas"]["OutcomeCounts"];
+            /** @description One per week (Monday to Sunday), oldest first, ending with the current week; at least 8 */
+            weeks: {
+                /** @description ISO week, e.g. 2026-W47 */
+                week: string;
+                total?: number;
+                outcomes: components["schemas"]["OutcomeCounts"];
+            }[];
+            /** @description Every category, in display order */
+            categories: {
+                category: components["schemas"]["Category"];
+                /** @description Absent when hidden */
+                count?: number;
+            }[];
+            /** @description Questions no policy covers, most asked first. Empty until the manager answer pipeline reports them. */
+            gaps: components["schemas"]["Gap"][];
+        };
+        Gap: {
+            /** @example Bereavement leave, France */
+            title: string;
+            category: components["schemas"]["Category"];
+            /** @description Questions asked */
+            count: number;
+            diagnosis: string;
+            impact: string;
+            suggestedAction: string;
         };
         ManagerGroup: {
             /** Format: email */
@@ -793,6 +864,31 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+        };
+    };
+    getInsights: {
+        parameters: {
+            query?: {
+                /** @description Omit for all countries. */
+                country?: components["schemas"]["Country"];
+                period?: components["schemas"]["InsightsPeriod"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Insights"];
+                };
+            };
+            400: components["responses"]["Problem"];
         };
     };
     listManagerGroups: {

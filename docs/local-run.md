@@ -10,18 +10,20 @@ docker compose down                          # stop (add -v to wipe data)
 
 Then open `http://localhost:3000/admin/policy` and sign in as `admin@varanda.example` / `compass-demo`.
 
+API requests: `docs/api/compass.postman_collection.json` (set `token` to the `compass_access_token` cookie after signing in).
+
 | Service | Port | Purpose |
 |---|---|---|
 | `postgres` | 5432 | PostgreSQL 18 + pgvector, database `compass`, `vector` extension created on first start |
 | `s3` | 8333 | S3-compatible storage (SeaweedFS) for original policy files; `s3-init` creates the private bucket `compass-policy-files` |
 | `temporal` | 7233, UI 8233 | Temporal dev server (`temporal server start-dev`) |
 | `auth` | 3001 | Sign-in service (`auth/`) in dev mode: demo accounts `admin@varanda.example` and `manager@varanda.example`, password `compass-demo` (`AUTH_DEV_PASSWORD`). Sets the `compass_access_token` cookie (plus a host-only refresh cookie) and returns to `http://localhost:3000`; silent refresh at `/session/refresh`. JWKS at `/.well-known/jwks.json` for the api (`JWT_ISSUER_URI=http://localhost:3001`, `JWT_JWK_SET_URI=http://auth:3001/.well-known/jwks.json` inside Compose). See `auth/README.md` |
-| `api` | 8080 | REST API (`backend/`), image `compass/api:local`. Validates the auth service's dev tokens (`JWT_ISSUER_URI=http://localhost:3001`, keys from `http://auth:3001/.well-known/jwks.json`). Health: `GET /actuator/health` |
+| `api` | 8080 | REST API (`backend/`), image `compass/api:local`. Validates the auth service's dev tokens (`JWT_ISSUER_URI=http://localhost:3001`, keys from `http://auth:3001/.well-known/jwks.json`). Runs with the `demo-data` profile, which seeds two years of synthetic Insights situations for the demo company `varanda` on first start (never active in AWS). Health: `GET /actuator/health` |
 | `workers` | — | Temporal workers: the api image with `SPRING_PROFILES_ACTIVE=worker`. Rule extraction calls Bedrock, so pass `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`AWS_SESSION_TOKEN` through `.env` to process files |
 | `web` | 3000 | Admin web app and BFF (`frontend/`), image `compass/web:local`, calling `http://api:8080/api`. Health: `GET /health` |
 | `api-mock` | 4010 | Prism 5.16.0 mock of `docs/api/openapi.yaml` (profile `mock`), run via `npx` on Node 26 LTS because no Prism image exists for 5.16.0 yet; paths have no `/api` prefix and need any `Authorization: Bearer` header |
 
-File security checks that need AWS (GuardDuty malware scan, Bedrock Guardrails, DNS Firewall) are off locally: files count as clean and links as safe; upload checks run as in production. The Postman collection [`docs/api/compass.postman_collection.json`](api/compass.postman_collection.json) runs the admin policy flows against the local api (`baseUrl` `http://localhost:8080/api`, `token` from the auth service).
+File security checks that need AWS (GuardDuty malware scan, Bedrock Guardrails, DNS Firewall) are off locally: files count as clean and links as safe; upload checks run as in production.
 
 Local only: production uses S3 and **Temporal Cloud** (decided), not these containers. MinIO is not used because its images are no longer published; LocalStack is not used because it now requires an auth token.
 
