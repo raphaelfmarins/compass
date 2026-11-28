@@ -1,4 +1,16 @@
-import type { Change, ChangeType, Country, CountryRollout, GapFix, PolicyFile, PolicyVersion, Topic } from "./api/types";
+import type {
+  Change,
+  ChangeList,
+  ChangeType,
+  Country,
+  CountryRollout,
+  CoverageGap,
+  GapFix,
+  PolicyFile,
+  PolicyVersion,
+  RejectionReason,
+  Topic,
+} from "./api/types";
 import { COUNTRIES } from "./api/types";
 
 export type Timeline = { previous?: PolicyVersion; live?: PolicyVersion; draft?: PolicyVersion };
@@ -79,7 +91,7 @@ export function canPublish(files: PolicyFile[]): boolean {
 
 export type GapChoice = "KEEP_PREVIOUS" | "UPLOAD" | "SET_HERE";
 
-/** The fix to send with Publish; undefined while none is complete (Upload publishes only after the file is processed). */
+/** The fix to send with Publish; undefined while none is complete. An uploaded file closes the gap on its own. */
 export function gapFixFor(choice: GapChoice | undefined, contact: string): GapFix | undefined {
   if (choice === "KEEP_PREVIOUS") return { type: "KEEP_PREVIOUS" };
   const trimmed = contact.trim();
@@ -87,12 +99,40 @@ export function gapFixFor(choice: GapChoice | undefined, contact: string): GapFi
   return undefined;
 }
 
-export type GapNote = "choose" | "addContact" | "upload" | "applies";
+/** A file uploaded from the publish dialog: being sent, rejected at upload, or accepted with its id. */
+export type GapUpload = { uploading?: boolean; failed?: boolean; rejected?: RejectionReason; fileId?: string };
 
-export function gapNote(choice: GapChoice | undefined, contact: string): GapNote {
+export type GapUploadState = "idle" | "uploading" | "error" | "rejected" | "processing" | "covered" | "notCovering" | "blocked" | "failed";
+
+/**
+ * Where the uploaded file stands. The API computes the gap only once every draft file is settled, so a missing gap
+ * counts as covered only when the file is processed and nothing else is still processing.
+ */
+export function gapUploadState(upload: GapUpload, files: PolicyFile[], gap?: CoverageGap): GapUploadState {
+  if (upload.uploading) return "uploading";
+  if (upload.failed) return "error";
+  if (upload.rejected) return "rejected";
+  if (!upload.fileId) return "idle";
+  const file = files.find((f) => f.id === upload.fileId);
+  if (file?.status === "BLOCKED") return "blocked";
+  if (file?.status === "FAILED") return "failed";
+  if (file?.status !== "PROCESSED" || !isSettled(draftProgress(files))) return "processing";
+  return gap ? "notCovering" : "covered";
+}
+
+/** Publish needs a complete fix, or an uploaded file that covers the gap (then no fix is sent). */
+export function canConfirmGap(choice: GapChoice | undefined, contact: string, upload: GapUploadState): boolean {
+  return choice === "UPLOAD" ? upload === "covered" : !!gapFixFor(choice, contact);
+}
+
+export type GapNote = "choose" | "addContact" | "upload" | "processing" | "chooseOther" | "applies";
+
+export function gapNote(choice: GapChoice | undefined, contact: string, upload: GapUploadState = "idle"): GapNote {
   if (!choice) return "choose";
-  if (choice === "UPLOAD") return "upload";
-  return gapFixFor(choice, contact) ? "applies" : "addContact";
+  if (choice !== "UPLOAD") return gapFixFor(choice, contact) ? "applies" : "addContact";
+  if (upload === "covered") return "applies";
+  if (upload === "uploading" || upload === "processing") return "processing";
+  return upload === "idle" ? "upload" : "chooseOther";
 }
 
 /** Topics of several countries: rule counts summed by topic name, in first-seen order. */
@@ -116,6 +156,21 @@ export function scheduledDate(version: PolicyVersion | undefined, country: Count
   if (version?.status !== "ROLLING_OUT") return undefined;
   const entry = version.countries.find((c) => c.country === country);
   return entry?.state === "SCHEDULED" ? entry.activatesAt : undefined;
+}
+
+/** Changes of several countries, for the "All" tab: items in country order, counts summed. */
+export function mergeChanges(lists: ChangeList[]): ChangeList {
+  return {
+    counts: lists.reduce(
+      (sum, list) => ({
+        added: sum.added + list.counts.added,
+        changed: sum.changed + list.counts.changed,
+        removed: sum.removed + list.counts.removed,
+      }),
+      { added: 0, changed: 0, removed: 0 },
+    ),
+    items: lists.flatMap((list) => list.items),
+  };
 }
 
 export function changeTopics(items: Change[]): string[] {

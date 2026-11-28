@@ -41,9 +41,24 @@ describe("selectPolicy", () => {
 
   it("shows the rules of every country on the All tab", () => {
     const all = selectPolicy(overview(draft, live), { country: "all" })!;
-    expect(all.ruleCountries).toEqual(["BR", "FR", "US"]);
+    expect(all.viewCountries).toEqual(["BR", "FR", "US"]);
+    expect(all.allCountries).toBe(true);
     expect(all.params.country).toBe("all");
-    expect(selectPolicy(overview(draft, live), { country: "FR" })!.ruleCountries).toEqual(["FR"]);
-    expect(selectPolicy(overview(draft, live), { view: "changes", country: "all" })!.params.country).toBe("BR");
+    const one = selectPolicy(overview(draft, live), { country: "FR" })!;
+    expect(one.viewCountries).toEqual(["FR"]);
+    expect(one.allCountries).toBe(false);
+  });
+
+  it("shows the changes of every country on the All tab", () => {
+    const all = selectPolicy(overview(draft, live), { view: "changes", country: "all", type: "ADDED" })!;
+    expect(all.viewCountries).toEqual(["BR", "FR", "US"]);
+    expect(all.allCountries).toBe(true);
+    expect(all.params).toMatchObject({ view: "changes", country: "all", type: "ADDED" });
+  });
+
+  it("has no All tab selection in the files view, where no country means all", () => {
+    const files = selectPolicy(overview(draft, live), { view: "files", country: "all" })!;
+    expect(files.allCountries).toBe(false);
+    expect(files.params.country).toBeUndefined();
   });
 });

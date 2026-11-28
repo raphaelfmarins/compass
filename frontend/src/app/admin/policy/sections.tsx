@@ -15,9 +15,8 @@ import { VersionTimeline } from "@/components/policy/version-timeline";
 import { ViewTabs } from "@/components/policy/view-tabs";
 import { getPolicy, listChanges, listFiles, listRules, listTopics } from "@/lib/api/policy";
 import type { Country } from "@/lib/api/types";
-import { canPublish, draftProgress, filesIn, filterChanges, mergeTopics, totalChangeCounts } from "@/lib/policy";
+import { canPublish, draftProgress, filesIn, filterChanges, mergeChanges, mergeTopics, totalChangeCounts } from "@/lib/policy";
 import { selectPolicy, type PolicyQuery } from "@/lib/policy-selection";
-import { ALL_COUNTRIES, uploadHref } from "@/lib/policy-url";
 
 export type SearchParams = Promise<PolicyQuery>;
 
@@ -32,18 +31,23 @@ async function topicsIn(versionId: string, countries: Country[]) {
   return mergeTopics(await Promise.all(countries.map((country) => listTopics(versionId, country))));
 }
 
+/** Changes vs live; the "All" tab merges every country's (one call per country, deduplicated per request). */
+async function changesIn(versionId: string, countries: Country[]) {
+  return mergeChanges(await Promise.all(countries.map((country) => listChanges(versionId, country))));
+}
+
 /** Timeline, status strip, view tabs with counts, actions and country tabs: one parallel fetch after the overview. */
 export async function PolicyHeader({ searchParams }: { searchParams: SearchParams }) {
   const { overview, selection } = await loadSelection(searchParams);
   if (!selection) return <EmptyPolicy blocked={overview.rolloutPending} />;
 
-  const { timeline, version, views, view, countries, country, fileCountry, ruleCountries, params } = selection;
+  const { timeline, version, views, view, countries, country, fileCountry, viewCountries, allCountries, params } = selection;
   const isDraft = version.status === "DRAFT";
   const [draftFiles, files, topics, changes] = await Promise.all([
     timeline.draft ? listFiles(timeline.draft.id) : [],
     listFiles(version.id),
-    topicsIn(version.id, ruleCountries),
-    views.includes("changes") ? listChanges(version.id, country) : undefined,
+    topicsIn(version.id, viewCountries),
+    views.includes("changes") ? changesIn(version.id, viewCountries) : undefined,
   ]);
   const counts = {
     rules: topics.reduce((sum, item) => sum + item.ruleCount, 0),
@@ -71,7 +75,7 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
               blockedFiles={blockedFiles}
               changes={changeTotals}
               gap={version.coverageGap}
-              uploadHref={uploadHref(params)}
+              files={draftFiles}
             />
           )}
           {version.status === "PREVIOUS" && (
@@ -90,10 +94,8 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
           allCount={files.length}
           action={addFiles}
         />
-      ) : view === "rules" ? (
-        <CountryTabs countries={countries} current={params.country === ALL_COUNTRIES ? undefined : country} params={params} live={timeline.live} all="rules" />
       ) : (
-        <CountryTabs countries={countries} current={country} params={params} live={timeline.live} />
+        <CountryTabs countries={countries} current={allCountries ? undefined : country} params={params} live={timeline.live} all={view} />
       )}
     </>
   );
@@ -104,13 +106,13 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
   const { selection } = await loadSelection(searchParams);
   if (!selection) return null;
 
-  const { version, view, country, fileCountry, ruleCountries, topic, type, params } = selection;
+  const { version, view, fileCountry, viewCountries, topic, type, params } = selection;
   if (view === "files") {
     const files = await listFiles(version.id);
     return <FileTable files={filesIn(files, fileCountry)} versionId={version.id} editable={version.status === "DRAFT"} country={fileCountry} />;
   }
   if (view === "changes") {
-    const changes = await listChanges(version.id, country);
+    const changes = await changesIn(version.id, viewCountries);
     return (
       <Section aside={<ChangeSidebar items={changes.items} topic={topic} type={type} params={params} />}>
         <ChangeList items={filterChanges(changes.items, topic, type)} />
@@ -118,8 +120,8 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
     );
   }
   const [topics, rules] = await Promise.all([
-    topicsIn(version.id, ruleCountries),
-    Promise.all(ruleCountries.map((c) => listRules(version.id, c, topic))).then((lists) => lists.flat()),
+    topicsIn(version.id, viewCountries),
+    Promise.all(viewCountries.map((c) => listRules(version.id, c, topic))).then((lists) => lists.flat()),
   ]);
   return (
     <Section aside={<TopicSidebar topics={topics} current={topic} params={params} />}>

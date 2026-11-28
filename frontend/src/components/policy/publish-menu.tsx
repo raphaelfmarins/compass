@@ -3,13 +3,13 @@
 import { Check, ChevronDown, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { publishDraft } from "@/app/admin/policy/actions";
+import { useState, useTransition } from "react";
+import { publishDraft, uploadFiles } from "@/app/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useOptimisticAction } from "@/hooks/use-optimistic-action";
-import type { Country, CoverageGap } from "@/lib/api/types";
-import { gapFixFor, type ChangeTotals, type GapChoice } from "@/lib/policy";
+import type { Country, CoverageGap, PolicyFile } from "@/lib/api/types";
+import { canConfirmGap, gapFixFor, gapUploadState, type ChangeTotals, type GapChoice, type GapUpload } from "@/lib/policy";
 
 /** Dialog chunks load on hover/focus of their trigger, so they are ready when clicked. */
 const loadRolloutDialog = () => import("./rollout-dialog");
@@ -26,24 +26,30 @@ type Props = {
   changes?: ChangeTotals;
   /** Publishing needs one of its fixes; the fix is applied and the draft published in one step. */
   gap?: CoverageGap;
-  /** Where "Upload a file" opens the Add files drawer. */
-  uploadHref?: string;
+  /** Draft files, refreshed while processing, so a file uploaded from the dialog shows its progress. */
+  files?: PolicyFile[];
 };
 type DialogName = "publish" | "discard";
 
 /** Publish split button: Publish opens the rollout confirmation, ▾ holds Discard. Dialogs load on first use. */
-export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, gap, uploadHref = "" }: Props) {
+export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, gap, files = [] }: Props) {
   const t = useTranslations("policy");
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [opened, setOpened] = useState<DialogName[]>([]);
+  // The gap shown when the dialog opened: it stays while a file uploaded here is processed and covers it.
+  const [shownGap, setShownGap] = useState<CoverageGap>();
   const [choice, setChoice] = useState<GapChoice>();
   const [contact, setContact] = useState("");
+  const [upload, setUpload] = useState<GapUpload>({});
+  const [, startUpload] = useTransition();
   const publish = useOptimisticAction();
   const open = (name: DialogName) => {
     setOpened((current) => (current.includes(name) ? current : [...current, name]));
     if (name === "publish") {
+      setShownGap(gap);
       setChoice(undefined);
       setContact("");
+      setUpload({});
     }
     setDialog(name);
   };
@@ -53,7 +59,21 @@ export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, 
     if (gap) loadGapFix();
   };
   const hint = blockedFiles > 0 ? t("publish.blocked") : canPublish ? undefined : t("publish.notReady");
-  const gapFix = gapFixFor(choice, contact);
+  const uploadState = gapUploadState(upload, files, gap);
+  const uploadedFile = files.find((file) => file.id === upload.fileId);
+
+  const uploadGapFile = (file: File) => {
+    setChoice("UPLOAD");
+    setUpload({ uploading: true });
+    startUpload(async () => {
+      const form = new FormData();
+      form.append("files", file);
+      const result = await uploadFiles(form);
+      if (result.error) setUpload({ failed: true });
+      else if (result.rejected.length > 0) setUpload({ rejected: result.rejected[0].reason });
+      else setUpload({ fileId: result.accepted[0] });
+    });
+  };
 
   return (
     <div className="flex flex-col items-end gap-1">
@@ -95,24 +115,27 @@ export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, 
           onOpenChange={onOpenChange("publish")}
           title={t("publish.title")}
           description={t("publish.description")}
-          confirmLabel={gap ? t("publish.confirmGap") : t("publish.confirm")}
-          confirmDisabled={!!gap && !gapFix}
+          confirmLabel={shownGap ? t("publish.confirmGap") : t("publish.confirm")}
+          confirmDisabled={!!shownGap && !canConfirmGap(choice, contact, uploadState)}
           countries={countries}
           extra={
-            gap && (
+            shownGap && (
               <GapFixFields
-                gap={gap}
+                gap={shownGap}
                 choice={choice}
                 contact={contact}
                 onChoice={setChoice}
                 onContact={setContact}
-                uploadHref={uploadHref}
-                onUpload={() => setDialog(null)}
+                upload={upload}
+                uploadState={uploadState}
+                uploadedFile={uploadedFile}
+                onUpload={uploadGapFile}
               />
             )
           }
           summary={changes && <ChangeChips changes={changes} />}
-          onConfirm={(dates) => publish.run(() => publishDraft(dates, gap ? gapFix : undefined))}
+          // A covering upload closed the gap in the API, so no fix is sent for it.
+          onConfirm={(dates) => publish.run(() => publishDraft(dates, shownGap && choice !== "UPLOAD" ? gapFixFor(choice, contact) : undefined))}
         />
       )}
       {opened.includes("discard") && <DiscardDialog open={dialog === "discard"} onOpenChange={onOpenChange("discard")} />}

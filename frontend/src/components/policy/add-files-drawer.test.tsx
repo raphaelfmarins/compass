@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/app/admin/policy/actions", () => ({
-  uploadFiles: vi.fn(async () => ({ rejected: [] })),
+  uploadFiles: vi.fn(async () => ({ accepted: [], rejected: [] })),
   removeFile: vi.fn(async () => ({})),
 }));
 
@@ -74,6 +74,7 @@ describe("AddFilesButton", () => {
   it("shows rejected files with their reason and counts only accepted files", async () => {
     navigation.params = new URLSearchParams("upload=1");
     vi.mocked(uploadFiles).mockResolvedValueOnce({
+      accepted: [],
       rejected: [
         { name: "benefits-2026.docm", reason: "MACROS" },
         { name: "handbook.pdf", reason: "PASSWORD_PROTECTED" },

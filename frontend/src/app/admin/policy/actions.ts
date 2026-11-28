@@ -32,13 +32,16 @@ export async function discardDraft() {
   return mutate(() => api.discardDraft());
 }
 
-/** Rejected files are not stored; they come back so the drawer can say why. */
-export async function uploadFiles(form: FormData): Promise<ActionResult & { rejected: RejectedFile[] }> {
+/** Rejected files are not stored; they come back so the drawer can say why. Accepted ids let a caller follow a file. */
+export async function uploadFiles(form: FormData): Promise<ActionResult & { accepted: string[]; rejected: RejectedFile[] }> {
+  let accepted: string[] = [];
   let rejected: RejectedFile[] = [];
   const result = await mutate(async () => {
-    rejected = (await api.uploadFiles(form)).rejected;
+    const upload = await api.uploadFiles(form);
+    accepted = upload.accepted.map((file) => file.id);
+    rejected = upload.rejected;
   });
-  return { ...result, rejected };
+  return { ...result, accepted, rejected };
 }
 
 /** A rejected replacement leaves the draft unchanged and reports the reason. */

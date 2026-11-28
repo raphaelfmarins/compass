@@ -1,12 +1,15 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { publishDraft } from "@/app/admin/policy/actions";
+import { publishDraft, uploadFiles } from "@/app/admin/policy/actions";
+import type { PolicyFile } from "@/lib/api/types";
+import { file } from "@/test/fixtures";
 import { renderWithIntl } from "@/test/render";
 import { PublishMenu } from "./publish-menu";
 
 vi.mock("@/app/admin/policy/actions", () => ({
   publishDraft: vi.fn(async () => ({})),
   discardDraft: vi.fn(async () => ({})),
+  uploadFiles: vi.fn(async () => ({ accepted: ["f-new"], rejected: [] })),
 }));
 
 describe("PublishMenu", () => {
@@ -76,21 +79,17 @@ describe("PublishMenu", () => {
 
   describe("with a coverage gap", () => {
     const gap = { missingCountries: ["BR" as const], previousContact: "Email people-care@varanda.example." };
+    const draftFiles = [file()];
 
     async function openDialog(withPrevious = true) {
       const user = userEvent.setup();
-      renderWithIntl(
-        <PublishMenu
-          countries={["BR"]}
-          canPublish
-          gap={withPrevious ? gap : { missingCountries: ["BR"] }}
-          uploadHref="/admin/policy?view=files&upload=1"
-        />,
+      const view = renderWithIntl(
+        <PublishMenu countries={["BR"]} canPublish gap={withPrevious ? gap : { missingCountries: ["BR"] }} files={draftFiles} />,
       );
       await user.click(screen.getByRole("button", { name: "Publish" }));
       const dialog = await screen.findByRole("dialog", { name: "Publish this policy?" });
       await within(dialog).findByRole("radiogroup", { name: "No HR contact for sensitive cases" });
-      return { user, dialog };
+      return { user, dialog, rerender: view.rerender };
     }
 
     it("needs a fix before publishing and keeps the previous contact in one step", async () => {
@@ -120,11 +119,74 @@ describe("PublishMenu", () => {
       expect(publishDraft).toHaveBeenLastCalledWith({ BR: null }, { type: "SET_HERE", contact: "#hr-care" });
     });
 
-    it("uploads a file from the Add files drawer instead of publishing", async () => {
-      const { user, dialog } = await openDialog();
-      await user.click(within(dialog).getByRole("radio", { name: /Upload a file/ }));
-      expect(within(dialog).getByRole("button", { name: "Publish" })).toBeDisabled();
-      expect(within(dialog).getByRole("link", { name: "Choose file" })).toHaveAttribute("href", "/admin/policy?view=files&upload=1");
+    describe("uploading a file in the dialog", () => {
+      const pdf = new File(["%PDF-1.7"], "15-global-hr-support.pdf", { type: "application/pdf" });
+
+      async function uploadInDialog() {
+        const opened = await openDialog();
+        await opened.user.upload(within(opened.dialog).getByTestId("gap-upload-input"), pdf);
+        return opened;
+      }
+
+      const menu = (files: PolicyFile[], withGap: boolean) => (
+        <PublishMenu countries={["BR"]} canPublish={false} gap={withGap ? gap : undefined} files={files} />
+      );
+
+      it("uploads the chosen file and shows its progress while it is processed", async () => {
+        const { dialog, rerender } = await uploadInDialog();
+
+        const form = vi.mocked(uploadFiles).mock.lastCall![0];
+        expect((form.get("files") as File).name).toBe("15-global-hr-support.pdf");
+        expect(within(dialog).getByRole("radio", { name: /Upload a file/ })).toBeChecked();
+
+        rerender(menu([...draftFiles, file({ id: "f-new", status: "PROCESSING", progress: 40 })], false));
+        expect(await within(dialog).findByText("Processing… 40%")).toBeInTheDocument();
+        expect(within(dialog).getByRole("status")).toHaveTextContent("Publish becomes available once the file is processed.");
+        expect(within(dialog).getByRole("button", { name: "Publish" })).toBeDisabled();
+      });
+
+      it("publishes without a fix once the file covers the HR contact", async () => {
+        const { user, dialog, rerender } = await uploadInDialog();
+
+        rerender(menu([...draftFiles, file({ id: "f-new" })], false));
+        expect(await within(dialog).findByText("Processed · covers how managers reach HR for sensitive cases.")).toBeInTheDocument();
+        const confirm = within(dialog).getByRole("button", { name: "Publish" });
+        expect(confirm).toBeEnabled();
+
+        await user.click(confirm);
+        expect(publishDraft).toHaveBeenLastCalledWith({ BR: null }, undefined);
+      });
+
+      it("says when the processed file doesn't cover the contact and keeps the other fixes", async () => {
+        const { user, dialog, rerender } = await uploadInDialog();
+
+        rerender(menu([...draftFiles, file({ id: "f-new" })], true));
+        expect(
+          await within(dialog).findByText("This file doesn't say how managers reach HR for sensitive cases."),
+        ).toBeInTheDocument();
+        expect(within(dialog).getByRole("status")).toHaveTextContent("Choose another fix to publish.");
+        expect(within(dialog).getByRole("button", { name: "Publish" })).toBeDisabled();
+
+        await user.click(within(dialog).getByRole("radio", { name: /Keep previous version/ }));
+        await user.click(within(dialog).getByRole("button", { name: "Publish" }));
+        expect(publishDraft).toHaveBeenLastCalledWith({ BR: null }, { type: "KEEP_PREVIOUS" });
+      });
+
+      it("shows the finding of a blocked file", async () => {
+        const { dialog, rerender } = await uploadInDialog();
+
+        rerender(menu([...draftFiles, file({ id: "f-new", status: "BLOCKED", error: "Hidden instructions found on page 2" })], true));
+        expect(await within(dialog).findByText("Hidden instructions found on page 2. This file can't be used.")).toBeInTheDocument();
+        expect(within(dialog).getByRole("radio", { name: /Set it here/ })).toBeEnabled();
+      });
+
+      it("shows why a file was not accepted", async () => {
+        vi.mocked(uploadFiles).mockResolvedValueOnce({ accepted: [], rejected: [{ name: "15-global-hr-support.pdf", reason: "PASSWORD_PROTECTED" }] });
+        const { dialog } = await uploadInDialog();
+
+        expect(await within(dialog).findByText("Not accepted: password protected")).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: "Publish" })).toBeDisabled();
+      });
     });
   });
 });

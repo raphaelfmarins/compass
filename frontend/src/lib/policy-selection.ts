@@ -15,8 +15,10 @@ export type PolicySelection = {
   country: Country;
   /** Country filter of the files view; undefined means all countries. */
   fileCountry?: Country;
-  /** Countries the rules view shows: the selected one, or every country on the "All" tab. */
-  ruleCountries: Country[];
+  /** Countries the rules and changes views show: the selected one, or every country on the "All" tab. */
+  viewCountries: Country[];
+  /** The "All" tab of the rules or changes view is selected. */
+  allCountries: boolean;
   topic?: string;
   type?: ChangeType;
   params: PolicyParams;
@@ -35,10 +37,10 @@ export function selectPolicy(overview: PolicyOverview, query: PolicyQuery): Poli
   const topic = query.topic || undefined;
   const type = CHANGE_TYPES.includes(query.type as FilterType) ? (query.type as FilterType) : undefined;
   const fileCountry = query.country === country ? country : undefined;
-  const allRules = view === "rules" && query.country === ALL_COUNTRIES;
-  const ruleCountries = allRules ? countries : [country];
-  const paramCountry = view === "files" ? fileCountry : allRules ? ALL_COUNTRIES : country;
+  const allCountries = view !== "files" && query.country === ALL_COUNTRIES;
+  const viewCountries = allCountries ? countries : [country];
+  const paramCountry = view === "files" ? fileCountry : allCountries ? ALL_COUNTRIES : country;
   const params: PolicyParams = { v: query.v, view, country: paramCountry, topic, type };
 
-  return { overview, timeline, version, views, view, countries, country, fileCountry, ruleCountries, topic, type, params };
+  return { overview, timeline, version, views, view, countries, country, fileCountry, viewCountries, allCountries, topic, type, params };
 }

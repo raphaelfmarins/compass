@@ -1,10 +1,10 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { CoverageGap } from "@/lib/api/types";
-import { gapNote, type GapChoice } from "@/lib/policy";
+import { useRef } from "react";
+import type { CoverageGap, PolicyFile } from "@/lib/api/types";
+import { ACCEPTED_FILES, gapNote, type GapChoice, type GapUpload, type GapUploadState } from "@/lib/policy";
 import { cn } from "@/lib/utils";
 
 const CONTACT_MAX_LENGTH = 500;
@@ -15,14 +15,20 @@ type Props = {
   contact: string;
   onChoice: (choice: GapChoice) => void;
   onContact: (contact: string) => void;
-  /** Opens the Add files drawer; the dialog closes. */
-  uploadHref: string;
-  onUpload: () => void;
+  upload: GapUpload;
+  uploadState: GapUploadState;
+  /** The draft file uploaded here, once the page has it. */
+  uploadedFile?: PolicyFile;
+  /** Uploads the chosen file into the draft; the dialog stays open while it is processed. */
+  onUpload: (file: File) => void;
 };
 
 /** The three fixes for the draft's coverage gap, shown in the publish dialog. */
-export function GapFixFields({ gap, choice, contact, onChoice, onContact, uploadHref, onUpload }: Props) {
+export function GapFixFields({ gap, choice, contact, onChoice, onContact, upload, uploadState, uploadedFile, onUpload }: Props) {
   const t = useTranslations("policy.gap");
+  const input = useRef<HTMLInputElement>(null);
+  const busy = uploadState === "uploading" || uploadState === "processing";
+
   return (
     <div
       role="radiogroup"
@@ -46,10 +52,28 @@ export function GapFixFields({ gap, choice, contact, onChoice, onContact, upload
         <span className="text-sm font-semibold text-foreground">{t("upload")}</span>
         <span className="text-[13px] text-secondary-foreground">
           {t("uploadHint")}{" "}
-          <Link href={uploadHref} scroll={false} onClick={onUpload} className="font-semibold text-primary">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => input.current?.click()}
+            className="font-semibold text-primary underline-offset-2 hover:underline disabled:text-muted-foreground"
+          >
             {t("chooseFile")}
-          </Link>
+          </button>
         </span>
+        <input
+          ref={input}
+          type="file"
+          accept={ACCEPTED_FILES}
+          className="hidden"
+          data-testid="gap-upload-input"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) onUpload(file);
+            event.target.value = "";
+          }}
+        />
+        <UploadStatus state={uploadState} upload={upload} file={uploadedFile} />
       </Option>
       <Option value="SET_HERE" choice={choice} onChoice={onChoice}>
         <span className="text-sm font-semibold text-foreground">{t("set")}</span>
@@ -65,9 +89,45 @@ export function GapFixFields({ gap, choice, contact, onChoice, onContact, upload
         />
       </Option>
       <span role="status" className="pt-0.5 text-[13px] text-draft-foreground">
-        {t(`notes.${gapNote(choice, contact)}`)}
+        {t(`notes.${gapNote(choice, contact, uploadState)}`)}
       </span>
     </div>
+  );
+}
+
+/** One line under "Upload a file": progress, the outcome, or why the file can't close the gap. */
+function UploadStatus({ state, upload, file }: { state: GapUploadState; upload: GapUpload; file?: PolicyFile }) {
+  const t = useTranslations("policy");
+  const line = (() => {
+    switch (state) {
+      case "uploading":
+        return { text: t("gap.uploading"), error: false };
+      case "processing":
+        return { text: t("gap.processing", { percent: file?.progress ?? 0 }), error: false };
+      case "covered":
+        return { text: t("gap.covered"), error: false };
+      case "notCovering":
+        return { text: t("gap.notCovering"), error: true };
+      case "blocked":
+        return { text: t("files.finding", { finding: file?.error ?? t("files.blocked") }), error: true };
+      case "failed":
+        return { text: file?.error ?? t("files.failed"), error: true };
+      case "rejected":
+        return { text: t("upload.notAccepted", { reason: t(`upload.reasons.${upload.rejected!}`) }), error: true };
+      case "error":
+        return { text: t("gap.uploadError"), error: true };
+      default:
+        return undefined;
+    }
+  })();
+  if (!line) return null;
+  return (
+    <span
+      aria-live="polite"
+      className={cn("text-[13px] tabular-nums", line.error ? "font-semibold text-removed-foreground" : "text-secondary-foreground")}
+    >
+      {line.text}
+    </span>
   );
 }
 

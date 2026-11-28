@@ -163,10 +163,17 @@
       "chooseFile": "Choose file",
       "set": "Set it here",
       "contact": "Link, email or channel",
+      "uploading": "Uploading…",
+      "processing": "Processing… {percent}%",
+      "covered": "Processed · covers how managers reach HR for sensitive cases.",
+      "notCovering": "This file doesn't say how managers reach HR for sensitive cases.",
+      "uploadError": "Something went wrong. Try again.",
       "notes": {
         "choose": "Choose a fix to publish.",
         "addContact": "Add a link, email or channel to publish.",
-        "upload": "Publish becomes available once the file is processed.",
+        "upload": "Choose a file to process it here.",
+        "processing": "Publish becomes available once the file is processed.",
+        "chooseOther": "Choose another fix to publish.",
         "applies": "Publish applies this fix and publishes the policy."
       }
     }

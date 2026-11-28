@@ -3,7 +3,7 @@ import type { PolicyView } from "./policy";
 
 export const POLICY_PATH = "/admin/policy";
 
-/** The rules view's "All" country tab; in the files view no country means all. */
+/** The "All" country tab of the rules and changes views; in the files view no country means all. */
 export const ALL_COUNTRIES = "all";
 
 export type PolicyParams = {
@@ -23,10 +23,4 @@ export function policyHref(current: PolicyParams, patch: PolicyParams): string {
   }
   const qs = query.toString();
   return qs ? `${POLICY_PATH}?${qs}` : POLICY_PATH;
-}
-
-/** Opens the Add files drawer on the files view, where the button lives. */
-export function uploadHref(current: PolicyParams): string {
-  const href = policyHref(current, { view: "files", country: undefined, topic: undefined, type: undefined });
-  return `${href}&upload=1`;
 }

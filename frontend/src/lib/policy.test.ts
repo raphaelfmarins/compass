@@ -1,12 +1,15 @@
 import { change, file, version } from "@/test/fixtures";
 import {
+  canConfirmGap,
   canPublish,
   changeTopics,
   countChanges,
   draftProgress,
   gapFixFor,
   gapNote,
+  gapUploadState,
   isSettled,
+  mergeChanges,
   mergeTopics,
   stripState,
   filesIn,
@@ -184,6 +187,63 @@ describe("coverage gap fix", () => {
     expect(gapNote("SET_HERE", "#hr-care")).toBe("applies");
     expect(gapNote("KEEP_PREVIOUS", "")).toBe("applies");
   });
+
+  it("explains the state of a file uploaded from the dialog", () => {
+    expect(gapNote("UPLOAD", "", "uploading")).toBe("processing");
+    expect(gapNote("UPLOAD", "", "processing")).toBe("processing");
+    expect(gapNote("UPLOAD", "", "covered")).toBe("applies");
+    for (const state of ["notCovering", "blocked", "failed", "rejected", "error"] as const) {
+      expect(gapNote("UPLOAD", "", state)).toBe("chooseOther");
+    }
+    expect(gapNote("SET_HERE", "#hr-care", "blocked")).toBe("applies");
+  });
+});
+
+describe("file uploaded from the publish dialog", () => {
+  const gap = { missingCountries: ["BR" as const] };
+  const uploaded = (overrides: Parameters<typeof file>[0] = {}) => file({ id: "f-new", ...overrides });
+
+  it("is idle, uploading, failed or rejected before the draft has it", () => {
+    expect(gapUploadState({}, [file()], gap)).toBe("idle");
+    expect(gapUploadState({ uploading: true }, [file()], gap)).toBe("uploading");
+    expect(gapUploadState({ failed: true }, [file()], gap)).toBe("error");
+    expect(gapUploadState({ rejected: "MACROS" }, [file()], gap)).toBe("rejected");
+  });
+
+  it("is processing until it and every other file are settled, even when no gap is reported", () => {
+    const upload = { fileId: "f-new" };
+    expect(gapUploadState(upload, [file()], gap)).toBe("processing");
+    expect(gapUploadState(upload, [file(), uploaded({ status: "QUEUED", progress: 0 })], undefined)).toBe("processing");
+    expect(gapUploadState(upload, [file({ status: "PROCESSING", progress: 40 }), uploaded()], undefined)).toBe("processing");
+  });
+
+  it("covers the gap once processed with no gap left, otherwise says why not", () => {
+    const upload = { fileId: "f-new" };
+    expect(gapUploadState(upload, [file(), uploaded()], undefined)).toBe("covered");
+    expect(gapUploadState(upload, [file(), uploaded()], gap)).toBe("notCovering");
+    expect(gapUploadState(upload, [file(), uploaded({ status: "BLOCKED", error: "Malware detected" })], undefined)).toBe("blocked");
+    expect(gapUploadState(upload, [file(), uploaded({ status: "FAILED", error: "Can't read" })], gap)).toBe("failed");
+  });
+
+  it("lets Publish confirm only a complete fix or a covering upload", () => {
+    expect(canConfirmGap(undefined, "", "idle")).toBe(false);
+    expect(canConfirmGap("KEEP_PREVIOUS", "", "notCovering")).toBe(true);
+    expect(canConfirmGap("SET_HERE", "#hr", "idle")).toBe(true);
+    expect(canConfirmGap("UPLOAD", "", "processing")).toBe(false);
+    expect(canConfirmGap("UPLOAD", "", "notCovering")).toBe(false);
+    expect(canConfirmGap("UPLOAD", "", "covered")).toBe(true);
+  });
+});
+
+it("merges the changes of several countries", () => {
+  const brazil = { counts: { added: 1, changed: 0, removed: 1 }, items: [change(), change({ type: "REMOVED" })] };
+  const france = { counts: { added: 0, changed: 2, removed: 0 }, items: [change({ type: "CHANGED" }), change({ type: "CHANGED" })] };
+
+  expect(mergeChanges([brazil, france])).toEqual({
+    counts: { added: 1, changed: 2, removed: 1 },
+    items: [...brazil.items, ...france.items],
+  });
+  expect(mergeChanges([])).toEqual({ counts: { added: 0, changed: 0, removed: 0 }, items: [] });
 });
 
 it("merges topics of several countries by name", () => {

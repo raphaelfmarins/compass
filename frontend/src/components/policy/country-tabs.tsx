@@ -14,8 +14,8 @@ type Props = {
   current?: Country;
   params: PolicyParams;
   live?: PolicyVersion;
-  /** "files" filters by dropping the country; "rules" selects every country explicitly. */
-  all?: "files" | "rules";
+  /** "files" filters by dropping the country; "rules" and "changes" select every country explicitly. */
+  all?: "files" | "rules" | "changes";
   /** With counts, every tab shows its count. */
   counts?: Partial<Record<Country, number>>;
   allCount?: number;
@@ -31,7 +31,7 @@ export async function CountryTabs({ countries, current, params, live, all, count
       <nav aria-label={t("country")} className="flex gap-2 overflow-x-auto">
         {all && (
           <Tab
-            href={policyHref(params, { country: all === "rules" ? ALL_COUNTRIES : undefined, topic: undefined })}
+            href={policyHref(params, { country: all === "files" ? undefined : ALL_COUNTRIES, topic: undefined })}
             active={!current}
             count={allCount}
           >
