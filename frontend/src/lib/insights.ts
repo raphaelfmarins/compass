@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Country, Insights, InsightsPeriod } from "./api/types";
 import { COUNTRIES } from "./api/types";
 
@@ -8,13 +9,16 @@ export const DEFAULT_PERIOD: InsightsPeriod = "P4W";
 export type InsightsParams = { country?: Country; period: InsightsPeriod };
 export type InsightsQuery = { country?: string | string[]; period?: string | string[] };
 
-const oneOf = <T extends string>(values: readonly T[], value: unknown): T | undefined =>
-  values.find((candidate) => candidate === value);
+/** Anything unknown or repeated falls back to all countries and the default period. */
+const insightsQuery = z.object({
+  country: z.enum(COUNTRIES).optional().catch(undefined),
+  period: z.enum(PERIODS).catch(DEFAULT_PERIOD).default(DEFAULT_PERIOD),
+});
 
-/** URL search params to Insights filters; anything unknown falls back to all countries and the default period. */
+/** URL search params to Insights filters. Server-side only, so Zod stays out of the client bundle. */
 export function parseInsightsQuery(query: InsightsQuery): InsightsParams {
-  const country = oneOf(COUNTRIES, query.country);
-  return { ...(country && { country }), period: oneOf(PERIODS, query.period) ?? DEFAULT_PERIOD };
+  const { country, period } = insightsQuery.parse(query);
+  return { ...(country && { country }), period };
 }
 
 export function insightsHref(current: InsightsParams, patch: Partial<InsightsParams>): string {
