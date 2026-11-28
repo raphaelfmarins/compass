@@ -2,11 +2,14 @@
   "nav": {
     "product": "Compass Admin",
     "policy": "Policy",
+    "insights": "Insights",
     "settings": "Settings",
     "collapse": "Collapse",
     "expand": "Expand"
   },
   "session": {
+    "account": "Account",
+    "close": "Close",
     "signOut": "Sign out",
     "revoked": "You no longer have access to Compass. Talk to your admin.",
     "otherAccount": "Sign in with another account"
@@ -127,6 +130,61 @@
       "rolloutNote": "Pending country dates of the current rollout are cancelled.",
       "confirm": "Restore policy",
       "restoring": "Restoring…"
+    }
+  },
+  "insights": {
+    "title": "Insights",
+    "privacy": "Anonymous counts only. Groups under 5 are hidden.",
+    "privacyShort": "Anonymous. Groups under 5 are hidden.",
+    "country": "Country",
+    "allCountries": "All",
+    "period": "Period",
+    "periods": {
+      "P4W": { "short": "4W", "long": "Last 4 weeks", "span": "4 weeks" },
+      "P12W": { "short": "12W", "long": "Last 12 weeks", "span": "12 weeks" },
+      "P6M": { "short": "6M", "long": "Last 6 months", "span": "6 months" },
+      "P12M": { "short": "12M", "long": "Last 12 months", "span": "12 months" }
+    },
+    "hidden": "Fewer than 5",
+    "kpi": {
+      "situations": "Situations",
+      "trend": "{trend} vs previous {span}",
+      "solved": "Solved by managers",
+      "solvedNote": "{count} situations, no HR ticket",
+      "hr": "Brought to HR",
+      "hrNote": "{count} · sensitive or needs alignment",
+      "unknown": "Compass didn't know",
+      "unknownNote": "{count} · policy gaps to close"
+    },
+    "chart": {
+      "title": "Situations per week, by outcome",
+      "solved": "Solved by managers",
+      "hr": "Brought to HR",
+      "unknown": "Didn't know",
+      "week": "{week}: {total} situations",
+      "weekHidden": "{week}: fewer than 5"
+    },
+    "gaps": {
+      "title": "Gaps to close",
+      "description": "Questions no policy covers.",
+      "empty": "No gaps found yet.",
+      "item": "{name}, {category}, {count} questions",
+      "diagnosis": "Diagnosis",
+      "impact": "Impact",
+      "action": "Suggested action",
+      "biggest": "Biggest gap",
+      "biggestSummary": "{name}: {count} questions, no policy."
+    },
+    "categories": {
+      "title": "Categories",
+      "count": "{count} · {percent}",
+      "TIME_OFF": "Time off",
+      "SCHEDULING": "Scheduling",
+      "SICK_LEAVE_AND_RETURN": "Sick leave and return",
+      "PERFORMANCE": "Performance",
+      "CONDUCT_AND_HARASSMENT": "Conduct and harassment",
+      "PAY": "Pay",
+      "OTHER": "Other"
     }
   },
   "settings": {

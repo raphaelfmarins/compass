@@ -20,5 +20,9 @@ export type ChangeCounts = NonNullable<PolicyVersion["changeCounts"]>[number];
 export type AvailableGroup =
   operations["searchAvailableGroups"]["responses"][200]["content"]["application/json"][number];
 export type Problem = Schemas["Problem"];
+export type Insights = Schemas["Insights"];
+export type InsightsPeriod = Schemas["InsightsPeriod"];
+export type Category = Schemas["Category"];
+export type Gap = Schemas["Gap"];
 
 export const COUNTRIES: Country[] = ["BR", "FR", "US"];

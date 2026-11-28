@@ -19,6 +19,8 @@ describe("format", () => {
 
   it("names countries and locations", () => {
     expect(countryName("FR", "en-US")).toBe("France");
+    expect(countryName("US", "en-US", "short")).toBe("US");
+    expect(countryName("BR", "en-US", "short")).toBe("Brazil");
     expect(formatLocation("BR-SP", "en-US")).toBe("SP, Brazil");
     expect(formatLocation("US", "en-US")).toBe("United States");
     expect(formatLocation(undefined, "en-US")).toBeUndefined();

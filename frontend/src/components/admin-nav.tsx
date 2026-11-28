@@ -1,19 +1,21 @@
 "use client";
 
-import { ChevronsLeft, FileText, Settings } from "lucide-react";
+import { ChartColumn, ChevronsLeft, FileText, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { NavCollapsedContext } from "@/components/nav-collapsed";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin/policy", key: "policy", Icon: FileText },
+  { href: "/admin/insights", key: "insights", Icon: ChartColumn },
   { href: "/admin/settings", key: "settings", Icon: Settings },
 ] as const;
 
-/** Left nav; collapses to an icon rail (always a rail on small screens). `session` holds the sign-out control. */
+/** Left nav; collapses to an icon rail (always a rail on small screens). `session` holds the account menu. */
 export function AdminNav({ session }: { session?: React.ReactNode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -59,7 +61,9 @@ export function AdminNav({ session }: { session?: React.ReactNode }) {
           </Tooltip>
         );
       })}
-      <div className="mt-auto">{session}</div>
+      <div className="mt-auto">
+        <NavCollapsedContext value={collapsed}>{session}</NavCollapsedContext>
+      </div>
       <button
         type="button"
         onClick={() => setCollapsed(!collapsed)}

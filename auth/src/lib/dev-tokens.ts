@@ -48,7 +48,13 @@ export async function signDevTokens(
   now = Math.floor(Date.now() / 1000),
 ): Promise<TokenSet> {
   const accessToken = await sign(
-    { token_use: "access", "cognito:groups": user.roles, "custom:company_id": DEMO_COMPANY_ID, name: user.name },
+    {
+      token_use: "access",
+      "cognito:groups": user.roles,
+      "custom:company_id": DEMO_COMPANY_ID,
+      name: user.name,
+      email: user.email,
+    },
     user,
     settings.issuer,
     now,

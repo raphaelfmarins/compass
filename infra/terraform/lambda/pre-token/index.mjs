@@ -23,7 +23,12 @@ export const handler = async (event) => {
   const companyId = companyFor(attributes);
   if (!companyId) throw new Error("ACCESS_REVOKED: no company for this user");
 
-  const claims = { "custom:company_id": companyId, ...(attributes.name ? { name: attributes.name } : {}) };
+  // name and email are shown in the web app's account menu (Cognito access tokens carry neither natively).
+  const claims = {
+    "custom:company_id": companyId,
+    ...(attributes.name ? { name: attributes.name } : {}),
+    ...(attributes.email ? { email: attributes.email } : {}),
+  };
   event.response = {
     claimsAndScopeOverrideDetails: {
       idTokenGeneration: { claimsToAddOrOverride: claims },

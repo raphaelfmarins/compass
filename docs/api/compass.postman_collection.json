@@ -1,0 +1,675 @@
+{
+  "info": {
+    "name": "Compass API",
+    "description": "Admin API (docs/api/openapi.yaml). Local run: sign in at http://localhost:3001 as admin@varanda.example, copy the compass_access_token cookie into the `token` variable. Insights shows synthetic data for the demo company when the api runs with the demo-data profile (docker compose).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "versionId",
+      "value": ""
+    },
+    {
+      "key": "fileId",
+      "value": ""
+    },
+    {
+      "key": "country",
+      "value": "BR"
+    }
+  ],
+  "item": [
+    {
+      "name": "Insights",
+      "item": [
+        {
+          "name": "Insights \u00b7 all countries, last 4 weeks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/insights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "insights"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"filters echo the query\", () => { pm.expect(body.period).to.eql(pm.request.url.query.get(\"period\") || \"P4W\"); });",
+                  "pm.test(\"one bar per week, at least 8\", () => pm.expect(body.weeks.length).to.be.at.least(8));",
+                  "pm.test(\"every category listed\", () => pm.expect(body.categories.map((c) => c.category)).to.eql([\"TIME_OFF\", \"SCHEDULING\", \"SICK_LEAVE_AND_RETURN\", \"PERFORMANCE\", \"CONDUCT_AND_HARASSMENT\", \"PAY\", \"OTHER\"]));",
+                  "pm.test(\"hidden counts are left out, shown ones are 0 or at least 5\", () => body.categories.filter((c) => c.count !== undefined).forEach((c) => pm.expect(c.count === 0 || c.count >= 5).to.be.true));",
+                  "pm.test(\"no gaps until the manager pipeline reports them\", () => pm.expect(body.gaps).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insights \u00b7 one country and period",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/insights?country=FR&period=P12W",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "insights"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "FR"
+                },
+                {
+                  "key": "period",
+                  "value": "P12W"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"filters echo the query\", () => { pm.expect(body.period).to.eql(pm.request.url.query.get(\"period\") || \"P4W\"); });",
+                  "pm.test(\"one bar per week, at least 8\", () => pm.expect(body.weeks.length).to.be.at.least(8));",
+                  "pm.test(\"every category listed\", () => pm.expect(body.categories.map((c) => c.category)).to.eql([\"TIME_OFF\", \"SCHEDULING\", \"SICK_LEAVE_AND_RETURN\", \"PERFORMANCE\", \"CONDUCT_AND_HARASSMENT\", \"PAY\", \"OTHER\"]));",
+                  "pm.test(\"hidden counts are left out, shown ones are 0 or at least 5\", () => body.categories.filter((c) => c.count !== undefined).forEach((c) => pm.expect(c.count === 0 || c.count >= 5).to.be.true));",
+                  "pm.test(\"no gaps until the manager pipeline reports them\", () => pm.expect(body.gaps).to.eql([]));",
+                  "pm.test(\"country filter\", () => pm.expect(body.country).to.eql(\"FR\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insights \u00b7 unknown period is rejected",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/insights?period=P3W",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "insights"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "P3W"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Policy",
+      "item": [
+        {
+          "name": "Policy overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const v = pm.response.json().versions; if (v.length) pm.collectionVariables.set(\"versionId\", v[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Topics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/topics?country={{country}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "topics"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "{{country}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "rules"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "{{country}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Files",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "files"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const f = pm.response.json(); if (f.length) pm.collectionVariables.set(\"fileId\", f[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Changes vs live",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "changes"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "{{country}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download file",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/files/{{fileId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "files",
+                "{{fileId}}",
+                "download"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add files to draft",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/draft/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "draft",
+                "files"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace draft file",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "draft",
+                "files",
+                "{{fileId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove draft file",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "draft",
+                "files",
+                "{{fileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publish draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/draft/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "draft",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [\n    {\n      \"country\": \"BR\"\n    },\n    {\n      \"country\": \"FR\"\n    },\n    {\n      \"country\": \"US\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Restore version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "restore"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [\n    {\n      \"country\": \"BR\"\n    },\n    {\n      \"country\": \"FR\"\n    },\n    {\n      \"country\": \"US\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Discard draft",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "draft"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Manager groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/manager-groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "manager-groups"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Available groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/available-groups?q=store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "available-groups"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "store"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enable group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/manager-groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "manager-groups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"store-managers@varanda.example\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Managers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/managers?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "managers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disable group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings/manager-groups/store-managers@varanda.example",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings",
+                "manager-groups",
+                "store-managers@varanda.example"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
