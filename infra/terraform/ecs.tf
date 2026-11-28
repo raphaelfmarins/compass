@@ -76,7 +76,7 @@ locals {
       memory      = 1024
       port        = null
       health      = null
-      environment = merge(local.backend_environment, { SPRING_PROFILES_ACTIVE = "worker" })
+      environment = merge(local.backend_environment, local.file_security_environment, { SPRING_PROFILES_ACTIVE = "worker" })
       secrets     = local.backend_secrets
     }
   }
@@ -241,6 +241,10 @@ data "aws_iam_policy_document" "policy_files" {
     actions   = ["s3:ListBucket"]
     resources = [aws_s3_bucket.policy_files.arn]
   }
+  statement {
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [aws_kms_key.policy_files.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "policy_files" {
@@ -248,6 +252,32 @@ resource "aws_iam_role_policy" "policy_files" {
   name     = "policy-files"
   role     = aws_iam_role.task[each.key].id
   policy   = data.aws_iam_policy_document.policy_files.json
+}
+
+# Workers read the GuardDuty scan tag, purge every version of a file with malware, and apply the guardrail.
+resource "aws_iam_role_policy" "file_security" {
+  name = "file-security"
+  role = aws_iam_role.task["workers"].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["s3:GetObjectTagging", "s3:DeleteObjectVersion"]
+        Resource = "${aws_s3_bucket.policy_files.arn}/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:ListBucketVersions"
+        Resource = aws_s3_bucket.policy_files.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = "bedrock:ApplyGuardrail"
+        Resource = aws_bedrock_guardrail.policy_files.guardrail_arn
+      },
+    ]
+  })
 }
 
 data "aws_bedrock_inference_profile" "answer" {

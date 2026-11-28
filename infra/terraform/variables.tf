@@ -36,6 +36,13 @@ variable "bedrock_inference_profile" {
   default = "us.anthropic.claude-haiku-5-5"
 }
 
+# AWS managed DNS Firewall domain lists have region-specific ids:
+# aws route53resolver list-firewall-domain-lists (name AWSManagedDomainsAggregateThreatList; us-east-1 id checked 2026-11-28).
+variable "dns_firewall_threat_list_id" {
+  type    = string
+  default = "rslvr-fdl-15f4860b1ad54ead"
+}
+
 variable "federated_domains" {
   description = "AUTH_FEDERATED_DOMAINS for the auth service: email domain = Cognito IdP name, comma-separated."
   type        = string

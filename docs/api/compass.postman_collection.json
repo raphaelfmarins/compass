@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "Compass API — Admin policy",
+    "description": "End-to-end flows of docs/api/openapi.yaml against a running api. Set baseUrl (e.g. http://localhost:8080/api) and token (an Admin access token from the auth service). Use only synthetic files.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" },
+    { "key": "versionId", "value": "" },
+    { "key": "fileId", "value": "" },
+    { "key": "country", "value": "BR" }
+  ],
+  "item": [
+    {
+      "name": "Overview",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200', () => pm.response.to.have.status(200));",
+          "const versions = pm.response.json().versions;",
+          "if (versions.length) pm.collectionVariables.set('versionId', versions[0].id);",
+          "const gap = versions.find(v => v.status === 'DRAFT')?.coverageGap;",
+          "if (gap) console.log('Coverage gap in', gap.missingCountries.join(', '));"
+        ] }
+      }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy" }
+    },
+    {
+      "name": "Upload files (per-file result)",
+      "description": "Accepted files join the draft; rejected ones (type, size, password, macros, embedded content, zip bomb) come back with a reason and are not stored.",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200 with a result per file', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const body = pm.response.json();",
+          "  pm.expect(body).to.have.keys('accepted', 'rejected');",
+          "  if (body.accepted.length) pm.collectionVariables.set('fileId', body.accepted[0].id);",
+          "});"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/policy/draft/files",
+        "body": { "mode": "formdata", "formdata": [
+          { "key": "files", "type": "file", "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md" }
+        ] }
+      }
+    },
+    {
+      "name": "Draft files (status, BLOCKED findings, hidden links)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200', () => pm.response.to.have.status(200));",
+          "pm.response.json().filter(f => f.status === 'BLOCKED').forEach(f => console.log(f.name, 'blocked:', f.error));"
+        ] }
+      }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/files" }
+    },
+    {
+      "name": "Rules of a version",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}" }
+    },
+    {
+      "name": "Changes vs live (KEPT = from previous version)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}" }
+    },
+    {
+      "name": "Replace a draft file (422 when not accepted)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('replaced, or rejected with a reason', () => {",
+          "  pm.expect([200, 422]).to.include(pm.response.code);",
+          "  if (pm.response.code === 422) pm.expect(pm.response.json().reason).to.be.a('string');",
+          "});"
+        ] }
+      }],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
+        "body": { "mode": "formdata", "formdata": [
+          { "key": "file", "type": "file", "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md" }
+        ] }
+      }
+    },
+    {
+      "name": "Publish now",
+      "description": "409 while a file is not processed or is BLOCKED, or while the coverage gap has no fix.",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/policy/draft/publish",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }]\n}" }
+      }
+    },
+    {
+      "name": "Publish with gap fix: keep previous version",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/policy/draft/publish",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"KEEP_PREVIOUS\" }\n}" }
+      }
+    },
+    {
+      "name": "Publish with gap fix: set it here",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": ["pm.test('published', () => pm.response.to.have.status(204));"] }
+      }],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/policy/draft/publish",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"SET_HERE\", \"contact\": \"people-care@varanda.example\" }\n}" }
+      }
+    },
+    {
+      "name": "Remove a draft file",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}" }
+    },
+    {
+      "name": "Download original (302; 404 when deleted for malware)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/policy/files/{{fileId}}/download" }
+    },
+    {
+      "name": "Discard draft",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/policy/draft" }
+    }
+  ]
+}

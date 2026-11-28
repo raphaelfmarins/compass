@@ -13,7 +13,8 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `ecs.tf` | Fargate ARM cluster, services `web`, `auth`, `api`, `workers` (one task each), security groups, execution and task roles, CloudWatch logs |
 | `alb.tf` | ALB (ingress from Cloudflare only), ACM certificate, Cloudflare DNS and zone SSL mode |
 | `database.tf` | RDS PostgreSQL 18, db.t4g.small, single-AZ, gp3, encrypted |
-| `storage.tf` | Policy files bucket: private, SSE-KMS, versioned, one prefix per company (`{companyId}/...`) |
+| `storage.tf` | Policy files bucket: private, SSE-KMS with a customer managed key, versioned, one prefix per company (`{companyId}/...`) |
+| `file-security.tf` | GuardDuty Malware Protection for S3 on the policy files bucket (tags each object), Bedrock guardrail with the prompt-attack filter, Route 53 Resolver DNS Firewall on the VPC (AWS managed aggregate threat list → CNAME `blocked.compass.invalid`); the workers' env turns the checks on |
 | `cognito.tf` | User pool (Essentials), Google IdP, app client for the auth service, groups, demo users, pre-token Lambda (`lambda/pre-token`) |
 | `temporal.tf` | Temporal Cloud namespace (API key auth) and a namespace-scoped service account key for the services |
 | `secrets.tf` | Secrets Manager entries injected into the tasks |
