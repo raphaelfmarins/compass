@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import type { Change, ChangeType } from "@/lib/api/types";
-import { CHANGE_TYPES, changeTopics, countChanges } from "@/lib/policy";
+import { CHANGE_TYPES, changeTopics, countChanges, type FilterType } from "@/lib/policy";
 import { policyHref, type PolicyParams } from "@/lib/policy-url";
 import { cn } from "@/lib/utils";
 import { Sidebar, SidebarLink } from "./sidebar-link";
 
-export const CHANGE_DOT: Record<ChangeType, string> = { ADDED: "bg-added", CHANGED: "bg-draft", REMOVED: "bg-removed" };
+export const CHANGE_DOT: Record<FilterType, string> = { ADDED: "bg-added", CHANGED: "bg-draft", REMOVED: "bg-removed" };
 
 type Props = { items: Change[]; topic?: string; type?: ChangeType; params: PolicyParams };
 

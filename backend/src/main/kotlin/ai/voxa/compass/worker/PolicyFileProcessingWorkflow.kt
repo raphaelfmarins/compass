@@ -1,5 +1,7 @@
 package ai.voxa.compass.worker
 
+import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.service.ScanStatus
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityOptions
 import io.temporal.common.RetryOptions
@@ -22,13 +24,29 @@ object Failures {
     const val UNPROCESSABLE = "Unprocessable"
 
     const val RETRIES_EXHAUSTED_MESSAGE = "Processing failed; replace the file to try again"
+    const val UNSCANNABLE_MESSAGE = "The file could not be scanned for malware; replace it to try again"
+    const val SCAN_TIMEOUT_MESSAGE = "The malware scan took too long; replace the file to try again"
 }
 
 data class PolicyFileRef(val companyId: String, val fileId: UUID)
 
 @ActivityInterface
 interface PolicyFileActivities {
-    /** Returns the storage key of the extracted sections. */
+    fun malwareScanStatus(file: PolicyFileRef): ScanStatus
+
+    /** Returns the storage key of the extracted, cleaned text. */
+    fun extractText(file: PolicyFileRef): String
+
+    /** Returns why the file must be blocked, or null when the text is safe to send to the rule model. */
+    fun screenText(file: PolicyFileRef, textKey: String): BlockReason?
+
+    /** Returns the storage key of the sections of the screened text. */
+    fun splitSections(file: PolicyFileRef, textKey: String): String
+
+    /**
+     * The step before file security: text and sections in one go, without screening. Kept only for executions
+     * started before that change (see [PolicyFileProcessingWorkflowImpl]); remove it once none can still run.
+     */
     fun extractSections(file: PolicyFileRef): String
 
     /** Returns the storage key of the extracted rules. */
@@ -36,12 +54,14 @@ interface PolicyFileActivities {
 
     fun storeRules(file: PolicyFileRef, rulesKey: String)
 
+    fun blockFile(file: PolicyFileRef, reason: BlockReason)
+
     fun failFile(file: PolicyFileRef, error: String)
 
     fun discardResults(file: PolicyFileRef)
 }
 
-/** One run per uploaded file: text, sections, rules, then the processed status. */
+/** One run per uploaded file: malware scan, text, screening, sections, rules, then the processed status. */
 @WorkflowInterface
 interface PolicyFileProcessingWorkflow {
     @WorkflowMethod
@@ -49,6 +69,10 @@ interface PolicyFileProcessingWorkflow {
 
     companion object {
         fun workflowId(fileId: UUID) = "policy-file-$fileId"
+
+        /** GuardDuty usually tags an object within seconds to a few minutes. */
+        val SCAN_POLL_INTERVAL: Duration = Duration.ofSeconds(10)
+        val SCAN_TIMEOUT: Duration = Duration.ofMinutes(30)
     }
 }
 
@@ -66,7 +90,7 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
     )
 
     /** Model calls take long; the activity heartbeats after every chunk. */
-    private val ruleActivities = Workflow.newActivityStub(
+    private val modelActivities = Workflow.newActivityStub(
         PolicyFileActivities::class.java,
         ActivityOptions.newBuilder()
             .setStartToCloseTimeout(Duration.ofMinutes(30))
@@ -75,10 +99,19 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
             .build(),
     )
 
+    /**
+     * Every change to the steps is versioned (docs/deploy.md, Running workflows): executions started before a change replay
+     * and finish on the old path, new ones take the new path.
+     */
     override fun process(file: PolicyFileRef) {
         try {
-            val sectionsKey = activities.extractSections(file)
-            val rulesKey = ruleActivities.extractRules(file, sectionsKey)
+            val version = Workflow.getVersion(FILE_SECURITY_CHANGE, Workflow.DEFAULT_VERSION, FILE_SECURITY_VERSION)
+            val sectionsKey = if (version == Workflow.DEFAULT_VERSION) {
+                activities.extractSections(file)
+            } else {
+                screenedSections(file) ?: return
+            }
+            val rulesKey = modelActivities.extractRules(file, sectionsKey)
             activities.storeRules(file, rulesKey)
             // Embeddings seam: index the stored rules here once the manager answer pipeline is approved.
         } catch (e: ActivityFailure) {
@@ -91,6 +124,49 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         } finally {
             activities.discardResults(file)
         }
+    }
+
+    /** Malware scan, text and screening; returns the sections key, or null when the file was blocked or failed. */
+    private fun screenedSections(file: PolicyFileRef): String? {
+        if (!passesMalwareScan(file)) return null
+        val textKey = activities.extractText(file)
+        val blocked = modelActivities.screenText(file, textKey)
+        if (blocked != null) {
+            activities.blockFile(file, blocked)
+            return null
+        }
+        return activities.splitSections(file, textKey)
+    }
+
+    /** Waits for the scan result; blocks the file on malware. Returns true when processing can go on. */
+    private fun passesMalwareScan(file: PolicyFileRef): Boolean {
+        val deadline = Workflow.currentTimeMillis() + PolicyFileProcessingWorkflow.SCAN_TIMEOUT.toMillis()
+        while (true) {
+            when (activities.malwareScanStatus(file)) {
+                ScanStatus.CLEAN -> return true
+                ScanStatus.THREATS_FOUND -> {
+                    activities.blockFile(file, BlockReason.MALWARE)
+                    return false
+                }
+                ScanStatus.UNSCANNABLE -> {
+                    failFile(file, Failures.UNSCANNABLE_MESSAGE)
+                    return false
+                }
+                ScanStatus.PENDING -> {
+                    if (Workflow.currentTimeMillis() >= deadline) {
+                        failFile(file, Failures.SCAN_TIMEOUT_MESSAGE)
+                        return false
+                    }
+                    Workflow.sleep(PolicyFileProcessingWorkflow.SCAN_POLL_INTERVAL)
+                }
+            }
+        }
+    }
+
+    private companion object {
+        /** Malware scan, hidden-text screening and link checks before rule extraction. */
+        const val FILE_SECURITY_CHANGE = "file-security"
+        const val FILE_SECURITY_VERSION = 1
     }
 
     private fun failFile(file: PolicyFileRef, error: String) {

@@ -1,6 +1,8 @@
 package ai.voxa.compass.repository
 
 import ai.voxa.compass.domain.policy.Activation
+import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.RuleOrigin
 import ai.voxa.compass.domain.policy.FileStatus
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
@@ -38,6 +40,7 @@ class PolicyRepository(
                     status = VersionStatus.valueOf(version.status),
                     publishedAt = version.publishedAt,
                     publishedBy = version.publishedBy,
+                    versionRules = version.rules.map { it.toDomain() },
                 )
             },
             activations = activations.findByCompanyIdOrderByPosition(companyId)
@@ -77,10 +80,16 @@ class PolicyRepository(
             entity.status = file.status.name
             entity.progress = file.progress
             entity.error = file.error
+            entity.blockReason = file.blockReason?.kind?.name
+            entity.blockPage = file.blockReason?.page
             val rules = file.rules.map { it.toEmbeddable(companyId) }
             if (entity.rules != rules) {
                 entity.rules.clear()
                 entity.rules.addAll(rules)
+            }
+            if (entity.unsafeLinks != file.unsafeLinks) {
+                entity.unsafeLinks.clear()
+                entity.unsafeLinks.addAll(file.unsafeLinks)
             }
         }
         entityManager.flush()
@@ -102,6 +111,11 @@ class PolicyRepository(
             if (entity.files != refs) {
                 entity.files.clear()
                 entity.files.addAll(refs)
+            }
+            val rules = version.versionRules.map { it.toVersionEmbeddable(companyId) }
+            if (entity.rules != rules) {
+                entity.rules.clear()
+                entity.rules.addAll(rules)
             }
         }
         entityManager.flush()
@@ -134,8 +148,18 @@ class PolicyRepository(
         progress = progress,
         rules = rules.map { Rule(it.topic, Scope(it.country, it.contractType), it.text, name, it.section, it.id) },
         error = error,
+        blockReason = blockReason?.let { BlockReason(BlockReason.Kind.valueOf(it), blockPage) },
+        unsafeLinks = unsafeLinks.toList(),
     )
 
     private fun Rule.toEmbeddable(companyId: String) =
         RuleEmbeddable(id, companyId, topic, scope.country, scope.contractType, text, section)
+
+    private fun VersionRuleEmbeddable.toDomain() = Rule(
+        topic, Scope(country, contractType), text, sourceFileName, section, id, RuleOrigin.valueOf(origin), sourceFileId,
+    )
+
+    private fun Rule.toVersionEmbeddable(companyId: String) = VersionRuleEmbeddable(
+        id, companyId, topic, scope.country, scope.contractType, text, section, origin.name, sourceFileId, sourceFile,
+    )
 }

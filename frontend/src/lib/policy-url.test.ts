@@ -1,4 +1,4 @@
-import { policyHref } from "./policy-url";
+import { ALL_COUNTRIES, policyHref } from "./policy-url";
 
 describe("policyHref", () => {
   it("merges the patch into current params", () => {
@@ -10,5 +10,11 @@ describe("policyHref", () => {
       "/admin/policy?v=v1",
     );
     expect(policyHref({}, {})).toBe("/admin/policy");
+  });
+
+  it("selects the All tab of the changes view", () => {
+    expect(policyHref({ v: "v1", view: "changes", country: "FR", topic: "pto" }, { country: ALL_COUNTRIES, topic: undefined })).toBe(
+      "/admin/policy?v=v1&view=changes&country=all",
+    );
   });
 });

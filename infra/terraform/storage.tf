@@ -4,11 +4,24 @@ resource "aws_s3_bucket" "policy_files" {
   bucket = "${local.name}-policy-files-${data.aws_caller_identity.current.account_id}"
 }
 
+# Customer managed key, so GuardDuty Malware Protection can be granted decrypt on it (file-security.tf).
+# Objects written before the switch stay readable with the AWS managed key they were encrypted with.
+resource "aws_kms_key" "policy_files" {
+  description         = "Policy files bucket (${local.name})"
+  enable_key_rotation = true
+}
+
+resource "aws_kms_alias" "policy_files" {
+  name          = "alias/${local.name}-policy-files"
+  target_key_id = aws_kms_key.policy_files.key_id
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "policy_files" {
   bucket = aws_s3_bucket.policy_files.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "aws:kms"
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.policy_files.arn
     }
     bucket_key_enabled = true
   }

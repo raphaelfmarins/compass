@@ -23,7 +23,6 @@ import java.util.UUID
 class PolicyAdminController(private val service: PolicyAdminService) {
     @GetMapping
     fun overview(@CompanyId companyId: String) = service.policy(companyId).toOverviewDto()
-
     @GetMapping("/versions/{versionId}/topics")
     fun topics(@CompanyId companyId: String, @PathVariable versionId: UUID, @RequestParam country: Country) =
         service.version(companyId, versionId).rulesIn(country.name)
@@ -41,7 +40,7 @@ class PolicyAdminController(private val service: PolicyAdminService) {
         val version = service.version(companyId, versionId)
         return version.rulesIn(country.name)
             .map { version.toDto(it, withReplaced = true) }
-            .filter { (topic == null || it.topic == topic) && (fileId == null || it.source.fileId == fileId) }
+            .filter { (topic == null || it.topic == topic) && (fileId == null || it.source?.fileId == fileId) }
     }
 
     @GetMapping("/versions/{versionId}/changes")
@@ -70,9 +69,8 @@ class PolicyAdminController(private val service: PolicyAdminService) {
     fun discardDraft(@CompanyId companyId: String) = service.discardDraft(companyId)
 
     @PostMapping("/draft/files")
-    @ResponseStatus(HttpStatus.CREATED)
     fun upload(@CompanyId companyId: String, @RequestPart("files") files: List<MultipartFile>) =
-        service.upload(companyId, files.map { it.toUpload() }).map { it.toDto() }
+        service.upload(companyId, files.map { it.toUpload() }).toDto()
 
     @PutMapping("/draft/files/{fileId}")
     fun replace(@CompanyId companyId: String, @PathVariable fileId: UUID, @RequestPart("file") file: MultipartFile) =
@@ -84,8 +82,8 @@ class PolicyAdminController(private val service: PolicyAdminService) {
 
     @PostMapping("/draft/publish")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun publish(@CompanyId companyId: String, @UserName userName: String?, @RequestBody request: RolloutRequest) =
-        service.publish(companyId, request.toMap(), userName)
+    fun publish(@CompanyId companyId: String, @UserName userName: String?, @RequestBody request: PublishRequest) =
+        service.publish(companyId, request.toMap(), userName, request.gapFix?.toDomain())
 
     private fun MultipartFile.toUpload() = Upload(originalFilename.orEmpty(), contentType, size) { inputStream }
 }

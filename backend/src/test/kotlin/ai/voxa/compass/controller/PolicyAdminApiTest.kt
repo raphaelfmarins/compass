@@ -1,6 +1,10 @@
 package ai.voxa.compass.controller
 
 import ai.voxa.compass.IntegrationTest
+import ai.voxa.compass.TestDocuments
+import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.CoverageGap
+import ai.voxa.compass.repository.FileSecurityFindingJpaRepository
 import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.NotFoundException
 import ai.voxa.compass.service.PolicyProcessingService
@@ -38,6 +42,9 @@ class PolicyAdminApiTest : IntegrationTest() {
     @Autowired
     private lateinit var workers: PolicyProcessingService
 
+    @Autowired
+    private lateinit var findings: FileSecurityFindingJpaRepository
+
     private val nextWeek = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS)
 
     private fun file(name: String, content: String = "content of $name", part: String = "files") =
@@ -47,7 +54,7 @@ class PolicyAdminApiTest : IntegrationTest() {
         mvc.perform(multipart("/api/admin/policy/draft/files").apply { names.forEach { file(file(it)) } }.asAdmin())
 
     private fun uploadIds(vararg names: String): List<String> =
-        JsonPath.read(upload(*names).andExpect(status().isCreated).andReturn().response.contentAsString, "$[*].id")
+        JsonPath.read(upload(*names).andExpect(status().isOk).andReturn().response.contentAsString, "$.accepted[*].id")
 
     private fun rule(topic: String, country: String, text: String, section: String? = null) =
         ExtractedRule(topic, country, null, text, section)
@@ -60,13 +67,24 @@ class PolicyAdminApiTest : IntegrationTest() {
     private fun versionId(index: Int): String =
         JsonPath.read(overview().andReturn().response.contentAsString, "$.versions[$index].id")
 
-    private fun rollout(vararg activations: Pair<String, Instant?>) = """
-        {"activations": [${activations.joinToString { (country, at) -> if (at == null) """{"country":"$country"}""" else """{"country":"$country","activatesAt":"$at"}""" }}]}
-    """
+    private fun activations(vararg activations: Pair<String, Instant?>) =
+        activations.joinToString { (country, at) -> if (at == null) """{"country":"$country"}""" else """{"country":"$country","activatesAt":"$at"}""" }
 
-    private fun publish(vararg activations: Pair<String, Instant?>) = mvc.perform(
+    private fun rollout(vararg activations: Pair<String, Instant?>) = """{"activations": [${activations(*activations)}]}"""
+
+    /** Publishes with a "Set it here" gap fix by default, which is ignored when the draft has no gap. */
+    private fun publish(vararg activations: Pair<String, Instant?>, gapFix: String? = SET_HERE) = mvc.perform(
         post("/api/admin/policy/draft/publish").asAdmin()
-            .contentType(MediaType.APPLICATION_JSON).content(rollout(*activations)),
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""{"activations": [${activations(*activations)}]${gapFix?.let { ""","gapFix": $it""" }.orEmpty()}}"""),
+    )
+
+    private val hrContact = CoverageGap.HR_CONTACT_TOPIC
+
+    private fun filesOf(versionIndex: Int) = mvc.perform(get("/api/admin/policy/versions/${versionId(versionIndex)}/files").asAdmin())
+
+    private fun uploadBytes(name: String, content: ByteArray): ResultActions = mvc.perform(
+        multipart("/api/admin/policy/draft/files").file(MockMultipartFile("files", name, null, content)).asAdmin(),
     )
 
     @Nested
@@ -108,14 +126,15 @@ class PolicyAdminApiTest : IntegrationTest() {
     inner class Draft {
         @Test
         fun `uploading files creates a draft and starts processing each file`() {
-            upload("handbook.txt", "benefits.pdf")
-                .andExpect(status().isCreated)
-                .andExpect(jsonPath("$", hasSize<Any>(2)))
-                .andExpect(jsonPath("$[0].name").value("handbook.txt"))
-                .andExpect(jsonPath("$[0].status").value("QUEUED"))
-                .andExpect(jsonPath("$[0].progress").value(0))
-                .andExpect(jsonPath("$[0].sizeBytes").value("content of handbook.txt".length))
-                .andExpect(jsonPath("$[0].ruleCount").doesNotExist())
+            upload("handbook.txt", "benefits.txt")
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.accepted", hasSize<Any>(2)))
+                .andExpect(jsonPath("$.rejected", hasSize<Any>(0)))
+                .andExpect(jsonPath("$.accepted[0].name").value("handbook.txt"))
+                .andExpect(jsonPath("$.accepted[0].status").value("QUEUED"))
+                .andExpect(jsonPath("$.accepted[0].progress").value(0))
+                .andExpect(jsonPath("$.accepted[0].sizeBytes").value("content of handbook.txt".length))
+                .andExpect(jsonPath("$.accepted[0].ruleCount").doesNotExist())
 
             overview()
                 .andExpect(jsonPath("$.rolloutPending").value(false))
@@ -132,10 +151,14 @@ class PolicyAdminApiTest : IntegrationTest() {
         }
 
         @Test
-        fun `unsupported formats are rejected`() {
+        fun `unsupported formats are rejected and create no draft`() {
             upload("photo.png")
-                .andExpect(status().isUnsupportedMediaType)
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.accepted", hasSize<Any>(0)))
+                .andExpect(jsonPath("$.rejected[0].name").value("photo.png"))
+                .andExpect(jsonPath("$.rejected[0].reason").value("UNSUPPORTED_TYPE"))
+
+            overview().andExpect(jsonPath("$.versions", hasSize<Any>(0)))
         }
 
         @Test
@@ -339,7 +362,8 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.versions[0].changeCounts[0].country").value("BR"))
                 .andExpect(jsonPath("$.versions[0].changeCounts[0].added").value(0))
                 .andExpect(jsonPath("$.versions[0].changeCounts[1].country").value("FR"))
-                .andExpect(jsonPath("$.versions[0].changeCounts[1].added").value(1))
+                // The vacation rule and the HR contact set at publish.
+                .andExpect(jsonPath("$.versions[0].changeCounts[1].added").value(2))
         }
 
         @Test
@@ -451,5 +475,138 @@ class PolicyAdminApiTest : IntegrationTest() {
             mvc.perform(get("/api/admin/policy/versions/${versionId(1)}/files").asAdmin())
                 .andExpect(jsonPath("$[*].name").value(contains("handbook.txt")))
         }
+    }
+
+    @Nested
+    inner class FileSecurity {
+        @Test
+        fun `rejected files are not stored, the rest join the draft, and rejections are audited without content`() {
+            val macros = TestDocuments.docx("Text", extraParts = mapOf("word/vbaProject.bin" to byteArrayOf(1)))
+            mvc.perform(
+                multipart("/api/admin/policy/draft/files")
+                    .file(MockMultipartFile("files", "handbook.txt", null, "Vacation is 30 days.".toByteArray()))
+                    .file(MockMultipartFile("files", "benefits.docx", null, macros))
+                    .file(MockMultipartFile("files", "benefits-2026.docm", null, macros))
+                    .file(MockMultipartFile("files", "handbook.pdf", null, "%PDF-1.7 << /Encrypt 1 0 R >>".toByteArray()))
+                    .asAdmin(),
+            )
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.accepted[*].name").value(contains("handbook.txt")))
+                .andExpect(jsonPath("$.rejected[*].name").value(contains("benefits.docx", "benefits-2026.docm", "handbook.pdf")))
+                .andExpect(jsonPath("$.rejected[*].reason").value(contains("MACROS", "MACROS", "PASSWORD_PROTECTED")))
+
+            filesOf(0).andExpect(jsonPath("$[*].name").value(contains("handbook.txt")))
+            val audit = findings.findByCompanyIdOrderByFoundAt(companyId)
+            assertEquals(listOf("MACROS", "MACROS", "PASSWORD_PROTECTED"), audit.mapNotNull { it.reason }.sorted())
+            assertTrue(audit.all { it.kind == "REJECTED" && it.fileId == null })
+        }
+
+        @Test
+        fun `a rejected replacement keeps the draft file and says why`() {
+            val (handbook) = uploadIds("handbook.txt")
+
+            mvc.perform(
+                multipart(HttpMethod.PUT, "/api/admin/policy/draft/files/$handbook")
+                    .file(MockMultipartFile("file", "handbook.pdf", null, "not a pdf".toByteArray())).asAdmin(),
+            )
+                .andExpect(status().isUnprocessableContent)
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.reason").value("UNSUPPORTED_TYPE"))
+
+            filesOf(0).andExpect(jsonPath("$[*].id").value(contains(handbook)))
+        }
+
+        @Test
+        fun `a blocked file shows its finding and blocks publishing`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule(hrContact, "BR", "Email hr@varanda.example"))
+            val scan = UUID.fromString(uploadIds("scan.txt").single())
+            workers.block(scan, BlockReason(BlockReason.Kind.HIDDEN_INSTRUCTIONS, 3))
+
+            filesOf(0)
+                .andExpect(jsonPath("$[1].status").value("BLOCKED"))
+                .andExpect(jsonPath("$[1].error").value("Hidden instructions found on page 3"))
+                .andExpect(jsonPath("$[1].ruleCount").doesNotExist())
+            publish("BR" to null)
+                .andExpect(status().isConflict)
+                .andExpect(jsonPath("$.detail").value("Remove or replace blocked files to publish"))
+        }
+
+        @Test
+        fun `the original of a file with malware cannot be downloaded`() {
+            val fileId = UUID.fromString(uploadIds("handbook.txt").single())
+            workers.block(fileId, BlockReason.MALWARE)
+
+            filesOf(0).andExpect(jsonPath("$[0].error").value("Malware detected"))
+            mvc.perform(get("/api/admin/policy/files/$fileId/download").asAdmin()).andExpect(status().isNotFound)
+        }
+
+        @Test
+        fun `unsafe links are counted on the file`() {
+            val fileId = UUID.fromString(uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days")))
+            workers.recordUnsafeLinks(fileId, listOf("http://phish.example/login"))
+
+            filesOf(0).andExpect(jsonPath("$[0].hiddenLinkCount").value(1))
+        }
+    }
+
+    @Nested
+    inner class Gap {
+        private val contact = "Open a confidential request at help.varanda.example/hr."
+
+        @Test
+        fun `a draft without an HR contact has a gap once every file is processed`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            uploadIds("benefits.txt")
+            overview().andExpect(jsonPath("$.versions[0].coverageGap").doesNotExist())
+
+            workers.fail(UUID.fromString(JsonPath.read<List<String>>(filesOf(0).andReturn().response.contentAsString, "$[*].id")[1]), "Unreadable")
+
+            overview()
+                .andExpect(jsonPath("$.versions[0].coverageGap.missingCountries").value(contains("BR")))
+                .andExpect(jsonPath("$.versions[0].coverageGap.previousContact").doesNotExist())
+        }
+
+        @Test
+        fun `publishing with a gap needs a fix`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+
+            publish("BR" to null, gapFix = null).andExpect(status().isConflict)
+            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": " "}""").andExpect(status().isBadRequest)
+            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isConflict)
+        }
+
+        @Test
+        fun `setting the contact here publishes it as an Admin rule without a source`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+
+            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": "#people-care"}""").andExpect(status().isNoContent)
+
+            mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", hrContact).asAdmin())
+                .andExpect(jsonPath("$[0].text").value("#people-care"))
+                .andExpect(jsonPath("$[0].origin").value("ADMIN"))
+                .andExpect(jsonPath("$[0].source").doesNotExist())
+        }
+
+        @Test
+        fun `keeping the previous version shows the rule as kept in changes vs live`() {
+            val contacts = uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule(hrContact, "BR", contact, "§1"))
+            publish("BR" to null).andExpect(status().isNoContent)
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "35 days"))
+            overview().andExpect(jsonPath("$.versions[0].coverageGap.previousContact").value(contact))
+
+            publish("BR" to nextWeek, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isNoContent)
+
+            mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/changes").param("country", "BR").asAdmin())
+                .andExpect(jsonPath("$.counts.changed").value(1))
+                .andExpect(jsonPath("$.counts.added").value(0))
+                .andExpect(jsonPath("$.items[?(@.type == 'KEPT')].after.text").value(contains(contact)))
+                .andExpect(jsonPath("$.items[?(@.type == 'KEPT')].after.origin").value(contains("PREVIOUS_VERSION")))
+                .andExpect(jsonPath("$.items[?(@.type == 'KEPT')].after.source.fileId").value(contains(contacts)))
+                .andExpect(jsonPath("$.items[?(@.type == 'KEPT')].after.source.fileName").value(contains("handbook.txt")))
+        }
+    }
+
+    private companion object {
+        const val SET_HERE = """{"type": "SET_HERE", "contact": "#people-care"}"""
     }
 }

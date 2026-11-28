@@ -1,16 +1,13 @@
 package ai.voxa.compass.worker
 
-import ai.voxa.compass.config.TemporalConfig
-import ai.voxa.compass.config.TemporalProperties
+import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.service.ScanStatus
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
-import io.temporal.client.WorkflowClientOptions
 import io.temporal.client.WorkflowOptions
 import io.temporal.failure.ApplicationFailure
-import io.temporal.testing.TestEnvironmentOptions
-import io.temporal.testing.TestWorkflowEnvironment
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import java.util.UUID
@@ -26,6 +23,11 @@ class PolicyFileProcessingWorkflowTest {
             registerActivitiesImplementations(activities)
         }
         env.start()
+        every { activities.malwareScanStatus(file) } returns ScanStatus.CLEAN
+        every { activities.extractText(file) } returns "text-key"
+        every { activities.screenText(file, "text-key") } returns null
+        every { activities.splitSections(file, "text-key") } returns "sections-key"
+        every { activities.extractRules(file, "sections-key") } returns "rules-key"
     }
 
     @AfterEach
@@ -39,29 +41,84 @@ class PolicyFileProcessingWorkflowTest {
         .process(file)
 
     @Test
-    fun `runs the steps passing storage keys, then discards intermediate results`() {
-        every { activities.extractSections(file) } returns "sections-key"
-        every { activities.extractRules(file, "sections-key") } returns "rules-key"
-
+    fun `scans, screens and extracts passing storage keys, then discards intermediate results`() {
         process()
 
         verifyOrder {
-            activities.extractSections(file)
+            activities.malwareScanStatus(file)
+            activities.extractText(file)
+            activities.screenText(file, "text-key")
+            activities.splitSections(file, "text-key")
             activities.extractRules(file, "sections-key")
             activities.storeRules(file, "rules-key")
             activities.discardResults(file)
         }
         verify(exactly = 0) { activities.failFile(any(), any()) }
+        verify(exactly = 0) { activities.blockFile(any(), any()) }
+    }
+
+    @Test
+    fun `waits for the malware scan result before reading the file`() {
+        every { activities.malwareScanStatus(file) } returnsMany listOf(ScanStatus.PENDING, ScanStatus.PENDING, ScanStatus.CLEAN)
+
+        process()
+
+        verify(exactly = 3) { activities.malwareScanStatus(file) }
+        verify { activities.storeRules(file, "rules-key") }
+    }
+
+    @Test
+    fun `malware blocks the file and stops processing`() {
+        every { activities.malwareScanStatus(file) } returns ScanStatus.THREATS_FOUND
+
+        process()
+
+        verify { activities.blockFile(file, BlockReason.MALWARE) }
+        verify(exactly = 0) { activities.extractText(any()) }
+        verify { activities.discardResults(file) }
+    }
+
+    @Test
+    fun `a file the scanner cannot scan fails`() {
+        every { activities.malwareScanStatus(file) } returns ScanStatus.UNSCANNABLE
+
+        process()
+
+        verify { activities.failFile(file, Failures.UNSCANNABLE_MESSAGE) }
+        verify(exactly = 0) { activities.extractText(any()) }
+    }
+
+    @Test
+    fun `a scan that never finishes fails the file after the timeout`() {
+        every { activities.malwareScanStatus(file) } returns ScanStatus.PENDING
+
+        process()
+
+        verify { activities.failFile(file, Failures.SCAN_TIMEOUT_MESSAGE) }
+        verify(exactly = 0) { activities.extractText(any()) }
+    }
+
+    @Test
+    fun `hidden instructions block the file before any rule extraction`() {
+        val reason = BlockReason(BlockReason.Kind.HIDDEN_INSTRUCTIONS, 3)
+        every { activities.screenText(file, "text-key") } returns reason
+
+        process()
+
+        verify { activities.blockFile(file, reason) }
+        verify(exactly = 0) { activities.splitSections(any(), any()) }
+        verify(exactly = 0) { activities.extractRules(any(), any()) }
+        verify { activities.discardResults(file) }
     }
 
     @Test
     fun `an unprocessable file fails with its short error`() {
-        every { activities.extractSections(file) } throws
+        every { activities.extractText(file) } throws
             ApplicationFailure.newNonRetryableFailure("Could not read text from this file", Failures.UNPROCESSABLE)
 
         process()
 
-        verify(exactly = 1) { activities.extractSections(file) }
+        verify(exactly = 1) { activities.extractText(file) }
         verify { activities.failFile(file, "Could not read text from this file") }
         verify(exactly = 0) { activities.extractRules(any(), any()) }
         verify { activities.discardResults(file) }
@@ -69,7 +126,6 @@ class PolicyFileProcessingWorkflowTest {
 
     @Test
     fun `a file that left the draft stops without a status change`() {
-        every { activities.extractSections(file) } returns "sections-key"
         every { activities.extractRules(file, "sections-key") } throws
             ApplicationFailure.newNonRetryableFailure("File not found in the draft", Failures.FILE_LEFT_DRAFT)
 
@@ -81,18 +137,17 @@ class PolicyFileProcessingWorkflowTest {
 
     @Test
     fun `transient errors are retried, then the file fails`() {
-        every { activities.extractSections(file) } throws IllegalStateException("S3 unavailable")
+        every { activities.extractText(file) } throws IllegalStateException("S3 unavailable")
 
         process()
 
-        verify(exactly = 5) { activities.extractSections(file) }
+        verify(exactly = 5) { activities.extractText(file) }
         verify { activities.failFile(file, Failures.RETRIES_EXHAUSTED_MESSAGE) }
     }
 
     @Test
     fun `a transient error that recovers completes the file`() {
-        every { activities.extractSections(file) } throws IllegalStateException("throttled") andThen "sections-key"
-        every { activities.extractRules(file, "sections-key") } returns "rules-key"
+        every { activities.extractText(file) } throws IllegalStateException("throttled") andThen "text-key"
 
         process()
 
@@ -102,7 +157,7 @@ class PolicyFileProcessingWorkflowTest {
 
     @Test
     fun `the workflow completes even when marking the file failed is not possible`() {
-        every { activities.extractSections(file) } throws
+        every { activities.extractText(file) } throws
             ApplicationFailure.newNonRetryableFailure("The file has no readable text", Failures.UNPROCESSABLE)
         every { activities.failFile(any(), any()) } throws
             ApplicationFailure.newNonRetryableFailure("File not found in the draft", Failures.FILE_LEFT_DRAFT)

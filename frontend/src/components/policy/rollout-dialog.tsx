@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Country } from "@/lib/api/types";
 import { countryName, formatDate } from "@/lib/format";
 import { defaultRolloutDates, isoDay, type RolloutDates } from "@/lib/rollout";
+import { cn } from "@/lib/utils";
 
 type Props = {
   open: boolean;
@@ -16,15 +17,19 @@ type Props = {
   title: string;
   description: string;
   note?: string;
+  /** Shown right after the description, e.g. the coverage gap fixes. */
+  extra?: React.ReactNode;
   summary?: React.ReactNode;
   confirmLabel: string;
+  confirmDisabled?: boolean;
   countries: Country[];
   /** Called on confirm; the dialog closes at once and the caller shows progress or errors (optimistic). */
   onConfirm: (dates: RolloutDates) => void;
 };
 
 /** Confirmation with one activation date per country (default "Now"); shared by Publish and Restore. */
-export function RolloutDialog({ open, onOpenChange, title, description, note, summary, confirmLabel, countries, onConfirm }: Props) {
+export function RolloutDialog(props: Props) {
+  const { open, onOpenChange, title, description, note, extra, summary, confirmLabel, confirmDisabled, countries, onConfirm } = props;
   const t = useTranslations("policy.rollout");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -43,9 +48,10 @@ export function RolloutDialog({ open, onOpenChange, title, description, note, su
         onOpenChange(next);
       }}
     >
-      <DialogContent className="max-w-[520px] gap-3.5 rounded-[18px] p-7">
+      <DialogContent className={cn("max-h-full gap-3.5 overflow-y-auto rounded-[18px] p-7", extra ? "max-w-[560px]" : "max-w-[520px]")}>
         <DialogTitle className="font-heading text-2xl font-bold">{title}</DialogTitle>
         <DialogDescription className="text-[15px] leading-[22px] text-secondary-foreground">{description}</DialogDescription>
+        {extra}
         {summary}
         {note && <p className="text-sm text-muted-foreground">{note}</p>}
         <div role="group" aria-labelledby="rollout-when" className="flex flex-col">
@@ -79,7 +85,7 @@ export function RolloutDialog({ open, onOpenChange, title, description, note, su
           <Button variant="outline" size="lg" className="h-12 rounded-xl" onClick={() => onOpenChange(false)}>
             {tc("cancel")}
           </Button>
-          <Button size="lg" className="h-12 rounded-xl" onClick={confirm}>
+          <Button size="lg" className="h-12 rounded-xl" disabled={confirmDisabled} onClick={confirm}>
             {confirmLabel}
           </Button>
         </DialogFooter>

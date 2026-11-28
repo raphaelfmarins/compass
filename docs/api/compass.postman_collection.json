@@ -41,7 +41,7 @@
       "name": "Insights",
       "item": [
         {
-          "name": "Insights \u00b7 all countries, last 4 weeks",
+          "name": "Insights · all countries, last 4 weeks",
           "request": {
             "method": "GET",
             "header": [],
@@ -75,7 +75,7 @@
           ]
         },
         {
-          "name": "Insights \u00b7 one country and period",
+          "name": "Insights · one country and period",
           "request": {
             "method": "GET",
             "header": [],
@@ -120,7 +120,7 @@
           ]
         },
         {
-          "name": "Insights \u00b7 unknown period is rejected",
+          "name": "Insights · unknown period is rejected",
           "request": {
             "method": "GET",
             "header": [],
@@ -159,33 +159,25 @@
       "name": "Policy",
       "item": [
         {
-          "name": "Policy overview",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy"
-              ]
-            }
-          },
+          "name": "Overview",
           "event": [
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "const v = pm.response.json().versions; if (v.length) pm.collectionVariables.set(\"versionId\", v[0].id);"
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const versions = pm.response.json().versions;",
+                  "if (versions.length) pm.collectionVariables.set('versionId', versions[0].id);",
+                  "const gap = versions.find(v => v.status === 'DRAFT')?.coverageGap;",
+                  "if (gap) console.log('Coverage gap in', gap.missingCountries.join(', '));"
                 ]
               }
             }
-          ]
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy"
+          }
         },
         {
           "name": "Topics",
@@ -225,224 +217,159 @@
           ]
         },
         {
-          "name": "Rules",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "versions",
-                "{{versionId}}",
-                "rules"
-              ],
-              "query": [
-                {
-                  "key": "country",
-                  "value": "{{country}}"
-                }
-              ]
-            }
-          },
+          "name": "Upload files (per-file result)",
+          "description": "Accepted files join the draft; rejected ones (type, size, password, macros, embedded content, zip bomb) come back with a reason and are not stored.",
           "event": [
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                  "pm.test('200 with a result per file', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.keys('accepted', 'rejected');",
+                  "  if (body.accepted.length) pm.collectionVariables.set('fileId', body.accepted[0].id);",
+                  "});"
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "Files",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/files",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "versions",
-                "{{versionId}}",
-                "files"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "const f = pm.response.json(); if (f.length) pm.collectionVariables.set(\"fileId\", f[0].id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Changes vs live",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "versions",
-                "{{versionId}}",
-                "changes"
-              ],
-              "query": [
-                {
-                  "key": "country",
-                  "value": "{{country}}"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Download file",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/files/{{fileId}}/download",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "files",
-                "{{fileId}}",
-                "download"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Add files to draft",
+          ],
           "request": {
             "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/draft/files",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "draft",
-                "files"
-              ]
-            },
+            "url": "{{baseUrl}}/admin/policy/draft/files",
             "body": {
               "mode": "formdata",
               "formdata": [
                 {
                   "key": "files",
                   "type": "file",
-                  "src": []
+                  "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md"
                 }
               ]
             }
           }
         },
         {
-          "name": "Replace draft file",
+          "name": "Draft files (status, BLOCKED findings, hidden links)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.response.json().filter(f => f.status === 'BLOCKED').forEach(f => console.log(f.name, 'blocked:', f.error));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/files"
+          }
+        },
+        {
+          "name": "Rules of a version",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}"
+          }
+        },
+        {
+          "name": "Changes vs live (KEPT = from previous version)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}"
+          }
+        },
+        {
+          "name": "Replace a draft file (422 when not accepted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('replaced, or rejected with a reason', () => {",
+                  "  pm.expect([200, 422]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 422) pm.expect(pm.response.json().reason).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "draft",
-                "files",
-                "{{fileId}}"
-              ]
-            },
+            "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
             "body": {
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "files",
+                  "key": "file",
                   "type": "file",
-                  "src": []
+                  "src": "evals/fixtures/varanda/policies/08-us-paid-time-off.md"
                 }
               ]
             }
           }
         },
         {
-          "name": "Remove draft file",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "draft",
-                "files",
-                "{{fileId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Publish draft",
+          "name": "Publish now",
+          "description": "409 while a file is not processed or is BLOCKED, or while the coverage gap has no fix.",
           "request": {
             "method": "POST",
+            "url": "{{baseUrl}}/admin/policy/draft/publish",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/draft/publish",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "draft",
-                "publish"
-              ]
-            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"activations\": [\n    {\n      \"country\": \"BR\"\n    },\n    {\n      \"country\": \"FR\"\n    },\n    {\n      \"country\": \"US\"\n    }\n  ]\n}"
+              "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }]\n}"
+            }
+          }
+        },
+        {
+          "name": "Publish with gap fix: keep previous version",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/policy/draft/publish",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"KEEP_PREVIOUS\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Publish with gap fix: set it here",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('published', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/policy/draft/publish",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"SET_HERE\", \"contact\": \"people-care@varanda.example\" }\n}"
             }
           }
         },
@@ -476,24 +403,28 @@
           }
         },
         {
+          "name": "Remove a draft file",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/policy/draft/files/{{fileId}}"
+          }
+        },
+        {
+          "name": "Download original (302; 404 when deleted for malware)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/files/{{fileId}}/download"
+          }
+        },
+        {
           "name": "Discard draft",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/policy/draft",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "policy",
-                "draft"
-              ]
-            }
+            "url": "{{baseUrl}}/admin/policy/draft"
           }
         }
-      ]
+      ],
+      "description": "Policy flows, including per-file upload results, BLOCKED files and publishing with a coverage gap fix. Use only synthetic files."
     },
     {
       "name": "Settings",

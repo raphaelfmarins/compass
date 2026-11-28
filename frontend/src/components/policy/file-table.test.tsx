@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { removeFile } from "@/app/admin/policy/actions";
+import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
 import { file } from "@/test/fixtures";
 import { renderWithIntl } from "@/test/render";
 import { FileTable } from "./file-table";
@@ -44,5 +44,42 @@ describe("FileTable", () => {
     fail();
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Try again.");
     expect(await screen.findByText("17-us-pto.txt")).toBeInTheDocument();
+  });
+
+  it("shows a blocked file in red with its finding instead of rules", async () => {
+    const user = userEvent.setup();
+    const blocked = file({ id: "f-3", name: "08-france-travail-dimanche.docx", status: "BLOCKED", progress: 40, ruleCount: undefined, error: "Hidden instructions found on page 3" });
+    renderWithIntl(<FileTable files={[blocked]} versionId="v-draft" editable country="FR" />);
+
+    const row = screen.getByText("08-france-travail-dimanche.docx").closest<HTMLElement>('[role="row"]')!;
+    expect(within(row).getByText("Blocked")).toBeInTheDocument();
+    expect(within(row).getByRole("progressbar", { name: "Blocked" })).toBeInTheDocument();
+    expect(within(row).getByText("—")).toBeInTheDocument();
+
+    await user.click(within(row).getByRole("button", { name: "Show rules from 08-france-travail-dimanche.docx" }));
+    expect(screen.getByText("Hidden instructions found on page 3. This file can't be used.")).toBeInTheDocument();
+    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-3", expect.anything());
+
+    await user.click(within(row).getByRole("button", { name: "Edit file" }));
+    expect(await screen.findByRole("menuitem", { name: "Download" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Replace" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Remove" })).toBeInTheDocument();
+  });
+
+  it("says how many links won't be shown to managers", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<FileTable files={[file({ hiddenLinkCount: 1 })]} versionId="v-draft" editable country="BR" />);
+
+    await user.click(screen.getByRole("button", { name: "Show rules from 03-brasil-ferias-v4.docx" }));
+    expect(await screen.findByText("1 link won't be shown to managers")).toBeInTheDocument();
+  });
+
+  it("explains why a replacement was not accepted", async () => {
+    vi.mocked(replaceFile).mockResolvedValueOnce({ rejected: "MACROS" });
+    const user = userEvent.setup();
+    const { container } = renderWithIntl(<FileTable files={[file()]} versionId="v-draft" editable country="BR" />);
+
+    await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(["x"], "benefits.docx"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not accepted: contains macros");
   });
 });

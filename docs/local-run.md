@@ -23,6 +23,8 @@ API requests: `docs/api/compass.postman_collection.json` (set `token` to the `co
 | `web` | 3000 | Admin web app and BFF (`frontend/`), image `compass/web:local`, calling `http://api:8080/api`. Health: `GET /health` |
 | `api-mock` | 4010 | Prism 5.16.0 mock of `docs/api/openapi.yaml` (profile `mock`), run via `npx` on Node 26 LTS because no Prism image exists for 5.16.0 yet; paths have no `/api` prefix and need any `Authorization: Bearer` header |
 
+File security checks that need AWS (GuardDuty malware scan, Bedrock Guardrails, DNS Firewall) are off locally: files count as clean and links as safe; upload checks run as in production.
+
 Local only: production uses S3 and **Temporal Cloud** (decided), not these containers. MinIO is not used because its images are no longer published; LocalStack is not used because it now requires an auth token.
 
 Upgrading from the PostgreSQL 16 volume: run `docker compose down -v` once (PostgreSQL 18 uses a new data layout).

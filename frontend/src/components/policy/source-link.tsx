@@ -5,7 +5,9 @@ export function downloadHref(fileId: string) {
   return `/admin/policy/files/${fileId}/download`;
 }
 
+/** Rules set by an Admin have no source file, so no link. */
 export function SourceLink({ source }: { source: Rule["source"] }) {
+  if (!source) return null;
   return (
     <a
       href={downloadHref(source.fileId)}

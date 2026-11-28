@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Compass API — Admin policy, insights and settings
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant) and
@@ -115,7 +115,12 @@ paths:
   /admin/policy/draft/files:
     post:
       summary: Upload one or more files; creates the draft if none exists
-      description: Processing starts asynchronously per file. Rejected with 409 while a rollout has pending dates.
+      description: |
+        Every file is checked first (real type by magic bytes, size, password protection, macros,
+        embedded executables or OLE objects, zip bombs). Rejected files are not stored and come back
+        with a reason; accepted files join the draft and are processed asynchronously, one by one.
+        The draft is created only when at least one file is accepted. Rejected with 409 while a
+        rollout has pending dates.
       operationId: uploadFiles
       requestBody:
         required: true
@@ -129,19 +134,17 @@ paths:
                   type: array
                   items: { type: string, format: binary }
       responses:
-        '201':
-          description: Files accepted
+        '200':
+          description: Result per file
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/PolicyFile' }
+              schema: { $ref: '#/components/schemas/UploadResult' }
         '409': { $ref: '#/components/responses/Problem' }
-        '415': { $ref: '#/components/responses/Problem' }
 
   /admin/policy/draft/files/{fileId}:
     put:
       summary: Replace a draft file with a new upload (newest file wins)
+      description: The upload gets the same checks as uploadFiles; a rejected file leaves the draft unchanged.
       operationId: replaceFile
       parameters:
         - $ref: '#/components/parameters/fileId'
@@ -161,6 +164,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PolicyFile' }
         '404': { $ref: '#/components/responses/Problem' }
+        '422':
+          description: The file was not accepted; not stored
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/RejectionProblem' }
     delete:
       summary: Remove a file from the draft
       operationId: removeFile
@@ -191,17 +199,21 @@ paths:
   /admin/policy/draft/publish:
     post:
       summary: Publish the draft with per-country activation dates (default now)
+      description: |
+        When the draft has a coverage gap (PolicyVersion.coverageGap), `gapFix` is required: it is
+        applied and the draft published in one step.
       operationId: publishDraft
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/RolloutRequest' }
+            schema: { $ref: '#/components/schemas/PublishRequest' }
       responses:
         '204': { description: Rollout created }
+        '400': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409':
-          description: Not every file is processed, or a rollout is pending
+          description: Not every file is processed, a file is blocked, the coverage gap has no fix, or a rollout is pending
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -393,6 +405,7 @@ components:
           minimum: 0
           maximum: 100
           description: Draft only; average file progress.
+        coverageGap: { $ref: '#/components/schemas/CoverageGap' }
         countries:
           type: array
           items:
@@ -414,11 +427,12 @@ components:
 
     Rule:
       type: object
-      required: [id, topic, text, appliesTo, source]
+      required: [id, topic, text, appliesTo, origin]
       properties:
         id: { type: string, format: uuid }
         topic: { type: string }
         text: { type: string }
+        origin: { $ref: '#/components/schemas/RuleOrigin' }
         appliesTo:
           type: object
           required: [country]
@@ -428,6 +442,7 @@ components:
               type: string
               description: Optional, e.g. CLT, APPRENTICE, TEMPORARY, CDI, CDD, HOURLY
         source:
+          description: The file the rule comes from; absent for rules set by an Admin (origin ADMIN)
           type: object
           required: [fileId, fileName]
           properties:
@@ -441,9 +456,17 @@ components:
             text: { type: string }
             fileName: { type: string }
 
+    RuleOrigin:
+      type: string
+      enum: [FILE, PREVIOUS_VERSION, ADMIN]
+      description: |
+        FILE: extracted from one of the version's files. PREVIOUS_VERSION: kept from the previous
+        version when publishing with a coverage gap. ADMIN: set by an Admin when publishing.
+
     FileStatus:
       type: string
-      enum: [QUEUED, PROCESSING, PROCESSED, FAILED]
+      enum: [QUEUED, PROCESSING, PROCESSED, FAILED, BLOCKED]
+      description: BLOCKED files (malware, hidden instructions) block publishing until removed or replaced.
 
     PolicyFile:
       type: object
@@ -460,11 +483,81 @@ components:
           type: array
           description: Countries covered by the file's rules
           items: { $ref: '#/components/schemas/Country' }
-        error: { type: string, description: Present when FAILED }
+        error:
+          type: string
+          description: |
+            Present when FAILED (why it could not be processed) or BLOCKED (the finding, e.g.
+            "Malware detected" or "Hidden instructions found on page 3").
+        hiddenLinkCount:
+          type: integer
+          description: Links in the file that failed the reputation check and won't be shown to managers; absent when none.
+
+    RejectionReason:
+      type: string
+      enum: [UNSUPPORTED_TYPE, TOO_LARGE, PASSWORD_PROTECTED, MACROS, EMBEDDED_CONTENT, ZIP_BOMB]
+      description: Why an upload was not accepted; the web app shows it as a "Not accepted" reason.
+
+    UploadResult:
+      type: object
+      required: [accepted, rejected]
+      properties:
+        accepted:
+          type: array
+          items: { $ref: '#/components/schemas/PolicyFile' }
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [name, reason]
+            properties:
+              name: { type: string }
+              reason: { $ref: '#/components/schemas/RejectionReason' }
+
+    RejectionProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [reason]
+          properties:
+            reason: { $ref: '#/components/schemas/RejectionReason' }
+
+    CoverageGap:
+      type: object
+      description: |
+        Draft only, once no file is queued or processing: the draft does not say how managers reach
+        HR for sensitive cases in some countries. Publishing needs a gap fix.
+      required: [missingCountries]
+      properties:
+        missingCountries:
+          type: array
+          items: { $ref: '#/components/schemas/Country' }
+        previousContact:
+          type: string
+          description: The previous version's rule text for those countries; present when "Keep previous version" is possible.
+
+    GapFix:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [KEEP_PREVIOUS, SET_HERE]
+        contact:
+          type: string
+          maxLength: 500
+          description: Required for SET_HERE; a link, email or channel.
+
+    PublishRequest:
+      allOf:
+        - $ref: '#/components/schemas/RolloutRequest'
+        - type: object
+          properties:
+            gapFix: { $ref: '#/components/schemas/GapFix' }
 
     ChangeType:
       type: string
-      enum: [ADDED, CHANGED, REMOVED]
+      enum: [ADDED, CHANGED, REMOVED, KEPT]
+      description: KEPT items are rules kept from the previous version (shown as "From previous version"); not in counts.
 
     ChangeList:
       type: object

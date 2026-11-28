@@ -3,10 +3,13 @@ import type { PolicyView } from "./policy";
 
 export const POLICY_PATH = "/admin/policy";
 
+/** The "All" country tab of the rules and changes views; in the files view no country means all. */
+export const ALL_COUNTRIES = "all";
+
 export type PolicyParams = {
   v?: string;
   view?: PolicyView;
-  country?: Country;
+  country?: Country | typeof ALL_COUNTRIES;
   topic?: string;
   type?: ChangeType;
 };

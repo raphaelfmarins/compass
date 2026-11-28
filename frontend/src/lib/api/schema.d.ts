@@ -137,7 +137,11 @@ export interface paths {
         put?: never;
         /**
          * Upload one or more files; creates the draft if none exists
-         * @description Processing starts asynchronously per file. Rejected with 409 while a rollout has pending dates.
+         * @description Every file is checked first (real type by magic bytes, size, password protection, macros,
+         *     embedded executables or OLE objects, zip bombs). Rejected files are not stored and come back
+         *     with a reason; accepted files join the draft and are processed asynchronously, one by one.
+         *     The draft is created only when at least one file is accepted. Rejected with 409 while a
+         *     rollout has pending dates.
          */
         post: operations["uploadFiles"];
         delete?: never;
@@ -154,7 +158,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Replace a draft file with a new upload (newest file wins) */
+        /**
+         * Replace a draft file with a new upload (newest file wins)
+         * @description The upload gets the same checks as uploadFiles; a rejected file leaves the draft unchanged.
+         */
         put: operations["replaceFile"];
         post?: never;
         /** Remove a file from the draft */
@@ -190,7 +197,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Publish the draft with per-country activation dates (default now) */
+        /**
+         * Publish the draft with per-country activation dates (default now)
+         * @description When the draft has a coverage gap (PolicyVersion.coverageGap), `gapFix` is required: it is
+         *     applied and the draft published in one step.
+         */
         post: operations["publishDraft"];
         delete?: never;
         options?: never;
@@ -323,6 +334,7 @@ export interface components {
             }[];
             /** @description Draft only; average file progress. */
             progress?: number;
+            coverageGap?: components["schemas"]["CoverageGap"];
             countries: {
                 country: components["schemas"]["Country"];
                 /** @enum {string} */
@@ -340,12 +352,14 @@ export interface components {
             id: string;
             topic: string;
             text: string;
+            origin: components["schemas"]["RuleOrigin"];
             appliesTo: {
                 country: components["schemas"]["Country"];
                 /** @description Optional, e.g. CLT, APPRENTICE, TEMPORARY, CDI, CDD, HOURLY */
                 contractType?: string;
             };
-            source: {
+            /** @description The file the rule comes from; absent for rules set by an Admin (origin ADMIN) */
+            source?: {
                 /** Format: uuid */
                 fileId: string;
                 fileName: string;
@@ -357,8 +371,17 @@ export interface components {
                 fileName?: string;
             };
         };
-        /** @enum {string} */
-        FileStatus: "QUEUED" | "PROCESSING" | "PROCESSED" | "FAILED";
+        /**
+         * @description FILE: extracted from one of the version's files. PREVIOUS_VERSION: kept from the previous
+         *     version when publishing with a coverage gap. ADMIN: set by an Admin when publishing.
+         * @enum {string}
+         */
+        RuleOrigin: "FILE" | "PREVIOUS_VERSION" | "ADMIN";
+        /**
+         * @description BLOCKED files (malware, hidden instructions) block publishing until removed or replaced.
+         * @enum {string}
+         */
+        FileStatus: "QUEUED" | "PROCESSING" | "PROCESSED" | "FAILED" | "BLOCKED";
         PolicyFile: {
             /** Format: uuid */
             id: string;
@@ -371,11 +394,52 @@ export interface components {
             ruleCount?: number;
             /** @description Countries covered by the file's rules */
             countries?: components["schemas"]["Country"][];
-            /** @description Present when FAILED */
+            /**
+             * @description Present when FAILED (why it could not be processed) or BLOCKED (the finding, e.g.
+             *     "Malware detected" or "Hidden instructions found on page 3").
+             */
             error?: string;
+            /** @description Links in the file that failed the reputation check and won't be shown to managers; absent when none. */
+            hiddenLinkCount?: number;
         };
-        /** @enum {string} */
-        ChangeType: "ADDED" | "CHANGED" | "REMOVED";
+        /**
+         * @description Why an upload was not accepted; the web app shows it as a "Not accepted" reason.
+         * @enum {string}
+         */
+        RejectionReason: "UNSUPPORTED_TYPE" | "TOO_LARGE" | "PASSWORD_PROTECTED" | "MACROS" | "EMBEDDED_CONTENT" | "ZIP_BOMB";
+        UploadResult: {
+            accepted: components["schemas"]["PolicyFile"][];
+            rejected: {
+                name: string;
+                reason: components["schemas"]["RejectionReason"];
+            }[];
+        };
+        RejectionProblem: components["schemas"]["Problem"] & {
+            reason: components["schemas"]["RejectionReason"];
+        };
+        /**
+         * @description Draft only, once no file is queued or processing: the draft does not say how managers reach
+         *     HR for sensitive cases in some countries. Publishing needs a gap fix.
+         */
+        CoverageGap: {
+            missingCountries: components["schemas"]["Country"][];
+            /** @description The previous version's rule text for those countries; present when "Keep previous version" is possible. */
+            previousContact?: string;
+        };
+        GapFix: {
+            /** @enum {string} */
+            type: "KEEP_PREVIOUS" | "SET_HERE";
+            /** @description Required for SET_HERE; a link, email or channel. */
+            contact?: string;
+        };
+        PublishRequest: components["schemas"]["RolloutRequest"] & {
+            gapFix?: components["schemas"]["GapFix"];
+        };
+        /**
+         * @description KEPT items are rules kept from the previous version (shown as "From previous version"); not in counts.
+         * @enum {string}
+         */
+        ChangeType: "ADDED" | "CHANGED" | "REMOVED" | "KEPT";
         ChangeList: {
             counts: {
                 added: number;
@@ -671,17 +735,16 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Files accepted */
-            201: {
+            /** @description Result per file */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PolicyFile"][];
+                    "application/json": components["schemas"]["UploadResult"];
                 };
             };
             409: components["responses"]["Problem"];
-            415: components["responses"]["Problem"];
         };
     };
     replaceFile: {
@@ -712,6 +775,15 @@ export interface operations {
                 };
             };
             404: components["responses"]["Problem"];
+            /** @description The file was not accepted; not stored */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["RejectionProblem"];
+                };
+            };
         };
     };
     removeFile: {
@@ -770,7 +842,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RolloutRequest"];
+                "application/json": components["schemas"]["PublishRequest"];
             };
         };
         responses: {
@@ -781,8 +853,9 @@ export interface operations {
                 };
                 content?: never;
             };
+            400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
-            /** @description Not every file is processed, or a rollout is pending */
+            /** @description Not every file is processed, a file is blocked, the coverage gap has no fix, or a rollout is pending */
             409: {
                 headers: {
                     [name: string]: unknown;

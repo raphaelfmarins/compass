@@ -6,18 +6,24 @@ import { useOptimistic, useRef, useState, useTransition } from "react";
 import { removeFile, uploadFiles } from "@/app/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
-import type { PolicyFile } from "@/lib/api/types";
+import type { PolicyFile, RejectedFile } from "@/lib/api/types";
 import { formatBytes } from "@/lib/format";
 import { ACCEPTED_FILES, canPublish, draftProgress } from "@/lib/policy";
 import { FileProgress, ProgressBar } from "./progress";
 
-/** Drawer content of "Add files"; loaded on demand. Removing a file hides it at once and rolls back on error. */
+type Rejected = RejectedFile & { key: string };
+
+/**
+ * Drawer content of "Add files"; loaded on demand. Removing a file hides it at once and rolls back on error.
+ * Rejected uploads are not stored: they stay as rows with the reason until removed here.
+ */
 export function AddFilesSheet({ files, onDone }: { files: PolicyFile[]; onDone: () => void }) {
   const t = useTranslations("policy.upload");
   const tc = useTranslations("common");
   const input = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
+  const [rejected, setRejected] = useState<Rejected[]>([]);
   const [shown, hide] = useOptimistic(files, (list, id: string) => list.filter((file) => file.id !== id));
   const progress = draftProgress(shown);
   const ready = canPublish(shown);
@@ -33,7 +39,12 @@ export function AddFilesSheet({ files, onDone }: { files: PolicyFile[]; onDone: 
     if (!list || list.length === 0) return;
     const form = new FormData();
     for (const file of Array.from(list)) form.append("files", file);
-    run(() => uploadFiles(form));
+    run(async () => {
+      const result = await uploadFiles(form);
+      const added = result.rejected.map((file) => ({ ...file, key: crypto.randomUUID() }));
+      if (added.length > 0) setRejected((current) => [...current, ...added]);
+      return result;
+    });
     if (input.current) input.current.value = "";
   };
 
@@ -92,25 +103,38 @@ export function AddFilesSheet({ files, onDone }: { files: PolicyFile[]; onDone: 
               <span className="text-xs text-muted-foreground">{formatBytes(file.sizeBytes)}</span>
             </span>
             <FileProgress file={file} />
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="rounded-full text-muted-foreground"
-              aria-label={t("removeFile", { name: file.name })}
-              disabled={pending}
-              onClick={() => remove(file.id)}
-            >
-              <X aria-hidden />
-            </Button>
+            <RemoveButton label={t("removeFile", { name: file.name })} disabled={pending} onClick={() => remove(file.id)} />
+          </li>
+        ))}
+        {rejected.map((file) => (
+          <li key={file.key} className="flex items-center gap-3 border-b py-2.5">
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-sm font-medium">{file.name}</span>
+              <span className="text-xs font-semibold text-removed-foreground">
+                {t("notAccepted", { reason: t(`reasons.${file.reason}`) })}
+              </span>
+            </span>
+            <RemoveButton
+              label={t("removeFile", { name: file.name })}
+              onClick={() => setRejected((current) => current.filter((item) => item.key !== file.key))}
+            />
           </li>
         ))}
       </ul>
       <SheetFooter className="flex-col gap-1.5 p-0">
         <Button size="lg" className="h-12 rounded-xl" onClick={onDone}>
-          {t("done")}
+          {rejected.length > 0 ? t("addCount", { count: shown.length }) : t("done")}
         </Button>
         <span className="text-center text-xs text-muted-foreground">{t("note")}</span>
       </SheetFooter>
     </SheetContent>
+  );
+}
+
+function RemoveButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground" aria-label={label} disabled={disabled} onClick={onClick}>
+      <X aria-hidden />
+    </Button>
   );
 }

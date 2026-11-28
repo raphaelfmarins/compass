@@ -20,7 +20,16 @@ The app workflows share `deploy-app.yml`: build the image once (buildx, GitHub A
 ## Versions and releases
 
 - The version lives in the component manifest: `version` in `backend/build.gradle.kts`, `frontend/package.json`, `auth/package.json`. Bump it in the pull request.
+- CI (`versions` job) fails a pull request that changes `backend/`, `frontend/` or `auth/` without bumping that manifest's version against the base branch. Changes only to Markdown or tests are exempt.
 - After a successful deploy the pipeline creates the tag `<component>/v<version>` (`backend`, `web`, `auth`) and a GitHub Release with generated notes. It fails before building if that tag already exists. Infrastructure has no version.
+
+## Running workflows
+
+Temporal executions survive deploys and replay their history on the new code, so a deploy must not change what a running execution does.
+
+- Any change to a workflow's steps (adding, removing, reordering or renaming activities, timers or their arguments) must be versioned with `Workflow.getVersion(changeId, DEFAULT_VERSION, n)`. Executions started before the change take the old branch; new ones take the new branch.
+- Keep the activities that the old branch calls until no execution can still run them, then remove the old branch and those activities together.
+- Record a history of the previous version under `backend/src/test/resources/workflow-histories/` and replay it in a test (`WorkflowReplayer`, see `PolicyFileProcessingReplayTest`).
 
 ## Rollback
 

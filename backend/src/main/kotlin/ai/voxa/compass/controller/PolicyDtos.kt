@@ -2,18 +2,22 @@ package ai.voxa.compass.controller
 
 import ai.voxa.compass.domain.policy.CountryState
 import ai.voxa.compass.domain.policy.FileStatus
+import ai.voxa.compass.domain.policy.GapFix
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.PolicyVersion
+import ai.voxa.compass.domain.policy.RejectionReason
 import ai.voxa.compass.domain.policy.Rule
+import ai.voxa.compass.domain.policy.RuleOrigin
 import ai.voxa.compass.domain.policy.VersionState
+import ai.voxa.compass.service.UploadResult
 import ai.voxa.compass.service.VersionChanges
 import java.time.Instant
 import java.util.UUID
 
 enum class Country { BR, FR, US }
 
-enum class ChangeType { ADDED, CHANGED, REMOVED }
+enum class ChangeType { ADDED, CHANGED, REMOVED, KEPT }
 
 data class PolicyOverviewDto(val versions: List<PolicyVersionDto>, val rolloutPending: Boolean)
 
@@ -26,6 +30,7 @@ data class PolicyVersionDto(
     val publishedBy: String?,
     val changeCounts: List<ChangeCountsDto>?,
     val progress: Int?,
+    val coverageGap: CoverageGapDto?,
     val countries: List<CountryRolloutDto>,
 )
 
@@ -33,21 +38,24 @@ data class ChangeCountsDto(val country: String, val added: Int, val changed: Int
 
 data class CountryRolloutDto(val country: String, val state: CountryState, val activatesAt: Instant?)
 
+data class CoverageGapDto(val missingCountries: List<String>, val previousContact: String?)
+
 data class TopicDto(val name: String, val ruleCount: Int)
 
 data class RuleDto(
     val id: UUID,
     val topic: String,
     val text: String,
+    val origin: RuleOrigin,
     val appliesTo: AppliesTo,
-    val source: Source,
+    val source: Source?,
     val replaces: Replaces?,
 ) {
     data class AppliesTo(val country: String, val contractType: String?)
 
     data class Source(val fileId: UUID, val fileName: String, val section: String?)
 
-    data class Replaces(val text: String, val fileName: String)
+    data class Replaces(val text: String, val fileName: String?)
 }
 
 data class PolicyFileDto(
@@ -60,7 +68,12 @@ data class PolicyFileDto(
     val ruleCount: Int?,
     val countries: List<String>?,
     val error: String?,
+    val hiddenLinkCount: Int?,
 )
+
+data class UploadResultDto(val accepted: List<PolicyFileDto>, val rejected: List<Rejected>) {
+    data class Rejected(val name: String, val reason: RejectionReason)
+}
 
 data class ChangeListDto(val counts: Counts, val items: List<Item>) {
     data class Counts(val added: Int, val changed: Int, val removed: Int)
@@ -71,10 +84,25 @@ data class ChangeListDto(val counts: Counts, val items: List<Item>) {
 data class RolloutRequest(val activations: List<Activation>) {
     data class Activation(val country: Country, val activatesAt: Instant? = null)
 
-    fun toMap(): Map<String, Instant?> {
-        require(activations.isNotEmpty()) { "At least one activation is required" }
-        return activations.associate { it.country.name to it.activatesAt }
+    fun toMap(): Map<String, Instant?> = activationsByCountry(activations)
+}
+
+data class PublishRequest(val activations: List<RolloutRequest.Activation>, val gapFix: GapFixDto? = null) {
+    fun toMap(): Map<String, Instant?> = activationsByCountry(activations)
+}
+
+data class GapFixDto(val type: Type, val contact: String? = null) {
+    enum class Type { KEEP_PREVIOUS, SET_HERE }
+
+    fun toDomain(): GapFix = when (type) {
+        Type.KEEP_PREVIOUS -> GapFix.KeepPrevious
+        Type.SET_HERE -> GapFix.SetHere(contact.orEmpty().trim())
     }
+}
+
+private fun activationsByCountry(activations: List<RolloutRequest.Activation>): Map<String, Instant?> {
+    require(activations.isNotEmpty()) { "At least one activation is required" }
+    return activations.associate { it.country.name to it.activatesAt }
 }
 
 fun Policy.toOverviewDto() = PolicyOverviewDto(
@@ -92,10 +120,17 @@ fun Policy.toOverviewDto() = PolicyOverviewDto(
                 ChangeCountsDto(country, changes.added.size, changes.changed.size, changes.removed.size)
             }.takeIf { state == VersionState.DRAFT || state == VersionState.ROLLING_OUT },
             progress = version.progress.takeIf { state == VersionState.DRAFT },
+            coverageGap = coverageGap()?.takeIf { state == VersionState.DRAFT }
+                ?.let { CoverageGapDto(it.missingCountries.sorted(), it.previousContact) },
             countries = rolloutOf(version).map { CountryRolloutDto(it.country, it.state, it.activatesAt) },
         )
     },
     rolloutPending = hasPendingRollout(),
+)
+
+fun UploadResult.toDto() = UploadResultDto(
+    accepted = accepted.map { it.toDto() },
+    rejected = rejected.map { UploadResultDto.Rejected(it.name, it.reason) },
 )
 
 fun PolicyFile.toDto() = PolicyFileDto(
@@ -107,22 +142,28 @@ fun PolicyFile.toDto() = PolicyFileDto(
     sizeBytes = sizeBytes,
     ruleCount = rules.size.takeIf { status == FileStatus.PROCESSED },
     countries = rules.map { it.scope.country }.distinct().sorted().takeIf { status == FileStatus.PROCESSED },
-    error = error,
+    error = error ?: blockReason?.message,
+    hiddenLinkCount = unsafeLinks.size.takeIf { it > 0 },
 )
 
 fun PolicyVersion.rulesIn(country: String): List<Rule> = rules.active.filter { it.scope.country == country }
 
 /** Maps a rule of this version; replaced rules are shown only when requested. */
-fun PolicyVersion.toDto(rule: Rule, withReplaced: Boolean = false): RuleDto {
-    val file = files.first { it.name == rule.sourceFile }
-    return RuleDto(
-        id = rule.id,
-        topic = rule.topic,
-        text = rule.text,
-        appliesTo = RuleDto.AppliesTo(rule.scope.country, rule.scope.contractType),
-        source = RuleDto.Source(file.id, file.name, rule.section),
-        replaces = rules.replacedBy(rule)?.takeIf { withReplaced }?.let { RuleDto.Replaces(it.text, it.sourceFile) },
-    )
+fun PolicyVersion.toDto(rule: Rule, withReplaced: Boolean = false): RuleDto = RuleDto(
+    id = rule.id,
+    topic = rule.topic,
+    text = rule.text,
+    origin = rule.origin,
+    appliesTo = RuleDto.AppliesTo(rule.scope.country, rule.scope.contractType),
+    source = sourceOf(rule),
+    replaces = rules.replacedBy(rule)?.takeIf { withReplaced }?.let { RuleDto.Replaces(it.text, it.sourceFile) },
+)
+
+/** A file rule's source is one of the version's files; a kept rule names its original file; Admin rules have none. */
+private fun PolicyVersion.sourceOf(rule: Rule): RuleDto.Source? = when (rule.origin) {
+    RuleOrigin.FILE -> files.first { it.name == rule.sourceFile }.let { RuleDto.Source(it.id, it.name, rule.section) }
+    RuleOrigin.PREVIOUS_VERSION -> rule.sourceFileId?.let { id -> rule.sourceFile?.let { RuleDto.Source(id, it, rule.section) } }
+    RuleOrigin.ADMIN -> null
 }
 
 fun VersionChanges.toDto(type: ChangeType?): ChangeListDto {
@@ -131,7 +172,8 @@ fun VersionChanges.toDto(type: ChangeType?): ChangeListDto {
         changes.changed.map {
             ChangeListDto.Item(ChangeType.CHANGED, it.after.topic, live!!.toDto(it.before), version.toDto(it.after))
         } +
-        changes.removed.map { ChangeListDto.Item(ChangeType.REMOVED, it.topic, live!!.toDto(it), null) }
+        changes.removed.map { ChangeListDto.Item(ChangeType.REMOVED, it.topic, live!!.toDto(it), null) } +
+        changes.kept.map { ChangeListDto.Item(ChangeType.KEPT, it.topic, null, version.toDto(it)) }
     return ChangeListDto(
         counts = ChangeListDto.Counts(changes.added.size, changes.changed.size, changes.removed.size),
         items = items.filter { type == null || it.type == type },

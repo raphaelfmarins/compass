@@ -1,5 +1,6 @@
 package ai.voxa.compass.service
 
+import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
@@ -43,6 +44,16 @@ class PolicyProcessingService(private val repository: PolicyRepository) {
     @Transactional
     fun fail(fileId: UUID, error: String) = updateDraftFile(fileId) { policy, name ->
         policy.markFailed(name, error)
+    }
+
+    @Transactional
+    fun block(fileId: UUID, reason: BlockReason) = updateDraftFile(fileId) { policy, name ->
+        policy.markBlocked(name, reason)
+    }
+
+    @Transactional
+    fun recordUnsafeLinks(fileId: UUID, links: List<String>) = updateDraftFile(fileId) { policy, name ->
+        policy.recordUnsafeLinks(name, links)
     }
 
     /** Fails with [NotFoundException] when the file left the draft, so the worker can stop. */

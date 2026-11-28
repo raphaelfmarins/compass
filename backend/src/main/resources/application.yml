@@ -16,7 +16,8 @@ spring:
       enabled: true
   servlet:
     multipart:
-      max-file-size: 50MB
+      # Above the 50 MB policy file limit, so larger files get a per-file "too large" result.
+      max-file-size: 100MB
       max-request-size: 200MB
   ai:
     model:
@@ -51,8 +52,14 @@ compass:
   access-sync:
     interval: ${ACCESS_SYNC_INTERVAL:PT6H}
   rule-extraction:
-    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v1.yml}
+    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v2.yml}
     model: ${RULE_EXTRACTION_MODEL:}
+  file-security:
+    # Off locally (no AWS); Terraform turns every check on for the workers.
+    malware-scan: ${MALWARE_SCAN_ENABLED:false}
+    guardrail-id: ${GUARDRAIL_ID:}
+    guardrail-version: ${GUARDRAIL_VERSION:DRAFT}
+    dns-firewall: ${DNS_FIREWALL_ENABLED:false}
   directory:
     # configured: the demo groups below (local and demo); google: Google Directory API.
     provider: ${DIRECTORY_PROVIDER:configured}
