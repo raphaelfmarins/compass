@@ -28,8 +28,12 @@ class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : Polic
         pipeline.screenText(file.companyId, file.fileId, textKey) { context.heartbeat(null) }
     }
 
-    override fun extractSections(file: PolicyFileRef, textKey: String): String = translated {
+    override fun splitSections(file: PolicyFileRef, textKey: String): String = translated {
         pipeline.extractSections(file.companyId, file.fileId, textKey)
+    }
+
+    override fun extractSections(file: PolicyFileRef): String = translated {
+        pipeline.extractSections(file.companyId, file.fileId, pipeline.extractText(file.companyId, file.fileId))
     }
 
     override fun extractRules(file: PolicyFileRef, sectionsKey: String): String = translated {

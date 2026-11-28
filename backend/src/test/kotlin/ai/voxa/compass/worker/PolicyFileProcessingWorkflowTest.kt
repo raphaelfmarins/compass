@@ -26,7 +26,7 @@ class PolicyFileProcessingWorkflowTest {
         every { activities.malwareScanStatus(file) } returns ScanStatus.CLEAN
         every { activities.extractText(file) } returns "text-key"
         every { activities.screenText(file, "text-key") } returns null
-        every { activities.extractSections(file, "text-key") } returns "sections-key"
+        every { activities.splitSections(file, "text-key") } returns "sections-key"
         every { activities.extractRules(file, "sections-key") } returns "rules-key"
     }
 
@@ -48,7 +48,7 @@ class PolicyFileProcessingWorkflowTest {
             activities.malwareScanStatus(file)
             activities.extractText(file)
             activities.screenText(file, "text-key")
-            activities.extractSections(file, "text-key")
+            activities.splitSections(file, "text-key")
             activities.extractRules(file, "sections-key")
             activities.storeRules(file, "rules-key")
             activities.discardResults(file)
@@ -106,7 +106,7 @@ class PolicyFileProcessingWorkflowTest {
         process()
 
         verify { activities.blockFile(file, reason) }
-        verify(exactly = 0) { activities.extractSections(any(), any()) }
+        verify(exactly = 0) { activities.splitSections(any(), any()) }
         verify(exactly = 0) { activities.extractRules(any(), any()) }
         verify { activities.discardResults(file) }
     }

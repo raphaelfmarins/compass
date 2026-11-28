@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Fails when a component changed against the base ref but its manifest version did not.
+# Changes only to Markdown or tests do not need a bump. Usage: check-versions.sh <base-ref>, e.g. origin/main.
+set -euo pipefail
+
+base="$1"
+status=0
+
+version_of() { # <ref-or-worktree> <component>
+  local ref="$1" component="$2" manifest
+  case "$component" in
+    backend) manifest="backend/build.gradle.kts" ;;
+    *) manifest="$component/package.json" ;;
+  esac
+  local content
+  if [ "$ref" = "HEAD" ]; then content="$(cat "$manifest")"; else content="$(git show "$ref:$manifest" 2>/dev/null)" || return 0; fi
+  if [ "$component" = "backend" ]; then
+    sed -n 's/^version = "\(.*\)"$/\1/p' <<<"$content"
+  else
+    jq -r .version <<<"$content"
+  fi
+}
+
+for component in backend frontend auth; do
+  changed="$(git diff --name-only "$base...HEAD" -- "$component" \
+    | grep -v -E '\.md$|/src/test/|\.test\.tsx?$|^frontend/e2e/' || true)"
+  [ -z "$changed" ] && continue
+
+  before="$(version_of "$base" "$component")"
+  after="$(version_of HEAD "$component")"
+  if [ -n "$before" ] && [ "$before" = "$after" ]; then
+    echo "::error::$component changed but its version is still $after; bump it in its manifest (docs/deploy.md)."
+    status=1
+  else
+    echo "$component: ${before:-new} -> $after"
+  fi
+done
+
+exit "$status"

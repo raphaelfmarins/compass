@@ -40,8 +40,14 @@ interface PolicyFileActivities {
     /** Returns why the file must be blocked, or null when the text is safe to send to the rule model. */
     fun screenText(file: PolicyFileRef, textKey: String): BlockReason?
 
-    /** Returns the storage key of the extracted sections. */
-    fun extractSections(file: PolicyFileRef, textKey: String): String
+    /** Returns the storage key of the sections of the screened text. */
+    fun splitSections(file: PolicyFileRef, textKey: String): String
+
+    /**
+     * The step before file security: text and sections in one go, without screening. Kept only for executions
+     * started before that change (see [PolicyFileProcessingWorkflowImpl]); remove it once none can still run.
+     */
+    fun extractSections(file: PolicyFileRef): String
 
     /** Returns the storage key of the extracted rules. */
     fun extractRules(file: PolicyFileRef, sectionsKey: String): String
@@ -93,16 +99,18 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
             .build(),
     )
 
+    /**
+     * Every change to the steps is versioned (docs/deploy.md, Running workflows): executions started before a change replay
+     * and finish on the old path, new ones take the new path.
+     */
     override fun process(file: PolicyFileRef) {
         try {
-            if (!passesMalwareScan(file)) return
-            val textKey = activities.extractText(file)
-            val blocked = modelActivities.screenText(file, textKey)
-            if (blocked != null) {
-                activities.blockFile(file, blocked)
-                return
+            val version = Workflow.getVersion(FILE_SECURITY_CHANGE, Workflow.DEFAULT_VERSION, FILE_SECURITY_VERSION)
+            val sectionsKey = if (version == Workflow.DEFAULT_VERSION) {
+                activities.extractSections(file)
+            } else {
+                screenedSections(file) ?: return
             }
-            val sectionsKey = activities.extractSections(file, textKey)
             val rulesKey = modelActivities.extractRules(file, sectionsKey)
             activities.storeRules(file, rulesKey)
             // Embeddings seam: index the stored rules here once the manager answer pipeline is approved.
@@ -116,6 +124,18 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         } finally {
             activities.discardResults(file)
         }
+    }
+
+    /** Malware scan, text and screening; returns the sections key, or null when the file was blocked or failed. */
+    private fun screenedSections(file: PolicyFileRef): String? {
+        if (!passesMalwareScan(file)) return null
+        val textKey = activities.extractText(file)
+        val blocked = modelActivities.screenText(file, textKey)
+        if (blocked != null) {
+            activities.blockFile(file, blocked)
+            return null
+        }
+        return activities.splitSections(file, textKey)
     }
 
     /** Waits for the scan result; blocks the file on malware. Returns true when processing can go on. */
@@ -141,6 +161,12 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
                 }
             }
         }
+    }
+
+    private companion object {
+        /** Malware scan, hidden-text screening and link checks before rule extraction. */
+        const val FILE_SECURITY_CHANGE = "file-security"
+        const val FILE_SECURITY_VERSION = 1
     }
 
     private fun failFile(file: PolicyFileRef, error: String) {

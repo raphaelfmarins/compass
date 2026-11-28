@@ -13,6 +13,17 @@ permissions:
   contents: read
 
 jobs:
+  # Every changed component deploys under a new version: a pull request must bump the manifests it changes.
+  versions:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Changed components bump their version
+        run: bash .github/scripts/check-versions.sh "origin/${{ github.base_ref }}"
+
   backend:
     runs-on: ubuntu-24.04-arm
     defaults:
