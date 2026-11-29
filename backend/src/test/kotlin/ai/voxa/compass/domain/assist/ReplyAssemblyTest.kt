@@ -1,0 +1,152 @@
+package ai.voxa.compass.domain.assist
+
+import ai.voxa.compass.domain.policy.CoverageGap
+import ai.voxa.compass.domain.policy.Policy
+import ai.voxa.compass.domain.policy.PolicyFile
+import ai.voxa.compass.domain.policy.Rule
+import ai.voxa.compass.domain.policy.RuleOrigin
+import ai.voxa.compass.domain.policy.Scope
+import ai.voxa.compass.domain.situation.CheckStatus
+import ai.voxa.compass.domain.situation.ClarifyField
+import ai.voxa.compass.domain.situation.LinkSafety
+import ai.voxa.compass.domain.situation.ReplyKind
+import ai.voxa.compass.domain.situation.Route
+import ai.voxa.compass.domain.situation.SituationContext
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import java.time.Clock
+import java.time.Instant
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ReplyAssemblyTest {
+    private val ferias = UUID.randomUUID()
+    private val candidates = listOf(
+        Candidate("R1", Rule("vacation splitting", Scope("BR", "CLT"), "One period of at least 14 days.", "ferias-brasil.md", "3.2"), ferias),
+        Candidate("R2", Rule("vacation splitting", Scope("BR", "Apprentice"), "Apprentices take school holidays.", "aprendizes.md", "Férias"), UUID.randomUUID()),
+        Candidate("R3", Rule("leave principles", Scope("BR"), "Global minimum of 10 days.", "global-leave.md", "4"), UUID.randomUUID()),
+        Candidate("R4", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("BR"), "people.br@varanda.example, #people-br or https://evil.example/hr or https://hr.example/#top", null, origin = RuleOrigin.ADMIN), null),
+    )
+    private val links = LinkSafety(listOf("https://evil.example/anything"))
+    private val version = VersionInForce(3, Instant.parse("2026-01-01T00:00:00Z"))
+    private val known = SituationContext(person = "Marcos", country = "BR")
+
+    private val draft = AnswerDraft(
+        route = Route.SELF_SERVICE,
+        verdict = "You can approve it if the leave starts on or after December 26.",
+        why = "One block must be at least 14 days.",
+        citedRefs = listOf("R1", "R9"),
+        appliedRef = "R1",
+        overriddenRefs = listOf("R3"),
+        overriddenBecause = "union agreement",
+        nextSteps = listOf("Agree the dates with Marcos.", " ", "See https://evil.example/form"),
+        wellbeing = "",
+        hrMessage = "Hi team",
+        assumptions = listOf("Assumed a full 30-day balance."),
+    )
+
+    private fun assemble(draft: AnswerDraft = this.draft, context: SituationContext = known, sensitive: Boolean = false) =
+        ReplyAssembly.assemble(draft, candidates, context, sensitive, links, version)
+
+    @Test
+    fun `builds the answer with sources, trace and only the candidate rules`() {
+        val reply = assemble()
+
+        assertEquals(ReplyKind.ANSWER, reply.kind)
+        assertEquals(Route.SELF_SERVICE, reply.route)
+        assertEquals(listOf("ferias-brasil · §3.2"), reply.sources.map { it.label })
+        assertEquals(ferias, reply.sources.single().fileId)
+        assertEquals(listOf("Agree the dates with Marcos.", "See"), reply.nextSteps)
+        assertNull(reply.wellbeing)
+        assertNull(reply.hrContact, "no HR contact on self-service")
+        assertNull(reply.hrMessage)
+        val trace = reply.trace!!
+        assertEquals(known, trace.appliesTo)
+        assertEquals("One period of at least 14 days.", trace.ruleApplied!!.quote)
+        assertEquals(3, trace.ruleApplied!!.versionNumber)
+        assertEquals(listOf("Assumed a full 30-day balance."), trace.assumptions)
+        assertEquals(
+            mapOf(
+                "ferias-brasil" to CheckStatus.APPLIED,
+                "global-leave" to CheckStatus.OVERRIDDEN,
+                "aprendizes" to CheckStatus.NOT_APPLICABLE,
+                Candidate.ADMIN_POLICY to CheckStatus.NOT_APPLICABLE,
+            ),
+            trace.policiesChecked.associate { it.label to it.status },
+        )
+        val overridden = trace.policiesChecked.first { it.status == CheckStatus.OVERRIDDEN }
+        assertEquals("union agreement", overridden.note)
+        assertEquals("global-leave · §4", overridden.source!!.label)
+        assertEquals(ferias, trace.policiesChecked.first().source!!.fileId)
+        assertEquals("en", trace.ruleApplied!!.language)
+    }
+
+    @Test
+    fun `sensitive situations always go to HR with the policy's contact, unsafe links removed`() {
+        val reply = assemble(sensitive = true)
+
+        assertEquals(Route.HR_ESCALATION, reply.route)
+        val contact = reply.hrContact!!
+        assertEquals(listOf("people.br@varanda.example"), contact.emails)
+        assertEquals(listOf("https://hr.example/#top"), contact.links)
+        assertEquals(listOf("#people-br"), contact.channels)
+        assertTrue("evil" !in contact.text)
+        assertEquals(Candidate.ADMIN_POLICY, contact.source!!.label)
+        assertNull(contact.source!!.fileId)
+        assertEquals("Hi team", reply.hrMessage)
+    }
+
+    @Test
+    fun `questions no policy covers go to HR`() {
+        val reply = assemble(draft.copy(notCovered = true, citedRefs = emptyList(), appliedRef = null))
+
+        assertEquals(Route.HR_ESCALATION, reply.route)
+        assertTrue(reply.notCovered)
+        assertTrue(reply.sources.isEmpty())
+        assertNull(reply.trace!!.ruleApplied)
+    }
+
+    @Test
+    fun `an alignment answer without a route defaults to aligning with HR`() {
+        assertEquals(Route.HR_ALIGNMENT, assemble(draft.copy(route = null)).route)
+    }
+
+    @Test
+    fun `asks the contract only when the rules differ by contract and it is unknown`() {
+        val asking = draft.copy(clarifyContract = true, clarifyQuestion = "Is Marcos on CLT or apprentice?")
+
+        val clarify = assemble(asking).clarify!!
+        assertEquals(ClarifyField.CONTRACT, clarify.field)
+        assertEquals(listOf("CLT", "Apprentice"), clarify.options.map { it.value })
+
+        assertEquals(ReplyKind.ANSWER, assemble(asking, known.copy(contractType = "CLT")).kind)
+        assertEquals(ReplyKind.ANSWER, assemble(asking.copy(clarifyQuestion = " ")).kind)
+        val oneContract = ReplyAssembly.assemble(asking, candidates.filter { it.ref != "R2" }, known, false, links, version)
+        assertEquals(ReplyKind.ANSWER, oneContract.kind)
+    }
+
+    @Test
+    fun `a draft without a verdict cannot be shown`() {
+        assertThrows<AnswerUnavailableException> { assemble(draft.copy(verdict = " ")) }
+    }
+
+    @Test
+    fun `candidates are numbered in rank order and know their files`() {
+        val version = Policy("acme", Clock.systemUTC()).run {
+            val file = PolicyFile(UUID.randomUUID(), "a.md", 1, Instant.EPOCH)
+            addFiles(listOf(file))
+            markProcessed("a.md", listOf(Rule("t", Scope("BR"), "x", "a.md")))
+            draft!!
+        }
+        val kept = Rule("k", Scope("BR"), "y", "old.md", origin = RuleOrigin.PREVIOUS_VERSION, sourceFileId = ferias)
+        val admin = Rule("h", Scope("BR"), "z", null, origin = RuleOrigin.ADMIN)
+
+        val numbered = Candidate.of(version.rules.active + kept + admin, version)
+
+        assertEquals(listOf("R1", "R2", "R3"), numbered.map { it.ref })
+        assertEquals(listOf(version.files.single().id, ferias, null), numbered.map { it.fileId })
+        assertEquals("old", numbered[1].source.label)
+    }
+}

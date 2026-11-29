@@ -13,6 +13,7 @@ import org.springframework.ai.chat.messages.MessageType
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.model.ChatResponse
 import org.springframework.ai.chat.model.Generation
+import org.springframework.ai.chat.prompt.ChatOptions
 import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.core.io.ClassPathResource
 import kotlin.test.assertEquals
@@ -20,7 +21,7 @@ import kotlin.test.assertTrue
 
 class ChatModelRuleExtractorTest {
     private val prompt = PromptVersion.load(ClassPathResource("prompts/rule-extraction/v1.yml"))
-    private val chatModel = mockk<ChatModel>()
+    private val chatModel = mockk<ChatModel> { every { defaultOptions } returns ChatOptions.builder().build() }
     private val extractor = ChatModelRuleExtractor(chatModel, prompt)
     private val sections = PolicySections.split(Fixtures.policy("08-us-paid-time-off.md")).take(3)
 

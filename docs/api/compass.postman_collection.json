@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Compass API",
-    "description": "Admin API (docs/api/openapi.yaml). Local run: sign in at http://localhost:3001 as admin@varanda.example, copy the compass_access_token cookie into the `token` variable. Insights shows synthetic data for the demo company when the api runs with the demo-data profile (docker compose).",
+    "description": "Compass API (docs/api/openapi.yaml). Local run: sign in at http://localhost:3001 as admin@varanda.example (Admin) or manager@varanda.example (Manager; Admin first enables the 'Demo managers' group in Settings), copy the compass_access_token cookie into `token` (Admin) or `managerToken` (Manager). Insights shows synthetic data for the demo company when the api runs with the demo-data profile (docker compose).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -34,9 +34,887 @@
     {
       "key": "country",
       "value": "BR"
+    },
+    {
+      "key": "managerToken",
+      "value": ""
+    },
+    {
+      "key": "situationId",
+      "value": ""
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    },
+    {
+      "key": "sourceFileId",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Manager",
+      "description": "Manager journey: Welcome, situations, replies, sources. Uses `managerToken`.",
+      "item": [
+        {
+          "name": "Supported locations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/locations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locations"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"BR, FR and US with their subdivisions\", () => pm.expect(pm.response.json().map((c) => c.country)).to.eql([\"BR\", \"FR\", \"US\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me (Invited until Welcome)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const me = pm.response.json();",
+                  "pm.test(\"status is INVITED or ACTIVE\", () => pm.expect([\"INVITED\", \"ACTIVE\"]).to.include(me.status));",
+                  "pm.test(\"onboarded once language and location are set\", () => pm.expect(me.onboarded).to.eql(me.language !== undefined && me.location !== undefined));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Welcome / Preferences: language and location",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en-US\",\n  \"location\": \"BR-SP\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"active and onboarded\", () => { const me = pm.response.json(); pm.expect(me.status).to.eql(\"ACTIVE\"); pm.expect(me.onboarded).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New situation (first message, JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Marcos asked for 3 weeks off in December. Can I approve it?\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const s = pm.response.json();",
+                  "pm.collectionVariables.set(\"situationId\", s.id);",
+                  "const reply = s.messages[s.messages.length - 1];",
+                  "pm.collectionVariables.set(\"messageId\", reply.id);",
+                  "if (reply.sources && reply.sources.length && reply.sources[0].fileId) pm.collectionVariables.set(\"sourceFileId\", reply.sources[0].fileId);",
+                  "pm.test(\"manager message then assistant reply\", () => pm.expect(s.messages.map((m) => m.role)).to.eql([\"MANAGER\", \"ASSISTANT\"]));",
+                  "pm.test(\"an answer has a route and a verdict, a question has chips\", () => { if (reply.kind === \"ANSWER\") { pm.expect(reply.route).to.be.oneOf([\"SELF_SERVICE\", \"HR_ALIGNMENT\", \"HR_ESCALATION\"]); pm.expect(reply.verdict).to.be.a(\"string\"); } else { pm.expect(reply.clarify.options).to.not.be.empty; } });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New situation (streamed, SSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Carla is back from three weeks of sick leave and still struggling. Should I change her schedule?\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"progress, situation and message events\", () => { const text = pm.response.text(); [\"event:progress\", \"event:situation\", \"event:message\"].forEach((e) => pm.expect(text).to.include(e)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Situation with messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"names restored for the owner\", () => pm.expect(pm.response.json().messages[0].text).to.include(\"Marcos\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Follow-up (or a chip's label)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}",
+                "messages"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"CLT\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"assistant reply\", () => pm.expect(pm.response.json().role).to.eql(\"ASSISTANT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set contract or location (pencil) and answer again",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}/context",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}",
+                "context"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractType\": \"CLT\",\n  \"location\": \"BR-SP\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"new answer\", () => pm.expect(pm.response.json().kind).to.be.oneOf([\"ANSWER\", \"CLARIFY\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "All situations (pinned, open, done; 20 per page)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test(\"groups in order\", () => { const order = [\"PINNED\", \"OPEN\", \"DONE\"]; const groups = page.items.map((i) => order.indexOf(i.group)); pm.expect(groups).to.eql([...groups].sort()); });",
+                  "pm.test(\"tab counts\", () => pm.expect(page.counts.all).to.be.at.least(page.items.length));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "All situations · one route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations?route=HR_ESCALATION",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations"
+              ],
+              "query": [
+                {
+                  "key": "route",
+                  "value": "HR_ESCALATION"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"only that route\", () => pm.response.json().items.forEach((i) => pm.expect(i.route).to.eql(\"HR_ESCALATION\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations/search?q=marcos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "marcos"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"at most 20\", () => pm.expect(pm.response.json().length).to.be.at.most(20));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rename and pin",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Marcos, December\",\n  \"pinned\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"pinned\", () => pm.expect(pm.response.json().group).to.eql(\"PINNED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rate a reply",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}/messages/{{messageId}}/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}",
+                "messages",
+                "{{messageId}}",
+                "feedback"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": \"GOOD\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Report a reply",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}/messages/{{messageId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}",
+                "messages",
+                "{{messageId}}",
+                "report"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Source document (with translation)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sources/{{sourceFileId}}?section=3.2&translate=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sources",
+                "{{sourceFileId}}"
+              ],
+              "query": [
+                {
+                  "key": "section",
+                  "value": "3.2"
+                },
+                {
+                  "key": "translate",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const doc = pm.response.json();",
+                  "pm.test(\"title and sections\", () => { pm.expect(doc.title).to.be.a(\"string\"); pm.expect(doc.sections).to.not.be.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark as done with outcome",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}/done",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}",
+                "done"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outcome\": \"HANDLED_MYSELF\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"done\", () => { const s = pm.response.json(); pm.expect(s.status).to.eql(\"DONE\"); pm.expect(s.outcome).to.eql(\"HANDLED_MYSELF\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reopen",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}/reopen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}",
+                "reopen"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"open again\", () => pm.expect(pm.response.json().status).to.eql(\"OPEN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete (cannot be undone)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted situation is gone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Insights",
       "item": [
@@ -595,6 +1473,122 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin preview",
+      "description": "Preview a version as a manager (10e).",
+      "item": [
+        {
+          "name": "Preview locations of a version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/preview-locations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "preview-locations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"one location per country\", () => pm.response.json().forEach((l) => pm.expect(l.label).to.include(\" · \")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preview a version as a manager (not saved)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "versions",
+                "{{versionId}}",
+                "preview"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"FR-ARA\",\n  \"language\": \"fr-FR\",\n  \"text\": \"Puis-je refuser un congé de 3 semaines en août ?\",\n  \"history\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"assistant reply without feedback\", () => { const r = pm.response.json(); pm.expect(r.role).to.eql(\"ASSISTANT\"); pm.expect(r.feedback).to.be.undefined; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preview source document (any version)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/policy/files/{{fileId}}/source?language=fr-FR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "policy",
+                "files",
+                "{{fileId}}",
+                "source"
+              ],
+              "query": [
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
                 ]
               }
             }

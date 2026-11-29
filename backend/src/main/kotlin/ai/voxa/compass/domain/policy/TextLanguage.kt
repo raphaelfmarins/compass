@@ -1,0 +1,20 @@
+package ai.voxa.compass.domain.policy
+
+/** Tells the language of a policy text (en, pt, fr) from its most common words, so quotes can say "Portuguese original". */
+object TextLanguage {
+    private val WORDS = mapOf(
+        "en" to setOf("the", "and", "of", "to", "is", "are", "be", "for", "with", "must", "may", "days", "employee"),
+        "pt" to setOf("o", "os", "as", "de", "do", "da", "dos", "das", "e", "é", "não", "com", "para", "dias", "empregado", "férias", "um", "uma"),
+        "fr" to setOf("le", "la", "les", "de", "des", "du", "et", "est", "pour", "avec", "jours", "salarié", "congés", "un", "une", "au", "aux"),
+    )
+    private const val MIN_HITS = 2
+
+    /** The language tag, or null when the text is too short or unclear. */
+    fun detect(text: String): String? {
+        val words = text.lowercase().split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }
+        val scores = WORDS.mapValues { (_, common) -> words.count { it in common } }
+        val best = scores.maxBy { it.value }
+        val tied = scores.count { it.value == best.value } > 1
+        return best.key.takeIf { best.value >= MIN_HITS && !tied }
+    }
+}

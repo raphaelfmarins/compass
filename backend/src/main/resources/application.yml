@@ -14,6 +14,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  threads:
+    virtual:
+      # Replies wait on model calls; virtual threads keep that cheap (requests and streamed replies).
+      enabled: true
   servlet:
     multipart:
       # Above the 50 MB policy file limit, so larger files get a per-file "too large" result.
@@ -21,8 +25,8 @@ spring:
       max-request-size: 200MB
   ai:
     model:
-      # Only the worker profile calls a language model (application-worker.yml).
-      chat: none
+      # The api answers managers and the workers extract rules, both with Claude Haiku on Bedrock.
+      chat: bedrock-converse
     bedrock:
       aws:
         region: ${AWS_REGION:us-east-1}
@@ -38,6 +42,7 @@ compass:
     company-claim: ${JWT_COMPANY_CLAIM:custom:company_id}
     roles-claim: ${JWT_ROLES_CLAIM:cognito:groups}
     name-claim: ${JWT_NAME_CLAIM:name}
+    email-claim: ${JWT_EMAIL_CLAIM:email}
   storage:
     bucket: ${S3_BUCKET:compass-policy-files}
     region: ${AWS_REGION:us-east-1}
@@ -52,8 +57,19 @@ compass:
   access-sync:
     interval: ${ACCESS_SYNC_INTERVAL:PT6H}
   rule-extraction:
-    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v2.yml}
+    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v3.yml}
     model: ${RULE_EXTRACTION_MODEL:}
+  assist:
+    reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v1.yml}
+    answer-prompt: ${ANSWER_PROMPT:classpath:prompts/answer/v1.yml}
+    translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v1.yml}
+    model: ${ASSIST_MODEL:}
+  embeddings:
+    url: ${EMBEDDINGS_URL:http://localhost:8090}
+  history:
+    # AWS: the history KMS key (Terraform). Local runs: HISTORY_LOCAL_KEY, or a fixed local-only key when empty.
+    kms-key-arn: ${HISTORY_KMS_KEY_ARN:}
+    local-key: ${HISTORY_LOCAL_KEY:}
   file-security:
     # Off locally (no AWS); Terraform turns every check on for the workers.
     malware-scan: ${MALWARE_SCAN_ENABLED:false}
@@ -79,6 +95,11 @@ compass:
           - { email: rafael.mendes@varanda.example, name: Rafael Mendes }
           - { email: claire.dubois@varanda.example, name: Claire Dubois }
           - { email: david.carter@varanda.example, name: David Carter }
+      # The shared demo manager account (auth service demo users); Admin enables this group to let it in.
+      - email: demo-managers@varanda.example
+        name: Demo managers
+        members:
+          - { email: manager@varanda.example, name: Demo manager }
       - email: hr-team@varanda.example
         name: HR team
         members:

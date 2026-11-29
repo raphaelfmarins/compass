@@ -51,10 +51,22 @@ class PolicyFileProcessingWorkflowTest {
             activities.splitSections(file, "text-key")
             activities.extractRules(file, "sections-key")
             activities.storeRules(file, "rules-key")
+            activities.indexRules(file)
             activities.discardResults(file)
         }
         verify(exactly = 0) { activities.failFile(any(), any()) }
         verify(exactly = 0) { activities.blockFile(any(), any()) }
+    }
+
+    @Test
+    fun `an indexing failure keeps the file processed`() {
+        every { activities.indexRules(file) } throws IllegalStateException("embeddings unavailable")
+
+        process()
+
+        verify(exactly = 3) { activities.indexRules(file) }
+        verify(exactly = 0) { activities.failFile(any(), any()) }
+        verify { activities.discardResults(file) }
     }
 
     @Test

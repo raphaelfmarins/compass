@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 
-/** Polls the task queue once the app is ready and keeps the access sync schedule in place. */
+/** Polls the task queue once the app is ready and keeps the access sync and history retention schedules in place. */
 @Component
 @Profile(WORKER_PROFILE)
 class TemporalWorker(
@@ -17,17 +17,24 @@ class TemporalWorker(
     private val policyFileActivities: PolicyFileActivities,
     private val accessSyncActivities: AccessSyncActivities,
     private val accessSyncSchedule: AccessSyncSchedule,
+    private val retentionActivities: HistoryRetentionActivities,
+    private val retentionSchedule: HistoryRetentionSchedule,
 ) {
     private val factory = WorkerFactory.newInstance(client)
 
     @EventListener(ApplicationReadyEvent::class)
     fun start() {
         factory.newWorker(TASK_QUEUE).apply {
-            registerWorkflowImplementationTypes(PolicyFileProcessingWorkflowImpl::class.java, AccessSyncWorkflowImpl::class.java)
-            registerActivitiesImplementations(policyFileActivities, accessSyncActivities)
+            registerWorkflowImplementationTypes(
+                PolicyFileProcessingWorkflowImpl::class.java,
+                AccessSyncWorkflowImpl::class.java,
+                HistoryRetentionWorkflowImpl::class.java,
+            )
+            registerActivitiesImplementations(policyFileActivities, accessSyncActivities, retentionActivities)
         }
         factory.start()
         accessSyncSchedule.register()
+        retentionSchedule.register()
     }
 
     @PreDestroy

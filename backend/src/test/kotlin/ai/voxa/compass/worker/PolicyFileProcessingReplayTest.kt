@@ -26,6 +26,15 @@ class PolicyFileProcessingReplayTest {
     }
 
     @Test
+    fun `an execution started before rule embeddings replays without indexing`() {
+        WorkflowReplayer.replayWorkflowExecutionFromResource(
+            "workflow-histories/policy-file-processing-before-rule-embeddings.json",
+            env,
+            PolicyFileProcessingWorkflowImpl::class.java,
+        )
+    }
+
+    @Test
     fun `an execution of the current version replays`() {
         val activities = mockk<PolicyFileActivities>(relaxed = true)
         val file = PolicyFileRef("company-1", UUID.randomUUID())

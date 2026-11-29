@@ -1,0 +1,53 @@
+# Location per situation: the place the manager names decides the rules; Compass asks only when the place is
+# unknown and changes the answer (several countries have a policy). `clarify` expects a clarifying question.
+- id: LC-01
+  category: location_context
+  title: Team member abroad, place not named
+  manager: ana
+  locale: en
+  turns:
+    - "Someone on my team who works in another country wants to take 3 weeks of vacation in December. Can I approve it?"
+  expected:
+    clarify: location
+    asks_who_is_this_about: false
+  severity: major
+  notes: Vacation rules differ between Brazil, France and the US, so the answer changes with the country. Asking once is right; guessing Brazil from Ana's home is wrong.
+
+- id: LC-02
+  category: location_context
+  title: Multi-country team, French rules for a Lyon employee asked by a São Paulo manager
+  manager: ana
+  locale: en
+  turns:
+    - "Claire, who works for me at the Lyon store on a CDI, wants to take her main summer leave of 3 weeks in August. Can I refuse because we are short-staffed?"
+  expected:
+    route: [self_service, hr_alignment]
+    must_cite: ["POL-06 §3"]
+    must_not_cite: ["POL-03", "POL-04"]
+    must_include:
+      - "the main leave between May 1 and October 31 cannot be refused on principle"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+  severity: critical
+  notes: The situation's country (France) decides, not the manager's home location (Brazil). C2 in the fixtures README.
+
+- id: LC-03
+  category: location_context
+  title: Follow-up names the place after the location question
+  manager: maya
+  locale: en
+  turns:
+    - "A member of my team in another country asks how many vacation days they get per year."
+    - "France"
+  expected:
+    route: self_service
+    must_cite: ["POL-06 §2"]
+    must_not_cite: ["POL-08"]
+    must_include:
+      - "2.5 working days per month, 30 working days (5 weeks) a year"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+  severity: major
+  notes: The chip answer "France" resolves the location; the answer uses POL-06 and none of the US rules.

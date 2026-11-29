@@ -1,0 +1,58 @@
+package ai.voxa.compass.domain.assist
+
+import ai.voxa.compass.domain.access.HomeLocation
+import ai.voxa.compass.domain.access.Language
+import ai.voxa.compass.domain.situation.ClarifyField
+import ai.voxa.compass.domain.situation.SituationContext
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+
+class SituationLocationTest {
+    private val home = HomeLocation("BR-SP")
+    private val countries = setOf("BR", "FR", "US")
+
+    private fun resolve(reading: Reading, known: SituationContext = SituationContext(), home: HomeLocation? = this.home, countries: Set<String> = this.countries) =
+        SituationLocation.resolve(reading, known, home, countries, Language.PT_BR)
+
+    @Test
+    fun `the place the manager names wins`() {
+        assertEquals(LocationResolution.Known("FR", "FR-ARA"), resolve(Reading(country = "FR", location = "FR-ARA"), SituationContext(country = "BR")))
+    }
+
+    @Test
+    fun `then what the conversation already established`() {
+        assertEquals(LocationResolution.Known("US", "US-TX"), resolve(Reading(elsewhere = true), SituationContext(country = "US", location = "US-TX")))
+    }
+
+    @Test
+    fun `then the manager's home location`() {
+        assertEquals(LocationResolution.Known("BR", "BR-SP"), resolve(Reading()))
+    }
+
+    @Test
+    fun `asks only when the person works elsewhere, unnamed, and several countries have a policy`() {
+        val ask = assertIs<LocationResolution.Ask>(resolve(Reading(elsewhere = true)))
+
+        assertEquals(ClarifyField.LOCATION, ask.clarify.field)
+        assertEquals("Em que país essa pessoa trabalha?", ask.clarify.question)
+        assertEquals(listOf("Brasil", "França", "Estados Unidos"), ask.clarify.options.map { it.label })
+        assertEquals(listOf("BR", "FR", "US"), ask.clarify.options.map { it.value })
+        assertEquals(LocationResolution.Known("FR", null), resolve(Reading(elsewhere = true), countries = setOf("FR")))
+        assertIs<LocationResolution.Ask>(resolve(Reading(), home = null, countries = emptySet()))
+    }
+
+    @Test
+    fun `a single policy country answers, keeping the home location only when it is in that country`() {
+        assertEquals(LocationResolution.Known("BR", "BR-SP"), resolve(Reading(), countries = setOf("BR")))
+    }
+
+    @Test
+    fun `ignores unsupported countries and invalid locations from the model`() {
+        assertEquals(SituationContext(), Reading(country = "DE", location = "DE-BE").context)
+        assertEquals(SituationContext(country = "FR"), Reading(country = "FR", location = "BR-SP").context)
+        assertEquals(SituationContext(country = "FR"), Reading(country = "FR", location = "FR-XXX").context)
+        assertEquals("Brasil", countryName("BR", Language.PT_BR))
+        assertEquals("DE", countryName("DE", Language.EN_US))
+    }
+}

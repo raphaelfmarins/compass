@@ -3,6 +3,8 @@ package ai.voxa.compass.service
 import ai.voxa.compass.Fixtures
 import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.PolicyFile
+import ai.voxa.compass.domain.policy.Rule
+import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.domain.policy.Section
 import io.mockk.every
 import io.mockk.mockk
@@ -34,8 +36,9 @@ class PolicyFilePipelineTest {
     private val linkReputation = mockk<LinkReputation>()
     private val findings = mockk<SecurityFindings>(relaxed = true)
     private val processing = mockk<PolicyProcessingService>(relaxed = true)
+    private val indexing = mockk<RuleIndexing>()
     private val pipeline = PolicyFilePipeline(
-        files, results, textExtractor, ruleExtractor, malwareScan, injectionDetector, linkReputation, findings, processing, json,
+        files, results, textExtractor, ruleExtractor, malwareScan, injectionDetector, linkReputation, findings, processing, json, indexing,
     )
 
     private val usPto = Fixtures.policy("08-us-paid-time-off.md")
@@ -251,4 +254,15 @@ class PolicyFilePipelineTest {
 
         fun isEmpty() = objects.isEmpty()
     }
+
+    @Test
+    fun `indexes the rules of the processed draft file`() {
+        val rule = Rule("pto accrual", Scope("US"), "1 hour per 20", "us-pto.txt")
+        every { processing.draftFile(fileId) } returns
+            PolicyFile(fileId, "us-pto.txt", 1, Instant.parse("2026-11-01T00:00:00Z")).processed(listOf(rule))
+        every { indexing.index(listOf(rule)) } returns 1
+
+        assertEquals(1, pipeline.indexRules(fileId))
+    }
+
 }

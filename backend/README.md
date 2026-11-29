@@ -1,14 +1,14 @@
 # Compass backend
 
-Kotlin + Spring Boot REST API implementing the Admin contract in [`docs/api/openapi.yaml`](../docs/api/openapi.yaml), and the Temporal workers. Both are the same app: the `worker` Spring profile (`SPRING_PROFILES_ACTIVE=worker`) also polls the Temporal task queue `compass`, deployed as a separate service.
+Kotlin + Spring Boot REST API implementing the Manager and Admin contract in [`docs/api/openapi.yaml`](../docs/api/openapi.yaml), and the Temporal workers. Both are the same app: the `worker` Spring profile (`SPRING_PROFILES_ACTIVE=worker`) also polls the Temporal task queue `compass`, deployed as a separate service.
 
 ## Layers
 
 | Package | Responsibility |
 |---|---|
-| `domain` | Pure business rules: policy versions, drafts, file processing, rule precedence, per-country rollouts (`policy`); manager access via Google groups (`access`). No framework code. |
+| `domain` | Pure business rules: policy versions, drafts, file processing, rule precedence, per-country rollouts (`policy`); manager access via Google groups (`access`); manager situations, All situations ordering, pseudonyms and link safety (`situation`); the answer pipeline's rules: location resolution, reply assembly, source view (`assist`). No framework code. |
 | `service` | Use cases, transactions and ports (`FileStorage`, `ProcessingStorage`, `TextExtractor`, `RuleExtractor`, `PolicyFileProcessing`, `DirectoryGroups`). |
-| `controller` | REST endpoints under `/api/admin/**`, DTOs and RFC 9457 problem responses. |
+| `controller` | REST endpoints (`/api/admin/**`, `/api/me`, `/api/situations/**`, `/api/sources/**`, `/api/locations`), DTOs, server-sent replies and RFC 9457 problem responses. |
 | `worker` | Temporal workflows and activities (inbound, like `controller`), the workflow starter and the access sync schedule. |
 | `repository` | Outbound adapters: PostgreSQL via Spring Data JPA (maps domain ↔ entities), S3, Google Directory API and its configured stub, Apache Tika, the language model (Spring AI). |
 | `config` | Security, storage, Temporal and model clients, typed properties. |
@@ -21,14 +21,17 @@ Each aggregate (a company's policy, a company's manager access) is loaded, chang
 - **Policy file processing**: uploads call `PolicyFileProcessing.start(companyId, fileId)` after commit, which starts `PolicyFileProcessingWorkflow` (id `policy-file-{fileId}`, one per file). Activities, in order: wait for the malware scan (polls the `GuardDutyMalwareScanStatus` tag every 10 s, up to 30 min; malware → `BLOCKED` and every stored version of the original deleted), read the original and extract its text by page with Apache Tika, stripping zero-width, bidi and Unicode tag characters (progress 10), screen the text (Bedrock Guardrails prompt-attack filter per page → `BLOCKED` "Hidden instructions found on page N"; link domains checked against the VPC's DNS Firewall, unsafe links stored on the file; 25), split it into sections (40), extract rules with the language model chunk by chunk (90), store them through `PolicyProcessingService.complete` (100, `PROCESSED`). Unreadable files fail at once with a short error; transient errors are retried 5 times with backoff, then the file is `FAILED`. A file that left the draft stops the workflow quietly.
 - **No document text in Temporal**: workflows carry only ids and S3 keys. Text, sections and rules pass between activities as JSON under `{companyId}/processing/{fileId}/`, deleted when the workflow ends. Logs never carry file content or links (the DNS check logs only how many domains timed out).
 - **Coverage gap**: once no draft file is queued or processing, `Policy.coverageGap()` lists the countries without a rule of topic `hr contact for sensitive cases`. Publishing then needs a `gapFix` (`KEEP_PREVIOUS` or `SET_HERE`), applied in the same transaction as version-level rules that carry over to later drafts until a file covers them.
-- **Rule extraction**: Spring AI with Amazon Bedrock (Converse), Claude Haiku. The prompt, model and settings live together in the prompt registry, [`src/main/resources/prompts/`](src/main/resources/prompts/) (one file per version). `RULE_EXTRACTION_PROMPT` selects the version, `RULE_EXTRACTION_MODEL` overrides its model (e.g. a regional inference profile). Rules are kept only for BR, FR and US. Embeddings are not computed yet: the seam is after `storeRules` in the workflow.
+- **Rule extraction**: Spring AI with Amazon Bedrock (Converse), Claude Haiku. The prompt, model and settings live together in the prompt registry, [`src/main/resources/prompts/`](src/main/resources/prompts/) (one file per version). `RULE_EXTRACTION_PROMPT` selects the version, `RULE_EXTRACTION_MODEL` overrides its model (e.g. a regional inference profile). Rules are kept only for BR, FR and US. After `storeRules`, the workflow indexes the file's rules (step `rule-embeddings`, versioned; a failure leaves the file processed). Publishing indexes whatever is still missing.
+- **Answer pipeline** (`AssistService`, one synchronous request in the api): the reading prompt (`prompts/situation-reading/`) reads people, place, contract, category and sensitivity; `SituationLocation` resolves the country (what the manager said, else the situation, else the manager's home; asks only when unknown and several countries have a policy); retrieval takes the live version for that country (rollout-aware) and ranks its rules by cosine similarity in pgvector against the embedded question (top 12, plus the HR contact rule); the answer prompt (`prompts/answer/`) routes and composes in the manager's language; `ReplyAssembly` enforces the rules in code (sensitive and uncovered go to HR, contract asked only when the rules differ by contract, only candidate rules cited, HR contact from the policy, unsafe links removed). Model failures answer 503. Admin preview runs the same pipeline on a chosen version and stores nothing.
+- **Embeddings**: `EMBEDDINGS_URL`, the internal `embeddings` service (`../embeddings`, voyage-4-nano, 1024 dimensions). Without it, retrieval falls back to unranked rules.
+- **Manager history**: `manager_situation` and `situation_message`. Names (from the reading), the manager's name and emails or phone numbers in the manager's text are replaced by placeholders before storing. Title, context, messages and the placeholder map are AES-256-GCM encrypted with the company's data key, wrapped by KMS (`HISTORY_KMS_KEY_ARN`, encryption context `company_id`). Reads restore names for the owner only. A daily Temporal schedule (`history-retention`) deletes situations 12 months after their last activity. Each answered situation writes its anonymous Insights row (`situation`, same id), which deleting the conversation keeps.
 - **Membership sync**: a Temporal schedule (`access-sync`) runs `AccessSyncWorkflow` every `ACCESS_SYNC_INTERVAL` (default `PT6H`, overlaps skipped), calling `ManagerAccessService.syncMembership` for every company with manager groups. The worker creates or updates the schedule at start. Enabling a group also syncs right away. Rollouts need no timers: a version's live state is computed from its activation dates.
 - **Directory**: `DIRECTORY_PROVIDER=google` uses the Google Directory API (Admin SDK, read-only scopes `admin.directory.group.readonly` and `admin.directory.group.member.readonly`) through a service account with domain-wide delegation acting as `GOOGLE_DIRECTORY_ADMIN_SUBJECT`. Group members have no name in that API, so the email stands in for it. `configured` (default) serves the demo groups in `application.yml`.
 - **Original files**: S3 key `{companyId}/policy-files/{fileId}`; downloads are 302 redirects to a 5-minute presigned URL. `S3_ENDPOINT` points to S3-compatible local storage.
 
 ## Security
 
-JWT resource server. `JWT_ISSUER_URI` and `JWT_JWK_SET_URI` are required (Cognito in production). The company id, roles and display name come from the claims named by `JWT_COMPANY_CLAIM` (default `custom:company_id`), `JWT_ROLES_CLAIM` (default `cognito:groups`) and `JWT_NAME_CLAIM` (default `name`). Every `/api/admin/**` endpoint requires the `ADMIN` role (case-insensitive). Only `/actuator/health` is public.
+JWT resource server. `JWT_ISSUER_URI` and `JWT_JWK_SET_URI` are required (Cognito in production). The company id, roles and display name come from the claims named by `JWT_COMPANY_CLAIM` (default `custom:company_id`), `JWT_ROLES_CLAIM` (default `cognito:groups`) and `JWT_NAME_CLAIM` (default `name`). Every `/api/admin/**` endpoint requires the `ADMIN` role (case-insensitive). Manager endpoints need the caller's email (`JWT_EMAIL_CLAIM`, default `email`) to belong to a member of an enabled manager group; a situation is visible to its owner only. Only `/actuator/health` is public.
 
 ## Configuration
 
@@ -40,8 +43,13 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `TEMPORAL_NAMESPACE` | `default` | Temporal namespace |
 | `TEMPORAL_API_KEY` | empty | Temporal Cloud API key (secret); when set, TLS and API key auth are used |
 | `ACCESS_SYNC_INTERVAL` | `PT6H` | Access sync schedule interval (ISO-8601) |
-| `RULE_EXTRACTION_PROMPT` | `classpath:prompts/rule-extraction/v2.yml` | Active prompt registry entry |
+| `RULE_EXTRACTION_PROMPT` | `classpath:prompts/rule-extraction/v3.yml` | Active prompt registry entry |
 | `RULE_EXTRACTION_MODEL` | from the prompt | Bedrock model or inference profile id override |
+| `SITUATION_READING_PROMPT` / `ANSWER_PROMPT` / `SOURCE_TRANSLATION_PROMPT` | `v1.yml` of each | Answer pipeline prompt registry entries |
+| `ASSIST_MODEL` | from the prompts | Model override for the answer pipeline |
+| `EMBEDDINGS_URL` | `http://localhost:8090` | Embeddings service |
+| `HISTORY_KMS_KEY_ARN` | empty | KMS key that wraps company data keys (Terraform sets it in AWS) |
+| `HISTORY_LOCAL_KEY` | empty | Local runs only, when no KMS key: base64 32-byte key; empty uses a fixed local-only key |
 | `MALWARE_SCAN_ENABLED` | `false` | Workers wait for GuardDuty Malware Protection for S3; off locally, where files count as clean |
 | `GUARDRAIL_ID` / `GUARDRAIL_VERSION` | empty / `DRAFT` | Bedrock guardrail (prompt-attack filter) for hidden instructions; unset locally, where nothing is detected |
 | `DNS_FIREWALL_ENABLED` | `false` | Check link domains against the VPC's Route 53 Resolver DNS Firewall (sentinel CNAME `blocked.compass.invalid`); off locally, where links count as safe |
@@ -60,6 +68,7 @@ Requires JDK 17+ to run Gradle; the Java 25 toolchain is downloaded automaticall
 ```bash
 ./gradlew build                     # tests + 85% line coverage verification
 ./gradlew koverHtmlReport           # report at build/reports/kover/html/index.html
+./gradlew eval                      # golden cases against Bedrock and the embeddings service (evals/README.md)
 ```
 
 Container image: `Dockerfile` (layered Spring Boot jar on distroless Java 25, one image for api and workers); health at `GET /actuator/health`. See `docs/local-run.md`.

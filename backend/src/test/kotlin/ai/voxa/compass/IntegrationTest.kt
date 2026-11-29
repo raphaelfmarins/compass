@@ -6,6 +6,7 @@ import com.nimbusds.jose.JWSHeader
 import com.nimbusds.jose.crypto.RSASSASigner
 import com.nimbusds.jwt.JWTClaimsSet
 import com.nimbusds.jwt.SignedJWT
+import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
@@ -54,16 +55,28 @@ abstract class IntegrationTest {
     @Autowired
     protected lateinit var processing: RecordingProcessing
 
+    @Autowired
+    protected lateinit var models: FakeModels
+
+    @Autowired
+    protected lateinit var embeddings: FakeEmbeddings
+
+    @BeforeEach
+    fun resetModels() {
+        models.reset()
+        embeddings.available = true
+    }
+
     /** Each test works in its own company, so tests never see each other's data. */
     protected val companyId = "company-${UUID.randomUUID()}"
 
     protected fun <B : AbstractMockHttpServletRequestBuilder<B>> B.asAdmin(company: String = companyId): B =
         header("Authorization", "Bearer ${token(company, listOf("admin"))}")
 
-    protected fun <B : AbstractMockHttpServletRequestBuilder<B>> B.asManager(): B =
-        header("Authorization", "Bearer ${token(companyId, listOf("manager"))}")
+    protected fun <B : AbstractMockHttpServletRequestBuilder<B>> B.asManager(email: String? = null, company: String = companyId): B =
+        header("Authorization", "Bearer ${token(company, listOf("manager"), email)}")
 
-    protected fun token(company: String?, roles: List<String>): String {
+    protected fun token(company: String?, roles: List<String>, email: String? = null): String {
         val claims = JWTClaimsSet.Builder()
             .issuer(ISSUER)
             .subject("user-1")
@@ -71,6 +84,7 @@ abstract class IntegrationTest {
             .claim("cognito:groups", roles)
             .claim("name", "Helena Costa")
             .apply { company?.let { claim("custom:company_id", it) } }
+            .apply { email?.let { claim("email", it) } }
             .build()
         return SignedJWT(JWSHeader(JWSAlgorithm.RS256), claims).apply { sign(RSASSASigner(KEYS.private as RSAPrivateKey)) }.serialize()
     }
@@ -95,6 +109,15 @@ abstract class IntegrationTest {
         @Bean
         @Primary
         fun recordingProcessing() = RecordingProcessing()
+
+        /** Stands in for the reader, composer and translator models. */
+        @Bean
+        @Primary
+        fun fakeModels() = FakeModels()
+
+        @Bean
+        @Primary
+        fun fakeEmbeddings() = FakeEmbeddings()
     }
 
     companion object {

@@ -16,6 +16,10 @@ import org.springframework.web.method.support.ModelAndViewContainer
 @Target(AnnotationTarget.VALUE_PARAMETER)
 annotation class CompanyId
 
+/** Injects the caller's email, read from the token; required. */
+@Target(AnnotationTarget.VALUE_PARAMETER)
+annotation class UserEmail
+
 /** Injects the caller's display name, read from the token; null when the token has none. */
 @Target(AnnotationTarget.VALUE_PARAMETER)
 annotation class UserName
@@ -23,7 +27,9 @@ annotation class UserName
 @Component
 class TokenClaimResolver(private val properties: SecurityProperties) : HandlerMethodArgumentResolver {
     override fun supportsParameter(parameter: MethodParameter) =
-        parameter.hasParameterAnnotation(CompanyId::class.java) || parameter.hasParameterAnnotation(UserName::class.java)
+        parameter.hasParameterAnnotation(CompanyId::class.java) ||
+            parameter.hasParameterAnnotation(UserName::class.java) ||
+            parameter.hasParameterAnnotation(UserEmail::class.java)
 
     override fun resolveArgument(
         parameter: MethodParameter,
@@ -32,10 +38,11 @@ class TokenClaimResolver(private val properties: SecurityProperties) : HandlerMe
         binderFactory: WebDataBinderFactory?,
     ): String? {
         val token = (SecurityContextHolder.getContext().authentication as? JwtAuthenticationToken)?.token
-        return if (parameter.hasParameterAnnotation(UserName::class.java)) {
-            token?.claim(properties.nameClaim)
-        } else {
-            token?.claim(properties.companyClaim) ?: throw AccessDeniedException("Token has no company")
+        return when {
+            parameter.hasParameterAnnotation(UserName::class.java) -> token?.claim(properties.nameClaim)
+            parameter.hasParameterAnnotation(UserEmail::class.java) ->
+                token?.claim(properties.emailClaim) ?: throw AccessDeniedException("Token has no email")
+            else -> token?.claim(properties.companyClaim) ?: throw AccessDeniedException("Token has no company")
         }
     }
 

@@ -18,6 +18,7 @@ import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.model.ChatResponse
 import org.springframework.ai.chat.model.Generation
+import org.springframework.ai.chat.prompt.ChatOptions
 import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
@@ -208,6 +209,7 @@ class WorkerIntegrationTest : IntegrationTest() {
     class ModelBeans {
         @Bean
         fun chatModel(): ChatModel = mockk<ChatModel>().also { model ->
+            every { model.defaultOptions } returns ChatOptions.builder().build()
             every { model.call(any<Prompt>()) } returns ChatResponse(
                 listOf(
                     Generation(
