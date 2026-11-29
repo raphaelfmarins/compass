@@ -28,6 +28,7 @@ describe("SituationView", () => {
     renderWithIntl(<SituationView situation={{ ...situation, route: "SELF_SERVICE" }} />);
     expect(screen.getByRole("heading", { name: "Vacation in December" })).toBeInTheDocument();
     expect(screen.getAllByRole("img", { name: "You can handle this" }).length).toBeGreaterThan(0);
+    expect(screen.queryByText("You can handle this")).not.toBeInTheDocument();
     expect(screen.getByText("Marcos P. · Brazil · CLT · Comerciários SP")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Mark as done" }).length).toBeGreaterThan(0);
   });

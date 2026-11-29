@@ -6,8 +6,7 @@ import { refreshManager } from "@/app/[locale]/(manager)/actions";
 import { useReply } from "@/hooks/use-reply";
 import { useSituationActions } from "@/hooks/use-situation-actions";
 import type { SituationDetail } from "@/lib/api/types";
-import { ROUTE_DOT, sourcePath } from "@/lib/manager";
-import { cn } from "@/lib/utils";
+import { sourcePath } from "@/lib/manager";
 import { Conversation, type ConversationHandle } from "./conversation";
 import { TopBar } from "./manager-shell";
 import { RouteMark } from "./route-mark";
@@ -56,14 +55,7 @@ export function SituationView({ situation }: { situation: SituationDetail }) {
       </TopBar>
       <main className="flex flex-1 flex-col">
         <header className="flex flex-wrap items-center gap-3 border-b bg-card px-8 py-3.5 max-md:hidden">
-          {current.route && (
-            <span
-              role="img"
-              aria-label={t(`routes.${current.route}`)}
-              title={t(`routes.${current.route}`)}
-              className={cn("h-[38px] w-1 shrink-0 rounded-sm", ROUTE_DOT[current.route])}
-            />
-          )}
+          <RouteMark route={current.route} className="h-[38px] w-1 rounded-sm" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className="font-heading text-lg font-bold">{current.title}</h1>
             <span className="flex items-center gap-1 text-[13px] text-muted-foreground">

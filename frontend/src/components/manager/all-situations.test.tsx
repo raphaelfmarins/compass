@@ -41,6 +41,8 @@ describe("AllSituations", () => {
   });
 
   it("pins from the row shortcut, moving the row to Pinned at once", async () => {
+    // The API has not answered yet: the row shows the optimistic state.
+    vi.mocked(runSituationAction).mockReturnValueOnce(new Promise(() => {}));
     const user = userEvent.setup();
     renderWithIntl(<AllSituations page={page} />);
     await user.click(within(section("Open")).getByRole("button", { name: "Pin" }));

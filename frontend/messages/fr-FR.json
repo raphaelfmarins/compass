@@ -147,7 +147,7 @@
       "languageHint": "Pour l’application et les réponses.",
       "location": "Lieu",
       "locationHint": "Pays et région uniquement.",
-      "ready": "Prêt",
+      "ready": "C’est prêt",
       "readyHint": "Posez votre première situation.",
       "readyBody": "C’est prêt. Vous pourrez tout modifier plus tard dans Préférences.",
       "change": "Modifier",
@@ -162,7 +162,7 @@
     },
     "privacy": {
       "title": "Confidentialité",
-      "only": "Vous seul voyez vos situations."
+      "only": "Personne d’autre que vous ne voit vos situations."
     },
     "preferences": {
       "title": "Préférences",

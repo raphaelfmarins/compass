@@ -30,7 +30,7 @@
       "HR_ESCALATION": "RH envolvido"
     },
     "outcomes": {
-      "HANDLED_MYSELF": "Resolvi sozinha",
+      "HANDLED_MYSELF": "Resolvi por conta própria",
       "ALIGNED_WITH_HR": "Alinhei com o RH",
       "HR_TOOK_OVER": "O RH assumiu",
       "NO_OUTCOME": "Sem resultado"
@@ -87,7 +87,7 @@
       "more": "Mais",
       "report": "Reportar",
       "copied": "Copiado",
-      "reported": "Reportado. Obrigado."
+      "reported": "Reportado. Agradecemos."
     },
     "done": {
       "title": "Concluir situação",
