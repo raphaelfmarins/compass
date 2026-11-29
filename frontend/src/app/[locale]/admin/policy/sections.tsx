@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { Check } from "lucide-react";
 import { AddFilesButton } from "@/components/policy/add-files-drawer";
@@ -18,6 +18,7 @@ import { VersionTimeline } from "@/components/policy/version-timeline";
 import { ViewTabs } from "@/components/policy/view-tabs";
 import { getPolicy, listChanges, listFiles, listRules, listTopics } from "@/lib/api/policy";
 import type { Country } from "@/lib/api/types";
+import { isLocale } from "@/lib/locale";
 import { canPublish, draftProgress, filesIn, filterChanges, mergeChanges, mergeTopics, totalChangeCounts } from "@/lib/policy";
 import { selectPolicy, type PolicyQuery } from "@/lib/policy-selection";
 
@@ -122,9 +123,11 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
       </Section>
     );
   }
+  const locale = await getLocale();
+  const language = isLocale(locale) ? locale : undefined;
   const [topics, rules] = await Promise.all([
     topicsIn(version.id, viewCountries),
-    Promise.all(viewCountries.map((c) => listRules(version.id, c, topic))).then((lists) => lists.flat()),
+    Promise.all(viewCountries.map((c) => listRules(version.id, c, topic, undefined, language))).then((lists) => lists.flat()),
   ]);
   return (
     <Section aside={<TopicSidebar topics={topics} current={topic} params={params} />}>

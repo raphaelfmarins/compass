@@ -10,6 +10,8 @@ import ai.voxa.compass.repository.LocalKeyWrapper
 import ai.voxa.compass.repository.PromptVersion
 import ai.voxa.compass.service.AnswerComposer
 import ai.voxa.compass.service.Embeddings
+import ai.voxa.compass.service.RuleTranslationService
+import ai.voxa.compass.service.RuleTranslationStore
 import ai.voxa.compass.service.SituationReader
 import ai.voxa.compass.service.Translator
 import org.springframework.ai.chat.model.ChatModel
@@ -43,6 +45,10 @@ class AssistConfig(
 
     @Bean
     fun translator(chatModel: ChatModel): Translator = ChatModelTranslator(chatModel, prompt(properties.translationPrompt))
+
+    @Bean
+    fun ruleTranslations(translator: Translator, store: RuleTranslationStore, ruleTranslation: RuleTranslationProperties) =
+        RuleTranslationService(translator, store, ruleTranslation.parallelism, ruleTranslation.timeout)
 
     @Bean
     fun embeddings(embeddings: EmbeddingsProperties): Embeddings = HttpEmbeddings.create(embeddings.url, embeddings.timeout, embeddings.queryTimeout)

@@ -10,6 +10,7 @@ import ai.voxa.compass.domain.policy.RejectionReason
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.RuleOrigin
 import ai.voxa.compass.domain.policy.VersionState
+import ai.voxa.compass.service.RuleTranslation
 import ai.voxa.compass.service.UploadResult
 import ai.voxa.compass.service.VersionChanges
 import java.time.Instant
@@ -50,12 +51,16 @@ data class RuleDto(
     val appliesTo: AppliesTo,
     val source: Source?,
     val replaces: Replaces?,
+    /** The text in the Admin's language when the rule is written in another one; only when a language is asked. */
+    val translation: Translation? = null,
 ) {
     data class AppliesTo(val country: String, val contractType: String?)
 
     data class Source(val fileId: UUID, val fileName: String, val section: String?)
 
-    data class Replaces(val text: String, val fileName: String?)
+    data class Replaces(val text: String, val fileName: String?, val translation: Translation? = null)
+
+    data class Translation(val from: String, val text: String)
 }
 
 data class PolicyFileDto(
@@ -149,15 +154,23 @@ fun PolicyFile.toDto() = PolicyFileDto(
 fun PolicyVersion.rulesIn(country: String): List<Rule> = rules.active.filter { it.scope.country == country }
 
 /** Maps a rule of this version; replaced rules are shown only when requested. */
-fun PolicyVersion.toDto(rule: Rule, withReplaced: Boolean = false): RuleDto = RuleDto(
+fun PolicyVersion.toDto(
+    rule: Rule,
+    withReplaced: Boolean = false,
+    translations: Map<UUID, RuleTranslation> = emptyMap(),
+): RuleDto = RuleDto(
     id = rule.id,
     topic = rule.topic,
     text = rule.text,
     origin = rule.origin,
     appliesTo = RuleDto.AppliesTo(rule.scope.country, rule.scope.contractType),
     source = sourceOf(rule),
-    replaces = rules.replacedBy(rule)?.takeIf { withReplaced }?.let { RuleDto.Replaces(it.text, it.sourceFile) },
+    replaces = rules.replacedBy(rule)?.takeIf { withReplaced }
+        ?.let { RuleDto.Replaces(it.text, it.sourceFile, translations[it.id]?.toDto()) },
+    translation = translations[rule.id]?.toDto(),
 )
+
+private fun RuleTranslation.toDto() = RuleDto.Translation(from, text)
 
 /** A file rule's source is one of the version's files; a kept rule names its original file; Admin rules have none. */
 private fun PolicyVersion.sourceOf(rule: Rule): RuleDto.Source? = when (rule.origin) {

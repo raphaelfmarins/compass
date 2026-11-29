@@ -1,5 +1,7 @@
 package ai.voxa.compass.domain.policy
 
+import ai.voxa.compass.domain.access.Language
+
 /** Tells the language of a policy text (en, pt, fr) from its most common words, so quotes can say "Portuguese original". */
 object TextLanguage {
     private val WORDS = mapOf(
@@ -17,4 +19,8 @@ object TextLanguage {
         val tied = scores.count { it.value == best.value } > 1
         return best.key.takeIf { best.value >= MIN_HITS && !tied }
     }
+
+    /** The language tag of [text] when it is clearly written in a language other than [language], else null. */
+    fun foreignTo(text: String, language: Language): String? =
+        detect(text)?.takeIf { it != language.tag.substringBefore('-') }
 }

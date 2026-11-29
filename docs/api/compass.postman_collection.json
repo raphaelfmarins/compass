@@ -1153,6 +1153,27 @@
           }
         },
         {
+          "name": "Rules of a version, translated into the Admin's language",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"translations name their source language and keep the original text\", () => pm.response.json()",
+                  "  .filter((rule) => rule.translation)",
+                  "  .forEach((rule) => { pm.expect(rule.translation.from).to.be.oneOf([\"pt\", \"fr\"]); pm.expect(rule.text).to.be.a(\"string\"); }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}&language=en-US"
+          }
+        },
+        {
           "name": "Changes vs live (KEPT = from previous version)",
           "request": {
             "method": "GET",
@@ -1510,7 +1531,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"one location per country\", () => pm.response.json().forEach((l) => pm.expect(l.label).to.include(\" · \")));"
+                  "pm.test(\"one location per country\", () => pm.response.json().forEach((l) => { pm.expect(l.label).to.include(\" · \"); pm.expect(l.label).to.include(l.name); }));"
                 ]
               }
             }

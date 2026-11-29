@@ -182,7 +182,7 @@ class PreviewController(
 ) {
     @GetMapping("/versions/{versionId}/preview-locations")
     fun locations(@CompanyId companyId: String, @PathVariable versionId: UUID) =
-        preview.locations(companyId, versionId).map { PreviewLocationDto(it.location.code, it.label) }
+        preview.locations(companyId, versionId).map { PreviewLocationDto(it.location.code, it.label, it.location.name) }
 
     @GetMapping("/files/{fileId}/source")
     fun source(

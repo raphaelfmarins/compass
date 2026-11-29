@@ -45,7 +45,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Rules of a version in one country, optionally filtered by topic */
+        /**
+         * Rules of a version in one country, optionally filtered by topic
+         * @description With `language`, rules written in another language come with a machine translation into it (`translation`),
+         *     made with the source-translation prompt and stored once per rule and language. A translation that fails or
+         *     takes too long is left out: the rule is listed in its original text.
+         */
         get: operations["listRules"];
         put?: never;
         post?: never;
@@ -699,7 +704,18 @@ export interface components {
             replaces?: {
                 text?: string;
                 fileName?: string;
+                translation?: components["schemas"]["RuleTranslation"];
             };
+            translation?: components["schemas"]["RuleTranslation"];
+        };
+        /** @description The text machine-translated into the asked language, for reference; `text` stays the original */
+        RuleTranslation: {
+            /**
+             * @description Language of the original text
+             * @enum {string}
+             */
+            from: "en" | "pt" | "fr";
+            text: string;
         };
         /**
          * @description FILE: extracted from one of the version's files. PREVIOUS_VERSION: kept from the previous
@@ -1125,6 +1141,11 @@ export interface components {
             location: components["schemas"]["Location"];
             /** @example France · Auvergne-Rhône-Alpes */
             label: string;
+            /**
+             * @description The subdivision's own name
+             * @example Auvergne-Rhône-Alpes
+             */
+            name: string;
         };
     };
     responses: {
@@ -1201,6 +1222,8 @@ export interface operations {
                 country: components["parameters"]["country"];
                 topic?: string;
                 fileId?: string;
+                /** @description The Admin's UI language, to translate rules written in another one */
+                language?: components["schemas"]["Language"];
             };
             header?: never;
             path: {

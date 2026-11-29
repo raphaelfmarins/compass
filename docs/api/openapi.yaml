@@ -47,6 +47,10 @@ paths:
   /admin/policy/versions/{versionId}/rules:
     get:
       summary: Rules of a version in one country, optionally filtered by topic
+      description: |
+        With `language`, rules written in another language come with a machine translation into it (`translation`),
+        made with the source-translation prompt and stored once per rule and language. A translation that fails or
+        takes too long is left out: the rule is listed in its original text.
       operationId: listRules
       parameters:
         - $ref: '#/components/parameters/versionId'
@@ -57,6 +61,10 @@ paths:
         - name: fileId
           in: query
           schema: { type: string, format: uuid }
+        - name: language
+          in: query
+          description: The Admin's UI language, to translate rules written in another one
+          schema: { $ref: '#/components/schemas/Language' }
       responses:
         '200':
           description: OK
@@ -853,6 +861,19 @@ components:
           properties:
             text: { type: string }
             fileName: { type: string }
+            translation: { $ref: '#/components/schemas/RuleTranslation' }
+        translation: { $ref: '#/components/schemas/RuleTranslation' }
+
+    RuleTranslation:
+      description: The text machine-translated into the asked language, for reference; `text` stays the original
+      type: object
+      required: [from, text]
+      properties:
+        from:
+          type: string
+          enum: [en, pt, fr]
+          description: Language of the original text
+        text: { type: string }
 
     RuleOrigin:
       type: string
@@ -1421,7 +1442,8 @@ components:
 
     PreviewLocation:
       type: object
-      required: [location, label]
+      required: [location, label, name]
       properties:
         location: { $ref: '#/components/schemas/Location' }
         label: { type: string, example: 'France · Auvergne-Rhône-Alpes' }
+        name: { type: string, example: Auvergne-Rhône-Alpes, description: The subdivision's own name }

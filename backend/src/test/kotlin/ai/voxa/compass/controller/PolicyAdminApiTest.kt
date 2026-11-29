@@ -260,6 +260,48 @@ class PolicyAdminApiTest : IntegrationTest() {
         }
 
         @Test
+        fun `rules in another language come translated into the asked one, translated once per language`() {
+            val older = "As férias são comunicadas com 30 dias de antecedência ao empregado."
+            val newer = "As férias são comunicadas com 45 dias de antecedência ao empregado."
+            val english = "The employee must request time off 14 days in advance."
+            uploadProcessed("ferias.txt", rule("vacation", "BR", older))
+            uploadProcessed("ferias-v4.txt", rule("vacation", "BR", newer), rule("leave", "BR", english))
+            val draft = versionId(0)
+            fun rules(language: String?) = mvc.perform(
+                get("/api/admin/policy/versions/$draft/rules").param("country", "BR")
+                    .apply { language?.let { param("language", it) } }.asAdmin(),
+            )
+
+            repeat(2) {
+                rules("en-US").andExpect(status().isOk)
+                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].text").value(contains(newer)))
+                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.from").value(contains("pt")))
+                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.text").value(contains("[en-US] $newer")))
+                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].replaces.translation.text").value(contains("[en-US] $older")))
+                    .andExpect(jsonPath("$[?(@.translation)].topic").value(contains("vacation")))
+            }
+            assertEquals(listOf(newer, older).sorted(), models.translated.sorted())
+
+            rules(null).andExpect(jsonPath("$[*].translation").doesNotExist())
+            rules("pt-BR").andExpect(jsonPath("$[?(@.translation)].translation.text").value(contains("[pt-BR] $english")))
+            rules("de-DE").andExpect(status().isBadRequest)
+        }
+
+        @Test
+        fun `a failed translation shows the rule in its original text and is tried again later`() {
+            val text = "As horas extras são limitadas a 2 horas por dia para o empregado."
+            uploadProcessed("jornada.txt", rule("overtime", "BR", text))
+            val draft = versionId(0)
+            fun rules() = mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("country", "BR").param("language", "en-US").asAdmin())
+            models.translation = { _, _ -> error("throttled") }
+
+            rules().andExpect(status().isOk).andExpect(jsonPath("$[0].text").value(text)).andExpect(jsonPath("$[0].translation").doesNotExist())
+
+            models.reset()
+            rules().andExpect(jsonPath("$[0].translation.text").value("[en-US] $text"))
+        }
+
+        @Test
         fun `invalid country is a bad request`() {
             uploadIds("handbook.txt")
 

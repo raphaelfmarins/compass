@@ -1,6 +1,7 @@
 package ai.voxa.compass.domain.policy
 
 import ai.voxa.compass.domain.access.HomeLocation
+import ai.voxa.compass.domain.access.Language
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -18,6 +19,15 @@ class TextLanguageTest {
         assertNull(TextLanguage.detect("CLT"))
         assertNull(TextLanguage.detect(""))
         assertNull(TextLanguage.detect("de de the the"))
+    }
+
+    @Test
+    fun `a text is foreign to a language when it is written in another one`() {
+        val portuguese = "As férias poderão ser usufruídas em até três períodos, um deles com 14 dias."
+        assertEquals("pt", TextLanguage.foreignTo(portuguese, Language.EN_US))
+        assertEquals("pt", TextLanguage.foreignTo(portuguese, Language.FR_FR))
+        assertNull(TextLanguage.foreignTo(portuguese, Language.PT_BR))
+        assertNull(TextLanguage.foreignTo("CLT", Language.EN_US))
     }
 
     @Test

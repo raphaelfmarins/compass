@@ -2,7 +2,7 @@
 
 import { ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useImperativeHandle, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Message } from "@/lib/api/types";
 import type { ProgressStep } from "@/lib/manager";
 import type { ActionsMode } from "./message-actions";
@@ -20,6 +20,10 @@ type Props = {
   actions: ActionsMode;
   onEditContext?: () => void;
   ref?: React.Ref<ConversationHandle>;
+  /** The composer's label and placeholder; "Ask a follow-up" by default. */
+  composerLabel?: string;
+  /** Focuses the composer when it turns true. */
+  focusComposer?: boolean;
   children?: React.ReactNode;
 };
 
@@ -27,8 +31,10 @@ type Props = {
  * Messages, oldest first, with the reply in progress and the follow-up composer. Shared by situations and the
  * Admin preview. `children` renders before the messages (the preview's location question).
  */
-export function Conversation({ messages, send, step, sourceHref, actions, onEditContext, ref, children }: Props) {
+export function Conversation({ messages, send, step, sourceHref, actions, onEditContext, ref, composerLabel, focusComposer, children }: Props) {
   const t = useTranslations("manager");
+  const composer = useRef<HTMLInputElement>(null);
+  const label = composerLabel ?? t("situation.followUp");
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -42,6 +48,10 @@ export function Conversation({ messages, send, step, sourceHref, actions, onEdit
     setFailed(!ok);
     return ok;
   };
+
+  useEffect(() => {
+    if (focusComposer) composer.current?.focus();
+  }, [focusComposer]);
 
   useImperativeHandle(ref, () => ({ run: async (shown, request) => void (await run(shown, request)) }));
 
@@ -99,14 +109,15 @@ export function Conversation({ messages, send, step, sourceHref, actions, onEdit
           className="flex w-full max-w-[760px] items-center gap-2"
         >
           <label htmlFor="followup" className="sr-only">
-            {t("situation.followUp")}
+            {label}
           </label>
           <input
+            ref={composer}
             id="followup"
             type="text"
             value={text}
             maxLength={4000}
-            placeholder={t("situation.followUp")}
+            placeholder={label}
             onChange={(event) => setText(event.target.value)}
             className="h-[46px] min-w-0 flex-1 rounded-full border border-input bg-card px-4 text-[15px]"
           />
