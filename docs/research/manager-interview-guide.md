@@ -61,3 +61,16 @@ Show the Manager journey on mobile in this order: Welcome → Ask → an answer 
 
 20. Tem algo que eu deveria ter perguntado e não perguntei?
 21. Com quem mais eu deveria conversar, seja um gestor de outro setor ou alguém do RH?
+
+## WhatsApp version
+
+Six messages over one or two days. Send one at a time and wait for each reply before the next. Voice notes are welcome.
+
+| # | Message | Tests |
+|---|---|---|
+| 1 | Oi, [nome]! Tudo bem? Sou [seu nome] e estou pesquisando como gestores resolvem dúvidas do dia a dia com a equipe. Não é venda. São 5 perguntas rápidas e você pode responder por áudio. Só peço que não cite nomes de pessoas nem detalhes de saúde. Topa? | Consent |
+| 2 | Com que frequência alguém da sua equipe te procura com algo em que você fica sem saber o que fazer (folga, atestado, escala, banco de horas, um problema pessoal)? 1) toda semana 2) todo mês 3) raramente | H1 |
+| 3 | Me conta a última vez que isso aconteceu: o que era, a quem você recorreu e quanto tempo levou para resolver? | H1, H8 |
+| 4 | Onde você estava nessa hora, e o que tinha à mão (celular, computador, nada)? | H2 |
+| 5 | Teve algo da situação que você preferiu não contar para quem te ajudou? Por quê? | H3 |
+| 6 | Última pergunta: se você pudesse descrever a situação no celular e receber na hora o que a política da empresa diz para aquela pessoa, com a fonte e os próximos passos, isso teria ajudado nessa história? Por quê? Obrigado! Se topar, eu adoraria uma conversa de 30 min para aprofundar, e te mando um resumo do que aprendermos. | Concept, invite |
