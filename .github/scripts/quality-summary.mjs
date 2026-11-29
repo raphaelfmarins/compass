@@ -112,7 +112,7 @@ function perfRows() {
 function securityRow() {
   const run = readJson("security", "run.json");
   if (!run?.html_url) return ["Security review", "⏭️", "no run for this commit"];
-  const findings = read("security", "findings-count.txt")?.trim();
+  const findings = read("security", "findings-count.txt")?.trim() || undefined;
   const state = run.status === "completed" ? run.conclusion : run.status;
   const details = findings === undefined ? `${state}, see [run](${run.html_url})` : `findings: ${findings} · [run](${run.html_url})`;
   const result = run.status !== "completed" ? "success" : run.conclusion;
