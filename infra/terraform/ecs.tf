@@ -14,6 +14,9 @@ locals {
     JWT_ISSUER_URI     = local.cognito_issuer
     JWT_JWK_SET_URI    = "${local.cognito_issuer}/.well-known/jwks.json"
     DIRECTORY_PROVIDER = "configured"
+    # Model for rule extraction and answers; the prompt files hold the preferred one.
+    RULE_EXTRACTION_MODEL = var.bedrock_inference_profile
+    ASSIST_MODEL          = var.bedrock_inference_profile
   }
 
   backend_secrets = {
