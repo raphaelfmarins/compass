@@ -25,6 +25,12 @@ Strictly follow YAGNI, KISS and DRY, in code and in communication.
 - **Integration:** mandatory for every API.
 - **End-to-end:** when closing a feature, update the Postman collection; create it if it does not exist.
 
+## Review before a PR
+
+- Before opening a PR, run `/code-review` on the diff and fix what it finds.
+- When the diff touches error handling, also run the pr-review-toolkit agent `silent-failure-hunter`; when it touches tests, run `pr-test-analyzer`. Fix what they find.
+- The plugins are enabled in `.claude/settings.json`; the language servers they rely on are listed in `docs/local-run.md`.
+
 ## Branching
 
 - GitHub Flow: `main` is the only long-lived branch and, by convention, is changed only through pull requests.

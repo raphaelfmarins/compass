@@ -17,6 +17,10 @@ The app workflows share `deploy-app.yml`: build the image once (buildx, GitHub A
 
 `infra.yml` stops without applying when the plan deletes or replaces a stateful resource (RDS instance, S3 bucket, Cognito user pool, KMS key, Secrets Manager secret, ECR repository). To apply such a plan on purpose, run the workflow manually with `allow_destroy` checked.
 
+## Pull request checks
+
+`ci.yml` runs on every pull request: `versions`, `backend`, `frontend` (including the JS budget per route), `auth`, `perf` (the mobile performance budgets, pull requests only), `compose` and `images`. Each job uploads a small `quality-*` artifact; the `summary` job renders them into one quality table (tests, coverage against 85%, JS budget, API types, perf p75/p95, versions, plus the advisory security review's findings or a link to its run) in the job summary and in one sticky PR comment that each push updates.
+
 ## Versions and releases
 
 - The version lives in the component manifest: `version` in `backend/build.gradle.kts`, `frontend/package.json`, `auth/package.json`. Bump it in the pull request.

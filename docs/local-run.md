@@ -29,6 +29,17 @@ Local only: production uses S3 and **Temporal Cloud** (decided), not these conta
 
 Upgrading from the PostgreSQL 16 volume: run `docker compose down -v` once (PostgreSQL 18 uses a new data layout).
 
+## Claude Code language servers
+
+`.claude/settings.json` enables the `kotlin-lsp`, `typescript-lsp` and `pr-review-toolkit` plugins from the official marketplace. The two LSP plugins need their language servers on the `PATH`:
+
+```sh
+brew install JetBrains/utils/kotlin-lsp                          # Kotlin LSP 271.3588.0 at the time of writing; the tap only ships the latest
+npm install -g typescript-language-server@6.1.0 typescript@5.9.3 # TypeScript pinned to the version frontend/ and auth/ use
+```
+
+Accept the workspace trust dialog the first time Claude Code opens the repository so it registers the marketplace and offers to install the plugins.
+
 ## Images
 
 `api`, `workers`, `web` and `auth` run the production images (`backend/Dockerfile`, `frontend/Dockerfile`, `auth/Dockerfile`): multi-stage builds for linux/arm64 on distroless `nonroot` runtimes pinned by digest (`java25-debian13`, `nodejs26-debian13` with Next.js standalone output). They are built on first start; rebuild after changes with `docker compose up -d --build --wait`. No secrets are baked in: everything comes from the environment.

@@ -38,6 +38,7 @@ jobs:
           git show origin/main:.github/security-review/false-positive-filter.txt > "$RUNNER_TEMP/review/filter.txt" 2>/dev/null || cp .github/security-review/false-positive-filter.txt "$RUNNER_TEMP/review/filter.txt"
       # No releases are published upstream, so the action is pinned to a reviewed commit.
       - uses: anthropics/claude-code-security-review@0c6a49f1fa56a1d472575da86a94dbc1edb78eda
+        id: scan
         if: steps.key.outputs.present == 'true'
         with:
           claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -45,3 +46,15 @@ jobs:
           exclude-directories: docs,evals/fixtures,frontend/e2e
           custom-security-scan-instructions: ${{ runner.temp }}/review/scan.txt
           false-positive-filtering-instructions: ${{ runner.temp }}/review/filter.txt
+      # Read by the CI quality summary.
+      - name: Record the findings count
+        if: steps.scan.outcome == 'success'
+        env:
+          FINDINGS: ${{ steps.scan.outputs.findings-count }}
+        run: echo "$FINDINGS" > "$RUNNER_TEMP/findings-count.txt"
+      - uses: actions/upload-artifact@v7.0.2
+        if: steps.scan.outcome == 'success'
+        with:
+          name: security-review
+          path: ${{ runner.temp }}/findings-count.txt
+          retention-days: 7
