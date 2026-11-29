@@ -21,7 +21,7 @@ jobs:
       - name: Check for the API key
         id: key
         env:
-          KEY: ${{ secrets.CLAUDE_API_KEY }}
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: echo "present=$([ -n "$KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7.0.1
         if: steps.key.outputs.present == 'true'
@@ -32,7 +32,7 @@ jobs:
       - uses: anthropics/claude-code-security-review@0c6a49f1fa56a1d472575da86a94dbc1edb78eda
         if: steps.key.outputs.present == 'true'
         with:
-          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude-model: claude-haiku-5-5
           exclude-directories: docs,evals/fixtures,frontend/e2e
           custom-security-scan-instructions: .github/security-review/scan-instructions.txt
