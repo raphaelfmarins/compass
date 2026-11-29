@@ -45,7 +45,7 @@ class AssistConfig(
     fun translator(chatModel: ChatModel): Translator = ChatModelTranslator(chatModel, prompt(properties.translationPrompt))
 
     @Bean
-    fun embeddings(embeddings: EmbeddingsProperties): Embeddings = HttpEmbeddings.create(embeddings.url, embeddings.timeout)
+    fun embeddings(embeddings: EmbeddingsProperties): Embeddings = HttpEmbeddings.create(embeddings.url, embeddings.timeout, embeddings.queryTimeout)
 
     @Bean
     fun keyWrapper(history: HistoryProperties, storage: StorageProperties): KeyWrapper =

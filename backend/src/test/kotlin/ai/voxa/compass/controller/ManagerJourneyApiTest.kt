@@ -93,7 +93,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
             UUID.fromString(fileId),
             listOf(
                 rule("vacation splitting", "BR", "Vacation in up to three periods, one of at least 14 days.", "3.2"),
-                rule("vacation payment", "BR", "Paid two days before.", "4.1"),
+                rule("vacation payment", "BR", "Paid two days before in the São Paulo stores.", "4.1"),
                 rule(CoverageGap.HR_CONTACT_TOPIC, "BR", "People team Brazil: people.br@varanda.example or https://evil.example/hr"),
                 rule("vacation splitting", "FR", "Congés en deux périodes.", "2.1"),
                 rule(CoverageGap.HR_CONTACT_TOPIC, "FR", "RH France: rh.france@varanda.example"),
@@ -499,10 +499,13 @@ class ManagerJourneyApiTest : IntegrationTest() {
         @Test
         fun `Admin preview offers one sample location per country, and opens any version's sources`() {
             val versionId: String = JsonPath.read(mvc.perform(get("/api/admin/policy").asAdmin()).andReturn().response.contentAsString, "$.versions[0].id")
+            preferences(ana, location = "BR-RJ").andExpect(status().isOk)
+            preferences(julien, "fr-FR", "FR-IDF").andExpect(status().isOk)
 
+            // Brazil: the subdivision the rules name wins over the managers' homes; France: no name, so the managers' home.
             mvc.perform(get("/api/admin/policy/versions/$versionId/preview-locations").asAdmin())
-                .andExpect(jsonPath("$[*].location").value(contains("BR-SP", "FR-ARA")))
-                .andExpect(jsonPath("$[*].label").value(contains("Brazil · São Paulo", "France · Auvergne-Rhône-Alpes")))
+                .andExpect(jsonPath("$[*].location").value(contains("BR-SP", "FR-IDF")))
+                .andExpect(jsonPath("$[*].label").value(contains("Brazil · São Paulo", "France · Île-de-France")))
             mvc.perform(get("/api/admin/policy/versions/${UUID.randomUUID()}/preview-locations").asAdmin()).andExpect(status().isNotFound)
             mvc.perform(get("/api/admin/policy/files/$fileId/source").param("section", "4.1").param("translate", "true").param("language", "fr-FR").asAdmin())
                 .andExpect(jsonPath("$.sections[?(@.cited == true)].title").value(contains("4.1")))
