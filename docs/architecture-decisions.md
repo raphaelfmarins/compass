@@ -43,10 +43,33 @@ The architecture board shows only the decisions that are hard to reverse or affe
 | P1 | Privacy | De-identify step (PII detector + LLM); manager history encrypted per customer key; anonymized copy for evals in a separate store | Keep history safely; verified by privacy evals; needs Legal review before the pilot | Decided |
 | P1 | Prompt registry | Prompt + model + retrieval settings, versioned in Git, active and candidate by config | Every change reviewed by PR and comparable in evals | Decided |
 | — | Canary by customer | Not planned yet | Only useful with 3+ paying customers | Proposed |
-| P1 | Manager history | Full history in "See all", paginated | Within retention, deletable by the manager | Decided |
+| P1 | Manager history | Full history in All situations, paginated | Within retention, deletable by the manager | Decided |
 | P1 | Experiments | OpenFeature flags in api and web (team-level assignment, prompt active/candidate); variant attached to every metric and trace via OpenTelemetry, so Grafana compares variants | Vendor-neutral flag API; one telemetry stack; no new service in P1 | Decided |
 | P2 | Experiments platform | GrowthBook self-hosted as the OpenFeature provider, stats computed from Postgres | Causal readout (wellbeing test) when there are several experiments; swap provider without code changes | Proposed |
 | P3 | Channels API | MCP server over the REST contract | Opens Claude, ChatGPT, Slack, Teams | Proposed |
 | P3 | API gateway | AWS API Gateway or Envoy, decided in P3 | For MCP and public API clients; AWS is cheaper below ~30M requests/month | Proposed |
 | P3 | Org sync | HRIS sync, the only source of the org chart | Org chart stays current without manual uploads | Proposed |
 | P4 | More channels | App (native or webview, to be decided), WhatsApp | After mobile web proves use | Proposed |
+
+## Product decisions (Manager and Admin journeys)
+
+Approved in the prototype (https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2). The screens are the spec; this list keeps the rules behind them.
+
+| Topic | Decision |
+|---|---|
+| Manager chat | Feels like ChatGPT/Claude: one centered composer, no example prompts; clarifying questions as chips; Copy · Good · Bad · More under every reply |
+| Vocabulary | "Situation" everywhere (never chat, conversation or history); New situation, Recents, All situations, Preferences |
+| First access | Welcome with a 3-step timeline: Language → Location (country segmented, state select) → Ready ("Only you can see your situations.") |
+| Clarifying questions | Contract or location asked only when it changes the answer; location comes from the situation when the manager says it, never guessed |
+| Answer voice | Verdict, why with its source, next steps (all relevant), wellbeing when it fits; strictly YAGNI, KISS and DRY, no word limit (`docs/assistant-voice.md`) |
+| Traceability | "How Compass got here" under each answer; every source chip opens the full document |
+| Route | Situation colour comes from the pipeline route: green self-service, amber HR alignment, red HR escalation; shown as a colour mark with tooltip, no text label |
+| HR route | Compass names the HR contact and channel and gives a ready-to-copy message; sending happens outside Compass |
+| Mark as done | One small confirm with outcome chips (Handled it myself, Aligned with HR, HR took it over, No outcome), the same from the situation, All situations and Recents; feeds Insights in aggregate only |
+| All situations | Search above route filter tabs; Pinned, Open, Done, each sorted by last activity; row shortcuts and "…" menu (Pin, Rename, Mark as done/Reopen, Delete); single delete only; 20 per page |
+| Navigation | Desktop: left sidebar (New situation, Search ⌘K, All situations, Recents with "…", account menu). Mobile: top bar and drawer with the same items |
+| History privacy | Encrypted, visible only to the manager, names pseudonymised before saving, kept 12 months, deletable per situation |
+| Insights | Groups from fewer than 5 distinct managers hidden, plus the next smallest when only one is hidden; country tabs; period 4W · 12W · 6M · 12M |
+| Preview as manager | Admin previews any version in the Manager chat UI, Copy only; not saved, not counted in Insights |
+| Account menu | Avatar and name in the sidebar; email and Sign out on click (Google pattern) |
+| Test managers | Ana (São Paulo, Brazil) and Julien (Lyon, France); fictional customer Varanda Retail Group |
