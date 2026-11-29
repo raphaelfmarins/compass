@@ -11,6 +11,7 @@ A merge to `main` deploys only the components whose files changed, with no appro
 | `deploy-backend.yml` | `backend/**` | One arm64 image to the ECS services `api` and `workers` |
 | `deploy-web.yml` | `frontend/**` | `web`, smoke test `https://compass.vox-a.ai/health` |
 | `deploy-auth.yml` | `auth/**` | `auth`, smoke test `https://auth.vox-a.ai/sign-in` |
+| `deploy-embeddings.yml` | `embeddings/**` | `embeddings` (internal; reached by api and workers over Service Connect) |
 | `infra.yml` | `infra/terraform/**` | `terraform plan -out`, summary in the job summary, `terraform apply` of that saved plan |
 
 The app workflows share `deploy-app.yml`: build the image once (buildx, GitHub Actions cache), push it to ECR tagged with the version and the commit SHA (immutable tags), register a task definition revision with it, update the services, wait until they are stable on the new revision (the ECS circuit breaker rolls back a failed deployment), smoke test, then tag and release.
@@ -19,9 +20,13 @@ The app workflows share `deploy-app.yml`: build the image once (buildx, GitHub A
 
 ## Versions and releases
 
-- The version lives in the component manifest: `version` in `backend/build.gradle.kts`, `frontend/package.json`, `auth/package.json`. Bump it in the pull request.
-- CI (`versions` job) fails a pull request that changes `backend/`, `frontend/` or `auth/` without bumping that manifest's version against the base branch. Changes only to Markdown or tests are exempt.
-- After a successful deploy the pipeline creates the tag `<component>/v<version>` (`backend`, `web`, `auth`) and a GitHub Release with generated notes. It fails before building if that tag already exists. Infrastructure has no version.
+- The version lives in the component manifest: `version` in `backend/build.gradle.kts`, `frontend/package.json`, `auth/package.json`, `embeddings/pyproject.toml`. Bump it in the pull request.
+- CI (`versions` job) fails a pull request that changes `backend/`, `frontend/`, `auth/` or `embeddings/` without bumping that manifest's version against the base branch. Changes only to Markdown or tests are exempt.
+- After a successful deploy the pipeline creates the tag `<component>/v<version>` (`backend`, `web`, `auth`, `embeddings`) and a GitHub Release with generated notes. It fails before building if that tag already exists. Infrastructure has no version.
+
+## First deploy of a new component
+
+Terraform creates the ECR repository and the ECS service; until the component's pipeline has published `/compass/images/<repo>` to SSM, the task definition points at the placeholder tag `pending-first-deploy` and the service cannot start tasks. On the merge that adds the component, `infra.yml` and the component's pipeline run in parallel: if the component's pipeline fails because the repository or the service does not exist yet, re-run it (Actions → Deploy <component> → Run workflow) once `infra.yml` has applied. It then deploys the image and publishes it to SSM, so later applies keep it.
 
 ## Running workflows
 
@@ -33,10 +38,10 @@ Temporal executions survive deploys and replay their history on the new code, so
 
 ## Rollback
 
-Run the component's workflow manually (Actions → Deploy backend/web/auth → Run workflow) with `version` set to a version already in ECR. It deploys that image to that component only; nothing is built or tagged. Leaving `version` empty releases the manifest version, like a push.
+Run the component's workflow manually (Actions → Deploy backend/web/auth/embeddings → Run workflow) with `version` set to a version already in ECR. It deploys that image to that component only; nothing is built or tagged. Leaving `version` empty releases the manifest version, like a push.
 
 ## Access
 
-- AWS through GitHub OIDC only (no AWS keys in GitHub). Both roles trust only `repo:raphaelfmarins/compass:environment:production`: `compass-github-deploy` (ECR push to the three repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles) and `compass-github-infra` (Terraform: PowerUserAccess plus IAM on the `compass-*` roles).
+- AWS through GitHub OIDC only (no AWS keys in GitHub). Both roles trust only `repo:raphaelfmarins/compass:environment:production`: `compass-github-deploy` (ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles) and `compass-github-infra` (Terraform: PowerUserAccess plus IAM on the `compass-*` roles).
 - Environment `production`: no reviewer, deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`).
 - Terraform state: S3 `compass-tfstate-696457893392` (versioned, SSE-KMS, native lockfile).

@@ -2,7 +2,7 @@
 # Rolls ECS services onto one image, keeping the rest of each service's current (Terraform-shaped) task definition.
 # Waits until every service is stable on the new revision (the circuit breaker rolls back a failed deployment, which
 # fails this script), then publishes the image to SSM (/compass/images/<repo>) so a later Terraform apply keeps it.
-# Usage: scripts/deploy-service.sh <registry>/compass/<repo>@sha256:... <service> [service ...]   (web auth api workers)
+# Usage: scripts/deploy-service.sh <registry>/compass/<repo>@sha256:... <service> [service ...]   (web auth api workers embeddings)
 set -euo pipefail
 
 region="${AWS_REGION:-us-east-1}"

@@ -1,19 +1,22 @@
 # ECS Fargate on Graviton: web and auth behind the ALB, api private (Service Connect, reached by web only),
-# workers (api image, worker profile) with no inbound traffic. One task each.
+# workers (api image, worker profile) with no inbound traffic, embeddings private (Service Connect, reached by api
+# and workers only). One task each.
 # Logs go to CloudWatch for now; the self-hosted LGTM stack comes in a later step.
 
 locals {
   cognito_issuer = "https://cognito-idp.${var.region}.amazonaws.com/${aws_cognito_user_pool.main.id}"
 
   backend_environment = {
-    AWS_REGION         = var.region
-    DATABASE_URL       = "jdbc:postgresql://${aws_db_instance.main.address}:5432/${aws_db_instance.main.db_name}"
-    S3_BUCKET          = aws_s3_bucket.policy_files.bucket
-    TEMPORAL_ADDRESS   = temporalcloud_namespace.compass.endpoints.grpc_address
-    TEMPORAL_NAMESPACE = temporalcloud_namespace.compass.id
-    JWT_ISSUER_URI     = local.cognito_issuer
-    JWT_JWK_SET_URI    = "${local.cognito_issuer}/.well-known/jwks.json"
-    DIRECTORY_PROVIDER = "configured"
+    AWS_REGION          = var.region
+    DATABASE_URL        = "jdbc:postgresql://${aws_db_instance.main.address}:5432/${aws_db_instance.main.db_name}"
+    S3_BUCKET           = aws_s3_bucket.policy_files.bucket
+    TEMPORAL_ADDRESS    = temporalcloud_namespace.compass.endpoints.grpc_address
+    TEMPORAL_NAMESPACE  = temporalcloud_namespace.compass.id
+    JWT_ISSUER_URI      = local.cognito_issuer
+    JWT_JWK_SET_URI     = "${local.cognito_issuer}/.well-known/jwks.json"
+    DIRECTORY_PROVIDER  = "configured"
+    EMBEDDINGS_URL      = "http://embeddings:8090"
+    HISTORY_KMS_KEY_ARN = aws_kms_key.history.arn
   }
 
   backend_secrets = {
@@ -22,7 +25,8 @@ locals {
     TEMPORAL_API_KEY  = aws_secretsmanager_secret.temporal_api_key.arn
   }
 
-  node_health = "fetch('http://localhost:%d%s').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+  node_health   = "fetch('http://localhost:%d%s').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+  python_health = "import urllib.request; urllib.request.urlopen('http://localhost:%d%s')"
 
   services = {
     web = {
@@ -79,9 +83,20 @@ locals {
       environment = merge(local.backend_environment, local.file_security_environment, { SPRING_PROFILES_ACTIVE = "worker" })
       secrets     = local.backend_secrets
     }
+    # voyage-4-nano (~340M parameters, ~1.4 GB in float32) on CPU, baked into the image.
+    embeddings = {
+      image       = local.images.embeddings
+      cpu         = 1024
+      memory      = 3072
+      port        = 8090
+      health      = "/health"
+      environment = {}
+      secrets     = {}
+    }
   }
 
   public_services = toset(["web", "auth"])
+  python_services = toset(["embeddings"]) # health check with the image's Python instead of Node
   exec_services   = toset(["web", "api"]) # ECS Exec for diagnostics (web reaches api over Service Connect)
 }
 
@@ -139,6 +154,26 @@ resource "aws_vpc_security_group_ingress_rule" "api_from_web" {
   from_port                    = 8080
   to_port                      = 8080
   description                  = "From web over Service Connect"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "embeddings_from_backend" {
+  for_each                     = toset(["api", "workers"])
+  security_group_id            = aws_security_group.service["embeddings"].id
+  referenced_security_group_id = aws_security_group.service[each.key].id
+  ip_protocol                  = "tcp"
+  from_port                    = 8090
+  to_port                      = 8090
+  description                  = "From ${each.key} over Service Connect"
+}
+
+resource "aws_vpc_security_group_egress_rule" "backend_to_embeddings" {
+  for_each                     = toset(["api", "workers"])
+  security_group_id            = aws_security_group.service[each.key].id
+  referenced_security_group_id = aws_security_group.service["embeddings"].id
+  ip_protocol                  = "tcp"
+  from_port                    = 8090
+  to_port                      = 8090
+  description                  = "To embeddings over Service Connect"
 }
 
 resource "aws_vpc_security_group_egress_rule" "https" {
@@ -284,9 +319,11 @@ data "aws_bedrock_inference_profile" "answer" {
   inference_profile_id = var.bedrock_inference_profile
 }
 
+# Workers extract rules; the api composes manager answers.
 resource "aws_iam_role_policy" "bedrock" {
-  name = "bedrock-invoke"
-  role = aws_iam_role.task["workers"].id
+  for_each = toset(["api", "workers"])
+  name     = "bedrock-invoke"
+  role     = aws_iam_role.task[each.key].id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -295,6 +332,11 @@ resource "aws_iam_role_policy" "bedrock" {
       Resource = concat([data.aws_bedrock_inference_profile.answer.inference_profile_arn], data.aws_bedrock_inference_profile.answer.models[*].model_arn)
     }]
   })
+}
+
+moved {
+  from = aws_iam_role_policy.bedrock
+  to   = aws_iam_role_policy.bedrock["workers"]
 }
 
 resource "aws_iam_role_policy" "exec" {
@@ -335,7 +377,7 @@ resource "aws_ecs_task_definition" "service" {
       essential              = true
       readonlyRootFilesystem = false
       # ECS overrides the image's HOSTNAME with the task hostname; Next.js must keep listening on all interfaces.
-      environment  = [for name, value in merge(each.value.environment, each.value.health == null ? {} : { HOSTNAME = "0.0.0.0" }) : { name = name, value = value }]
+      environment  = [for name, value in merge(each.value.environment, contains(local.public_services, each.key) ? { HOSTNAME = "0.0.0.0" } : {}) : { name = name, value = value }]
       secrets      = [for name, arn in each.value.secrets : { name = name, valueFrom = arn }]
       portMappings = each.value.port == null ? [] : [{ name = "http", containerPort = each.value.port, protocol = "tcp", appProtocol = "http" }]
       logConfiguration = {
@@ -347,14 +389,18 @@ resource "aws_ecs_task_definition" "service" {
         }
       }
     },
-    # Distroless images have no shell or curl: probe with the image's own Node runtime.
+    # Distroless images have no shell or curl: probe with the image's own Node (or Python) runtime.
     each.value.health == null ? {} : {
       healthCheck = {
-        command     = ["CMD", "/nodejs/bin/node", "-e", format(local.node_health, each.value.port, each.value.health)]
+        command = contains(local.python_services, each.key) ? (
+          ["CMD", "python", "-c", format(local.python_health, each.value.port, each.value.health)]
+          ) : (
+          ["CMD", "/nodejs/bin/node", "-e", format(local.node_health, each.value.port, each.value.health)]
+        )
         interval    = 15
         timeout     = 5
         retries     = 3
-        startPeriod = 30
+        startPeriod = contains(local.python_services, each.key) ? 120 : 30
       }
     }
   )])
@@ -392,21 +438,21 @@ resource "aws_ecs_service" "service" {
     }
   }
 
-  # web is a client; api is the only server. auth and workers need no Service Connect.
+  # Servers: api (for web) and embeddings (for api and workers). web and workers are clients; auth needs none.
   dynamic "service_connect_configuration" {
-    for_each = contains(["web", "api"], each.key) ? [each.key] : []
+    for_each = contains(["web", "api", "workers", "embeddings"], each.key) ? [each.key] : []
     content {
       enabled   = true
       namespace = aws_service_discovery_http_namespace.main.arn
 
       dynamic "service" {
-        for_each = each.key == "api" ? [each.key] : []
+        for_each = contains(["api", "embeddings"], each.key) ? [each.key] : []
         content {
           port_name      = "http"
-          discovery_name = "api"
+          discovery_name = each.key
           client_alias {
-            port     = 8080
-            dns_name = "api"
+            port     = each.value.port
+            dns_name = each.key
           }
         }
       }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the arm64 images, pushes them to ECR (immutable tags) and publishes each digest to the SSM
 # parameter /compass/images/<repo>, which Terraform and scripts/deploy-service.sh read.
-# Usage: scripts/push-images.sh [api|web|auth ...]   (default: all)
+# Usage: scripts/push-images.sh [api|web|auth|embeddings ...]   (default: all)
 set -euo pipefail
 
 region="${AWS_REGION:-us-east-1}"
@@ -16,11 +16,12 @@ context_of() {
     api) echo backend ;;
     web) echo frontend ;;
     auth) echo auth ;;
+    embeddings) echo embeddings ;;
     *) echo "Unknown repository: $1" >&2; exit 1 ;;
   esac
 }
 
-if [[ $# -eq 0 ]]; then set -- api web auth; fi
+if [[ $# -eq 0 ]]; then set -- api web auth embeddings; fi
 
 aws ecr get-login-password --region "$region" | docker login --username AWS --password-stdin "$registry" >/dev/null
 

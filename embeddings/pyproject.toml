@@ -1,0 +1,11 @@
+[project]
+name = "compass-embeddings"
+version = "0.1.0"
+description = "Internal embeddings service: voyage-4-nano (1024 dims), self-hosted for the Compass api and workers."
+requires-python = ">=3.15"
+# Runtime versions are pinned in requirements.txt (installed into the image), test tools in requirements-dev.txt.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--cov=compass_embeddings --cov-report=term-missing --cov-fail-under=85"
