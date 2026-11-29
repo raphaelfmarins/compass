@@ -1,5 +1,7 @@
 package ai.voxa.compass.service
 
+import ai.voxa.compass.domain.StateConflict
+import ai.voxa.compass.domain.checkState
 import ai.voxa.compass.domain.access.HomeLocation
 import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.access.Manager
@@ -28,7 +30,7 @@ class ManagerService(private val repository: ManagerAccessRepository) {
     /** A manager who finished Welcome, as the answer pipeline needs their language and location. */
     @Transactional(readOnly = true)
     fun onboarded(companyId: String, email: String): Manager =
-        me(companyId, email).also { check(it.language != null && it.homeLocation != null) { "Set your language and location first" } }
+        me(companyId, email).also { checkState(it.language != null && it.homeLocation != null, StateConflict.Code.SETUP_REQUIRED) { "Set your language and location first" } }
 
     companion object {
         /** The opaque owner of a manager's situations, also used to count distinct managers in Insights. */

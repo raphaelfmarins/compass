@@ -148,14 +148,16 @@ class ManagerJourneyApiTest : IntegrationTest() {
 
         @Test
         fun `people outside the manager groups, or tokens without an email, are forbidden`() {
-            mvc.perform(get("/api/me").asManager("someone@varanda.example")).andExpect(status().isForbidden)
+            mvc.perform(get("/api/me").asManager("someone@varanda.example"))
+                .andExpect(status().isForbidden)
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"))
             mvc.perform(get("/api/me").asManager()).andExpect(status().isForbidden)
             mvc.perform(get("/api/situations").asManager("someone@varanda.example")).andExpect(status().isForbidden)
         }
 
         @Test
         fun `asking needs Welcome first`() {
-            create().andExpect(status().isConflict)
+            create().andExpect(status().isConflict).andExpect(jsonPath("$.code").value("SETUP_REQUIRED"))
         }
     }
 
@@ -339,7 +341,9 @@ class ManagerJourneyApiTest : IntegrationTest() {
                 .andExpect(status().isBadRequest)
             val done = """{"outcome": "NO_OUTCOME"}"""
             mvc.perform(post("/api/situations/$id/done").asManager(ana).contentType(MediaType.APPLICATION_JSON).content(done)).andExpect(status().isOk)
-            mvc.perform(post("/api/situations/$id/done").asManager(ana).contentType(MediaType.APPLICATION_JSON).content(done)).andExpect(status().isConflict)
+            mvc.perform(post("/api/situations/$id/done").asManager(ana).contentType(MediaType.APPLICATION_JSON).content(done))
+                .andExpect(status().isConflict)
+                .andExpect(jsonPath("$.code").value("SITUATION_DONE"))
             mvc.perform(post("/api/situations/$id/reopen").asManager(ana))
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.outcome").doesNotExist())
@@ -390,7 +394,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
         fun `a model failure is a retryable unavailability`() {
             models.draft = { error("Bedrock is down") }
 
-            create().andExpect(status().isServiceUnavailable)
+            create().andExpect(status().isServiceUnavailable).andExpect(jsonPath("$.code").value("ANSWER_UNAVAILABLE"))
             mvc.perform(get("/api/situations").asManager(ana)).andExpect(jsonPath("$.total").value(0))
         }
 
@@ -446,7 +450,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
 
             val body = mvc.perform(asyncDispatch(started)).andReturn().response.contentAsString
 
-            assertTrue(body.contains("event:error") && body.contains("404"), body)
+            assertTrue(body.contains("event:error") && body.contains("404") && body.contains("\"code\":\"NOT_FOUND\""), body)
         }
 
         @Test

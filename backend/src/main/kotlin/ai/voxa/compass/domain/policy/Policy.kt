@@ -1,5 +1,7 @@
 package ai.voxa.compass.domain.policy
 
+import ai.voxa.compass.domain.StateConflict
+import ai.voxa.compass.domain.checkState
 import java.time.Clock
 import java.time.Instant
 import java.util.UUID
@@ -40,14 +42,14 @@ class Policy(val companyId: String, private val clock: Clock) {
 
     fun addFiles(files: List<PolicyFile>) {
         require(files.isNotEmpty()) { "No files to add" }
-        check(!hasPendingRollout()) { "A rollout is in progress" }
+        checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
         val draft = draft ?: createDraft()
         files.forEach(draft::upload)
     }
 
     /** Replaces a draft file with a new upload, which becomes the newest file. */
     fun replaceFile(name: String, file: PolicyFile) {
-        check(!hasPendingRollout()) { "A rollout is in progress" }
+        checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
         val draft = requireDraft()
         draft.remove(name)
         draft.upload(file)
@@ -91,14 +93,14 @@ class Policy(val companyId: String, private val clock: Clock) {
      */
     fun publish(scheduled: Map<String, Instant> = emptyMap(), publishedBy: String? = null, gapFix: GapFix? = null) {
         val draft = requireDraft()
-        check(!draft.hasBlockedFiles) { "Remove or replace blocked files to publish" }
-        check(draft.isReadyToPublish) { "Every file must be processed before publishing" }
-        check(!hasPendingRollout()) { "A rollout is in progress" }
+        checkState(!draft.hasBlockedFiles, StateConflict.Code.BLOCKED_FILES) { "Remove or replace blocked files to publish" }
+        checkState(draft.isReadyToPublish, StateConflict.Code.FILES_NOT_PROCESSED) { "Every file must be processed before publishing" }
+        checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
         requireValidRollout(draft, scheduled)
         val gap = coverageGap()
         if (gap != null) {
-            checkNotNull(gapFix) { "Choose how managers reach HR for sensitive cases before publishing" }
-            draft.addVersionRules(gap.rulesFor(gapFix, ::fileIdOf))
+            val fix = gapFix ?: throw StateConflict(StateConflict.Code.GAP_FIX_REQUIRED, "Choose how managers reach HR for sensitive cases before publishing")
+            draft.addVersionRules(gap.rulesFor(fix, ::fileIdOf))
         }
         rollOut(draft, scheduled)
         draft.markPublished(clock.instant(), publishedBy)
@@ -177,7 +179,7 @@ class Policy(val companyId: String, private val clock: Clock) {
         ).also(versions::add)
     }
 
-    private fun requireDraft(): PolicyVersion = checkNotNull(draft) { "No draft" }
+    private fun requireDraft(): PolicyVersion = draft ?: throw StateConflict(StateConflict.Code.NO_DRAFT, "No draft")
 
     companion object {
         /** Rebuilds a stored policy. */

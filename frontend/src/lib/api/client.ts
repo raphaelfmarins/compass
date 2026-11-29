@@ -11,7 +11,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly problem?: Problem,
   ) {
-    super(problem?.detail ?? problem?.title ?? `API responded ${status}`);
+    super(problem?.code ?? `API responded ${status}`);
   }
 }
 

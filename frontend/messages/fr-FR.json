@@ -18,6 +18,20 @@
     "cancel": "Annuler",
     "error": "Une erreur s’est produite. Réessayez."
   },
+  "errors": {
+    "ROLLOUT_IN_PROGRESS": "Un déploiement est en cours. Réessayez une fois qu’il est terminé.",
+    "NO_DRAFT": "Le brouillon n’existe plus. Actualisez la page.",
+    "BLOCKED_FILES": "Retirez ou remplacez les fichiers bloqués pour publier.",
+    "FILES_NOT_PROCESSED": "Attendez que tous les fichiers soient traités, puis publiez.",
+    "GAP_FIX_REQUIRED": "Choisissez comment les managers joignent les RH pour les cas sensibles, puis publiez.",
+    "NO_PREVIOUS_CONTACT": "La version précédente n’a pas de contact RH à conserver. Indiquez-en un ici.",
+    "SITUATION_DONE": "Cette situation est déjà terminée.",
+    "SITUATION_OPEN": "Cette situation est déjà ouverte.",
+    "SETUP_REQUIRED": "Choisissez d’abord votre langue et votre lieu.",
+    "NOT_FOUND": "Cet élément n’est plus disponible. Actualisez la page.",
+    "FORBIDDEN": "Vous n’avez pas accès à cet élément.",
+    "ANSWER_UNAVAILABLE": "Compass n’a pas pu répondre pour le moment. Réessayez."
+  },
   "manager": {
     "nav": {
       "label": "Principal",

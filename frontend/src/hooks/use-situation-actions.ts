@@ -1,8 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { runSituationAction } from "@/app/[locale]/(manager)/actions";
+import { useErrorMessage } from "@/hooks/use-error-message";
 import type { SituationSummary } from "@/lib/api/types";
 import { applySituationAction, type SituationAction } from "@/lib/situations";
 
@@ -12,7 +12,7 @@ import { applySituationAction, type SituationAction } from "@/lib/situations";
  * caller keep client-held rows (pages loaded with Load more) in step.
  */
 export function useSituationActions(items: SituationSummary[], onApplied?: (action: SituationAction) => void) {
-  const tc = useTranslations("common");
+  const errorMessage = useErrorMessage();
   const [optimistic, apply] = useOptimistic(items, applySituationAction);
   const [error, setError] = useState<string>();
   const [, startTransition] = useTransition();
@@ -22,7 +22,7 @@ export function useSituationActions(items: SituationSummary[], onApplied?: (acti
       setError(undefined);
       apply(action);
       const result = await runSituationAction(action);
-      if (result.error) return setError(tc("error"));
+      if (result.error) return setError(errorMessage(result.error));
       onApplied?.(action);
       after?.();
     });

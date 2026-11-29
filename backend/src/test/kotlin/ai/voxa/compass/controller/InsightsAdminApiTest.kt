@@ -91,7 +91,9 @@ class InsightsAdminApiTest : IntegrationTest() {
 
     @Test
     fun `unknown country or period is a bad request`() {
-        mvc.perform(get("/api/admin/insights").param("country", "XX").asAdmin()).andExpect(status().isBadRequest)
+        mvc.perform(get("/api/admin/insights").param("country", "XX").asAdmin())
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
         mvc.perform(get("/api/admin/insights").param("period", "P3W").asAdmin()).andExpect(status().isBadRequest)
     }
 

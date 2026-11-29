@@ -883,7 +883,17 @@ export interface components {
             type?: string;
             title: string;
             status: number;
+            /** @description For developers only; never shown to users. */
             detail?: string;
+            /**
+             * @description Stable, machine-readable error code; clients branch and pick copy on it. The status name (BAD_REQUEST,
+             *     UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONTENT_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, INTERNAL_SERVER_ERROR…) unless
+             *     the case has its own: 409 ROLLOUT_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES, FILES_NOT_PROCESSED,
+             *     GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN, SETUP_REQUIRED;
+             *     413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE.
+             * @example ROLLOUT_IN_PROGRESS
+             */
+            code: string;
         };
         /** @enum {string} */
         Language: "en-US" | "pt-BR" | "fr-FR";
@@ -1158,6 +1168,15 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description FILE_REJECTED, not stored: 413 TOO_LARGE, 415 UNSUPPORTED_TYPE, 422 for the other reasons. */
+        Rejected: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["RejectionProblem"];
+            };
+        };
     };
     parameters: {
         versionId: string;
@@ -1387,15 +1406,10 @@ export interface operations {
                 };
             };
             404: components["responses"]["Problem"];
-            /** @description The file was not accepted; not stored */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["RejectionProblem"];
-                };
-            };
+            409: components["responses"]["Problem"];
+            413: components["responses"]["Rejected"];
+            415: components["responses"]["Rejected"];
+            422: components["responses"]["Rejected"];
         };
     };
     removeFile: {
@@ -1467,7 +1481,10 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
-            /** @description Not every file is processed, a file is blocked, the coverage gap has no fix, or a rollout is pending */
+            /**
+             * @description A state rule: FILES_NOT_PROCESSED, BLOCKED_FILES, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT (KEEP_PREVIOUS
+             *     without a previous contact) or ROLLOUT_IN_PROGRESS.
+             */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1818,6 +1835,24 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            /** @description SETUP_REQUIRED, the manager has not set language and location (Welcome) yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description ANSWER_UNAVAILABLE, the answer model is down; the manager can retry. A streamed reply ends with an `error` event carrying the same Problem. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     searchSituations: {
@@ -2030,6 +2065,15 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            /** @description ANSWER_UNAVAILABLE, the answer model is down; the manager can retry. A streamed reply ends with an `error` event carrying the same Problem. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     rateMessage: {
