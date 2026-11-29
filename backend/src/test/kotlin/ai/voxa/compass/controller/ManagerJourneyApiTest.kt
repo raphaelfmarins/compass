@@ -528,6 +528,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
             mvc.perform(get("/api/admin/policy/versions/$versionId/preview-locations").asAdmin())
                 .andExpect(jsonPath("$[*].location").value(contains("BR-SP", "FR-IDF")))
                 .andExpect(jsonPath("$[*].label").value(contains("Brazil · São Paulo", "France · Île-de-France")))
+                .andExpect(jsonPath("$[*].name").value(contains("São Paulo", "Île-de-France")))
             mvc.perform(get("/api/admin/policy/versions/${UUID.randomUUID()}/preview-locations").asAdmin()).andExpect(status().isNotFound)
             mvc.perform(get("/api/admin/policy/files/$fileId/source").param("section", "4.1").param("translate", "true").param("language", "fr-FR").asAdmin())
                 .andExpect(jsonPath("$.sections[?(@.cited == true)].title").value(contains("4.1")))

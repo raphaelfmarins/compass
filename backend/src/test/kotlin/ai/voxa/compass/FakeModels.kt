@@ -27,17 +27,21 @@ class FakeModels : SituationReader, AnswerComposer, Translator {
         )
     }
     val answerRequests = CopyOnWriteArrayList<AnswerRequest>()
+    var translation: (String, Language) -> String = { text, language -> "[${language.tag}] $text" }
+    val translated = CopyOnWriteArrayList<String>()
 
     override fun read(conversation: List<Turn>, language: Language, home: HomeLocation?) = reading(conversation)
 
     override fun compose(request: AnswerRequest): AnswerDraft = draft(request.also(answerRequests::add))
 
-    override fun translate(text: String, language: Language) = "[${language.tag}] $text"
+    override fun translate(text: String, language: Language) = translation(text.also(translated::add), language)
 
     fun reset() {
         reading = FakeModels().reading
         draft = FakeModels().draft
         answerRequests.clear()
+        translation = FakeModels().translation
+        translated.clear()
     }
 }
 

@@ -203,7 +203,9 @@
       "open": "Preview as manager",
       "strip": "Preview · {version}",
       "close": "Close",
-      "location": "Which location do you want to test as?"
+      "location": "Which location do you want to test as?",
+      "ready": "Great, I'll answer as a manager in {place}. Tell me about a situation with your team.",
+      "describe": "Describe a situation"
     },
     "timeline": {
       "label": "Policy timeline",
@@ -253,7 +255,10 @@
     "rules": {
       "appliesTo": "Applies to · {scope}",
       "replaces": "Replaces · {text}",
-      "empty": "No rules here."
+      "empty": "No rules here.",
+      "translatedFrom": "Translated from {from, select, en {English} pt {Portuguese} fr {French} other {another language}}",
+      "showOriginal": "Show original",
+      "hideOriginal": "Hide original"
     },
     "changes": {
       "live": "Old · live",

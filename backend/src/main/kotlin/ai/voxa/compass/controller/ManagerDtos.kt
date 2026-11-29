@@ -55,7 +55,8 @@ data class CountryLocationsDto(val country: String, val subdivisions: List<Subdi
     data class Subdivision(val code: String, val name: String)
 }
 
-data class PreviewLocationDto(val location: String, val label: String)
+/** [name] is the subdivision's own name (e.g. São Paulo), for the confirmation once it is chosen. */
+data class PreviewLocationDto(val location: String, val label: String, val name: String)
 
 data class SituationSummaryDto(
     val id: UUID,

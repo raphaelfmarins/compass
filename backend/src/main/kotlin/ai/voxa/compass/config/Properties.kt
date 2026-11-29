@@ -91,6 +91,16 @@ data class AssistProperties(
 )
 
 /**
+ * Translation of the Admin Rules list: at most [parallelism] model calls at a time (Bedrock quota), and a list
+ * waits at most [timeout] for new translations before showing the rest in their original text.
+ */
+@ConfigurationProperties("compass.rule-translation")
+data class RuleTranslationProperties(
+    val parallelism: Int = 8,
+    val timeout: Duration = Duration.ofSeconds(8),
+)
+
+/**
  * Claude on the Anthropic API, used by a model step only when its provider flag is `anthropic`: the API key (a
  * secret, never printed) and each step's Anthropic model id.
  */
