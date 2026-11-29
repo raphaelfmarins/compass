@@ -31,9 +31,12 @@ variable "github_oidc_subject_prefix" {
   default = "repo:raphaelfmarins@1062495/compass@1473056530"
 }
 
+# Claude Haiku 4.5 instead of the latest Haiku 5.5: Bedrock denies 5.5 for this account
+# ("not available for this account") even with the Marketplace agreement accepted on 2026-11-29.
+# An AWS Support case asks for access; switch back to us.anthropic.claude-haiku-5-5 once granted.
 variable "bedrock_inference_profile" {
   type    = string
-  default = "us.anthropic.claude-haiku-5-5"
+  default = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 }
 
 # AWS managed DNS Firewall domain lists have region-specific ids:
