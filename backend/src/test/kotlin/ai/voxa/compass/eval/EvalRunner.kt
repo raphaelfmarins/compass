@@ -1,5 +1,8 @@
 package ai.voxa.compass.eval
 
+import ai.voxa.compass.config.ModelSteps
+import ai.voxa.compass.config.anthropicChatModel
+import ai.voxa.compass.config.staticFlags
 import ai.voxa.compass.domain.access.HomeLocation
 import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.assist.AnswerUnavailableException
@@ -64,7 +67,8 @@ import kotlin.system.exitProcess
  * not checked. Exits 1 when a critical case fails.
  *
  * Run: `./gradlew eval` with AWS credentials for Bedrock and the embeddings service on EMBEDDINGS_URL; ASSIST_MODEL and
- * RULE_EXTRACTION_MODEL override the prompts' model, as in the app.
+ * RULE_EXTRACTION_MODEL override the prompts' model, as in the app. READING_PROVIDER / ANSWER_PROVIDER /
+ * RULE_EXTRACTION_PROVIDER=anthropic run a step on the Anthropic API (ANTHROPIC_API_KEY, ANTHROPIC_*_MODEL).
  * Filter with `-Pcases=SE-03,AC-01` or `-Pcategory=conflicts`.
  */
 object EvalRunner {
@@ -97,9 +101,11 @@ object EvalRunner {
     }
 
     private fun run(): Int {
-        val chat = Counting(
-            BedrockProxyChatModel.builder().region(Region.of(System.getenv("AWS_REGION") ?: "us-east-1")).timeout(Duration.ofMinutes(2)).build(),
-        )
+        val bedrock = BedrockProxyChatModel.builder().region(Region.of(System.getenv("AWS_REGION") ?: "us-east-1")).timeout(Duration.ofMinutes(2)).build()
+        // The same provider flags as the app: READING_PROVIDER / ANSWER_PROVIDER / RULE_EXTRACTION_PROVIDER.
+        val steps = ModelSteps(staticFlags("eval", providerFlags()), bedrock) { anthropicChatModel(System.getenv("ANTHROPIC_API_KEY").orEmpty()) }
+        fun step(flag: String, prompt: PromptVersion, anthropicModel: String) =
+            steps.resolve(flag, prompt, System.getenv(anthropicModel)?.takeIf(String::isNotBlank) ?: DEFAULT_ANTHROPIC_MODEL)
         val embeddings = HttpEmbeddings.create(System.getenv("EMBEDDINGS_URL") ?: "http://localhost:8090", Duration.ofMinutes(2))
         val prompts = File(root, "backend/src/main/resources/prompts")
         // The same model overrides as the app: READING_MODEL / ANSWER_MODEL, else ASSIST_MODEL, for the answer
@@ -108,12 +114,19 @@ object EvalRunner {
             overrides.firstNotNullOfOrNull { System.getenv(it)?.takeIf(String::isNotBlank) }?.let { prompt.copy(model = it) } ?: prompt
         }
 
-        val policy = policy(ChatModelRuleExtractor(chat, prompt(RULE_PROMPT, "RULE_EXTRACTION_MODEL")))
+        val rules = step(ModelSteps.RULE_EXTRACTION, prompt(RULE_PROMPT, "RULE_EXTRACTION_MODEL"), "ANTHROPIC_RULE_EXTRACTION_MODEL")
+        val policy = policy(ChatModelRuleExtractor(Counting(rules.chatModel), rules.prompt))
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
-        val reading = prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "READING_MODEL", "ASSIST_MODEL")
-        val answer = prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v3.yml", "ANSWER_MODEL", "ASSIST_MODEL")
-        val assist = AssistService(ChatModelSituationReader(chat, reading), ChatModelAnswerComposer(chat, answer), embeddings, index, clock)
+        val readingStep = step(ModelSteps.READING, prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "READING_MODEL", "ASSIST_MODEL"), "ANTHROPIC_READING_MODEL")
+        val answerStep = step(ModelSteps.ANSWER, prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v3.yml", "ANSWER_MODEL", "ASSIST_MODEL"), "ANTHROPIC_ANSWER_MODEL")
+        val reading = readingStep.prompt
+        val answer = answerStep.prompt
+        val assist = AssistService(
+            ChatModelSituationReader(Counting(readingStep.chatModel), reading),
+            ChatModelAnswerComposer(Counting(answerStep.chatModel), answer),
+            embeddings, index, clock,
+        )
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
         println("Running ${cases.size} cases (reading v${reading.version} on ${reading.model}, answer v${answer.version} on ${answer.model})")
@@ -131,6 +144,12 @@ object EvalRunner {
         report(results)
         return if (results.any { !it.passed && it.severity == "critical" }) 1 else 0
     }
+
+    private fun providerFlags(): Map<String, String> = mapOf(
+        ModelSteps.READING to "READING_PROVIDER",
+        ModelSteps.ANSWER to "ANSWER_PROVIDER",
+        ModelSteps.RULE_EXTRACTION to "RULE_EXTRACTION_PROVIDER",
+    ).mapNotNull { (flag, variable) -> System.getenv(variable)?.takeIf(String::isNotBlank)?.let { flag to it } }.toMap()
 
     /** The live policy: every current fixture document, rules extracted by the model once and cached by content. */
     private fun policy(extractor: ChatModelRuleExtractor): Policy {
@@ -353,7 +372,7 @@ object EvalRunner {
         println("%-22s %2d/%2d passed (%.0f%%)".format("total", passed, results.size, 100.0 * passed / results.size.coerceAtLeast(1)))
         println("Critical failures: ${results.filter { !it.passed && it.severity == "critical" }.map { it.id }}")
         println("Chips tapped: ${results.filter { it.chipsTapped > 0 }.map { it.id }}")
-        println("Bedrock: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens")
+        println("Model: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens")
         tokensByModel.forEach { (model, tokens) -> println("  $model: ${tokens[0]} input, ${tokens[1]} output tokens") }
         val latencies = results.flatMap { it.turnMillis }.sorted()
         if (latencies.isNotEmpty()) {
@@ -381,7 +400,7 @@ object EvalRunner {
     private val outputTokens = AtomicLong()
     private val tokensByModel = ConcurrentHashMap<String, Array<AtomicLong>>()
 
-    /** Counts Bedrock calls and tokens, to keep eval spend visible. */
+    /** Counts model calls and tokens, to keep eval spend visible. */
     private class Counting(private val delegate: ChatModel) : ChatModel {
         override fun call(prompt: Prompt): ChatResponse = delegate.call(prompt).also { response ->
             calls.incrementAndGet()
@@ -408,6 +427,7 @@ object EvalRunner {
     private const val RETRIES = 4
     private const val RETRY_WAIT_MS = 15_000L
     private const val CHUNK_CHARS = 20_000
+    private const val DEFAULT_ANTHROPIC_MODEL = "claude-haiku-4-5"
 }
 
 /** Rule embeddings in memory for evals, computed once with the embeddings service. */

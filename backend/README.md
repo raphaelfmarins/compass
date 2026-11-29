@@ -48,6 +48,9 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `SITUATION_READING_PROMPT` / `ANSWER_PROMPT` / `SOURCE_TRANSLATION_PROMPT` | `v2.yml` (reading), `v3.yml` (answer), `v1.yml` (translation) | Answer pipeline prompt registry entries |
 | `ASSIST_MODEL` | from the prompts | Model override for the answer pipeline |
 | `READING_MODEL` / `ANSWER_MODEL` | `ASSIST_MODEL` | Model for one step only (e.g. a cheaper reading model); see `docs/model-comparison.md` |
+| `READING_PROVIDER` / `ANSWER_PROVIDER` / `RULE_EXTRACTION_PROVIDER` | `bedrock` | Values of the provider feature flags (below): `bedrock` or `anthropic` |
+| `ANTHROPIC_API_KEY` | empty | Anthropic API key (secret); required only when a provider flag is `anthropic`, else startup fails |
+| `ANTHROPIC_READING_MODEL` / `ANTHROPIC_ANSWER_MODEL` / `ANTHROPIC_RULE_EXTRACTION_MODEL` | `claude-haiku-4-5` | Anthropic API model id of a step whose flag is `anthropic` |
 | `EMBEDDINGS_URL` | `http://localhost:8090` | Embeddings service |
 | `HISTORY_KMS_KEY_ARN` | empty | KMS key that wraps company data keys (Terraform sets it in AWS) |
 | `HISTORY_LOCAL_KEY` | empty | Local runs only, when no KMS key: base64 32-byte key; empty uses a fixed local-only key |
@@ -59,6 +62,15 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `GOOGLE_DIRECTORY_ADMIN_SUBJECT` | empty | Workspace admin the service account acts as |
 
 Bedrock uses `AWS_REGION` and the AWS default credentials chain (task role in ECS).
+
+### Model provider flags
+
+Each model step runs on the provider its OpenFeature flag names: `reading-provider`, `answer-provider` and `rule-extraction-provider`, `bedrock` (default) or `anthropic` (`FlagsConfig`, `ModelSteps`). The flags use OpenFeature's in-memory provider with values from `compass.flags.values` (the `*_PROVIDER` variables above), so a flag service can replace it later without code changes. They are read when the service starts: change the value and restart (redeploy on ECS). Source translation always runs on Bedrock.
+
+- `bedrock`: Spring AI Bedrock Converse, the model from `READING_MODEL` / `ANSWER_MODEL` / `ASSIST_MODEL` / `RULE_EXTRACTION_MODEL` or the prompt. Nothing changes when no flag is set.
+- `anthropic`: Spring AI Anthropic (`spring-ai-anthropic`, same BOM) with `ANTHROPIC_API_KEY` and the step's `ANTHROPIC_*_MODEL`. Thinking is off, as on Bedrock, and the prompt's temperature is not sent: the Anthropic API rejects `temperature` for current models (Claude Haiku 5.5, Claude Sonnet 5). The client is built only when a flag selects it, so the key is needed only then.
+- The Bedrock Guardrails prompt-attack check is not part of the model call: the workers apply it to document text with `ApplyGuardrail` before rule extraction, so it covers both providers unchanged.
+- In AWS the key is the Secrets Manager secret `compass/anthropic-api-key`, set by `infra/terraform/scripts/set-anthropic-key.sh` and injected when Terraform's `anthropic_api_key_set` is `true` (`infra/terraform/README.md`). No flag is `anthropic` in production.
 
 Run the workers locally: `SPRING_PROFILES_ACTIVE=worker ./gradlew bootRun` (with AWS credentials for Bedrock).
 

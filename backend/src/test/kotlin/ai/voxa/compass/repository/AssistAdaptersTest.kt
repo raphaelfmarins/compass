@@ -19,6 +19,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.springframework.ai.anthropic.AnthropicChatOptions
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.model.ChatResponse
@@ -41,6 +42,23 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class AssistAdaptersTest {
+    @Test
+    fun `a structured-output prompt sends the reply type's JSON schema, others send none`() {
+        val sent = mutableListOf<Prompt>()
+        val structured = mockk<ChatModel> {
+            every { defaultOptions } returns AnthropicChatOptions.builder().build()
+            every { call(capture(sent)) } returns ChatResponse(listOf(Generation(AssistantMessage("""{"title": "Vacation"}"""))))
+        }
+        val reading = prompt("situation-reading", 2)
+        val turns = listOf(Turn(Speaker.MANAGER, "Can Marcos take 3 weeks?"))
+
+        ChatModelSituationReader(structured, reading.copy(structuredOutput = true)).read(turns, Language.EN_US, null)
+        ChatModelSituationReader(structured, reading).read(turns, Language.EN_US, null)
+
+        assertTrue((sent[0].options as AnthropicChatOptions).outputSchema!!.contains("\"summary\""))
+        assertEquals(null, (sent[1].options as AnthropicChatOptions).outputSchema)
+    }
+
     private val chatModel = mockk<ChatModel> { every { defaultOptions } returns ChatOptions.builder().build() }
 
     private fun prompt(name: String, version: Int = 1) = PromptVersion.load(ClassPathResource("prompts/$name/v$version.yml"))

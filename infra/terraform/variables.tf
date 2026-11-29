@@ -39,6 +39,13 @@ variable "bedrock_inference_profile" {
   default = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 }
 
+# True once scripts/set-anthropic-key.sh has stored a value in compass/anthropic-api-key: api and workers then get
+# it as ANTHROPIC_API_KEY. Which model steps use the Anthropic API is a backend feature flag, not Terraform.
+variable "anthropic_api_key_set" {
+  type    = bool
+  default = false
+}
+
 # AWS managed DNS Firewall domain lists have region-specific ids:
 # aws route53resolver list-firewall-domain-lists (name AWSManagedDomainsAggregateThreatList; us-east-1 id checked 2026-11-28).
 variable "dns_firewall_threat_list_id" {

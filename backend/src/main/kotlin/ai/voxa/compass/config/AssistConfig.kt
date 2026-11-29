@@ -21,14 +21,25 @@ import software.amazon.awssdk.services.kms.KmsClient
 import java.security.MessageDigest
 import java.util.Base64
 
-/** The manager answer pipeline's adapters: prompts on Claude Haiku, the embeddings service and history keys. */
+/**
+ * The manager answer pipeline's adapters: prompts on Claude Haiku (reading and answer on the provider their flag picks,
+ * translation on Bedrock), the embeddings service and history keys.
+ */
 @Configuration
-class AssistConfig(private val properties: AssistProperties, private val resources: ResourceLoader) {
+class AssistConfig(
+    private val properties: AssistProperties,
+    private val anthropic: AnthropicProperties,
+    private val resources: ResourceLoader,
+) {
     @Bean
-    fun situationReader(chatModel: ChatModel): SituationReader = ChatModelSituationReader(chatModel, prompt(properties.readingPrompt, properties.readingModel))
+    fun situationReader(modelSteps: ModelSteps): SituationReader =
+        modelSteps.resolve(ModelSteps.READING, prompt(properties.readingPrompt, properties.readingModel), anthropic.readingModel)
+            .let { ChatModelSituationReader(it.chatModel, it.prompt) }
 
     @Bean
-    fun answerComposer(chatModel: ChatModel): AnswerComposer = ChatModelAnswerComposer(chatModel, prompt(properties.answerPrompt, properties.answerModel))
+    fun answerComposer(modelSteps: ModelSteps): AnswerComposer =
+        modelSteps.resolve(ModelSteps.ANSWER, prompt(properties.answerPrompt, properties.answerModel), anthropic.answerModel)
+            .let { ChatModelAnswerComposer(it.chatModel, it.prompt) }
 
     @Bean
     fun translator(chatModel: ChatModel): Translator = ChatModelTranslator(chatModel, prompt(properties.translationPrompt))

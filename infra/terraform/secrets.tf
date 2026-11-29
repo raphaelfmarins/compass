@@ -65,3 +65,10 @@ resource "aws_secretsmanager_secret" "google_directory_credentials" {
   name        = "${local.name}/google-directory-credentials"
   description = "Google Directory service account key JSON (not set yet)"
 }
+
+# Anthropic API key, for a model step whose provider flag is anthropic. Its value is set outside Terraform by
+# scripts/set-anthropic-key.sh, so it never reaches state; injected only once anthropic_api_key_set is true.
+resource "aws_secretsmanager_secret" "anthropic_api_key" {
+  name        = "${local.name}/anthropic-api-key"
+  description = "Anthropic API key used when a model step's provider flag is anthropic"
+}

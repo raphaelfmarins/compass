@@ -47,6 +47,7 @@ Nothing secret is committed or passed on the command line.
 | `compass/temporal-api-key` | Temporal Cloud key of the namespace-scoped service account |
 | `compass/demo-users` | `scripts/set-demo-passwords.sh` (never in state) |
 | `compass/google-directory-credentials` | Placeholder, no value yet |
+| `compass/anthropic-api-key` | `scripts/set-anthropic-key.sh` (from `ANTHROPIC_API_KEY` or a hidden prompt; never in state). No value yet; injected into api and workers as `ANTHROPIC_API_KEY` only with `anthropic_api_key_set = true`. Needed only if a model step's provider flag is `anthropic` (`backend/README.md`) |
 
 The Cloudflare token and the Temporal Cloud owner key are read from `.env` by `scripts/tf.sh` into the provider environment variables only. The Cognito client secret, the Temporal service key and the Google client secret are in the (encrypted, private) state.
 

@@ -16,15 +16,17 @@ import org.springframework.ai.chat.messages.UserMessage
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.ai.converter.BeanOutputConverter
+import org.springframework.ai.model.tool.StructuredOutputChatOptions
 
 /** One prompt registry entry sent to the chat model (Claude Haiku on Bedrock), with `{name}` placeholders filled. */
 class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVersion) {
-    fun text(values: Map<String, String>, format: String? = null): String {
+    fun text(values: Map<String, String>, format: String? = null, schema: String? = null): String {
         val user = values.entries.fold(prompt.user) { text, (name, value) -> text.replace("{$name}", value) } +
             format?.let { "\n$it" }.orEmpty()
         // Start from the model's own options type: Bedrock Converse only accepts BedrockChatOptions.
         val options = chatModel.defaultOptions.mutate().model(prompt.model).maxTokens(prompt.maxTokens)
             .apply { prompt.temperature?.let { temperature(it) } }
+            .apply { schema?.let { (this as? StructuredOutputChatOptions.Builder<*>)?.outputSchema(it) } }
             .build()
         val response = chatModel.call(Prompt(listOf(SystemMessage(prompt.system), UserMessage(user)), options))
         return checkNotNull(response.result?.output?.text) { "The model returned no output" }
@@ -32,7 +34,8 @@ class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVer
 
     fun <T : Any> json(values: Map<String, String>, type: Class<T>): T {
         val converter = BeanOutputConverter(type)
-        return checkNotNull(converter.convert(text(values, converter.format))) { "The model returned no ${type.simpleName}" }
+        val schema = converter.jsonSchema.takeIf { prompt.structuredOutput }
+        return checkNotNull(converter.convert(text(values, converter.format, schema))) { "The model returned no ${type.simpleName}" }
     }
 }
 

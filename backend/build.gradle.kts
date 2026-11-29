@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "ai.voxa"
-version = "0.4.2"
+version = "0.5.0"
 
 kotlin {
     jvmToolchain(25)
@@ -50,6 +50,8 @@ dependencies {
     implementation("io.temporal:temporal-sdk:1.41.1")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.springframework.ai:spring-ai-starter-model-bedrock-converse")
+    implementation("org.springframework.ai:spring-ai-anthropic")
+    implementation("dev.openfeature:sdk:1.23.0")
     implementation("org.apache.tika:tika-core")
     implementation("org.apache.tika:tika-parser-pdf-module")
     implementation("org.apache.tika:tika-parser-microsoft-module")
