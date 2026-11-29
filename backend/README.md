@@ -47,6 +47,7 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `RULE_EXTRACTION_MODEL` | from the prompt | Bedrock model or inference profile id override |
 | `SITUATION_READING_PROMPT` / `ANSWER_PROMPT` / `SOURCE_TRANSLATION_PROMPT` | `v2.yml` (reading, answer), `v1.yml` (translation) | Answer pipeline prompt registry entries |
 | `ASSIST_MODEL` | from the prompts | Model override for the answer pipeline |
+| `READING_MODEL` / `ANSWER_MODEL` | `ASSIST_MODEL` | Model for one step only (e.g. a cheaper reading model); see `docs/model-comparison.md` |
 | `EMBEDDINGS_URL` | `http://localhost:8090` | Embeddings service |
 | `HISTORY_KMS_KEY_ARN` | empty | KMS key that wraps company data keys (Terraform sets it in AWS) |
 | `HISTORY_LOCAL_KEY` | empty | Local runs only, when no KMS key: base64 32-byte key; empty uses a fixed local-only key |
