@@ -12,14 +12,192 @@
     "close": "Close",
     "signOut": "Sign out",
     "revoked": "You no longer have access to Compass. Talk to your admin.",
-    "otherAccount": "Sign in with another account"
+    "otherAccount": "Sign in with another account",
+    "preferences": "Preferences"
   },
   "common": {
     "cancel": "Cancel",
     "error": "Something went wrong. Try again."
   },
+  "manager": {
+    "nav": {
+      "label": "Main",
+      "newSituation": "New situation",
+      "search": "Search",
+      "allSituations": "All situations",
+      "recents": "Recents",
+      "recentsEmpty": "Your situations will show here.",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "collapse": "Collapse",
+      "expand": "Expand"
+    },
+    "routes": {
+      "SELF_SERVICE": "You can handle this",
+      "HR_ALIGNMENT": "Align with HR",
+      "HR_ESCALATION": "HR involved"
+    },
+    "outcomes": {
+      "HANDLED_MYSELF": "Handled it myself",
+      "ALIGNED_WITH_HR": "Aligned with HR",
+      "HR_TOOK_OVER": "HR took it over",
+      "NO_OUTCOME": "No outcome"
+    },
+    "ask": {
+      "greeting": "{period, select, morning {Good morning} afternoon {Good afternoon} other {Good evening}}, {name}",
+      "label": "Describe the situation",
+      "placeholder": "Describe the situation. Who's involved, where, and what happened.",
+      "send": "Send"
+    },
+    "progress": {
+      "CONTEXT": "Understanding the situation…",
+      "RETRIEVAL": "Checking the policies…",
+      "ROUTE": "Deciding who handles it…",
+      "COMPOSE": "Writing the answer…",
+      "start": "Reading the situation…",
+      "error": "Compass couldn't answer this time. Send it again."
+    },
+    "situation": {
+      "markDone": "Mark as done",
+      "done": "Done",
+      "editContext": "Change contract or location for this situation",
+      "editContextPrefill": "Correction: ",
+      "followUp": "Ask a follow-up",
+      "send": "Send",
+      "quickReplies": "Quick replies"
+    },
+    "answer": {
+      "why": "Why:",
+      "nextSteps": "Next steps",
+      "hrMessage": "Message to HR",
+      "copy": "Copy",
+      "copied": "Copied",
+      "notCovered": "Not covered. Ask HR."
+    },
+    "trace": {
+      "toggle": "How Compass got here",
+      "appliesTo": "1 · Who it applies to",
+      "checked": "2 · Policies checked",
+      "rule": "3 · Rule applied",
+      "assumed": "4 · Assumed or unknown",
+      "status": {
+        "APPLIED": "Applied",
+        "OVERRIDDEN": "Overridden",
+        "NOT_APPLICABLE": "Not applicable"
+      },
+      "ruleMeta": "v{version} · effective {date}"
+    },
+    "actions": {
+      "label": "Message actions",
+      "copy": "Copy",
+      "good": "Good response",
+      "bad": "Bad response",
+      "more": "More",
+      "report": "Report",
+      "copied": "Copied",
+      "reported": "Reported. Thanks."
+    },
+    "done": {
+      "title": "Mark as done",
+      "question": "How did it end?",
+      "outcome": "Outcome"
+    },
+    "row": {
+      "more": "More actions",
+      "menu": "Situation actions",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "pinned": "Pinned",
+      "rename": "Rename",
+      "markDone": "Mark as done",
+      "reopen": "Reopen",
+      "delete": "Delete",
+      "close": "Close"
+    },
+    "rename": {
+      "title": "Rename situation",
+      "label": "Name",
+      "save": "Save"
+    },
+    "delete": {
+      "title": "Delete this situation?",
+      "body": "This can't be undone.",
+      "confirm": "Delete"
+    },
+    "all": {
+      "title": "All situations",
+      "search": "Search situations",
+      "routeTabs": "Route",
+      "all": "All",
+      "pinned": "Pinned",
+      "open": "Open",
+      "done": "Done",
+      "showing": "Showing {shown} of {total}",
+      "loadMore": "Load more",
+      "empty": "No situations yet."
+    },
+    "search": {
+      "label": "Search situations",
+      "recent": "Recent",
+      "results": "Situations",
+      "noMatch": "No situations match.",
+      "open": "Open",
+      "move": "Move",
+      "close": "Close",
+      "cancel": "Cancel"
+    },
+    "welcome": {
+      "title": "Welcome, {name}",
+      "intro": "Compass helps you handle team situations with {company}'s policies. Three quick steps and you're in.",
+      "introGeneric": "Compass helps you handle team situations with your company's policies. Three quick steps and you're in.",
+      "steps": "Set up your account",
+      "language": "Language",
+      "languageHint": "For the app and answers.",
+      "location": "Location",
+      "locationHint": "Country and state only.",
+      "ready": "Ready",
+      "readyHint": "Ask your first situation.",
+      "readyBody": "You're set. Change any of this later in Preferences.",
+      "change": "Change",
+      "continue": "Continue",
+      "start": "Ask your first situation"
+    },
+    "location": {
+      "intro": "Your country and state decide which rules apply.",
+      "country": "Country",
+      "state": "State",
+      "choose": "Choose your state"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "only": "Only you can see your situations."
+    },
+    "preferences": {
+      "title": "Preferences",
+      "language": "Language",
+      "quotes": "Policy quotes stay in their original language.",
+      "location": "Location",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "source": {
+      "back": "Back to conversation",
+      "meta": "Version {version} · effective {date}",
+      "cited": "Cited in your answer",
+      "machine": "Machine translation, for reference only · ",
+      "show": "Show translation",
+      "hide": "Hide translation"
+    }
+  },
   "policy": {
     "empty": "No policy yet. Add files to start a draft.",
+    "preview": {
+      "title": "Preview",
+      "open": "Preview as manager",
+      "strip": "Preview · {version}",
+      "close": "Close",
+      "location": "Which location do you want to test as?"
+    },
     "timeline": {
       "label": "Policy timeline",
       "previous": "Previous",

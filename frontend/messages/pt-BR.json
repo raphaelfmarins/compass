@@ -1,0 +1,184 @@
+{
+  "session": {
+    "account": "Conta",
+    "close": "Fechar",
+    "signOut": "Sair",
+    "revoked": "Você não tem mais acesso ao Compass. Fale com seu administrador.",
+    "otherAccount": "Entrar com outra conta",
+    "preferences": "Preferências"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "error": "Algo deu errado. Tente de novo."
+  },
+  "manager": {
+    "nav": {
+      "label": "Principal",
+      "newSituation": "Nova situação",
+      "search": "Buscar",
+      "allSituations": "Todas as situações",
+      "recents": "Recentes",
+      "recentsEmpty": "Suas situações vão aparecer aqui.",
+      "openMenu": "Abrir menu",
+      "closeMenu": "Fechar menu",
+      "collapse": "Recolher",
+      "expand": "Expandir"
+    },
+    "routes": {
+      "SELF_SERVICE": "Você resolve",
+      "HR_ALIGNMENT": "Alinhe com o RH",
+      "HR_ESCALATION": "RH envolvido"
+    },
+    "outcomes": {
+      "HANDLED_MYSELF": "Resolvi sozinha",
+      "ALIGNED_WITH_HR": "Alinhei com o RH",
+      "HR_TOOK_OVER": "O RH assumiu",
+      "NO_OUTCOME": "Sem resultado"
+    },
+    "ask": {
+      "greeting": "{period, select, morning {Bom dia} afternoon {Boa tarde} other {Boa noite}}, {name}",
+      "label": "Descreva a situação",
+      "placeholder": "Descreva a situação. Quem está envolvido, onde e o que aconteceu.",
+      "send": "Enviar"
+    },
+    "progress": {
+      "CONTEXT": "Entendendo a situação…",
+      "RETRIEVAL": "Consultando as políticas…",
+      "ROUTE": "Vendo quem cuida disso…",
+      "COMPOSE": "Escrevendo a resposta…",
+      "start": "Lendo a situação…",
+      "error": "O Compass não conseguiu responder agora. Envie de novo."
+    },
+    "situation": {
+      "markDone": "Concluir",
+      "done": "Concluída",
+      "editContext": "Alterar contrato ou local desta situação",
+      "editContextPrefill": "Correção: ",
+      "followUp": "Pergunte mais",
+      "send": "Enviar",
+      "quickReplies": "Respostas rápidas"
+    },
+    "answer": {
+      "why": "Por quê:",
+      "nextSteps": "Próximos passos",
+      "hrMessage": "Mensagem para o RH",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "notCovered": "Não coberto. Pergunte ao RH."
+    },
+    "trace": {
+      "toggle": "Como o Compass chegou aqui",
+      "appliesTo": "1 · A quem se aplica",
+      "checked": "2 · Políticas consultadas",
+      "rule": "3 · Regra aplicada",
+      "assumed": "4 · Suposições",
+      "status": {
+        "APPLIED": "Aplicada",
+        "OVERRIDDEN": "Substituída",
+        "NOT_APPLICABLE": "Não se aplica"
+      },
+      "ruleMeta": "v{version} · vigente desde {date}"
+    },
+    "actions": {
+      "label": "Ações da mensagem",
+      "copy": "Copiar",
+      "good": "Resposta boa",
+      "bad": "Resposta ruim",
+      "more": "Mais",
+      "report": "Reportar",
+      "copied": "Copiado",
+      "reported": "Reportado. Obrigado."
+    },
+    "done": {
+      "title": "Concluir situação",
+      "question": "Como terminou?",
+      "outcome": "Resultado"
+    },
+    "row": {
+      "more": "Mais ações",
+      "menu": "Ações da situação",
+      "pin": "Fixar",
+      "unpin": "Desafixar",
+      "pinned": "Fixada",
+      "rename": "Renomear",
+      "markDone": "Concluir",
+      "reopen": "Reabrir",
+      "delete": "Excluir",
+      "close": "Fechar"
+    },
+    "rename": {
+      "title": "Renomear situação",
+      "label": "Nome",
+      "save": "Salvar"
+    },
+    "delete": {
+      "title": "Excluir esta situação?",
+      "body": "Não dá para desfazer.",
+      "confirm": "Excluir"
+    },
+    "all": {
+      "title": "Todas as situações",
+      "search": "Buscar situações",
+      "routeTabs": "Encaminhamento",
+      "all": "Todas",
+      "pinned": "Fixadas",
+      "open": "Abertas",
+      "done": "Concluídas",
+      "showing": "Mostrando {shown} de {total}",
+      "loadMore": "Carregar mais",
+      "empty": "Nenhuma situação ainda."
+    },
+    "search": {
+      "label": "Buscar situações",
+      "recent": "Recentes",
+      "results": "Situações",
+      "noMatch": "Nenhuma situação encontrada.",
+      "open": "Abrir",
+      "move": "Mover",
+      "close": "Fechar",
+      "cancel": "Cancelar"
+    },
+    "welcome": {
+      "title": "Boas-vindas, {name}",
+      "intro": "O Compass ajuda você a lidar com situações da equipe com as políticas da {company}. Três passos rápidos e pronto.",
+      "introGeneric": "O Compass ajuda você a lidar com situações da equipe com as políticas da sua empresa. Três passos rápidos e pronto.",
+      "steps": "Configure sua conta",
+      "language": "Idioma",
+      "languageHint": "Do app e das respostas.",
+      "location": "Local",
+      "locationHint": "Só país e estado.",
+      "ready": "Pronto",
+      "readyHint": "Pergunte sua primeira situação.",
+      "readyBody": "Tudo certo. Mude o que quiser depois em Preferências.",
+      "change": "Alterar",
+      "continue": "Continuar",
+      "start": "Pergunte sua primeira situação"
+    },
+    "location": {
+      "intro": "Seu país e estado definem quais regras se aplicam.",
+      "country": "País",
+      "state": "Estado",
+      "choose": "Escolha seu estado"
+    },
+    "privacy": {
+      "title": "Privacidade",
+      "only": "Só você vê suas situações."
+    },
+    "preferences": {
+      "title": "Preferências",
+      "language": "Idioma",
+      "quotes": "Trechos de políticas ficam no idioma original.",
+      "location": "Local",
+      "save": "Salvar",
+      "saved": "Salvo"
+    },
+    "source": {
+      "back": "Voltar para a conversa",
+      "meta": "Versão {version} · vigente desde {date}",
+      "cited": "Citado na sua resposta",
+      "machine": "Tradução automática, só para referência · ",
+      "show": "Mostrar tradução",
+      "hide": "Ocultar tradução"
+    }
+  }
+}

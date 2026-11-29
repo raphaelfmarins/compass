@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
-import { disableManagerGroup, enableManagerGroups } from "@/app/admin/settings/actions";
+import { disableManagerGroup, enableManagerGroups } from "@/app/[locale]/admin/settings/actions";
 import type { ActionResult } from "@/lib/action-result";
 import type { ManagerGroup } from "@/lib/api/types";
 import { groupLabel } from "@/lib/format";

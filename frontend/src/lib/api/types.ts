@@ -33,3 +33,30 @@ export type Category = Schemas["Category"];
 export type Gap = Schemas["Gap"];
 
 export const COUNTRIES: Country[] = ["BR", "FR", "US"];
+
+export type Language = Schemas["Language"];
+export type Location = Schemas["Location"];
+export type Me = Schemas["Me"];
+export type Preferences = Schemas["Preferences"];
+export type Route = Schemas["Route"];
+export type Outcome = Schemas["SituationOutcome"];
+export type SituationContext = Schemas["SituationContext"];
+export type SituationSummary = Schemas["SituationSummary"];
+export type SituationPage = Schemas["SituationPage"];
+export type RouteCounts = SituationPage["counts"];
+export type SituationDetail = Schemas["SituationDetail"];
+export type ManagerMessage = Schemas["ManagerMessage"];
+export type AssistantMessage = Schemas["AssistantMessage"];
+export type Message = ManagerMessage | AssistantMessage;
+export type Source = Schemas["Source"];
+export type HrContact = Schemas["HrContact"];
+export type Trace = Schemas["Trace"];
+export type PolicyCheck = Trace["policiesChecked"][number];
+export type Rating = Schemas["Rating"];
+export type PreviewRequest = Schemas["PreviewRequest"];
+export type PreviewTurn = NonNullable<PreviewRequest["history"]>[number];
+export type SourceDocument = Schemas["SourceDocument"];
+
+export const LANGUAGES: Language[] = ["en-US", "pt-BR", "fr-FR"];
+export const ROUTES: Route[] = ["SELF_SERVICE", "HR_ALIGNMENT", "HR_ESCALATION"];
+export const OUTCOMES: Outcome[] = ["HANDLED_MYSELF", "ALIGNED_WITH_HR", "HR_TOOK_OVER", "NO_OUTCOME"];

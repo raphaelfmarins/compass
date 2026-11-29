@@ -1,4 +1,10 @@
-import { ALL_COUNTRIES, policyHref } from "./policy-url";
+import { ALL_COUNTRIES, policyHref, previewHref } from "./policy-url";
+
+describe("previewHref", () => {
+  it("opens the preview of a version", () => {
+    expect(previewHref("v1")).toBe("/admin/policy/preview?v=v1");
+  });
+});
 
 describe("policyHref", () => {
   it("merges the patch into current params", () => {

@@ -1,5 +1,12 @@
 {
   "/admin/policy": 215,
   "/admin/insights": 190,
-  "/admin/settings": 200
+  "/admin/settings": 200,
+  "/admin/policy/preview": 215,
+  "/(manager)": 220,
+  "/(manager)/situations": 215,
+  "/(manager)/situations/[id]": 220,
+  "/(manager)/preferences": 225,
+  "/welcome": 210,
+  "/sources/[fileId]": 185
 }

@@ -7,13 +7,13 @@ import type { SessionRefresh } from "@/lib/session-refresh";
 import type { Account } from "@/lib/token";
 import { AccountMenu } from "./account-lazy";
 
-type Props = { authUrl: string; expiresAt?: number; account: Account };
+type Props = { authUrl: string; expiresAt?: number; account: Account; preferencesHref?: string };
 
 /**
  * Sidebar account menu (with sign-out) and silent session refresh. The refresh logic loads after hydration, off the
  * critical path; only the token expiry, name and email reach the browser, never the token.
  */
-export function SessionControls({ authUrl, expiresAt, account }: Props) {
+export function SessionControls({ authUrl, expiresAt, account, preferencesHref }: Props) {
   const t = useTranslations("session");
   const [revoked, setRevoked] = useState(false);
   const session = useRef<SessionRefresh>(undefined);
@@ -61,7 +61,7 @@ export function SessionControls({ authUrl, expiresAt, account }: Props) {
 
   return (
     <div className="max-md:hidden">
-      <AccountMenu account={account} authUrl={authUrl} />
+      <AccountMenu account={account} authUrl={authUrl} preferencesHref={preferencesHref} />
     </div>
   );
 }

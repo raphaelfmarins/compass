@@ -10,7 +10,9 @@ const budgets = JSON.parse(readFileSync("bundle-budget.json", "utf8"));
 const { rootMainFiles } = JSON.parse(readFileSync(join(NEXT, "build-manifest.json"), "utf8"));
 const require = createRequire(import.meta.url);
 
-function entryFiles(route) {
+// Every page sits under the hidden [locale] segment the proxy rewrites to; budgets name the page's folder below it.
+function entryFiles(page) {
+  const route = `/[locale]${page}`;
   globalThis.__RSC_MANIFEST = {};
   require(join(process.cwd(), NEXT, "server/app", route, "page_client-reference-manifest.js"));
   const manifest = globalThis.__RSC_MANIFEST[`${route}/page`];

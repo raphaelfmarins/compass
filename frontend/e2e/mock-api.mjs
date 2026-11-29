@@ -1,5 +1,6 @@
 // Tiny Compass API mock for performance tests: fixed data, every response delayed by MOCK_API_DELAY_MS.
 import { createServer } from "node:http";
+import { managerRoute } from "./mock-manager.mjs";
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
 const DELAY_MS = Number(process.env.MOCK_API_DELAY_MS ?? 80);
@@ -80,6 +81,8 @@ const insights = (country, period) => ({
 function route(method, url) {
   const p = url.pathname;
   const country = url.searchParams.get("country") ?? "BR";
+  const manager = managerRoute(method, url);
+  if (manager) return manager;
   if (method !== "GET") return [204];
   if (p === "/admin/policy") return [200, overview];
   if (/\/versions\/[^/]+\/files$/.test(p)) return [200, files];
@@ -96,12 +99,24 @@ function route(method, url) {
   return [404, { title: "Not found", status: 404 }];
 }
 
+/** Writes server-sent events one by one, DELAY_MS apart. */
+function sendEvents(res, events) {
+  res.writeHead(200, { "Content-Type": "text/event-stream" });
+  events.forEach(([event, data], i) =>
+    setTimeout(() => {
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      if (i === events.length - 1) res.end();
+    }, i * DELAY_MS),
+  );
+}
+
 createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const auth = req.headers.authorization;
-  const [status, body] = auth?.startsWith("Bearer ") && auth !== "Bearer expired" ? route(req.method, url) : [401];
+  const [status, body, kind] = auth?.startsWith("Bearer ") && auth !== "Bearer expired" ? route(req.method, url) : [401];
   req.resume();
   setTimeout(() => {
+    if (kind === "sse") return sendEvents(res, body);
     res.writeHead(status, body ? { "Content-Type": "application/json" } : {});
     res.end(body ? JSON.stringify(body) : undefined);
   }, DELAY_MS);

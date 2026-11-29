@@ -1,12 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { publishDraft, uploadFiles } from "@/app/admin/policy/actions";
+import { publishDraft, uploadFiles } from "@/app/[locale]/admin/policy/actions";
 import type { PolicyFile } from "@/lib/api/types";
 import { file } from "@/test/fixtures";
 import { renderWithIntl } from "@/test/render";
 import { PublishMenu } from "./publish-menu";
 
-vi.mock("@/app/admin/policy/actions", () => ({
+vi.mock("@/app/[locale]/admin/policy/actions", () => ({
   publishDraft: vi.fn(async () => ({})),
   discardDraft: vi.fn(async () => ({})),
   uploadFiles: vi.fn(async () => ({ accepted: ["f-new"], rejected: [] })),

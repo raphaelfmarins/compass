@@ -1,0 +1,104 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { rateMessage, reportMessage } from "@/app/[locale]/(manager)/actions";
+import { answer, clarify } from "@/test/manager-fixtures";
+import { renderWithIntl } from "@/test/render";
+import { AssistantReply } from "./thread";
+
+vi.mock("@/app/[locale]/(manager)/actions", () => ({
+  rateMessage: vi.fn(async () => ({})),
+  reportMessage: vi.fn(async () => ({})),
+}));
+
+const sourceHref = (source: { fileId?: string }) => (source.fileId ? `/sources/${source.fileId}` : undefined);
+
+describe("AssistantReply", () => {
+  it("renders the structured answer: verdict, why with sources, next steps with contacts, wellbeing and the HR message", () => {
+    renderWithIntl(<AssistantReply message={answer} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getByText(answer.verdict!).tagName).toBe("STRONG");
+    expect(screen.getByText("Why:").closest("p")).toHaveTextContent("Why: it involves health information, so HR decides.");
+    expect(screen.getByRole("link", { name: "Temporary Staff, Brazil · §4" })).toHaveAttribute("href", "/sources/f1");
+    expect(screen.queryByRole("link", { name: "Set by an admin" })).not.toBeInTheDocument();
+    expect(screen.getByText("Next steps")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "people.br@varanda.example" })).toHaveAttribute("href", "mailto:people.br@varanda.example");
+    expect(screen.getByRole("link", { name: "chat.example/people-br" })).toHaveAttribute("target", "_blank");
+    expect(screen.getByText(answer.wellbeing!)).toBeInTheDocument();
+    expect(screen.getByText("Message to HR")).toBeInTheDocument();
+  });
+
+  it("expands How Compass got here with the trace, and the pencil edits the context", async () => {
+    const user = userEvent.setup();
+    const onEditContext = vi.fn();
+    renderWithIntl(<AssistantReply message={answer} sourceHref={sourceHref} actions={{ situationId: "s1" }} onEditContext={onEditContext} />);
+
+    const toggle = screen.getByRole("button", { name: "How Compass got here" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Carla Mendes · Brazil · Temporary")).toBeInTheDocument();
+    expect(screen.getByText("Overridden · union agreement")).toBeInTheDocument();
+    expect(screen.getByText("“Regra original.”")).toBeInTheDocument();
+    expect(screen.getByText("v3 · effective Jan 1, 2026")).toBeInTheDocument();
+    expect(screen.getByText("Can't see payroll.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Change contract or location for this situation" }));
+    expect(onEditContext).toHaveBeenCalled();
+  });
+
+  it("asks a clarifying question with chips and marks the chosen one", async () => {
+    const user = userEvent.setup();
+    const onChoose = vi.fn();
+    const { rerender } = renderWithIntl(
+      <AssistantReply message={clarify} sourceHref={sourceHref} actions={{ situationId: "s1" }} onChoose={onChoose} />,
+    );
+    const chips = within(screen.getByRole("group", { name: "Quick replies" }));
+    await user.click(chips.getByRole("button", { name: "CLT" }));
+    expect(onChoose).toHaveBeenCalledWith("CLT");
+
+    rerender(<AssistantReply message={clarify} sourceHref={sourceHref} actions={{ situationId: "s1" }} chosen="CLT" />);
+    expect(chips.getByRole("button", { name: "CLT" })).toHaveAttribute("aria-pressed", "true");
+    expect(chips.getByRole("button", { name: "Apprentice" })).toBeDisabled();
+  });
+
+  it("offers Copy · Good · Bad · More: rates, clears and reports", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderWithIntl(<AssistantReply message={answer} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    const actions = within(screen.getByRole("group", { name: "Message actions" }));
+    await user.click(actions.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Keep Carla's current schedule"));
+    expect(await screen.findByText("Copied")).toBeInTheDocument();
+
+    const good = screen.getByRole("button", { name: "Good response" });
+    await user.click(good);
+    expect(good).toHaveAttribute("aria-pressed", "true");
+    expect(rateMessage).toHaveBeenLastCalledWith("s1", "a1", "GOOD");
+    await user.click(good);
+    expect(rateMessage).toHaveBeenLastCalledWith("s1", "a1", "NONE");
+
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Report" }));
+    expect(reportMessage).toHaveBeenCalledWith("s1", "a1");
+    expect(await screen.findByText("Reported. Thanks.")).toBeInTheDocument();
+  });
+
+  it("rolls the rating back when saving fails", async () => {
+    vi.mocked(rateMessage).mockResolvedValueOnce({ error: "boom" });
+    const user = userEvent.setup();
+    renderWithIntl(<AssistantReply message={answer} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+    const bad = screen.getByRole("button", { name: "Bad response" });
+    await user.click(bad);
+    expect(await screen.findByText("Something went wrong. Try again.")).toBeInTheDocument();
+    expect(bad).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("offers Copy only in Preview", () => {
+    renderWithIntl(<AssistantReply message={answer} sourceHref={sourceHref} actions="copy-only" />);
+    expect(within(screen.getByRole("group", { name: "Message actions" })).getByRole("button", { name: "Copy" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Good response" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More" })).not.toBeInTheDocument();
+  });
+});

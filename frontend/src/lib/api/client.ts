@@ -2,7 +2,8 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getAccessToken, redirectToSignIn, requiredEnv } from "@/lib/auth";
 import { cacheLifeUntil } from "@/lib/cache-life";
-import { companyOf } from "@/lib/token";
+import { redirect } from "next/navigation";
+import { ADMIN_HOME, companyOf, rolesOf, subjectOf } from "@/lib/token";
 import type { Problem } from "./types";
 
 export class ApiError extends Error {
@@ -22,6 +23,29 @@ export const areaTag = (company: string, area: CacheArea) => `company:${company}
 /** Tag of an area for the signed-in user's company. */
 export async function companyTag(area: CacheArea): Promise<string> {
   return areaTag(companyOf(await getAccessToken()), area);
+}
+
+/** A manager's own data (profile, situations) is private: grouped per user, not per company. */
+export const userTag = (company: string, user: string) => `company:${company}:user:${user}:manager`;
+
+/** Tag of the signed-in manager's data. */
+export async function managerTag(): Promise<string> {
+  const token = await getAccessToken();
+  return userTag(companyOf(token), subjectOf(token));
+}
+
+/**
+ * Cached GET of the signed-in manager's own data, keyed by their token and tagged per user. A user who is not a
+ * manager (403) but an admin goes to the Admin app instead.
+ */
+export async function apiManagerCachedJson<T>(path: string): Promise<T> {
+  const token = await getAccessToken();
+  try {
+    return await signInOnUnauthorized(() => cachedJson<T>(token, path, userTag(companyOf(token), subjectOf(token))));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 403 && rolesOf(token).includes("ADMIN")) redirect(ADMIN_HOME);
+    throw error;
+  }
 }
 
 /** Calls the Compass API with the user's bearer token, uncached. Paths start after API_BASE_URL, e.g. "/admin/policy". */

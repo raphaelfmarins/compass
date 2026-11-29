@@ -3,7 +3,7 @@
 import { Upload, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { removeFile, uploadFiles } from "@/app/admin/policy/actions";
+import { removeFile, uploadFiles } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
 import type { PolicyFile, RejectedFile } from "@/lib/api/types";

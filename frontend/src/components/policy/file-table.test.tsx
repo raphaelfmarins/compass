@@ -1,11 +1,11 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
+import { listFileRules, removeFile, replaceFile } from "@/app/[locale]/admin/policy/actions";
 import { file } from "@/test/fixtures";
 import { renderWithIntl } from "@/test/render";
 import { FileTable } from "./file-table";
 
-vi.mock("@/app/admin/policy/actions", () => ({
+vi.mock("@/app/[locale]/admin/policy/actions", () => ({
   removeFile: vi.fn(async () => ({})),
   replaceFile: vi.fn(async () => ({})),
   listFileRules: vi.fn(async () => []),

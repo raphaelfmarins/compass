@@ -14,6 +14,9 @@ export type PolicyParams = {
   type?: ChangeType;
 };
 
+/** 10e Preview: a version as a manager sees it. */
+export const previewHref = (versionId: string) => `${POLICY_PATH}/preview?${new URLSearchParams({ v: versionId })}`;
+
 /** Builds a policy URL from the current params and a patch; undefined values drop the param. */
 export function policyHref(current: PolicyParams, patch: PolicyParams): string {
   const merged = { ...current, ...patch };
