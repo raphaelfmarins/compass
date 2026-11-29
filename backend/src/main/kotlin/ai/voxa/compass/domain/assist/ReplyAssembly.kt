@@ -80,7 +80,7 @@ class AnswerUnavailableException(message: String) : RuntimeException(message)
  * Turns the model's draft into the reply the manager sees, enforcing the pipeline's rules: sensitive situations and
  * questions no policy covers go to HR; a contract question is asked only when the model says the answer depends on the
  * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; the HR contact comes from the policy; unsafe links are
- * removed everywhere.
+ * removed everywhere; internal rule refs (R1, R2) are removed from every text the model writes.
  */
 object ReplyAssembly {
     fun assemble(
@@ -94,7 +94,8 @@ object ReplyAssembly {
         val byRef = candidates.associateBy { it.ref }
         val cited = draft.citedRefs.mapNotNull(byRef::get).distinct()
         if (!sensitive && !draft.notCovered) contractQuestion(draft, candidates, cited, context)?.let { return Reply.clarifying(it) }
-        val verdict = draft.verdict?.takeIf { it.isNotBlank() } ?: throw AnswerUnavailableException("The model returned no verdict")
+        val clean = { text: String -> InternalRefs.strip(links.clean(text)) }
+        val verdict = draft.verdict?.let(clean)?.takeIf { it.isNotBlank() } ?: throw AnswerUnavailableException("The model returned no verdict")
         val applied = draft.appliedRef?.let(byRef::get) ?: cited.firstOrNull()
         val overridden = draft.overriddenRefs.mapNotNull(byRef::get).toSet() - cited.toSet()
         val notCovered = draft.notCovered
@@ -102,13 +103,12 @@ object ReplyAssembly {
             sensitive || notCovered -> Route.HR_ESCALATION
             else -> draft.route ?: Route.HR_ALIGNMENT
         }
-        val clean = links::clean
         val toHr = route != Route.SELF_SERVICE
         return Reply(
             kind = ReplyKind.ANSWER,
             route = route,
             notCovered = notCovered,
-            verdict = clean(verdict),
+            verdict = verdict,
             why = draft.why?.let(clean)?.takeIf { it.isNotBlank() },
             sources = cited.map { it.source },
             nextSteps = draft.nextSteps.map(clean).filter { it.isNotBlank() },
@@ -117,9 +117,9 @@ object ReplyAssembly {
             hrMessage = if (toHr) draft.hrMessage?.let(clean)?.takeIf { it.isNotBlank() } else null,
             trace = Trace(
                 appliesTo = context,
-                policiesChecked = policiesChecked(candidates, cited.toSet() + listOfNotNull(applied), overridden, draft.overriddenBecause),
+                policiesChecked = policiesChecked(candidates, cited.toSet() + listOfNotNull(applied), overridden, draft.overriddenBecause?.let(clean)),
                 ruleApplied = applied?.let {
-                    RuleApplied(clean(it.rule.text), it.source, version?.number, version?.effectiveAt, TextLanguage.detect(it.rule.text))
+                    RuleApplied(links.clean(it.rule.text), it.source, version?.number, version?.effectiveAt, TextLanguage.detect(it.rule.text))
                 },
                 assumptions = draft.assumptions.map(clean).filter { it.isNotBlank() },
             ),
@@ -134,7 +134,7 @@ object ReplyAssembly {
      */
     private fun contractQuestion(draft: AnswerDraft, candidates: List<Candidate>, cited: List<Candidate>, context: SituationContext): Clarify? {
         if (!draft.clarifyContract || context.contractType != null) return null
-        val question = draft.clarifyQuestion?.takeIf { it.isNotBlank() } ?: return null
+        val question = draft.clarifyQuestion?.let(InternalRefs::strip)?.takeIf { it.isNotBlank() } ?: return null
         val topics = cited.map { it.rule.topic }.toSet()
         val specific = candidates.filter { (it in cited || it.rule.topic in topics) && !it.rule.scope.contractType.isNullOrBlank() }
         val contracts = specific.map { it.rule.scope.contractType!!.trim() }.distinctBy { it.lowercase() }
