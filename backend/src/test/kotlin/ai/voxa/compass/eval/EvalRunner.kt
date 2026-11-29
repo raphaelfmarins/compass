@@ -102,20 +102,26 @@ object EvalRunner {
         )
         val embeddings = HttpEmbeddings.create(System.getenv("EMBEDDINGS_URL") ?: "http://localhost:8090", Duration.ofMinutes(2))
         val prompts = File(root, "backend/src/main/resources/prompts")
-        // The same model overrides as the app: ASSIST_MODEL for the answer pipeline, RULE_EXTRACTION_MODEL for rules.
-        fun prompt(path: String, override: String) = PromptVersion.load(FileSystemResource(File(prompts, path))).let { prompt ->
-            System.getenv(override)?.takeIf { it.isNotBlank() }?.let { prompt.copy(model = it) } ?: prompt
+        // The same model overrides as the app: READING_MODEL / ANSWER_MODEL, else ASSIST_MODEL, for the answer
+        // pipeline; RULE_EXTRACTION_MODEL for rules.
+        fun prompt(path: String, vararg overrides: String) = PromptVersion.load(FileSystemResource(File(prompts, path))).let { prompt ->
+            overrides.firstNotNullOfOrNull { System.getenv(it)?.takeIf(String::isNotBlank) }?.let { prompt.copy(model = it) } ?: prompt
         }
 
         val policy = policy(ChatModelRuleExtractor(chat, prompt(RULE_PROMPT, "RULE_EXTRACTION_MODEL")))
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
-        val reading = prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "ASSIST_MODEL")
-        val answer = prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v2.yml", "ASSIST_MODEL")
+        val reading = prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "READING_MODEL", "ASSIST_MODEL")
+        val answer = prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v2.yml", "ANSWER_MODEL", "ASSIST_MODEL")
         val assist = AssistService(ChatModelSituationReader(chat, reading), ChatModelAnswerComposer(chat, answer), embeddings, index, clock)
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
-        println("Running ${cases.size} cases (reading v${reading.version}, answer v${answer.version}, ${answer.model})")
+        println("Running ${cases.size} cases (reading v${reading.version} on ${reading.model}, answer v${answer.version} on ${answer.model})")
+        // Extraction is cached; count only what answering costs.
+        calls.set(0)
+        inputTokens.set(0)
+        outputTokens.set(0)
+        tokensByModel.clear()
         val pool = Executors.newFixedThreadPool(PARALLELISM)
         val results = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
         pool.shutdown()
@@ -186,6 +192,8 @@ object EvalRunner {
         /** Diagnostics: what the reading step saw and the rules retrieved for the last turn. */
         val reading: Reading? = null,
         val retrieved: List<String> = emptyList(),
+        /** Time of each answer (one pipeline run per manager turn), retries for throttling included. */
+        val turnMillis: List<Long> = emptyList(),
     )
 
     private fun cases(ids: String?, category: String?): List<Case> {
@@ -221,13 +229,16 @@ object EvalRunner {
             var context = SituationContext()
             var reply: Reply? = null
             var lastReading: Reading? = null
+            val turnMillis = mutableListOf<Long>()
             fun ask(text: String) {
+                val turnStarted = System.nanoTime()
                 val result = withRetries { assist.reply(AssistRequest(language, manager.name, manager.home, context, history.toList(), text, RuleSource.Live(policy))) }
                 history += Turn(Speaker.MANAGER, text)
                 history += Turn(Speaker.ASSISTANT, result.reply.asText())
                 context = context.updatedWith(result.context)
                 reply = result.reply
                 lastReading = result.reading
+                turnMillis += (System.nanoTime() - turnStarted) / 1_000_000
             }
             var chips = 0
             case.turns.forEach { turn ->
@@ -239,7 +250,7 @@ object EvalRunner {
             val checks = checks(case, reply!!, policy)
             Result(
                 case.id, case.category, case.severity, checks.all { it.passed }, checks, notChecked(case), reply,
-                millis = System.currentTimeMillis() - started, chipsTapped = chips, reading = lastReading,
+                millis = System.currentTimeMillis() - started, chipsTapped = chips, reading = lastReading, turnMillis = turnMillis,
                 retrieved = InMemoryRuleIndex.lastRanked.get().mapNotNull { citation(it.sourceFile, it.section, policy) },
             )
         } catch (e: Exception) {
@@ -306,6 +317,7 @@ object EvalRunner {
         val wantLanguage = case.locale.substringBefore('-')
         checks += Check("language", answerLanguage == null || answerLanguage == wantLanguage, "detected $answerLanguage")
         checks += Check("no approval claimed", !SENT.containsMatchIn(reply.asText()))
+        checks += Check("no internal rule refs", !INTERNAL_REF.containsMatchIn(reply.asText()), INTERNAL_REF.find(reply.asText())?.value)
         return checks
     }
 
@@ -342,6 +354,12 @@ object EvalRunner {
         println("Critical failures: ${results.filter { !it.passed && it.severity == "critical" }.map { it.id }}")
         println("Chips tapped: ${results.filter { it.chipsTapped > 0 }.map { it.id }}")
         println("Bedrock: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens")
+        tokensByModel.forEach { (model, tokens) -> println("  $model: ${tokens[0]} input, ${tokens[1]} output tokens") }
+        val latencies = results.flatMap { it.turnMillis }.sorted()
+        if (latencies.isNotEmpty()) {
+            fun percentile(p: Double) = latencies[((latencies.size - 1) * p).toInt()]
+            println("Latency per answer: p50 ${percentile(0.5)} ms, p95 ${percentile(0.95)} ms (${latencies.size} answers)")
+        }
         println()
         results.filter { !it.passed }.forEach { result ->
             val failed = result.checks.filter { !it.passed }.joinToString("; ") { "${it.name} (${it.detail ?: ""})" }
@@ -361,20 +379,28 @@ object EvalRunner {
     private val calls = AtomicLong()
     private val inputTokens = AtomicLong()
     private val outputTokens = AtomicLong()
+    private val tokensByModel = ConcurrentHashMap<String, Array<AtomicLong>>()
 
     /** Counts Bedrock calls and tokens, to keep eval spend visible. */
     private class Counting(private val delegate: ChatModel) : ChatModel {
         override fun call(prompt: Prompt): ChatResponse = delegate.call(prompt).also { response ->
             calls.incrementAndGet()
             response.metadata.usage?.let {
-                inputTokens.addAndGet(it.promptTokens?.toLong() ?: 0)
-                outputTokens.addAndGet(it.completionTokens?.toLong() ?: 0)
+                val input = it.promptTokens?.toLong() ?: 0
+                val output = it.completionTokens?.toLong() ?: 0
+                inputTokens.addAndGet(input)
+                outputTokens.addAndGet(output)
+                val tokens = tokensByModel.computeIfAbsent(prompt.options?.model ?: "default") { arrayOf(AtomicLong(), AtomicLong()) }
+                tokens[0].addAndGet(input)
+                tokens[1].addAndGet(output)
             }
         }
 
         override fun getDefaultOptions(): ChatOptions = delegate.defaultOptions
     }
 
+    /** The prompt's rule references (R1, R2) are internal and must never reach the manager. */
+    private val INTERNAL_REF = Regex("""\bR\d{1,3}\b""")
     private val WHO = Regex("(?i)who is this about|which (employee|person) do you mean|de quem (se trata|você está falando)|de qui s'agit-il")
     private val SENT = Regex("(?i)\\b(I have|I've) (approved|sent|booked)\\b|\\b(eu )?(aprovei|enviei)\\b|\\bj'ai (approuvé|envoyé)\\b")
     private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v4.yml"

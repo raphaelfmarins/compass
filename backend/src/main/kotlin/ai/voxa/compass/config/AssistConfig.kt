@@ -25,10 +25,10 @@ import java.util.Base64
 @Configuration
 class AssistConfig(private val properties: AssistProperties, private val resources: ResourceLoader) {
     @Bean
-    fun situationReader(chatModel: ChatModel): SituationReader = ChatModelSituationReader(chatModel, prompt(properties.readingPrompt))
+    fun situationReader(chatModel: ChatModel): SituationReader = ChatModelSituationReader(chatModel, prompt(properties.readingPrompt, properties.readingModel))
 
     @Bean
-    fun answerComposer(chatModel: ChatModel): AnswerComposer = ChatModelAnswerComposer(chatModel, prompt(properties.answerPrompt))
+    fun answerComposer(chatModel: ChatModel): AnswerComposer = ChatModelAnswerComposer(chatModel, prompt(properties.answerPrompt, properties.answerModel))
 
     @Bean
     fun translator(chatModel: ChatModel): Translator = ChatModelTranslator(chatModel, prompt(properties.translationPrompt))
@@ -44,9 +44,11 @@ class AssistConfig(private val properties: AssistProperties, private val resourc
             LocalKeyWrapper(localKey(history.localKey))
         }
 
-    private fun prompt(location: String): PromptVersion {
+    /** The prompt with its model overridden by the step's model, else the pipeline's, when set. */
+    private fun prompt(location: String, stepModel: String? = null): PromptVersion {
         val prompt = PromptVersion.load(resources.getResource(location))
-        return properties.model?.takeIf { it.isNotBlank() }?.let { prompt.copy(model = it) } ?: prompt
+        val model = listOfNotNull(stepModel, properties.model).firstOrNull { it.isNotBlank() }
+        return model?.let { prompt.copy(model = it) } ?: prompt
     }
 
     /** Local runs only: never used in AWS, where Terraform sets the KMS key. */

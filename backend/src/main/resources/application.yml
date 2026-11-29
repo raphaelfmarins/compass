@@ -64,6 +64,9 @@ compass:
     answer-prompt: ${ANSWER_PROMPT:classpath:prompts/answer/v2.yml}
     translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v1.yml}
     model: ${ASSIST_MODEL:}
+    # Per-step overrides of ASSIST_MODEL (e.g. a cheaper model for reading); empty uses ASSIST_MODEL.
+    reading-model: ${READING_MODEL:}
+    answer-model: ${ANSWER_MODEL:}
   embeddings:
     url: ${EMBEDDINGS_URL:http://localhost:8090}
   history:

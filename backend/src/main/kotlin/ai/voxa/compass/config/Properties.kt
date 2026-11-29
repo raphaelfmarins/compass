@@ -77,8 +77,8 @@ data class FileSecurityProperties(
 )
 
 /**
- * The manager answer pipeline's prompts from the prompt registry (`prompts/`); [model] overrides the prompts' model
- * when set.
+ * The manager answer pipeline's prompts from the prompt registry (`prompts/`). [model] overrides the prompts' model
+ * when set; [readingModel] and [answerModel] override it for one step.
  */
 @ConfigurationProperties("compass.assist")
 data class AssistProperties(
@@ -86,6 +86,8 @@ data class AssistProperties(
     val answerPrompt: String,
     val translationPrompt: String,
     val model: String? = null,
+    val readingModel: String? = null,
+    val answerModel: String? = null,
 )
 
 /** The internal embeddings service (voyage-4-nano); CPU inference, so calls get a generous timeout. */
