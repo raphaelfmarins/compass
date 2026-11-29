@@ -136,7 +136,8 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Performance budgets (LCP, navigation, TTFB, INP)
-        run: npm run test:perf
+        # The HTML reporter replaces playwright-report/ at the end, so the summary reads the printed table instead of perf.json.
+        run: npm run test:perf | tee perf.txt
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -147,7 +148,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: quality-perf
-          path: frontend/playwright-report/perf.json
+          path: frontend/perf.txt
           retention-days: 7
           if-no-files-found: ignore
 

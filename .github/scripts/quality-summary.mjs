@@ -82,9 +82,16 @@ function frontendRows() {
 }
 
 function perfRows() {
-  const rows = readJson("perf", "perf.json");
-  if (!rows) return { row: ["Perf", icon(needs.perf?.result), "no report"], details: "" };
-  const scenarios = rows.filter(({ name }) => /^(LCP|Navigation)/.test(name));
+  // Lines printed by frontend/e2e/perf.spec.ts: "<status>  <name>  p75 <n> ms (target <n>)  p95 <n> ms (fail <n>)".
+  const pattern = /^(?:ok|WARN|FAIL)\s+((?:LCP|Navigation) .+?)\s+p75\s+(\d+) ms \(target (\d+)\)\s+p95\s+(\d+) ms \(fail (\d+)\)/gm;
+  const scenarios = [...(read("perf", "perf.txt") ?? "").matchAll(pattern)].map(([, name, p75, target, p95, fail]) => ({
+    name,
+    p75: Number(p75),
+    target: Number(target),
+    p95: Number(p95),
+    fail: Number(fail),
+  }));
+  if (!scenarios.length) return { row: ["Perf", needs.perf?.result === "success" ? "❔" : icon(needs.perf?.result), "no report"], details: "" };
   const slow = scenarios.filter((row) => row.p75 > row.target);
   const worst = Math.max(...scenarios.map((row) => row.p95));
   const details = `${scenarios.length} LCP/navigation scenarios · ${slow.length} with p75 over target · worst p95 ${worst} ms`;
@@ -107,7 +114,7 @@ function securityRow() {
   if (!run?.html_url) return ["Security review", "⏭️", "no run for this commit"];
   const findings = read("security", "findings-count.txt")?.trim();
   const state = run.status === "completed" ? run.conclusion : run.status;
-  const details = findings === undefined ? `${state}, see [run](${run.html_url})` : `${findings} findings · [run](${run.html_url})`;
+  const details = findings === undefined ? `${state}, see [run](${run.html_url})` : `findings: ${findings} · [run](${run.html_url})`;
   const result = run.status !== "completed" ? "success" : run.conclusion;
   return ["Security review (advisory)", icon(result, Number(findings) > 0 || run.status !== "completed"), details];
 }
