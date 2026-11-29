@@ -152,6 +152,21 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  embeddings:
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: embeddings
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.15.2'
+      # The tests fake the model, so they need neither torch nor the model files.
+      - run: pip install -r requirements-dev.txt
+      - name: Test and verify coverage
+        run: pytest
+
   compose:
     runs-on: ubuntu-24.04-arm
     steps:
@@ -192,6 +207,15 @@ jobs:
           load: true
           cache-from: type=gha,scope=auth
           cache-to: type=gha,scope=auth,mode=max
+      - name: Build embeddings image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: embeddings
+          platforms: linux/arm64
+          tags: compass/embeddings:local
+          load: true
+          cache-from: type=gha,scope=embeddings
+          cache-to: type=gha,scope=embeddings,mode=max
       - name: Image sizes
         run: docker image ls 'compass/*'
       - name: Start the stack
@@ -205,6 +229,8 @@ jobs:
           curl -sf http://localhost:8080/actuator/health | grep -q '"status":"UP"'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/health)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3001/.well-known/jwks.json)" = 200
+          curl -sf -H 'Content-Type: application/json' -d '{"inputs":["vacation in December"],"type":"query"}' \
+            http://localhost:8090/embed | jq -e '.embeddings[0] | length == 1024'
           docker compose ps -a
       - name: Logs on failure
         if: failure()

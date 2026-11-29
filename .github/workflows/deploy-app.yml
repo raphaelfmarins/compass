@@ -8,7 +8,7 @@ on:
   workflow_call:
     inputs:
       component:
-        description: backend, web or auth (git tag prefix)
+        description: backend, web, auth or embeddings (git tag prefix)
         type: string
         required: true
       repository:
@@ -63,6 +63,7 @@ jobs:
             backend) version="$(sed -n 's/^version = "\(.*\)"$/\1/p' backend/build.gradle.kts)" ;;
             web) version="$(jq -r .version frontend/package.json)" ;;
             auth) version="$(jq -r .version auth/package.json)" ;;
+            embeddings) version="$(sed -n 's/^version = "\(.*\)"$/\1/p' embeddings/pyproject.toml)" ;;
           esac
           tag="$COMPONENT/v$version"
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
