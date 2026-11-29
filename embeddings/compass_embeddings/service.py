@@ -3,7 +3,8 @@
 import json
 import logging
 import threading
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Protocol
@@ -12,6 +13,8 @@ MAX_INPUTS = 64
 MAX_INPUT_CHARS = 32_000
 MAX_BODY_BYTES = 4 * 1024 * 1024
 INPUT_TYPES = ("query", "document")
+# Documents are embedded a few at a time, so a question waits for at most one small chunk (indexing runs in bulk).
+DOCUMENT_CHUNK = 8
 
 log = logging.getLogger("compass_embeddings")
 
@@ -45,10 +48,45 @@ def parse_request(body: bytes) -> tuple[list[str], str]:
     return inputs, input_type
 
 
+class QueryFirstLock:
+    """One model call at a time (torch already uses every core); a waiting query goes before waiting documents."""
+
+    def __init__(self) -> None:
+        self._condition = threading.Condition()
+        self._busy = False
+        self._queries_waiting = 0
+
+    @contextmanager
+    def hold(self, input_type: str) -> Iterator[None]:
+        query = input_type == "query"
+        with self._condition:
+            self._queries_waiting += int(query)
+            try:
+                self._condition.wait_for(lambda: not self._busy and (query or not self._queries_waiting))
+            finally:
+                self._queries_waiting -= int(query)
+            self._busy = True
+        try:
+            yield
+        finally:
+            with self._condition:
+                self._busy = False
+                self._condition.notify_all()
+
+
+def embed_in_turn(embedder: Embedder, lock: QueryFirstLock, inputs: list[str], input_type: str) -> list[list[float]]:
+    """Embeds documents chunk by chunk, taking the model in turn for each chunk; a query in one call."""
+    size = DOCUMENT_CHUNK if input_type == "document" else len(inputs)
+    embeddings: list[list[float]] = []
+    for start in range(0, len(inputs), size):
+        with lock.hold(input_type):
+            embeddings += embedder.embed(inputs[start : start + size], input_type)
+    return embeddings
+
+
 class Handler(BaseHTTPRequestHandler):
     embedder: Embedder
-    # One model call at a time: torch already uses every core for a single batch.
-    lock = threading.Lock()
+    lock: QueryFirstLock
 
     def do_GET(self) -> None:
         if self.path == "/health":
@@ -70,8 +108,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(HTTPStatus.BAD_REQUEST, {"error": str(e)})
             return
         try:
-            with self.lock:
-                embeddings = self.embedder.embed(inputs, input_type)
+            embeddings = embed_in_turn(self.embedder, self.lock, inputs, input_type)
         except Exception:
             log.exception("Embedding failed for %d inputs", len(inputs))
             self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Embedding failed"})
@@ -88,9 +125,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            # The caller gave up waiting (its own timeout); nothing is lost, it retries or ranks without similarity.
+            log.info("Client closed the connection before the response")
 
 
 def server(embedder: Embedder, port: int, host: str = "0.0.0.0") -> ThreadingHTTPServer:
-    handler = type("BoundHandler", (Handler,), {"embedder": embedder})
+    handler = type("BoundHandler", (Handler,), {"embedder": embedder, "lock": QueryFirstLock()})
     return ThreadingHTTPServer((host, port), handler)

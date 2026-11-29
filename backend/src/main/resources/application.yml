@@ -81,6 +81,11 @@ compass:
       rule-extraction-provider: ${RULE_EXTRACTION_PROVIDER:bedrock}
   embeddings:
     url: ${EMBEDDINGS_URL:http://localhost:8090}
+    # A question waits this long for its embedding, then rules are ranked without similarity.
+    query-timeout: ${EMBEDDINGS_QUERY_TIMEOUT:PT3S}
+  reply-stream:
+    # A comment line this often keeps a silent reply stream open through the proxies (ALB idle timeout 60 s).
+    heartbeat: ${REPLY_STREAM_HEARTBEAT:PT10S}
   history:
     # AWS: the history KMS key (Terraform). Local runs: HISTORY_LOCAL_KEY, or a fixed local-only key when empty.
     kms-key-arn: ${HISTORY_KMS_KEY_ARN:}

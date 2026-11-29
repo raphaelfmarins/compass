@@ -113,9 +113,16 @@ data class AnthropicProperties(
 @ConfigurationProperties("compass.flags")
 data class FlagProperties(val values: Map<String, String> = emptyMap())
 
-/** The internal embeddings service (voyage-4-nano); CPU inference, so calls get a generous timeout. */
+/**
+ * The internal embeddings service (voyage-4-nano). Indexing rules is CPU inference, so it gets a generous [timeout];
+ * a manager's question gets a short [queryTimeout], after which rules are ranked without similarity.
+ */
 @ConfigurationProperties("compass.embeddings")
-data class EmbeddingsProperties(val url: String, val timeout: Duration = Duration.ofSeconds(60))
+data class EmbeddingsProperties(
+    val url: String,
+    val timeout: Duration = Duration.ofSeconds(60),
+    val queryTimeout: Duration = Duration.ofSeconds(3),
+)
 
 /**
  * Manager history encryption: company data keys wrapped by the KMS key [kmsKeyArn] in AWS. Without it (local runs),
