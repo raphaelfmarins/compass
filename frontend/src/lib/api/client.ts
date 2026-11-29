@@ -40,6 +40,8 @@ export async function managerTag(): Promise<string> {
  */
 export async function apiManagerCachedJson<T>(path: string): Promise<T> {
   const token = await getAccessToken();
+  const roles = rolesOf(token);
+  if (roles.includes("ADMIN") && !roles.includes("MANAGER")) redirect(ADMIN_HOME);
   try {
     return await signInOnUnauthorized(() => cachedJson<T>(token, path, userTag(companyOf(token), subjectOf(token))));
   } catch (error) {
@@ -73,10 +75,29 @@ export async function apiCachedJson<T>(path: string, area: CacheArea, until?: st
 }
 
 async function cachedJson<T>(token: string, path: string, tag: string, until?: string): Promise<T> {
+  const result = await cachedResult<T>(token, path, tag, until);
+  if ("error" in result) throw new ApiError(result.error.status, result.error.problem);
+  return result.value;
+}
+
+type CachedResult<T> = { value: T } | { error: { status: number; problem?: Problem } };
+
+/**
+ * Errors thrown inside a cached function lose their class when they cross the cache boundary, so API errors come back
+ * as data and are rethrown as ApiError outside it. Error results are never stored: the cache lifetime is zero for them.
+ */
+async function cachedResult<T>(token: string, path: string, tag: string, until?: string): Promise<CachedResult<T>> {
   "use cache";
-  cacheLife(cacheLifeUntil(until, Date.now()));
   cacheTag(tag);
-  return (await send(token, path)).json() as Promise<T>;
+  try {
+    const value = (await (await send(token, path)).json()) as T;
+    cacheLife(cacheLifeUntil(until, Date.now()));
+    return { value };
+  } catch (error) {
+    cacheLife("seconds");
+    if (error instanceof ApiError) return { error: { status: error.status, problem: error.problem } };
+    throw error;
+  }
 }
 
 /** Request with an explicit token, for use inside cached functions. */
