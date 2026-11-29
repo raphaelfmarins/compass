@@ -1,4 +1,11 @@
 {
+  "nav": {
+    "product": "Compass Admin",
+    "policy": "Política",
+    "insights": "Insights",
+    "settings": "Configurações",
+    "toggle": "Recolher ou expandir menu"
+  },
   "session": {
     "account": "Conta",
     "close": "Fechar",
@@ -182,5 +189,284 @@
       "hide": "Ocultar tradução",
       "original": "{language, select, pt {original em português} fr {original em francês} other {original em inglês}}"
     }
+  },
+  "policy": {
+    "firstAccess": {
+      "rules": "Regras",
+      "files": "Arquivos",
+      "title": "Adicione os arquivos da política",
+      "description": "O Compass transforma esses arquivos nas regras usadas nas respostas aos gestores.",
+      "drop": "Arraste os arquivos para cá ou escolha.",
+      "formats": "PDF, DOCX ou TXT"
+    },
+    "preview": {
+      "title": "Pré-visualização",
+      "open": "Ver como gestor",
+      "strip": "Pré-visualização · {version}",
+      "close": "Fechar",
+      "location": "Em qual local você quer testar?"
+    },
+    "timeline": {
+      "label": "Linha do tempo da política",
+      "previous": "Anterior",
+      "live": "Em vigor",
+      "draft": "Rascunho",
+      "noDraft": "Sem rascunho",
+      "published": "Publicada em {date}",
+      "publishedBy": "Publicada em {date} por {name}",
+      "since": "Desde {date}",
+      "sinceBy": "Desde {date} · por {name}",
+      "edited": "Última edição em {date}",
+      "processing": "Processando",
+      "ready": "Pronto",
+      "processingTip": "{percent}% processado · {ready} de {total} arquivos prontos. Você pode publicar ao chegar a 100%.",
+      "rollingOut": "em implantação {live}/{total}",
+      "countryLive": "{country} · em vigor",
+      "countryScheduled": "{country} · {date}"
+    },
+    "views": {
+      "label": "Visualizações da política",
+      "rules": "Regras ({count})",
+      "files": "Arquivos ({count})",
+      "changes": "Mudanças vs. em vigor ({count})",
+      "filesBlocked": "{count, plural, one {# arquivo bloqueado} other {# arquivos bloqueados}}",
+      "blockedSuffix": "{count, plural, one {, # bloqueado} other {, # bloqueados}}"
+    },
+    "country": "País",
+    "allCountries": "Todos",
+    "goesLive": "Entra em vigor em {date}",
+    "topics": "Temas",
+    "allTopics": "Todos os temas",
+    "changeFilter": "Filtrar por mudança",
+    "changeType": {
+      "ADDED": "Adicionada",
+      "CHANGED": "Alterada",
+      "REMOVED": "Removida",
+      "KEPT": "Da versão anterior"
+    },
+    "progress": {
+      "label": "Status da política",
+      "processing": "Processando política · {ready} de {total} arquivos",
+      "ready": "Pronta · {ready} de {total} arquivos",
+      "blocked": "{count, plural, one {# bloqueado} other {# bloqueados}}",
+      "blockedBar": "{ready} de {total} arquivos prontos, {blocked} bloqueados"
+    },
+    "rules": {
+      "appliesTo": "Vale para · {scope}",
+      "replaces": "Substitui · {text}",
+      "empty": "Nenhuma regra aqui."
+    },
+    "changes": {
+      "live": "Antiga · em vigor",
+      "draft": "Nova · rascunho",
+      "empty": "Nenhuma mudança aqui.",
+      "kept": "Rascunho"
+    },
+    "files": {
+      "label": "Arquivos",
+      "name": "Arquivo",
+      "country": "País",
+      "rules": "Regras",
+      "status": "Status",
+      "ready": "Pronto",
+      "queued": "Na fila",
+      "processing": "Processando {percent}%",
+      "failed": "Não foi possível ler este arquivo",
+      "showRules": "Mostrar regras de {name}",
+      "noRules": "As regras extraídas deste arquivo aparecem aqui.",
+      "edit": "Editar arquivo",
+      "download": "Baixar",
+      "replace": "Substituir",
+      "remove": "Remover",
+      "empty": "Nenhum arquivo ainda.",
+      "blocked": "Bloqueado",
+      "finding": "{finding}. Este arquivo não pode ser usado.",
+      "hiddenLinks": "{count, plural, one {# link não será mostrado} other {# links não serão mostrados}} aos gestores"
+    },
+    "upload": {
+      "add": "Adicionar arquivos",
+      "drop": "Arraste PDF, DOCX ou TXT",
+      "choose": "Escolher arquivos",
+      "hint": "Quer outro resultado? Edite o arquivo e envie de novo.",
+      "done": "Pronto",
+      "note": "Vai para um rascunho · os gestores seguem com a política em vigor até você publicar.",
+      "blocked": "Dá para criar um novo rascunho quando a implantação terminar",
+      "removeFile": "Remover {name} do rascunho",
+      "draftReady": "Rascunho pronto",
+      "processing": "Processando · {ready} de {total} prontos",
+      "addCount": "{count, plural, one {Adicionar # arquivo} other {Adicionar # arquivos}}",
+      "notAccepted": "Não aceito: {reason}",
+      "reasons": {
+        "UNSUPPORTED_TYPE": "não é um arquivo PDF, DOCX ou TXT",
+        "TOO_LARGE": "maior que 50 MB",
+        "PASSWORD_PROTECTED": "protegido por senha",
+        "MACROS": "contém macros",
+        "EMBEDDED_CONTENT": "contém arquivos incorporados",
+        "ZIP_BOMB": "compactação suspeita"
+      }
+    },
+    "publish": {
+      "action": "Publicar",
+      "more": "Mais opções de publicação",
+      "notReady": "Disponível quando todos os arquivos forem processados",
+      "title": "Publicar esta política?",
+      "description": "As respostas aos gestores passam a usar esta política na hora.",
+      "confirm": "Publicar política",
+      "publishing": "Publicando…",
+      "added": "{count, plural, one {+# adicionada} other {+# adicionadas}}",
+      "changed": "{count, plural, one {# alterada} other {# alteradas}}",
+      "removed": "{count, plural, one {# removida} other {# removidas}}",
+      "blocked": "Remova ou substitua os arquivos bloqueados para publicar",
+      "confirmGap": "Publicar"
+    },
+    "rollout": {
+      "when": "Quando",
+      "whenTip": "Os gestores mantêm a política atual até a data do país deles.",
+      "now": "Agora",
+      "dateLabel": "Data para {country}: {value}"
+    },
+    "discard": {
+      "action": "Descartar rascunho",
+      "title": "Descartar este rascunho?",
+      "description": "Os arquivos enviados e as mudanças serão removidos.",
+      "confirm": "Descartar rascunho"
+    },
+    "restore": {
+      "action": "Restaurar",
+      "title": "Restaurar esta política?",
+      "description": "As respostas aos gestores passam a usar esta política na hora. A política em vigor vira a anterior.",
+      "rolloutNote": "As datas pendentes por país da implantação atual serão canceladas.",
+      "confirm": "Restaurar política",
+      "restoring": "Restaurando…"
+    },
+    "gap": {
+      "title": "Sem contato do RH para casos sensíveis",
+      "keep": "Manter versão anterior",
+      "recommended": "Recomendado",
+      "previousContact": "“{contact}”",
+      "upload": "Enviar um arquivo",
+      "uploadHint": "Só este arquivo é processado.",
+      "chooseFile": "Escolher arquivo",
+      "set": "Definir aqui",
+      "contact": "Link, e-mail ou canal",
+      "uploading": "Enviando…",
+      "processing": "Processando… {percent}%",
+      "covered": "Processado · explica como os gestores acionam o RH em casos sensíveis.",
+      "notCovering": "Este arquivo não diz como os gestores acionam o RH em casos sensíveis.",
+      "uploadError": "Algo deu errado. Tente de novo.",
+      "notes": {
+        "choose": "Escolha uma correção para publicar.",
+        "addContact": "Adicione um link, e-mail ou canal para publicar.",
+        "upload": "Escolha um arquivo para processá-lo aqui.",
+        "processing": "Você pode publicar assim que o arquivo for processado.",
+        "chooseOther": "Escolha outra correção para publicar.",
+        "applies": "Ao publicar, esta correção é aplicada junto com a política."
+      }
+    }
+  },
+  "insights": {
+    "title": "Insights",
+    "privacy": "Só contagens anônimas. Grupos com menos de 5 ficam ocultos.",
+    "privacyShort": "Anônimo. Grupos com menos de 5 ficam ocultos.",
+    "country": "País",
+    "allCountries": "Todos",
+    "period": "Período",
+    "periods": {
+      "P4W": {
+        "short": "4 sem",
+        "long": "Últimas 4 semanas",
+        "span": "4 semanas"
+      },
+      "P12W": {
+        "short": "12 sem",
+        "long": "Últimas 12 semanas",
+        "span": "12 semanas"
+      },
+      "P6M": {
+        "short": "6 m",
+        "long": "Últimos 6 meses",
+        "span": "6 meses"
+      },
+      "P12M": {
+        "short": "12 m",
+        "long": "Últimos 12 meses",
+        "span": "12 meses"
+      }
+    },
+    "hidden": "Menos de 5",
+    "kpi": {
+      "situations": "Situações",
+      "trend": "{trend} vs. {span} anteriores",
+      "solved": "Resolvidas pelos gestores",
+      "solvedNote": "{count} situações, sem chamado no RH",
+      "hr": "Levadas ao RH",
+      "hrNote": "{count} · sensíveis ou com alinhamento",
+      "unknown": "O Compass não sabia",
+      "unknownNote": "{count} · lacunas de política a resolver"
+    },
+    "chart": {
+      "title": "Situações por semana, por resultado",
+      "solved": "Resolvidas pelos gestores",
+      "hr": "Levadas ao RH",
+      "unknown": "Não sabia",
+      "week": "{week}: {total} situações",
+      "weekHidden": "{week}: menos de 5"
+    },
+    "gaps": {
+      "title": "Lacunas a resolver",
+      "description": "Perguntas que nenhuma política cobre.",
+      "empty": "Nenhuma lacuna encontrada ainda.",
+      "item": "{name}, {category}, {count} perguntas",
+      "diagnosis": "Diagnóstico",
+      "impact": "Impacto",
+      "action": "Ação sugerida",
+      "biggest": "Maior lacuna",
+      "biggestSummary": "{name}: {count} perguntas, sem política."
+    },
+    "categories": {
+      "title": "Categorias",
+      "count": "{count} · {percent}",
+      "TIME_OFF": "Folgas e férias",
+      "SCHEDULING": "Escalas",
+      "SICK_LEAVE_AND_RETURN": "Afastamento e retorno",
+      "PERFORMANCE": "Desempenho",
+      "CONDUCT_AND_HARASSMENT": "Conduta e assédio",
+      "PAY": "Remuneração",
+      "OTHER": "Outros"
+    }
+  },
+  "settings": {
+    "groups": {
+      "label": "Grupos de gestores",
+      "add": "Grupo",
+      "remove": "Remover {name}",
+      "more": "+{count} mais",
+      "less": "Mostrar menos",
+      "search": "Buscar nos seus grupos do Google",
+      "added": "Adicionado",
+      "confirm": "Adicionar",
+      "none": "Nenhum grupo encontrado.",
+      "members": "{count, plural, one {# membro} other {# membros}}"
+    },
+    "managers": {
+      "label": "Gestores",
+      "name": "Nome",
+      "email": "E-mail",
+      "location": "Local",
+      "locationTip": "Definido pelo gestor",
+      "status": "Status",
+      "INVITED": "Convidado",
+      "ACTIVE": "Ativo",
+      "invitedTip": "Nunca entrou · sem local ainda",
+      "range": "{from}–{to} de {total}",
+      "previous": "Página anterior",
+      "next": "Próxima página",
+      "empty": "Nenhum gestor ainda."
+    }
+  },
+  "adminPreferences": {
+    "language": "Idioma",
+    "note": "Arquivos e regras da política ficam no idioma original.",
+    "save": "Salvar"
   }
 }

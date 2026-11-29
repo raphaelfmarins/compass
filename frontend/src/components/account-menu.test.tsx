@@ -93,4 +93,27 @@ describe("AccountSheet", () => {
     await user.click(within(sheet).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("links to Preferences above Sign out when given", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<AccountSheet account={ACCOUNT} authUrl={AUTH_URL} preferencesHref="/admin/preferences" />);
+
+    await user.click(screen.getByRole("button", { name: "Account" }));
+    const sheet = await screen.findByRole("dialog", { name: "Account" });
+    const preferences = within(sheet).getByRole("link", { name: "Preferences" });
+    expect(preferences).toHaveAttribute("href", "/admin/preferences");
+    expect(preferences.compareDocumentPosition(within(sheet).getByRole("button", { name: "Sign out" }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+});
+
+describe("AccountMenu preferences", () => {
+  it("links to Preferences when given", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<AccountMenu account={ACCOUNT} authUrl={AUTH_URL} preferencesHref="/admin/preferences" />);
+
+    await user.click(screen.getByRole("button", { name: "Helena Souza" }));
+    expect(await screen.findByRole("menuitem", { name: "Preferences" })).toHaveAttribute("href", "/admin/preferences");
+  });
 });

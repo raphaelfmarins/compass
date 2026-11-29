@@ -16,7 +16,10 @@ const ITEMS = [
   { href: "/admin/settings", key: "settings", Icon: Settings },
 ] as const;
 
-/** Left nav; collapses to an icon rail (always a rail on small screens). `session` holds the account menu. */
+/**
+ * Left nav; collapses to an icon rail (always a rail on small screens). The footer row holds the account menu
+ * (`session`) and the collapse toggle, stacked when collapsed.
+ */
 export function AdminNav({ session }: { session?: React.ReactNode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -62,21 +65,21 @@ export function AdminNav({ session }: { session?: React.ReactNode }) {
           </Tooltip>
         );
       })}
-      <div className="mt-auto">
-        <NavCollapsedContext value={collapsed}>{session}</NavCollapsedContext>
+      <div className={cn("mt-auto flex items-center gap-1 border-t max-md:hidden", collapsed && "flex-col")}>
+        <div className="w-full min-w-0 flex-1">
+          <NavCollapsedContext value={collapsed}>{session}</NavCollapsedContext>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-expanded={!collapsed}
+          aria-label={t("toggle")}
+          title={t("toggle")}
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+        >
+          <ChevronsLeft className={cn("size-[18px]", collapsed && "rotate-180")} aria-hidden />
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={() => setCollapsed(!collapsed)}
-        aria-expanded={!collapsed}
-        className={cn(
-          "hidden min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-muted md:flex",
-          collapsed && "justify-center",
-        )}
-      >
-        <ChevronsLeft className={cn("size-[18px]", collapsed && "rotate-180")} aria-hidden />
-        <span className={collapsed ? "sr-only" : undefined}>{collapsed ? t("expand") : t("collapse")}</span>
-      </button>
     </nav>
   );
 }

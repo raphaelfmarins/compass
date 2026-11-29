@@ -19,9 +19,9 @@ export async function Session({ preferencesHref }: Props) {
 }
 
 /** Phone header avatar with the account sheet. */
-export async function PhoneAccount() {
+export async function PhoneAccount({ preferencesHref }: Props) {
   const token = await getAccessToken();
-  return <AccountSheet authUrl={requiredEnv("AUTH_URL")} account={accountOf(token)} />;
+  return <AccountSheet authUrl={requiredEnv("AUTH_URL")} account={accountOf(token)} preferencesHref={preferencesHref} />;
 }
 
 /** The account menu alone, for the Manager app's phone drawer (the sidebar's Session runs the refresh). */
