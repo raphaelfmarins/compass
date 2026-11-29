@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsLeft, List, Plus, Search, X } from "lucide-react";
+import { List, Plus, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { createContext, Suspense, useContext, useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { NavCollapsedContext } from "@/components/nav-collapsed";
+import { NavFooter } from "@/components/nav-footer";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SITUATIONS_PATH } from "@/lib/manager";
 import { cn } from "@/lib/utils";
@@ -64,17 +65,10 @@ export function ManagerShell({ recents, session, drawerAccount, children }: Prop
         >
           <NavCollapsedContext value={collapsed}>
             <NavItems collapsed={collapsed} onSearch={openSearch} recents={recents} />
-            <div className="mt-auto border-t">{session}</div>
           </NavCollapsedContext>
-          <button
-            type="button"
-            onClick={() => setCollapsed(!collapsed)}
-            aria-expanded={!collapsed}
-            className={cn("flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-muted", collapsed && "justify-center")}
-          >
-            <ChevronsLeft className={cn("size-[18px]", collapsed && "rotate-180")} aria-hidden />
-            <span className={collapsed ? "sr-only" : undefined}>{collapsed ? t("expand") : t("collapse")}</span>
-          </button>
+          <NavFooter collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)}>
+            {session}
+          </NavFooter>
         </nav>
 
         <Sheet open={drawer} onOpenChange={setDrawer}>
@@ -128,6 +122,7 @@ function NavItems({ collapsed, onSearch, recents, close }: ItemsProps) {
       </div>
       <Link
         href="/"
+        aria-label={t("newSituation")}
         title={t("newSituation")}
         className={cn(
           "mb-1.5 flex min-h-11 items-center gap-2.5 rounded-[10px] border border-input bg-background px-2.5 text-sm font-semibold",
@@ -135,7 +130,7 @@ function NavItems({ collapsed, onSearch, recents, close }: ItemsProps) {
         )}
       >
         <Plus className="size-[18px]" aria-hidden />
-        <span className={label}>{t("newSituation")}</span>
+        <span className={label}>{t("new")}</span>
       </Link>
       <button type="button" onClick={onSearch} title={`${t("search")} (⌘K)`} className={item}>
         <Search className="size-[18px]" aria-hidden />
@@ -167,12 +162,13 @@ function AllSituationsLink({ className, label, current }: { className: string; l
   return (
     <Link
       href={SITUATIONS_PATH}
+      aria-label={t("allSituations")}
       title={t("allSituations")}
       aria-current={current ? "page" : undefined}
       className={cn(className, current && "bg-accent font-semibold text-accent-foreground")}
     >
       <List className="size-[18px]" aria-hidden />
-      <span className={label}>{t("allSituations")}</span>
+      <span className={label}>{t("all")}</span>
     </Link>
   );
 }

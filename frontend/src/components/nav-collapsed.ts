@@ -2,5 +2,5 @@
 
 import { createContext } from "react";
 
-/** Whether the admin sidebar is collapsed to its icon rail; provided by AdminNav. */
+/** Whether the sidebar is collapsed to its icon rail; provided by the sidebars. */
 export const NavCollapsedContext = createContext(false);
