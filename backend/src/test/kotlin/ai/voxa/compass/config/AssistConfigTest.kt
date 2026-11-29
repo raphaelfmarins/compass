@@ -39,7 +39,7 @@ class AssistConfigTest {
     }
 
     private fun properties(model: String? = null, reading: String? = null, answer: String? = null) = AssistProperties(
-        "classpath:prompts/situation-reading/v2.yml", "classpath:prompts/answer/v2.yml", "classpath:prompts/source-translation/v1.yml",
+        "classpath:prompts/situation-reading/v2.yml", "classpath:prompts/answer/v3.yml", "classpath:prompts/source-translation/v1.yml",
         model, reading, answer,
     )
 

@@ -24,7 +24,9 @@ How gpt-oss behaves on Converse:
 
 ## Results
 
-"Pass" means every automated check passed (see `evals/README.md`). The runner has a new check, "no internal rule refs": the prompt's rule references (R1, R2…) must never reach the manager. **Every model leaks them** (Haiku in 36 cases, gpt-oss in 34 to 55), so the table shows passes without that check, which matches the earlier 42/62 Haiku baseline. The ref leak is a product defect to fix separately.
+"Pass" means every automated check passed (see `evals/README.md`). The runner has a new check, "no internal rule refs": the prompt's rule references (R1, R2…) must never reach the manager. **Every model leaks them** (Haiku in 36 cases, gpt-oss in 34 to 55), so the table shows passes without that check, which matches the earlier 42/62 Haiku baseline. The ref leak is a product defect, fixed afterwards (see below).
+
+**After the ref fix** (answer prompt v3 tells the model never to write refs; `ReplyAssembly` strips any that remain from every text the manager reads), Haiku 4.5 / Haiku 4.5, same setup and cached rules: **42/62 (68%) with all checks**, 42/62 without the ref check; no case leaks a ref (57 of 62 answers checked, 0 failures). 142 calls, 427,189 input and 37,039 output tokens, about US$0.61, p50 / p95 4.3 s / 5.9 s. The 20 failures are the ones below (citations, routes, contract questions, wellbeing), plus PR-03 and PR-04 where the model returned no verdict.
 
 | Setup (reading / answer) | Pass (no ref check) | Pass (all checks) | Calls | Input tokens | Output tokens | Cost per suite | p50 / p95 per answer |
 |---|---|---|---|---|---|---|---|
@@ -75,8 +77,8 @@ Per category (pass without the ref check):
   - self-service versus HR alignment;
   - contract questions.
 - **Next steps:**
-  1. Fix the rule-reference leak for every model: strip `R1`-style refs in `ReplyAssembly` and tell the answer prompt never to write them.
+  1. Done: the rule-reference leak is fixed for every model (answer prompt v3 and `InternalRefs` in `ReplyAssembly`).
   2. Ask the user whether to accept the Claude Sonnet 5 agreement, then compare it.
   3. Add the claim judge, so the comparison covers correctness beyond the automated checks.
-- **Keep Haiku 4.5 in production** for its latency until the ref fix lands and the latency budget for gpt-oss is agreed.
+- **Keep Haiku 4.5 in production** for its latency until the latency budget for gpt-oss is agreed.
 - To try another setup without a code change, set `READING_MODEL` and `ANSWER_MODEL`.

@@ -81,7 +81,7 @@ class AssistAdaptersTest {
             Language.FR_FR, "Ana", SituationContext(person = "Marcos", country = "BR"), listOf(candidate), conversation, true, LocalDate.parse("2026-11-26"),
         )
 
-        val draft = ChatModelAnswerComposer(chatModel, prompt("answer", 2)).compose(request)
+        val draft = ChatModelAnswerComposer(chatModel, prompt("answer", 3)).compose(request)
 
         assertEquals(Route.SELF_SERVICE, draft.route)
         assertEquals(listOf("R1"), draft.citedRefs)
@@ -99,7 +99,7 @@ class AssistAdaptersTest {
         val sent = replying("""{"notCovered": true, "verdict": "The policy doesn't cover this. Ask HR."}""")
         val request = AnswerRequest(Language.EN_US, null, SituationContext(), emptyList(), conversation, false, LocalDate.EPOCH)
 
-        ChatModelAnswerComposer(chatModel, prompt("answer", 2)).compose(request)
+        ChatModelAnswerComposer(chatModel, prompt("answer", 3)).compose(request)
 
         val user = sent().instructions[1].text.orEmpty()
         assertTrue(user.contains("(no rules)"))

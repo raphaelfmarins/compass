@@ -415,6 +415,29 @@ class ManagerJourneyApiTest : IntegrationTest() {
         }
 
         @Test
+        fun `streamed replies carry no internal rule references`() {
+            models.draft = { request ->
+                AnswerDraft(
+                    route = Route.SELF_SERVICE,
+                    verdict = "You can approve it (R1).",
+                    why = "Under R1, Marcos can take up to 30 days.",
+                    citedRefs = request.candidates.take(1).map { it.ref },
+                    nextSteps = listOf("Agree the dates with Marcos [R1, R2]."),
+                )
+            }
+            val started = mvc.perform(
+                post("/api/situations").asManager(ana).accept(MediaType.TEXT_EVENT_STREAM)
+                    .contentType(MediaType.APPLICATION_JSON).content("""{"text": "Marcos wants 3 weeks off"}"""),
+            ).andExpect(request().asyncStarted()).andReturn()
+
+            val body = mvc.perform(asyncDispatch(started)).andReturn().response.contentAsString
+
+            listOf("\"verdict\":\"You can approve it.\"", "\"why\":\"Marcos can take up to 30 days.\"", "\"Agree the dates with Marcos.\"")
+                .forEach { assertTrue(body.contains(it), "$it in $body") }
+            assertTrue(!Regex("""\bR\d+\b""").containsMatchIn(body), body)
+        }
+
+        @Test
         fun `a streamed follow-up on an unknown situation ends with an error event`() {
             val started = mvc.perform(
                 post("/api/situations/${UUID.randomUUID()}/messages").asManager(ana).accept(MediaType.TEXT_EVENT_STREAM)

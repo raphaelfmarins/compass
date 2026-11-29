@@ -133,8 +133,35 @@ class ReplyAssemblyTest {
     }
 
     @Test
+    fun `internal rule references never reach the manager`() {
+        val leaky = draft.copy(
+            verdict = "You can approve it (R1).",
+            why = "Under R1, one block must be at least 14 days.",
+            nextSteps = listOf("Agree the dates with Marcos [R1, R3]."),
+            wellbeing = "Offer the Pass (R3).",
+            hrMessage = "Hi team, per R1 Marcos takes 14 days.",
+            assumptions = listOf("Assumed R1 applies."),
+            overriddenBecause = "union agreement (R1)",
+        )
+
+        val reply = assemble(leaky, sensitive = true)
+
+        assertEquals("You can approve it.", reply.verdict)
+        assertEquals("One block must be at least 14 days.", reply.why)
+        assertEquals(listOf("Agree the dates with Marcos."), reply.nextSteps)
+        assertEquals("Offer the Pass.", reply.wellbeing)
+        assertEquals("Hi team, Marcos takes 14 days.", reply.hrMessage)
+        assertEquals(listOf("Assumed applies."), reply.trace!!.assumptions)
+        assertEquals("union agreement", reply.trace!!.policiesChecked.first { it.status == CheckStatus.OVERRIDDEN }.note)
+
+        val asking = leaky.copy(clarifyContract = true, clarifyQuestion = "Is Marcos on CLT (R1) or apprentice (R2)?", citedRefs = listOf("R1", "R2"))
+        assertEquals("Is Marcos on CLT or apprentice?", assemble(asking).clarify!!.question)
+    }
+
+    @Test
     fun `a draft without a verdict cannot be shown`() {
         assertThrows<AnswerUnavailableException> { assemble(draft.copy(verdict = " ")) }
+        assertThrows<AnswerUnavailableException>("only internal refs") { assemble(draft.copy(verdict = "(R1)")) }
     }
 
     @Test

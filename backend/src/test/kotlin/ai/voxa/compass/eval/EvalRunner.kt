@@ -112,7 +112,7 @@ object EvalRunner {
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
         val reading = prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "READING_MODEL", "ASSIST_MODEL")
-        val answer = prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v2.yml", "ANSWER_MODEL", "ASSIST_MODEL")
+        val answer = prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v3.yml", "ANSWER_MODEL", "ASSIST_MODEL")
         val assist = AssistService(ChatModelSituationReader(chat, reading), ChatModelAnswerComposer(chat, answer), embeddings, index, clock)
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
