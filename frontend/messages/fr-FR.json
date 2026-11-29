@@ -22,14 +22,14 @@
     "nav": {
       "label": "Principal",
       "newSituation": "Nouvelle situation",
+      "new": "Nouvelle",
       "search": "Rechercher",
       "allSituations": "Toutes les situations",
+      "all": "Toutes",
       "recents": "Récentes",
       "recentsEmpty": "Vos situations apparaîtront ici.",
       "openMenu": "Ouvrir le menu",
-      "closeMenu": "Fermer le menu",
-      "collapse": "Réduire",
-      "expand": "Développer"
+      "closeMenu": "Fermer le menu"
     },
     "routes": {
       "SELF_SERVICE": "Vous pouvez gérer",

@@ -22,14 +22,14 @@
     "nav": {
       "label": "Main",
       "newSituation": "New situation",
+      "new": "New",
       "search": "Search",
       "allSituations": "All situations",
+      "all": "All",
       "recents": "Recents",
       "recentsEmpty": "Your situations will show here.",
       "openMenu": "Open menu",
-      "closeMenu": "Close menu",
-      "collapse": "Collapse",
-      "expand": "Expand"
+      "closeMenu": "Close menu"
     },
     "routes": {
       "SELF_SERVICE": "You can handle this",

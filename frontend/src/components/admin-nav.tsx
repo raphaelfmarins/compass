@@ -1,12 +1,12 @@
 "use client";
 
-import { ChartColumn, ChevronsLeft, FileText, Settings } from "lucide-react";
+import { ChartColumn, FileText, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Logo } from "@/components/logo";
-import { NavCollapsedContext } from "@/components/nav-collapsed";
+import { NavFooter } from "@/components/nav-footer";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -65,21 +65,9 @@ export function AdminNav({ session }: { session?: React.ReactNode }) {
           </Tooltip>
         );
       })}
-      <div className={cn("mt-auto flex items-center gap-1 border-t max-md:hidden", collapsed && "flex-col")}>
-        <div className="w-full min-w-0 flex-1">
-          <NavCollapsedContext value={collapsed}>{session}</NavCollapsedContext>
-        </div>
-        <button
-          type="button"
-          onClick={() => setCollapsed(!collapsed)}
-          aria-expanded={!collapsed}
-          aria-label={t("toggle")}
-          title={t("toggle")}
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
-        >
-          <ChevronsLeft className={cn("size-[18px]", collapsed && "rotate-180")} aria-hidden />
-        </button>
-      </div>
+      <NavFooter collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} className="max-md:hidden">
+        {session}
+      </NavFooter>
     </nav>
   );
 }
