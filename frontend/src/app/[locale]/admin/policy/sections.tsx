@@ -1,6 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { cache } from "react";
+import { Check } from "lucide-react";
 import { AddFilesButton } from "@/components/policy/add-files-drawer";
+import { FirstAccess } from "@/components/policy/first-access";
+import { Button } from "@/components/ui/button";
 import { ChangeList } from "@/components/policy/change-list";
 import { ChangeSidebar } from "@/components/policy/change-sidebar";
 import { CountryTabs } from "@/components/policy/country-tabs";
@@ -130,13 +133,27 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
   );
 }
 
+/** First access: the Files tab of an empty draft; Rules and Publish wait for files. */
 async function EmptyPolicy({ blocked }: { blocked: boolean }) {
   const t = await getTranslations("policy");
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-4">
-      <p className="text-sm text-muted-foreground">{t("empty")}</p>
-      <AddFilesButton files={[]} blocked={blocked} />
-    </div>
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b">
+        <nav aria-label={t("views.label")} className="flex gap-1">
+          <span aria-disabled="true" className="-mb-px flex min-h-11 items-center border-b-2 border-transparent px-4 text-[15px] font-medium text-muted-foreground">
+            {t("firstAccess.rules")}
+          </span>
+          <span aria-current="page" className="-mb-px flex min-h-11 items-center border-b-2 border-primary px-4 text-[15px] font-semibold text-accent-foreground">
+            {t("firstAccess.files")}
+          </span>
+        </nav>
+        <Button disabled title={t("publish.notReady")} className="mb-1.5 h-10 rounded-[10px]">
+          <Check aria-hidden />
+          {t("publish.action")}
+        </Button>
+      </div>
+      <FirstAccess blocked={blocked} />
+    </>
   );
 }
 

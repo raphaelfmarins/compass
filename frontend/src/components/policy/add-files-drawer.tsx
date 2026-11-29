@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -16,10 +16,15 @@ const UPLOAD_PARAM = "upload";
 const loadDrawer = () => import("./add-files-sheet");
 const AddFilesSheet = dynamic(() => loadDrawer().then((m) => m.AddFilesSheet));
 
-type Props = { files: PolicyFile[]; blocked: boolean };
+type Props = {
+  files: PolicyFile[];
+  blocked: boolean;
+  /** Files dropped outside the drawer: it opens and uploads them. */
+  dropped?: File[];
+};
 
 /** The drawer state lives in the URL so it stays open when the first upload creates the draft and the page re-renders. */
-export function AddFilesButton({ files, blocked }: Props) {
+export function AddFilesButton({ files, blocked, dropped }: Props) {
   const t = useTranslations("policy.upload");
   const router = useRouter();
   const pathname = usePathname();
@@ -35,6 +40,12 @@ export function AddFilesButton({ files, blocked }: Props) {
     const qs = query.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
+
+  useEffect(() => {
+    if (dropped && !searchParams.has(UPLOAD_PARAM)) setOpen(true);
+    // Opens once per drop; later URL changes (closing the drawer) must not reopen it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dropped]);
 
   if (blocked) {
     return (
@@ -59,7 +70,7 @@ export function AddFilesButton({ files, blocked }: Props) {
         {t("add")}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        {loaded && <AddFilesSheet files={files} onDone={() => setOpen(false)} />}
+        {(loaded || dropped) && <AddFilesSheet files={files} dropped={dropped} onDone={() => setOpen(false)} />}
       </Sheet>
     </>
   );
