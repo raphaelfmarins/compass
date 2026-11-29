@@ -3,7 +3,20 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { cacheLifeUntil, nextActivation } from "@/lib/cache-life";
 import { apiCachedJson, apiFetch, send, withCompanyCache } from "./client";
-import type { ChangeList, Country, PolicyFile, PolicyOverview, PublishRequest, RolloutRequest, Rule, Topic, UploadResult } from "./types";
+import type {
+  ChangeList,
+  Country,
+  Language,
+  PolicyFile,
+  PolicyOverview,
+  PreviewLocation,
+  PublishRequest,
+  RolloutRequest,
+  Rule,
+  SourceDocument,
+  Topic,
+  UploadResult,
+} from "./types";
 
 const BASE = "/admin/policy";
 
@@ -42,7 +55,19 @@ export const listChanges = cache((versionId: string, country: Country) =>
   read<ChangeList>(`${BASE}/versions/${versionId}/changes?${new URLSearchParams({ country })}`),
 );
 
-export const downloadFile = (fileId: string) => apiFetch(`${BASE}/files/${fileId}/download`, { redirect: "manual" });
+export const listPreviewLocations = cache((versionId: string) =>
+  read<PreviewLocation[]>(`${BASE}/versions/${versionId}/preview-locations`),
+);
+
+/** A file as a preview's source chip opens it; the translation is in the admin's language. */
+export const getAdminSource = cache((fileId: string, language: Language, section?: string, translate?: boolean) => {
+  const query = new URLSearchParams({ language });
+  if (section) query.set("section", section);
+  if (translate) query.set("translate", "true");
+  return read<SourceDocument>(`${BASE}/files/${fileId}/source?${query}`);
+});
+
+export const downloadFile =(fileId: string) => apiFetch(`${BASE}/files/${fileId}/download`, { redirect: "manual" });
 
 export async function publishDraft(request: PublishRequest) {
   await apiFetch(`${BASE}/draft/publish`, { method: "POST", body: JSON.stringify(request) });

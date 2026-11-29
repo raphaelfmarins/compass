@@ -300,6 +300,335 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/policy/versions/{versionId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a version as a manager (10e); nothing is saved or counted in Insights
+         * @description Runs the same answer pipeline as a manager message against the chosen version (Previous, Live or
+         *     Draft) and a sample location. Stateless: the web app keeps the preview conversation and sends the
+         *     earlier turns in `history`. The reply is the same AssistantMessage a manager gets (its `id` is not
+         *     stored, so it cannot receive feedback). Streams like postMessage when the client accepts
+         *     `text/event-stream`.
+         */
+        post: operations["previewMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/policy/versions/{versionId}/preview-locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sample locations for the Admin preview chips, one per country the version covers
+         * @description For each country, the location most of the company's managers have set, or a default one. Pass `location`
+         *     to previewMessage.
+         */
+        get: operations["listPreviewLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/policy/files/{fileId}/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A policy document as a source chip opens it, for any version's file (Admin preview)
+         * @description Same as getSource, for Admins; `language` sets the translation language (default en-US).
+         */
+        get: operations["getAdminSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supported locations (countries and their ISO 3166-2 subdivisions) for Welcome and Preferences
+         * @description Any signed-in user. Subdivision names are as used in each country.
+         */
+        get: operations["listLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in manager's profile
+         * @description `onboarded` is false until the manager sets language and location (Welcome); the web app shows Welcome
+         *     while it is false. 403 when the caller is not a manager of the company.
+         */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set language and location (Welcome and Preferences)
+         * @description The first call completes Welcome and moves the manager from INVITED to ACTIVE.
+         */
+        put: operations["updatePreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All situations, paginated (20 per page)
+         * @description Ordered by group (PINNED, then OPEN, then DONE) and, inside each group, by last activity, newest first.
+         *     Pass `nextCursor` from the previous page to load more. `counts` and `total` ignore the cursor.
+         *     Situations are kept 12 months after their last activity.
+         */
+        get: operations["listSituations"];
+        put?: never;
+        /**
+         * Start a situation with its first message and get the assistant reply
+         * @description Answers in the manager's language. Streams pipeline progress and the reply as server-sent events when
+         *     the client accepts `text/event-stream`; otherwise returns the created situation as JSON.
+         */
+        post: operations["createSituation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search the manager's situations by title and people (⌘K)
+         * @description Best matches first, by last activity; at most 20. An empty query returns the most recent ones.
+         */
+        get: operations["searchSituations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations/{situationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A situation with its messages, oldest first */
+        get: operations["getSituation"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete one situation and its messages (cannot be undone)
+         * @description Its anonymous Insights count is kept.
+         */
+        delete: operations["deleteSituation"];
+        options?: never;
+        head?: never;
+        /** Rename, pin or unpin */
+        patch: operations["updateSituation"];
+        trace?: never;
+    };
+    "/situations/{situationId}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set or correct the situation's contract or location (pencil), then get a new answer
+         * @description The given values replace what Compass resolved; the manager's last question is answered again with them.
+         *     The change shows in the conversation as a manager message (e.g. "CLT · São Paulo, Brazil"). Streams like
+         *     postMessage when the client accepts `text/event-stream`.
+         */
+        put: operations["updateSituationContext"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations/{situationId}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark as done with how it ended */
+        post: operations["markSituationDone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations/{situationId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a done situation (clears its outcome) */
+        post: operations["reopenSituation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations/{situationId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post a follow-up (or a clarifying chip's label) and get the assistant reply
+         * @description A done situation is reopened by a new message. Streams like createSituation when the client accepts
+         *     `text/event-stream`.
+         */
+        post: operations["postMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations/{situationId}/messages/{messageId}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rate an assistant reply (thumbs up or down; NONE clears it) */
+        put: operations["rateMessage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/situations/{situationId}/messages/{messageId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report an assistant reply as wrong or harmful */
+        post: operations["reportMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sources/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A cited policy document (source chip, 4c)
+         * @description The document's sections as extracted from the original file, with the cited one marked. Only files of a
+         *     version that is live (or scheduled) in some country are readable by managers. Policy text stays in its
+         *     original language; `translate=true` adds a machine translation of the cited section into the manager's
+         *     language.
+         */
+        get: operations["getSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -539,6 +868,263 @@ export interface components {
             status: number;
             detail?: string;
         };
+        /** @enum {string} */
+        Language: "en-US" | "pt-BR" | "fr-FR";
+        /** @description ISO 3166-2 subdivision in a supported country, e.g. BR-SP, FR-ARA, US-TX. */
+        Location: string;
+        Me: {
+            name: string;
+            /** Format: email */
+            email: string;
+            status: components["schemas"]["ManagerStatus"];
+            /** @description False until language and location are set */
+            onboarded: boolean;
+            language?: components["schemas"]["Language"];
+            location?: components["schemas"]["Location"];
+            /** @description Shown on Welcome; absent when unknown */
+            companyName?: string;
+        };
+        Preferences: {
+            language: components["schemas"]["Language"];
+            location: components["schemas"]["Location"];
+        };
+        /**
+         * @description Pipeline route, shown with its colour and label: SELF_SERVICE "You can handle this" (green),
+         *     HR_ALIGNMENT "Align with HR" (amber), HR_ESCALATION "HR involved" (red).
+         * @enum {string}
+         */
+        Route: "SELF_SERVICE" | "HR_ALIGNMENT" | "HR_ESCALATION";
+        /** @enum {string} */
+        SituationStatus: "OPEN" | "DONE";
+        /**
+         * @description Handled it myself | Aligned with HR | HR took it over | No outcome.
+         * @enum {string}
+         */
+        SituationOutcome: "HANDLED_MYSELF" | "ALIGNED_WITH_HR" | "HR_TOOK_OVER" | "NO_OUTCOME";
+        /** @enum {string} */
+        SituationGroup: "PINNED" | "OPEN" | "DONE";
+        /**
+         * @description Who and where the situation is about, as resolved from the conversation; every field is absent until
+         *     known. Shown as "Marcos P. · Brazil · CLT · Comerciários SP".
+         */
+        SituationContext: {
+            /** @description The team member's name as the manager wrote it */
+            person?: string;
+            country?: components["schemas"]["Country"];
+            location?: components["schemas"]["Location"];
+            /** @example CLT */
+            contractType?: string;
+            /** @description Union or collective agreement, e.g. Comerciários SP */
+            agreement?: string;
+        };
+        SituationSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            route?: components["schemas"]["Route"];
+            status: components["schemas"]["SituationStatus"];
+            outcome?: components["schemas"]["SituationOutcome"];
+            pinned: boolean;
+            group: components["schemas"]["SituationGroup"];
+            context: components["schemas"]["SituationContext"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+        };
+        SituationPage: {
+            items: components["schemas"]["SituationSummary"][];
+            /** @description Absent on the last page */
+            nextCursor?: string;
+            /** @description Situations matching the route filter ("Showing 20 of 64") */
+            total: number;
+            /** @description Tab counts, regardless of the route filter */
+            counts: {
+                all: number;
+                selfService: number;
+                hrAlignment: number;
+                hrEscalation: number;
+            };
+        };
+        SituationDetail: components["schemas"]["SituationSummary"] & {
+            /** @description Oldest first */
+            messages: (components["schemas"]["ManagerMessage"] | components["schemas"]["AssistantMessage"])[];
+        };
+        NewMessage: {
+            /** @description The situation, a follow-up or a chip's label */
+            text: string;
+        };
+        ManagerMessage: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            role: "MANAGER";
+            text: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /**
+         * @description Either an ANSWER (verdict, why with sources, next steps, optional wellbeing line, HR contact and message on
+         *     HR routes) or a CLARIFY question with chips, asked only when contract or location changes the answer.
+         *     Policy quotes stay in their original language; everything else is in the manager's language.
+         */
+        AssistantMessage: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            role: "ASSISTANT";
+            /** @enum {string} */
+            kind: "ANSWER" | "CLARIFY";
+            /** Format: date-time */
+            createdAt: string;
+            route?: components["schemas"]["Route"];
+            /** @description No policy covers the question; the answer says so and routes to HR ("Not covered. Ask HR.") */
+            notCovered?: boolean;
+            /** @description ANSWER: one line, what the manager can do */
+            verdict?: string;
+            /** @description ANSWER: the rule for this person, in plain words */
+            why?: string;
+            /** @description ANSWER: the cited rules; each opens getSource */
+            sources?: components["schemas"]["Source"][];
+            /** @description ANSWER: every relevant step, in order */
+            nextSteps?: string[];
+            /** @description One quiet sentence, only when it fits */
+            wellbeing?: string;
+            hrContact?: components["schemas"]["HrContact"];
+            /** @description HR routes only; a ready-to-copy message to HR for the manager to review and send */
+            hrMessage?: string;
+            clarify?: components["schemas"]["Clarify"];
+            trace?: components["schemas"]["Trace"];
+            feedback?: {
+                rating: components["schemas"]["Rating"];
+                reported: boolean;
+            };
+        };
+        Source: {
+            /** @example Férias, Brasil · §3.2 */
+            label: string;
+            /**
+             * Format: uuid
+             * @description Absent for a contact set by an Admin
+             */
+            fileId?: string;
+            fileName?: string;
+            section?: string;
+        };
+        HrContact: {
+            /** @description The policy's HR contact for sensitive cases in the situation's country */
+            text: string;
+            emails?: string[];
+            /** @description Only links that passed the reputation check */
+            links?: string[];
+            /** @description Chat channels named in the contact, e.g. "#people-br" */
+            channels?: string[];
+            source?: components["schemas"]["Source"];
+        };
+        Clarify: {
+            /** @enum {string} */
+            field: "CONTRACT" | "LOCATION";
+            /** @example Is Marcos on CLT, apprentice or temporary? */
+            question: string;
+            /** @description Chips; the web app posts the chosen label as the next message */
+            options: {
+                /** @example CLT */
+                label: string;
+                /** @description Contract type, or ISO 3166-1 / 3166-2 code for LOCATION */
+                value: string;
+            }[];
+        };
+        /** @description "How Compass got here", collapsed under the answer */
+        Trace: {
+            appliesTo?: components["schemas"]["SituationContext"];
+            policiesChecked: {
+                /** @example Global Leave Policy · §4 */
+                label: string;
+                /** @enum {string} */
+                status: "APPLIED" | "OVERRIDDEN" | "NOT_APPLICABLE";
+                /** @example union agreement */
+                note?: string;
+                source?: components["schemas"]["Source"];
+            }[];
+            ruleApplied?: {
+                /** @description The rule text, in the policy's language */
+                quote: string;
+                source: components["schemas"]["Source"];
+                versionNumber?: number;
+                /** Format: date-time */
+                effectiveAt?: string;
+                language?: components["schemas"]["TextLanguage"];
+            };
+            /** @description Assumed or unknown, e.g. "Can't see payroll. Assumed a full 30-day balance." */
+            assumptions: string[];
+        };
+        /** @enum {string} */
+        Rating: "GOOD" | "BAD" | "NONE";
+        /**
+         * @description Server-sent events, in order:
+         *     - `situation` (createSituation only): `{"id": "<uuid>"}` as soon as the situation exists;
+         *     - `progress`, zero or more: `{"step": "CONTEXT" | "RETRIEVAL" | "ROUTE" | "COMPOSE"}`;
+         *     - then exactly one of `message` (an AssistantMessage) or `error` (a Problem).
+         *     The stream closes after `message` or `error`.
+         */
+        ReplyEvents: string;
+        PreviewRequest: {
+            location: components["schemas"]["Location"];
+            language: components["schemas"]["Language"];
+            text: string;
+            /** @description Earlier turns of this preview, oldest first */
+            history?: {
+                /** @enum {string} */
+                role: "MANAGER" | "ASSISTANT";
+                text: string;
+            }[];
+        };
+        SourceDocument: {
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+            /** @description The document's first heading, else the file name without extension */
+            title: string;
+            language?: components["schemas"]["TextLanguage"];
+            /** @description The live version that holds the file */
+            versionNumber?: number;
+            /** Format: date-time */
+            effectiveAt?: string;
+            sections: {
+                title?: string;
+                text: string;
+                cited: boolean;
+            }[];
+            /** @description With translate=true and a cited section */
+            translation?: {
+                language: components["schemas"]["Language"];
+                text: string;
+            };
+        };
+        /**
+         * @description Language of a policy text, detected from it; absent when unknown (e.g. "Portuguese original").
+         * @enum {string}
+         */
+        TextLanguage: "en" | "pt" | "fr";
+        CountryLocations: {
+            country: components["schemas"]["Country"];
+            subdivisions: {
+                code: components["schemas"]["Location"];
+                /** @example São Paulo */
+                name: string;
+            }[];
+        };
+        PreviewLocation: {
+            location: components["schemas"]["Location"];
+            /** @example France · Auvergne-Rhône-Alpes */
+            label: string;
+        };
     };
     responses: {
         /** @description Error (RFC 9457) */
@@ -554,6 +1140,8 @@ export interface components {
     parameters: {
         versionId: string;
         fileId: string;
+        situationId: string;
+        messageId: string;
         country: components["schemas"]["Country"];
     };
     requestBodies: never;
@@ -1007,6 +1595,494 @@ export interface operations {
                     "application/json": components["schemas"]["ManagerPage"];
                 };
             };
+        };
+    };
+    previewMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["versionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description The assistant reply */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantMessage"];
+                    "text/event-stream": components["schemas"]["ReplyEvents"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    listPreviewLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["versionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewLocation"][];
+                };
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    getAdminSource: {
+        parameters: {
+            query?: {
+                section?: string;
+                translate?: boolean;
+                language?: components["schemas"]["Language"];
+            };
+            header?: never;
+            path: {
+                fileId: components["parameters"]["fileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDocument"];
+                };
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    listLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountryLocations"][];
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            403: components["responses"]["Problem"];
+        };
+    };
+    updatePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preferences"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
+    listSituations: {
+        parameters: {
+            query?: {
+                /** @description Omit for all routes. */
+                route?: components["schemas"]["Route"];
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationPage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+        };
+    };
+    createSituation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMessage"];
+            };
+        };
+        responses: {
+            /** @description Created, with the manager message and the assistant reply */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationDetail"];
+                    "text/event-stream": components["schemas"]["ReplyEvents"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
+    searchSituations: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationSummary"][];
+                };
+            };
+        };
+    };
+    getSituation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationDetail"];
+                };
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    deleteSituation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    updateSituation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    pinned?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationSummary"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    updateSituationContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contractType?: string;
+                    location?: components["schemas"]["Location"];
+                };
+            };
+        };
+        responses: {
+            /** @description The new answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantMessage"];
+                    "text/event-stream": components["schemas"]["ReplyEvents"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    markSituationDone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    outcome: components["schemas"]["SituationOutcome"];
+                };
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationSummary"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+        };
+    };
+    reopenSituation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reopened */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituationSummary"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+        };
+    };
+    postMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMessage"];
+            };
+        };
+        responses: {
+            /** @description The assistant reply */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantMessage"];
+                    "text/event-stream": components["schemas"]["ReplyEvents"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    rateMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+                messageId: components["parameters"]["messageId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: components["schemas"]["Rating"];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    reportMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+                messageId: components["parameters"]["messageId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reported */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    getSource: {
+        parameters: {
+            query?: {
+                /** @description The cited section, as given in Source.section */
+                section?: string;
+                translate?: boolean;
+            };
+            header?: never;
+            path: {
+                fileId: components["parameters"]["fileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDocument"];
+                };
+            };
+            404: components["responses"]["Problem"];
         };
     };
 }

@@ -4,7 +4,7 @@ import { RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { restoreVersion } from "@/app/admin/policy/actions";
+import { restoreVersion } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { useOptimisticAction } from "@/hooks/use-optimistic-action";
 import type { Country } from "@/lib/api/types";

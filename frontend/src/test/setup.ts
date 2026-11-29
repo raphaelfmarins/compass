@@ -10,5 +10,12 @@ globalThis.ResizeObserver ??= class {
 };
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.scrollIntoView ??= () => {};
+// Desktop layout unless a test sets `phoneLayout`.
+globalThis.matchMedia ??= ((query: string) => ({
+  matches: (globalThis as { phoneLayout?: boolean }).phoneLayout === true && query.includes("max-width"),
+  media: query,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+})) as unknown as typeof matchMedia;
 
 afterEach(cleanup);

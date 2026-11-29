@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Logo } from "@/components/logo";
 import { NavCollapsedContext } from "@/components/nav-collapsed";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -77,15 +78,5 @@ export function AdminNav({ session }: { session?: React.ReactNode }) {
         <span className={collapsed ? "sr-only" : undefined}>{collapsed ? t("expand") : t("collapse")}</span>
       </button>
     </nav>
-  );
-}
-
-function Logo() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden className="shrink-0">
-      <circle cx="24" cy="24" r="22" fill="var(--primary)" />
-      <polygon points="24,9 29,24 24,39 19,24" fill="var(--background)" />
-      <polygon points="24,9 29,24 19,24" fill="#9FD3C2" />
-    </svg>
   );
 }

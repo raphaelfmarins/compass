@@ -1,4 +1,15 @@
-import { ALL_COUNTRIES, policyHref } from "./policy-url";
+import { adminSourceHref, ALL_COUNTRIES, policyHref, previewHref } from "./policy-url";
+
+describe("previewHref", () => {
+  it("opens the preview of a version", () => {
+    expect(previewHref("v1")).toBe("/admin/policy/preview?v=v1");
+  });
+
+  it("opens a cited file in the admin source view", () => {
+    expect(adminSourceHref("f1")).toBe("/admin/policy/source?file=f1");
+    expect(adminSourceHref("f1", "3.2")).toBe("/admin/policy/source?file=f1&section=3.2");
+  });
+});
 
 describe("policyHref", () => {
   it("merges the patch into current params", () => {

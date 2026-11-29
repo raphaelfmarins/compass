@@ -20,7 +20,7 @@ const TOKEN = ["{}", JSON.stringify({ "custom:company_id": "perf" }), "sig"]
   .map((part) => Buffer.from(part).toString("base64url"))
   .join(".");
 
-type Screen = "rules" | "files" | "changes" | "settings" | "insights" | "insightsBrazil";
+type Screen = "rules" | "files" | "changes" | "settings" | "insights" | "insightsBrazil" | "ask" | "situations" | "situation";
 
 /** Content ready = the screen's data is rendered and no skeleton is left. */
 const READY: Record<Screen, string> = {
@@ -30,7 +30,13 @@ const READY: Record<Screen, string> = {
   settings: 'main [role="table"] [role="row"]:nth-of-type(2)',
   insights: 'main [data-insights="all"] li',
   insightsBrazil: 'main [data-insights="BR"] li',
+  ask: "main h1",
+  situations: "main section li",
+  situation: 'main [role="group"][aria-label="Message actions"]',
 };
+
+/** Situation with a clarifying question and an answer in the API mock (e2e/mock-manager.mjs). */
+const SITUATION = "/situations/30000000-0000-4000-8000-000000000001";
 
 const results: Record<string, number[]> = {};
 const record = (name: string, value: number) => (results[name] ??= []).push(value);
@@ -103,7 +109,7 @@ async function navigate(page: Page, name: string, link: string, screen: Screen) 
   await page.waitForLoadState("networkidle");
 }
 
-test("admin screens meet the performance budgets", async ({ browser }) => {
+test("admin and manager screens meet the performance budgets", async ({ browser }) => {
   for (let run = 0; run < RUNS; run++) {
     const policy = await openPage(browser);
     await load(policy, "/admin/policy", "rules");
@@ -124,6 +130,20 @@ test("admin screens meet the performance budgets", async ({ browser }) => {
     const insights = await openPage(browser);
     await load(insights, "/admin/insights", "insights");
     await insights.context().close();
+
+    const ask = await openPage(browser);
+    await load(ask, "/", "ask");
+    await ask.context().close();
+
+    const situations = await openPage(browser);
+    await load(situations, "/situations", "situations");
+    await navigate(situations, "situations → situation", `main a[href="${SITUATION}"]`, "situation");
+    record("INP (max interaction, manager)", await situations.evaluate(() => (window as unknown as { __inp: number }).__inp));
+    await situations.context().close();
+
+    const situation = await openPage(browser);
+    await load(situation, SITUATION, "situation");
+    await situation.context().close();
   }
 
   const summary = Object.entries(results).map(([name, values]) => {

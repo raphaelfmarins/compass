@@ -1,10 +1,10 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { searchAvailableGroups } from "@/app/admin/settings/actions";
+import { searchAvailableGroups } from "@/app/[locale]/admin/settings/actions";
 import { renderWithIntl } from "@/test/render";
 import { GroupPicker } from "./group-picker";
 
-vi.mock("@/app/admin/settings/actions", () => ({
+vi.mock("@/app/[locale]/admin/settings/actions", () => ({
   searchAvailableGroups: vi.fn(async () => [
     { email: "managers-br@varanda.example", name: "Managers BR", memberCount: 42 },
     { email: "store-ops@varanda.example", name: "Store ops", memberCount: 31 },

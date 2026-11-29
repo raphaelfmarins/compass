@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useContext } from "react";
 import {
@@ -16,7 +17,8 @@ import type { Account } from "@/lib/token";
 import { cn } from "@/lib/utils";
 import { NavCollapsedContext } from "./nav-collapsed";
 
-type Props = { account: Account; authUrl: string };
+/** `preferencesHref` adds a Preferences item above Sign out (Manager app). */
+type Props = { account: Account; authUrl: string; preferencesHref?: string };
 
 const signOutClass = "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm";
 
@@ -24,7 +26,7 @@ const signOutClass = "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.
  * Sidebar account menu: avatar and name (avatar only when collapsed). Opens above, as wide as the sidebar (240px when
  * collapsed), with the email and Sign out. Radix handles focus, Esc and outside clicks.
  */
-export function AccountMenu({ account, authUrl }: Props) {
+export function AccountMenu({ account, authUrl, preferencesHref }: Props) {
   const t = useTranslations("session");
   const collapsed = useContext(NavCollapsedContext);
   return (
@@ -49,6 +51,14 @@ export function AccountMenu({ account, authUrl }: Props) {
       >
         <Identity account={account} className="px-1 py-1.5" />
         <DropdownMenuSeparator className="mx-0 my-1.5" />
+        {preferencesHref && (
+          <DropdownMenuItem asChild>
+            <Link href={preferencesHref} className={cn(signOutClass, "text-secondary-foreground")}>
+              <SlidersHorizontal className="size-[18px]" aria-hidden />
+              {t("preferences")}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <SignOutForm authUrl={authUrl}>
           <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>
             <button type="submit" className={cn(signOutClass, "text-secondary-foreground")}>

@@ -1,0 +1,186 @@
+{
+  "session": {
+    "account": "Compte",
+    "close": "Fermer",
+    "signOut": "Se déconnecter",
+    "revoked": "Vous n’avez plus accès à Compass. Contactez votre administrateur.",
+    "otherAccount": "Se connecter avec un autre compte",
+    "preferences": "Préférences"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "error": "Une erreur s’est produite. Réessayez."
+  },
+  "manager": {
+    "nav": {
+      "label": "Principal",
+      "newSituation": "Nouvelle situation",
+      "search": "Rechercher",
+      "allSituations": "Toutes les situations",
+      "recents": "Récentes",
+      "recentsEmpty": "Vos situations apparaîtront ici.",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu",
+      "collapse": "Réduire",
+      "expand": "Développer"
+    },
+    "routes": {
+      "SELF_SERVICE": "Vous pouvez gérer",
+      "HR_ALIGNMENT": "À aligner avec les RH",
+      "HR_ESCALATION": "RH impliqués"
+    },
+    "outcomes": {
+      "HANDLED_MYSELF": "Réglé moi-même",
+      "ALIGNED_WITH_HR": "Aligné avec les RH",
+      "HR_TOOK_OVER": "Les RH ont repris",
+      "NO_OUTCOME": "Sans résultat"
+    },
+    "ask": {
+      "greeting": "{period, select, morning {Bonjour} afternoon {Bonjour} other {Bonsoir}}, {name}",
+      "label": "Décrivez la situation",
+      "placeholder": "Décrivez la situation. Qui est concerné, où, et ce qui s’est passé.",
+      "send": "Envoyer"
+    },
+    "progress": {
+      "CONTEXT": "Lecture de la situation",
+      "RETRIEVAL": "Vérification de la politique de l’entreprise",
+      "ROUTE": "Qui doit s’en occuper",
+      "COMPOSE": "Rédaction de la réponse",
+      "error": "Compass n’a pas pu répondre cette fois. Renvoyez votre message."
+    },
+    "situation": {
+      "markDone": "Terminer",
+      "done": "Terminée",
+      "editContext": "Modifier le contrat ou le lieu de cette situation",
+      "followUp": "Posez une autre question",
+      "send": "Envoyer",
+      "quickReplies": "Réponses rapides",
+      "contextTitle": "Modifier le contrat ou le lieu",
+      "contract": "Contrat",
+      "answerAgain": "Répondre à nouveau"
+    },
+    "answer": {
+      "why": "Pourquoi :",
+      "nextSteps": "Prochaines étapes",
+      "hrMessage": "Message aux RH",
+      "copy": "Copier",
+      "copied": "Copié",
+      "notCovered": "Non couvert. Demandez aux RH."
+    },
+    "trace": {
+      "toggle": "Comment Compass est arrivé ici",
+      "appliesTo": "1 · À qui cela s’applique",
+      "checked": "2 · Politiques vérifiées",
+      "rule": "3 · Règle appliquée",
+      "assumed": "4 · Hypothèses",
+      "status": {
+        "APPLIED": "Appliquée",
+        "OVERRIDDEN": "Remplacée",
+        "NOT_APPLICABLE": "Non applicable"
+      },
+      "ruleMeta": "v{version} · en vigueur depuis le {date}"
+    },
+    "actions": {
+      "label": "Actions du message",
+      "copy": "Copier",
+      "good": "Bonne réponse",
+      "bad": "Mauvaise réponse",
+      "more": "Plus",
+      "report": "Signaler",
+      "copied": "Copié",
+      "reported": "Signalé. Merci."
+    },
+    "done": {
+      "title": "Terminer la situation",
+      "question": "Comment cela s’est-il terminé ?",
+      "outcome": "Résultat"
+    },
+    "row": {
+      "more": "Plus d’actions",
+      "menu": "Actions de la situation",
+      "pin": "Épingler",
+      "unpin": "Désépingler",
+      "pinned": "Épinglée",
+      "rename": "Renommer",
+      "markDone": "Terminer",
+      "reopen": "Rouvrir",
+      "delete": "Supprimer",
+      "close": "Fermer"
+    },
+    "rename": {
+      "title": "Renommer la situation",
+      "label": "Nom",
+      "save": "Enregistrer"
+    },
+    "delete": {
+      "title": "Supprimer cette situation ?",
+      "body": "Cette action est irréversible.",
+      "confirm": "Supprimer"
+    },
+    "all": {
+      "title": "Toutes les situations",
+      "search": "Rechercher des situations",
+      "routeTabs": "Orientation",
+      "all": "Toutes",
+      "pinned": "Épinglées",
+      "open": "Ouvertes",
+      "done": "Terminées",
+      "showing": "{shown} sur {total}",
+      "loadMore": "Afficher plus",
+      "empty": "Aucune situation pour l’instant."
+    },
+    "search": {
+      "label": "Rechercher des situations",
+      "recent": "Récentes",
+      "results": "Situations",
+      "noMatch": "Aucune situation ne correspond.",
+      "open": "Ouvrir",
+      "move": "Naviguer",
+      "close": "Fermer",
+      "cancel": "Annuler"
+    },
+    "welcome": {
+      "title": "Bienvenue, {name}",
+      "intro": "Compass vous aide à gérer les situations d’équipe avec les politiques de {company}. Trois étapes rapides et c’est parti.",
+      "introGeneric": "Compass vous aide à gérer les situations d’équipe avec les politiques de votre entreprise. Trois étapes rapides et c’est parti.",
+      "steps": "Configurez votre compte",
+      "language": "Langue",
+      "languageHint": "Pour l’application et les réponses.",
+      "location": "Lieu",
+      "locationHint": "Pays et région uniquement.",
+      "ready": "C’est prêt",
+      "readyHint": "Posez votre première situation.",
+      "readyBody": "C’est prêt. Vous pourrez tout modifier plus tard dans Préférences.",
+      "change": "Modifier",
+      "continue": "Continuer",
+      "start": "Posez votre première situation"
+    },
+    "location": {
+      "intro": "Votre pays et votre région déterminent les règles qui s’appliquent.",
+      "country": "Pays",
+      "state": "Région",
+      "choose": "Choisissez votre région"
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "only": "Personne d’autre que vous ne voit vos situations."
+    },
+    "preferences": {
+      "title": "Préférences",
+      "language": "Langue",
+      "quotes": "Les extraits de politiques restent dans leur langue d’origine.",
+      "location": "Lieu",
+      "save": "Enregistrer",
+      "saved": "Enregistré"
+    },
+    "source": {
+      "back": "Retour à la conversation",
+      "meta": "Version {version} · en vigueur depuis le {date}",
+      "cited": "Cité dans votre réponse",
+      "machine": "Traduction automatique, à titre indicatif · ",
+      "show": "Afficher la traduction",
+      "hide": "Masquer la traduction",
+      "original": "{language, select, pt {original en portugais} fr {original en français} other {original en anglais}}"
+    }
+  }
+}

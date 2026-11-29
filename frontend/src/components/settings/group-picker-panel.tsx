@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { searchAvailableGroups } from "@/app/admin/settings/actions";
+import { searchAvailableGroups } from "@/app/[locale]/admin/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { AvailableGroup, ManagerGroup } from "@/lib/api/types";

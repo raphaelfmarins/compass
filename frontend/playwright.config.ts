@@ -7,7 +7,8 @@ const API_PORT = 4010;
 export default defineConfig({
   testDir: "./e2e",
   workers: 1,
-  timeout: 300_000,
+  // 20 runs of every admin and manager scenario take about 5 minutes on CI.
+  timeout: 900_000,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,

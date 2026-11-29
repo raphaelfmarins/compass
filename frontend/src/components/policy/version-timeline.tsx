@@ -1,11 +1,11 @@
-import { Clock } from "lucide-react";
+import { Clock, Eye } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { PolicyFile, PolicyVersion } from "@/lib/api/types";
 import { countryName, formatDay } from "@/lib/format";
 import { draftProgress, isSettled, rolloutStatus, type Timeline } from "@/lib/policy";
-import { policyHref } from "@/lib/policy-url";
+import { policyHref, previewHref } from "@/lib/policy-url";
 import { cn } from "@/lib/utils";
 
 type Props = { timeline: Timeline; selectedId: string; draftFiles: PolicyFile[] };
@@ -84,23 +84,38 @@ type CardProps = {
   children: React.ReactNode;
 };
 
-function Card({ version, selected, tone, label, status, children }: CardProps) {
+async function Card({ version, selected, tone, label, status, children }: CardProps) {
+  const t = await getTranslations("policy.preview");
   return (
-    <Link
-      href={policyHref({}, { v: version.id })}
-      prefetch
-      aria-current={selected ? "page" : undefined}
-      className={cn(
-        "flex min-w-0 flex-[1_1_180px] flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-shadow hover:shadow-[0_0_0_3px_rgba(22,33,28,0.10)]",
-        selected ? TONES[tone] : "border bg-card",
-      )}
-    >
-      <span className={cn("flex items-center gap-1.5 text-xs tracking-wider uppercase", selected ? "font-bold" : "font-semibold text-muted-foreground")}>
-        {label}
-        {status && <> · {status}</>}
-      </span>
-      <span className={cn("text-sm", selected && "font-semibold")}>{children}</span>
-    </Link>
+    <div className="relative flex min-w-0 flex-[1_1_180px]">
+      <Link
+        href={policyHref({}, { v: version.id })}
+        prefetch
+        aria-current={selected ? "page" : undefined}
+        className={cn(
+          "flex min-w-0 flex-1 flex-col gap-0.5 rounded-xl py-2.5 pr-11 pl-3.5 transition-shadow hover:shadow-[0_0_0_3px_rgba(22,33,28,0.10)]",
+          selected ? TONES[tone] : "border bg-card",
+        )}
+      >
+        <span className={cn("flex items-center gap-1.5 text-xs tracking-wider uppercase", selected ? "font-bold" : "font-semibold text-muted-foreground")}>
+          {label}
+          {status && <> · {status}</>}
+        </span>
+        <span className={cn("text-sm", selected && "font-semibold")}>{children}</span>
+      </Link>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Link
+            href={previewHref(version.id)}
+            aria-label={`${t("open")} · ${label}`}
+            className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-card hover:text-foreground"
+          >
+            <Eye className="size-4" aria-hidden />
+          </Link>
+        </TooltipTrigger>
+        <TooltipContent>{t("open")}</TooltipContent>
+      </Tooltip>
+    </div>
   );
 }
 

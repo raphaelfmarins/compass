@@ -4,7 +4,7 @@ import { Check, ChevronDown, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { publishDraft, uploadFiles } from "@/app/admin/policy/actions";
+import { publishDraft, uploadFiles } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useOptimisticAction } from "@/hooks/use-optimistic-action";

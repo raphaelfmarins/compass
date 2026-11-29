@@ -21,7 +21,7 @@ API requests: `docs/api/compass.postman_collection.json` (set `token` to the `co
 | `api` | 8080 | REST API (`backend/`), image `compass/api:local`. Validates the auth service's dev tokens (`JWT_ISSUER_URI=http://localhost:3001`, keys from `http://auth:3001/.well-known/jwks.json`). Runs with the `demo-data` profile, which seeds two years of synthetic Insights situations for the demo company `varanda` on first start (never active in AWS). Health: `GET /actuator/health` |
 | `workers` | — | Temporal workers: the api image with `SPRING_PROFILES_ACTIVE=worker`. Rule extraction calls Bedrock, so pass `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`AWS_SESSION_TOKEN` through `.env` to process files |
 | `embeddings` | 8090 | Embeddings service (`embeddings/`): voyage-4-nano (1024 dimensions) on CPU, baked into the image and run offline. `POST /embed`, health `GET /health` (up once the model is loaded, about 30 s). api and workers reach it at `EMBEDDINGS_URL=http://embeddings:8090` |
-| `web` | 3000 | Admin web app and BFF (`frontend/`), image `compass/web:local`, calling `http://api:8080/api`. Health: `GET /health` |
+| `web` | 3000 | Manager and Admin web app and BFF (`frontend/`), image `compass/web:local`, calling `http://api:8080/api`. Health: `GET /health` |
 | `api-mock` | 4010 | Prism 5.16.0 mock of `docs/api/openapi.yaml` (profile `mock`), run via `npx` on Node 26 LTS because no Prism image exists for 5.16.0 yet; paths have no `/api` prefix and need any `Authorization: Bearer` header |
 
 File security checks that need AWS (GuardDuty malware scan, Bedrock Guardrails, DNS Firewall) are off locally: files count as clean and links as safe; upload checks run as in production.

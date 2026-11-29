@@ -1,6 +1,6 @@
 "use client";
 
-import { refreshPolicy } from "@/app/admin/policy/actions";
+import { refreshPolicy } from "@/app/[locale]/admin/policy/actions";
 import { usePolling } from "@/hooks/use-polling";
 import type { PolicyFile } from "@/lib/api/types";
 import { POLL_INTERVAL_MS, shouldPoll } from "@/lib/polling";

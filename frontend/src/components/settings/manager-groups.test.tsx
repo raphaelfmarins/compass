@@ -1,11 +1,11 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { disableManagerGroup, enableManagerGroups } from "@/app/admin/settings/actions";
+import { disableManagerGroup, enableManagerGroups } from "@/app/[locale]/admin/settings/actions";
 import type { ManagerGroup } from "@/lib/api/types";
 import { renderWithIntl } from "@/test/render";
 import { ManagerGroups } from "./manager-groups";
 
-vi.mock("@/app/admin/settings/actions", () => ({
+vi.mock("@/app/[locale]/admin/settings/actions", () => ({
   disableManagerGroup: vi.fn(async () => ({})),
   enableManagerGroups: vi.fn(async () => ({})),
   searchAvailableGroups: vi.fn(async () => [{ email: "store-ops@varanda.example", name: "store-ops@varanda.example", memberCount: 31 }]),

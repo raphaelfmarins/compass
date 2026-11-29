@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin-nav";
 import { PhoneAccount, Session } from "@/components/session";
+import { getAccessToken } from "@/lib/auth";
+import { MANAGER_HOME, rolesOf } from "@/lib/token";
+
+export const metadata: Metadata = { title: "Compass Admin" };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh">
+      <Suspense>
+        <AdminGate />
+      </Suspense>
       <AdminNav
         session={
           <Suspense>
@@ -22,4 +31,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </main>
     </div>
   );
+}
+
+/** Managers who are not admins belong in the Manager app. */
+async function AdminGate() {
+  const roles = rolesOf(await getAccessToken());
+  if (!roles.includes("ADMIN") && roles.includes("MANAGER")) redirect(MANAGER_HOME);
+  return null;
 }

@@ -1,6 +1,6 @@
-# Compass web (Admin)
+# Compass web (Manager and Admin)
 
-Next.js App Router app that serves the Admin screens (Policy, Settings). It is a server-side BFF: Server Components, Server Actions and route handlers call the API with the user's bearer token; the browser never calls the API directly.
+Next.js App Router app that serves the Manager app (`/`: New situation, situations, All situations, Preferences, Welcome, source documents) and the Admin screens (`/admin`: Policy with 10e Preview and its source view, Insights, Settings). It is a server-side BFF: Server Components, Server Actions and route handlers call the API with the user's bearer token; the browser never calls the API directly.
 
 ## Run
 
@@ -11,7 +11,7 @@ Versions are the latest stable, pinned exactly, except TypeScript: it stays on 5
 ```sh
 npm ci
 cp .env.example .env.local   # then adjust
-npm run dev                  # http://localhost:3000/admin/policy
+npm run dev                  # http://localhost:3000 (Manager) and /admin/policy (Admin)
 ```
 
 | Script | Purpose |
@@ -34,16 +34,19 @@ npm run dev                  # http://localhost:3000/admin/policy
 
 The app has no auth code: `getAccessToken()` (`src/lib/auth.ts`) reads the cookie and redirects to `AUTH_URL?returnTo=<current page>` when it is missing or the API answers 401. The proxy (`src/proxy.ts`) passes the public page URL (honouring `X-Forwarded-Host`/`-Proto`) to Server Components for `returnTo`.
 
-Session refresh (contract in `auth/README.md`): the admin layout renders only the access token's expiry for `SessionControls`, which loads `src/lib/session-refresh.ts` after hydration and calls `POST AUTH_URL/session/refresh` 5 minutes before expiry (plus jitter, and when the tab becomes visible past that point). 200 schedules the next refresh; 401 redirects to `AUTH_URL/session/refresh?returnTo=<page>`; 403 shows a "no access" screen without redirecting; a network failure is retried once after 10 s, then the redirect runs on the next navigation. Sign out posts a form to `AUTH_URL/session/signout`. A future CSP must allow `connect-src AUTH_URL`.
+Roles come from the token's `cognito:groups` claim (`src/lib/token.ts`), only to route: managers (also when they are admins) land on the Manager app at `/`; a non-manager admin who reaches it gets 403 from the API and is sent to `/admin/policy`; a manager-only user who opens `/admin` is sent to `/`. The API enforces roles. A manager whose profile is not `onboarded` is sent to `/welcome` (Language → Location → Ready).
+
+Session refresh (contract in `auth/README.md`): the admin and manager layouts render renders only the access token's expiry for `SessionControls`, which loads `src/lib/session-refresh.ts` after hydration and calls `POST AUTH_URL/session/refresh` 5 minutes before expiry (plus jitter, and when the tab becomes visible past that point). 200 schedules the next refresh; 401 redirects to `AUTH_URL/session/refresh?returnTo=<page>`; 403 shows a "no access" screen without redirecting; a network failure is retried once after 10 s, then the redirect runs on the next navigation. Sign out posts a form to `AUTH_URL/session/signout`. A future CSP must allow `connect-src AUTH_URL`.
 
 ## Performance
 
 Budgets (`docs/architecture-decisions.md`, "Frontend performance"), mid-range phone over 4G: LCP and in-app navigation (content ready) target p75 < 500 ms and fail at p95 > 800 ms; INP target 100 ms, fail 200 ms; BFF TTFB target 200 ms, fail 400 ms.
 
-- **Rendering:** Cache Components / Partial Prerendering. Layout and nav are the prerendered static shell; each data section (policy header, policy body, manager groups, managers) streams into its own Suspense boundary. Skeletons appear only when data takes longer than 120 ms (`src/components/skeleton.tsx`).
-- **BFF:** each section makes one parallel fetch after the policy overview; reads are deduplicated per request (React `cache`) and cached with `"use cache"`, keyed by the user's token and tagged `company:<id>:policy|settings`. Every mutation calls `updateTag` for its area (read-your-own-writes); the draft poller does the same while files are processed. Policy reads never outlive the next scheduled country activation (`src/lib/cache-life.ts`). Tokens stay on the server. The in-memory Next cache is per task; P1 runs one web task, so a shared cache handler is needed before scaling web to more than one task.
-- **Client:** links prefetch the App Shell (Partial Prefetching); nav links and version cards use `prefetch` to include URL data. Secondary UI (Add files drawer, publish/restore/discard dialogs, group picker) loads with `next/dynamic` on first use and preloads on hover/focus. Remove file, enable/disable group and publish/restore update optimistically (`useOptimistic`) and roll back with an error message.
-- **CI** (`.github/workflows/perf.yml`): build, `budget:js`, then `test:perf`: Chromium with 4x CPU throttling and DevTools "Fast 4G", API mocked at a fixed 80 ms (`e2e/mock-api.mjs`), 20 runs per scenario (`PERF_RUNS`). It measures LCP and TTFB on `/admin/policy`, `/admin/settings` and `/admin/insights`, navigation between them, between policy tabs and between Insights countries, and INP; warns when p75 is above target and fails when p95 is above the fail threshold. The report is uploaded as the `perf-report` artifact.
+- **Rendering:** Cache Components / Partial Prerendering. Layout and nav are the prerendered static shell; each data section (policy header, policy body, manager groups, managers, recents, situation lists, a situation) streams into its own Suspense boundary.
+- **Languages:** en-US, pt-BR and fr-FR. The manager's language is the `compass_locale` cookie (set with Welcome and Preferences, and from the profile on a new device); the proxy rewrites every page to a hidden `[locale]` root segment (`src/app/[locale]`), so each locale keeps its own static shell and URLs carry no locale. `messages/pt-BR.json` and `fr-FR.json` translate the Manager app and shared strings; other namespaces (Admin) fall back to en-US. Skeletons appear only when data takes longer than 120 ms (`src/components/skeleton.tsx`).
+- **BFF:** each section makes one parallel fetch after the policy overview; reads are deduplicated per request (React `cache`) and cached with `"use cache"`, keyed by the user's token and tagged `company:<id>:policy|settings|insights`; a manager's own data (profile, situations, sources) is tagged per user, `company:<id>:user:<sub>:manager`. Every mutation calls `updateTag` for its area (read-your-own-writes); the draft poller does the same while files are processed. Policy reads never outlive the next scheduled country activation (`src/lib/cache-life.ts`). Tokens stay on the server. The in-memory Next cache is per task; P1 runs one web task, so a shared cache handler is needed before scaling web to more than one task.
+- **Client:** links prefetch the App Shell (Partial Prefetching); nav links and version cards use `prefetch` to include URL data. Secondary UI (Add files drawer, publish/restore/discard dialogs, group picker) loads with `next/dynamic` on first use and preloads on hover/focus. Assistant replies stream: the BFF route handlers `POST /api/situations`, `/api/situations/[id]/messages`, `/api/situations/[id]/context` (the pencil, a `PUT` upstream) and `/api/preview/[versionId]` validate the body with Zod and pipe the API's server-sent events (`progress`, then `message`) to the browser, which shows each pipeline step. Pin, rename, mark as done, reopen and delete, remove file, enable/disable group and publish/restore update optimistically (`useOptimistic`) and roll back with an error message.
+- **CI** (`.github/workflows/perf.yml`): build, `budget:js`, then `test:perf`: Chromium with 4x CPU throttling and DevTools "Fast 4G", API mocked at a fixed 80 ms (`e2e/mock-api.mjs`), 20 runs per scenario (`PERF_RUNS`). It measures LCP and TTFB on `/admin/policy`, `/admin/settings`, `/admin/insights`, `/`, `/situations` and a situation, navigation between admin screens, policy tabs, Insights countries and from All situations to a situation, and INP (the mock serves manager data from `e2e/mock-manager.mjs`, streaming replies as events); warns when p75 is above target and fails when p95 is above the fail threshold. The report is uploaded as the `perf-report` artifact.
 - **Production:** Grafana Faro sends Web Vitals only (no user meta; URLs without query and ids). Grafana alert: p95 LCP > 800 ms over 1 h, evaluated only with at least 100 sessions in the window.
 
 To raise a JS budget, first trim the route or lazy-load secondary UI; then update `bundle-budget.json` deliberately in the same PR.
@@ -60,7 +63,9 @@ Set `API_BASE_URL=http://localhost:4010`. Prism only checks that a bearer token 
 
 ## Structure
 
-- `src/app/admin/*` — routes, Server Actions (`actions.ts`) and the file download route handler.
-- `src/components/policy`, `src/components/settings` — screen components; `src/components/ui` — shadcn/ui.
-- `src/lib` — pure logic (timeline, rollout form, polling, formatting) with unit tests; `src/lib/api` — server-only API client.
-- `messages/en-US.json` — UI strings (next-intl). Add `pt-BR.json` / `fr-FR.json` and list them in `src/i18n/request.ts`.
+- `src/app/[locale]/(manager)/*` — Manager app routes and Server Actions; `src/app/[locale]/welcome`, `src/app/[locale]/sources` — outside the app frame.
+- `src/app/[locale]/admin/*` — Admin routes, Server Actions (`actions.ts`) and the file download route handler.
+- `src/app/api/*` — streaming reply route handlers.
+- `src/components/manager`, `src/components/policy`, `src/components/settings` — screen components; `src/components/ui` — shadcn/ui.
+- `src/lib` — pure logic (timeline, rollout form, polling, formatting, situation lists, reply stream) with unit tests; `src/lib/api` — server-only API client.
+- `messages/<locale>.json` — UI strings (next-intl); `src/i18n/request.ts` picks the locale from the root segment.

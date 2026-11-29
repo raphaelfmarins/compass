@@ -1,4 +1,23 @@
-import { accountOf, companyOf, expiryOf } from "./token";
+import { accountOf, companyOf, expiryOf, rolesOf, subjectOf } from "./token";
+
+describe("rolesOf", () => {
+  it("reads the known roles from the Cognito groups claim", () => {
+    expect(rolesOf(jwt({ "cognito:groups": ["MANAGER", "other"] }))).toEqual(["MANAGER"]);
+    expect(rolesOf(jwt({ "cognito:groups": ["MANAGER", "ADMIN"] }))).toEqual(["ADMIN", "MANAGER"]);
+  });
+
+  it("is empty without a groups array or a JWT", () => {
+    expect(rolesOf(jwt({ "cognito:groups": "ADMIN" }))).toEqual([]);
+    expect(rolesOf("dev")).toEqual([]);
+  });
+});
+
+describe("subjectOf", () => {
+  it("reads sub, falling back when missing", () => {
+    expect(subjectOf(jwt({ sub: "u-1" }))).toBe("u-1");
+    expect(subjectOf(jwt({}))).toBe("unknown");
+  });
+});
 
 const jwt = (payload: unknown) =>
   ["{}", JSON.stringify(payload), "sig"].map((part) => Buffer.from(part).toString("base64url")).join(".");

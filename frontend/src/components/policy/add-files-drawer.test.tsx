@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { removeFile, uploadFiles } from "@/app/admin/policy/actions";
+import { removeFile, uploadFiles } from "@/app/[locale]/admin/policy/actions";
 import { file } from "@/test/fixtures";
 import { renderWithIntl } from "@/test/render";
 import { AddFilesButton } from "./add-files-drawer";
@@ -13,7 +13,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => navigation.params,
 }));
 
-vi.mock("@/app/admin/policy/actions", () => ({
+vi.mock("@/app/[locale]/admin/policy/actions", () => ({
   uploadFiles: vi.fn(async () => ({ accepted: [], rejected: [] })),
   removeFile: vi.fn(async () => ({})),
 }));

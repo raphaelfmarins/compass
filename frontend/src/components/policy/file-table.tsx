@@ -3,7 +3,7 @@
 import { ChevronRight, Download, Pencil, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { listFileRules, removeFile, replaceFile } from "@/app/admin/policy/actions";
+import { listFileRules, removeFile, replaceFile } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";

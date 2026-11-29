@@ -14,6 +14,13 @@ export type PolicyParams = {
   type?: ChangeType;
 };
 
+/** 10e Preview: a version as a manager sees it. */
+export const previewHref = (versionId: string) => `${POLICY_PATH}/preview?${new URLSearchParams({ v: versionId })}`;
+
+/** Admin view of a cited policy file, opened from a Preview source chip. */
+export const adminSourceHref = (fileId: string, section?: string) =>
+  `${POLICY_PATH}/source?${new URLSearchParams({ file: fileId, ...(section && { section }) })}`;
+
 /** Builds a policy URL from the current params and a patch; undefined values drop the param. */
 export function policyHref(current: PolicyParams, patch: PolicyParams): string {
   const merged = { ...current, ...patch };
