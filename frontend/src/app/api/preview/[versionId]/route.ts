@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { LANGUAGES } from "@/lib/api/types";
-import { badRequest, parseBody, streamReply } from "@/lib/api/stream";
+import { badRequest, location, parseBody, streamReply } from "@/lib/api/stream";
 
 const versionId = z.uuid();
 const previewRequest = z.object({
-  location: z.string().regex(/^[A-Z]{2}-[A-Z0-9]{1,3}$/),
+  location,
   language: z.enum(LANGUAGES),
   text: z.string().trim().min(1).max(4000),
   history: z

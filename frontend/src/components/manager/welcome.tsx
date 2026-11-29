@@ -6,30 +6,27 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { savePreferences, setLanguage } from "@/app/[locale]/(manager)/actions";
-import { LANGUAGES, type Language, type Me } from "@/lib/api/types";
+import { type CountryLocations, LANGUAGES, type Language, type Me } from "@/lib/api/types";
 import { countryName } from "@/lib/format";
 import { isLocale, LANGUAGE_NAMES } from "@/lib/locale";
-import { countryOf, locationLabel } from "@/lib/locations";
+import { locationLabel } from "@/lib/locations";
 import { Logo } from "@/components/logo";
 import { firstName, PREFERENCES_PATH } from "@/lib/manager";
 import { cn } from "@/lib/utils";
 import { CHIP } from "./situation-dialogs";
-import { LocationPicker, type LocationValue } from "./location-picker";
+import { initialLocation, LocationPicker, type LocationValue } from "./location-picker";
 
 const STEPS = ["language", "location", "ready"] as const;
 
 /** First access: Language → Location → Ready. Each step saves as it completes; the language applies at once. */
-export function Welcome({ me }: { me: Me }) {
+export function Welcome({ me, locations }: { me: Me; locations: CountryLocations[] }) {
   const t = useTranslations("manager.welcome");
   const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [language, setChosen] = useState<Language>(me.language ?? (isLocale(locale) ? locale : "en-US"));
-  const [place, setPlace] = useState<LocationValue>({
-    country: (me.location && countryOf(me.location)) || "BR",
-    location: me.location,
-  });
+  const [place, setPlace] = useState<LocationValue>(initialLocation(locations, me.location));
   const [error, setError] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -50,7 +47,7 @@ export function Welcome({ me }: { me: Me }) {
       if (!result.error) setStep(2);
     });
 
-  const summary = [LANGUAGE_NAMES[language].full, place.location && locationLabel(place.location, (c) => countryName(c, locale))];
+  const summary = [LANGUAGE_NAMES[language].full, place.location && locationLabel(locations, place.location, (c) => countryName(c, locale))];
 
   return (
     <div className="flex w-full max-w-[560px] flex-col gap-7 rounded-[20px] border bg-card p-6 shadow-[0_4px_18px_rgba(22,33,28,0.06)] md:p-9">
@@ -106,7 +103,7 @@ export function Welcome({ me }: { me: Me }) {
                 {state === "current" && key === "location" && (
                   <>
                     <LocationHint />
-                    <LocationPicker value={place} onChange={setPlace} />
+                    <LocationPicker locations={locations} value={place} onChange={setPlace} />
                     {error && (
                       <p role="alert" className="text-sm text-removed-foreground">
                         {tc("error")}

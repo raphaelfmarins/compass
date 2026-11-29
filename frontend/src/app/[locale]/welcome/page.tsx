@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Welcome } from "@/components/manager/welcome";
 import { Bone, Skeleton } from "@/components/skeleton";
-import { getMe } from "@/lib/api/manager";
+import { getMe, listLocations } from "@/lib/api/manager";
 
 /** First access (no language or location yet). Outside the Manager app frame. */
 export default function WelcomePage() {
@@ -21,5 +21,6 @@ export default function WelcomePage() {
 }
 
 async function WelcomeData() {
-  return <Welcome me={await getMe()} />;
+  const [me, locations] = await Promise.all([getMe(), listLocations()]);
+  return <Welcome me={me} locations={locations} />;
 }

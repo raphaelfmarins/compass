@@ -1,4 +1,4 @@
-import type { AssistantMessage, SituationSummary } from "@/lib/api/types";
+import type { AssistantMessage, CountryLocations, SituationSummary } from "@/lib/api/types";
 
 export const summary = (id: string, patch: Partial<SituationSummary> = {}): SituationSummary => ({
   id,
@@ -23,16 +23,16 @@ export const answer: AssistantMessage = {
   why: "it involves health information, so HR decides.",
   sources: [{ label: "Temporary Staff, Brazil · §4", fileId: "f1", section: "4" }, { label: "Set by an admin" }],
   nextSteps: ["Ask what she needs at work now."],
-  hrContact: { text: "Send the message below to the People team Brazil:", emails: ["people.br@varanda.example"], links: ["https://chat.example/people-br"] },
+  hrContact: { text: "Send the message below to the People team Brazil:", emails: ["people.br@varanda.example"], links: ["https://chat.example/people-br"], channels: ["#people-br"] },
   wellbeing: "The Wellbeing Pass offers confidential therapy.",
   hrMessage: "Hi team, Carla returns on Monday.",
   trace: {
     appliesTo: { person: "Carla Mendes", country: "BR", contractType: "Temporary" },
     policiesChecked: [
-      { label: "Temporary Staff, Brazil · §4", status: "APPLIED" },
+      { label: "Temporary Staff, Brazil · §4", status: "APPLIED", source: { label: "Temporary Staff, Brazil · §4", fileId: "f1", section: "4" } },
       { label: "Global Leave Policy · §4", status: "OVERRIDDEN", note: "union agreement" },
     ],
-    ruleApplied: { quote: "Regra original.", source: { label: "Temporary Staff, Brazil · §4", fileId: "f1", section: "4" }, versionNumber: 3, effectiveAt: "2026-01-01T00:00:00Z" },
+    ruleApplied: { quote: "Regra original.", source: { label: "Temporary Staff, Brazil · §4", fileId: "f1", section: "4" }, versionNumber: 3, effectiveAt: "2026-01-01T00:00:00Z", language: "pt" },
     assumptions: ["Can't see payroll."],
   },
   feedback: { rating: "NONE", reported: false },
@@ -52,3 +52,9 @@ export const clarify: AssistantMessage = {
     ],
   },
 };
+
+export const locations: CountryLocations[] = [
+  { country: "BR", subdivisions: [{ code: "BR-SP", name: "São Paulo" }, { code: "BR-RJ", name: "Rio de Janeiro" }] },
+  { country: "FR", subdivisions: [{ code: "FR-ARA", name: "Auvergne-Rhône-Alpes" }] },
+  { country: "US", subdivisions: [{ code: "US-TX", name: "Texas" }] },
+];

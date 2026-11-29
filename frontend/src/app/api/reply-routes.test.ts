@@ -1,4 +1,5 @@
 import { POST as preview } from "./preview/[versionId]/route";
+import { POST as updateContext } from "./situations/[id]/context/route";
 import { POST as postMessage } from "./situations/[id]/messages/route";
 import { POST as createSituation } from "./situations/route";
 
@@ -60,6 +61,18 @@ describe("reply routes (BFF)", () => {
   it("hides other API failures behind 502", async () => {
     fetch.mockResolvedValue(new Response(null, { status: 500 }));
     expect((await createSituation(request({ text: "Hi" }))).status).toBe(502);
+  });
+
+  it("corrects the context with a PUT and streams the new answer", async () => {
+    await updateContext(request({ contractType: " CLT ", location: "BR-SP" }), params({ id: ID }));
+    expect(fetch.mock.calls[0][0]).toBe(`http://api/situations/${ID}/context`);
+    expect(fetch.mock.calls[0][1]).toMatchObject({ method: "PUT", body: JSON.stringify({ contractType: "CLT", location: "BR-SP" }) });
+  });
+
+  it("rejects an empty or invalid context correction", async () => {
+    expect((await updateContext(request({}), params({ id: ID }))).status).toBe(400);
+    expect((await updateContext(request({ location: "São Paulo" }), params({ id: ID }))).status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("previews a version statelessly with location, language and history", async () => {

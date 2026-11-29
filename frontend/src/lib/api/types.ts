@@ -56,6 +56,10 @@ export type Rating = Schemas["Rating"];
 export type PreviewRequest = Schemas["PreviewRequest"];
 export type PreviewTurn = NonNullable<PreviewRequest["history"]>[number];
 export type SourceDocument = Schemas["SourceDocument"];
+export type TextLanguage = Schemas["TextLanguage"];
+export type CountryLocations = Schemas["CountryLocations"];
+export type PreviewLocation = Schemas["PreviewLocation"];
+export type ContextUpdate = operations["updateSituationContext"]["requestBody"]["content"]["application/json"];
 
 export const LANGUAGES: Language[] = ["en-US", "pt-BR", "fr-FR"];
 export const ROUTES: Route[] = ["SELF_SERVICE", "HR_ALIGNMENT", "HR_ESCALATION"];

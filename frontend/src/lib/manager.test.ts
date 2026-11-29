@@ -9,6 +9,7 @@ import {
   replyFromJson,
   situationsHref,
   sourcePath,
+  translateToggle,
 } from "./manager";
 import { parseSituationsQuery } from "./situations-query";
 
@@ -40,6 +41,9 @@ describe("hrefs", () => {
     expect(situationsHref("SELF_SERVICE")).toBe("/situations?route=SELF_SERVICE");
     expect(sourcePath("f1")).toBe("/sources/f1");
     expect(sourcePath("f1", "§3.2")).toBe("/sources/f1?section=%C2%A73.2");
+    expect(translateToggle("/sources/f1", false)).toBe("/sources/f1?translate=true");
+    expect(translateToggle("/sources/f1?section=3", false)).toBe("/sources/f1?section=3&translate=true");
+    expect(translateToggle("/sources/f1?section=3", true)).toBe("/sources/f1?section=3");
   });
 });
 
@@ -80,7 +84,7 @@ describe("messageText", () => {
         why: "HR decides.",
         sources: [{ label: "Temporary Staff · §4" }, { label: "Privacy · §2" }],
         nextSteps: ["Ask what she needs."],
-        hrContact: { text: "People team Brazil", emails: ["people.br@x.example"], links: ["https://chat.example/people-br"] },
+        hrContact: { text: "People team Brazil", emails: ["people.br@x.example"], links: ["https://chat.example/people-br"], channels: ["#people-br"] },
         wellbeing: "The Wellbeing Pass helps.",
         hrMessage: "Hi team",
       }),
@@ -91,7 +95,7 @@ describe("messageText", () => {
         "Keep the schedule.",
         "Why: HR decides.",
         "Temporary Staff · §4, Privacy · §2",
-        "Next steps\n- People team Brazil people.br@x.example https://chat.example/people-br\n- Ask what she needs.",
+        "Next steps\n- People team Brazil people.br@x.example https://chat.example/people-br #people-br\n- Ask what she needs.",
         "The Wellbeing Pass helps.",
         "Hi team",
       ].join("\n\n"),

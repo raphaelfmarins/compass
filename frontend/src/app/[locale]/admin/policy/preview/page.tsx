@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PreviewChat } from "@/components/policy/preview-chat";
 import { Bone, Skeleton } from "@/components/skeleton";
-import { getPolicy } from "@/lib/api/policy";
+import { getPolicy, listPreviewLocations } from "@/lib/api/policy";
 import type { PolicyVersion } from "@/lib/api/types";
 import { policyHref } from "@/lib/policy-url";
 
@@ -41,11 +41,13 @@ async function Preview({ searchParams }: { searchParams: SearchParams }) {
   const [{ v }, overview] = await Promise.all([searchParams, getPolicy()]);
   const version = overview.versions.find((item) => item.id === v);
   if (!version) notFound();
+  const locations = await listPreviewLocations(version.id);
   return (
     <PreviewChat
       versionId={version.id}
       versionLabel={t(TIMELINE_KEY[version.status])}
       closeHref={policyHref({}, { v: version.id })}
+      locations={locations}
     />
   );
 }

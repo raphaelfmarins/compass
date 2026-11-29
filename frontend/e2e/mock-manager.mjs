@@ -37,14 +37,14 @@ const answer = {
   trace: {
     appliesTo: { person: "Marcos Pereira", country: "BR", contractType: "CLT", agreement: "Retail union SP" },
     policiesChecked: [
-      { label: "Férias, Brasil · §3.2", status: "APPLIED" },
-      { label: "Peak Season Scheduling · §2", status: "APPLIED" },
+      { label: "Férias, Brasil · §3.2", status: "APPLIED", source: source("Férias, Brasil · §3.2", "3.2") },
+      { label: "Peak Season Scheduling · §2", status: "APPLIED", source: source("Peak Season Scheduling · §2", "2") },
       { label: "Global Leave Policy · §4", status: "OVERRIDDEN", note: "union agreement" },
       { label: "Paid Leave, France", status: "NOT_APPLICABLE" },
     ],
     ruleApplied: {
       quote: "As férias poderão ser usufruídas em até três períodos, sendo que um deles não poderá ser inferior a 14 (quatorze) dias corridos.",
-      source: source("Férias, Brasil · §3.2", "3.2"), versionNumber: 3, effectiveAt: "2026-01-01T00:00:00Z",
+      source: source("Férias, Brasil · §3.2", "3.2"), versionNumber: 3, effectiveAt: "2026-01-01T00:00:00Z", language: "pt",
     },
     assumptions: ["Can't see payroll. Assumed a full 30-day balance."],
   },
@@ -57,7 +57,7 @@ const sensitive = {
   why: "it involves health information and an agency contract, so HR decides.",
   sources: [source("Temporary Staff, Brazil · §4", "4"), source("Medical Information Privacy · §2", "2")],
   nextSteps: ["Ask what she needs at work now (hours, workload). Leave medical details to HR."],
-  hrContact: { text: "Send the message below to the People team Brazil:", emails: ["people.br@varanda.example"], links: ["https://chat.varanda.example/people-br"] },
+  hrContact: { text: "Send the message below to the People team Brazil:", emails: ["people.br@varanda.example"], links: ["https://chat.varanda.example/people-br"], channels: ["#people-br"] },
   wellbeing: "The Wellbeing Pass offers confidential therapy she can book herself.",
   hrMessage: "Hi team, Carla Mendes (temporary, via agency, São Paulo) returns from three weeks of sick leave on Monday and says she is still not fully well. Could you advise on next steps?\nThanks, Ana",
   trace: { policiesChecked: [{ label: "Temporary Staff, Brazil · §4", status: "APPLIED" }], assumptions: [] },
@@ -81,7 +81,7 @@ function detail(situationId) {
 }
 
 const sourceDocument = (translate) => ({
-  fileId: FILE, fileName: "Férias, Brasil", versionNumber: 3, effectiveAt: "2026-01-01T00:00:00Z",
+  fileId: FILE, fileName: "03-brasil-ferias.pdf", title: "Férias, Brasil", language: "pt", versionNumber: 3, effectiveAt: "2026-01-01T00:00:00Z",
   sections: [
     { title: "3. Concessão e fracionamento", text: "3.1 As férias serão concedidas nos 12 meses seguintes à data em que o empregado adquiriu o direito.", cited: false },
     { text: "3.2 As férias poderão ser usufruídas em até três períodos, sendo que um deles não poderá ser inferior a 14 (quatorze) dias corridos.", cited: true },
@@ -89,6 +89,18 @@ const sourceDocument = (translate) => ({
   ],
   ...(translate && { translation: { language: "en-US", text: "Vacation may be taken in up to three periods; one cannot be shorter than 14 calendar days." } }),
 });
+
+const locations = [
+  { country: "BR", subdivisions: [["SP", "São Paulo"], ["RJ", "Rio de Janeiro"], ["MG", "Minas Gerais"]] },
+  { country: "FR", subdivisions: [["ARA", "Auvergne-Rhône-Alpes"], ["IDF", "Île-de-France"], ["OCC", "Occitanie"]] },
+  { country: "US", subdivisions: [["TX", "Texas"], ["CA", "California"], ["NY", "New York"]] },
+].map(({ country, subdivisions }) => ({ country, subdivisions: subdivisions.map(([code, name]) => ({ code: `${country}-${code}`, name })) }));
+
+const previewLocations = [
+  { location: "BR-SP", label: "Brazil · São Paulo" },
+  { location: "FR-ARA", label: "France · Auvergne-Rhône-Alpes" },
+  { location: "US-TX", label: "United States · Texas" },
+];
 
 /** Reply stream (ReplyEvents): optional `situation`, `progress` steps, then the message. */
 const stream = (message, situationId) => [
@@ -103,6 +115,9 @@ export function managerRoute(method, url) {
   const situation = p.match(/^\/situations\/([^/]+)/)?.[1];
   if (p === "/me" && method === "GET") return [200, me];
   if (p === "/me/preferences") return [200, me];
+  if (p === "/locations") return [200, locations];
+  if (/\/admin\/policy\/versions\/[^/]+\/preview-locations$/.test(p)) return [200, previewLocations];
+  if (/\/admin\/policy\/files\/[^/]+\/source$/.test(p)) return [200, sourceDocument(url.searchParams.get("translate") === "true")];
   if (p === "/situations" && method === "GET") {
     const routeFilter = url.searchParams.get("route");
     const items = sorted(all.filter((s) => !routeFilter || s.route === routeFilter));
@@ -120,6 +135,7 @@ export function managerRoute(method, url) {
     return [200, sorted(all).filter((s) => s.title.toLowerCase().includes(q) || (s.context.person ?? "").toLowerCase().includes(q)).slice(0, 20)];
   }
   if (situation && p.endsWith("/messages") && method === "POST") return [200, stream(answer), "sse"];
+  if (situation && p.endsWith("/context") && method === "PUT") return [200, stream(answer), "sse"];
   if (situation && /\/(feedback|report)$/.test(p)) return [204];
   if (situation && /\/(done|reopen)$/.test(p)) return [200, all.find((s) => s.id === situation)];
   if (situation && method === "PATCH") return [200, all.find((s) => s.id === situation)];

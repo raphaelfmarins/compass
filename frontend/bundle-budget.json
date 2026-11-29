@@ -8,5 +8,6 @@
   "/(manager)/situations/[id]": 220,
   "/(manager)/preferences": 225,
   "/welcome": 210,
-  "/sources/[fileId]": 185
+  "/sources/[fileId]": 185,
+  "/admin/policy/source": 190
 }

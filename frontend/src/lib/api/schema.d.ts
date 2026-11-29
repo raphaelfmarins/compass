@@ -324,6 +324,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/policy/versions/{versionId}/preview-locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sample locations for the Admin preview chips, one per country the version covers
+         * @description For each country, the location most of the company's managers have set, or a default one. Pass `location`
+         *     to previewMessage.
+         */
+        get: operations["listPreviewLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/policy/files/{fileId}/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A policy document as a source chip opens it, for any version's file (Admin preview)
+         * @description Same as getSource, for Admins; `language` sets the translation language (default en-US).
+         */
+        get: operations["getAdminSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supported locations (countries and their ISO 3166-2 subdivisions) for Welcome and Preferences
+         * @description Any signed-in user. Subdivision names are as used in each country.
+         */
+        get: operations["listLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -432,6 +493,28 @@ export interface paths {
         head?: never;
         /** Rename, pin or unpin */
         patch: operations["updateSituation"];
+        trace?: never;
+    };
+    "/situations/{situationId}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set or correct the situation's contract or location (pencil), then get a new answer
+         * @description The given values replace what Compass resolved; the manager's last question is answered again with them.
+         *     The change shows in the conversation as a manager message (e.g. "CLT · São Paulo, Brazil"). Streams like
+         *     postMessage when the client accepts `text/event-stream`.
+         */
+        put: operations["updateSituationContext"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/situations/{situationId}/done": {
@@ -940,6 +1023,8 @@ export interface components {
             emails?: string[];
             /** @description Only links that passed the reputation check */
             links?: string[];
+            /** @description Chat channels named in the contact, e.g. "#people-br" */
+            channels?: string[];
             source?: components["schemas"]["Source"];
         };
         Clarify: {
@@ -965,6 +1050,7 @@ export interface components {
                 status: "APPLIED" | "OVERRIDDEN" | "NOT_APPLICABLE";
                 /** @example union agreement */
                 note?: string;
+                source?: components["schemas"]["Source"];
             }[];
             ruleApplied?: {
                 /** @description The rule text, in the policy's language */
@@ -973,6 +1059,7 @@ export interface components {
                 versionNumber?: number;
                 /** Format: date-time */
                 effectiveAt?: string;
+                language?: components["schemas"]["TextLanguage"];
             };
             /** @description Assumed or unknown, e.g. "Can't see payroll. Assumed a full 30-day balance." */
             assumptions: string[];
@@ -1002,6 +1089,9 @@ export interface components {
             /** Format: uuid */
             fileId: string;
             fileName: string;
+            /** @description The document's first heading, else the file name without extension */
+            title: string;
+            language?: components["schemas"]["TextLanguage"];
             /** @description The live version that holds the file */
             versionNumber?: number;
             /** Format: date-time */
@@ -1016,6 +1106,24 @@ export interface components {
                 language: components["schemas"]["Language"];
                 text: string;
             };
+        };
+        /**
+         * @description Language of a policy text, detected from it; absent when unknown (e.g. "Portuguese original").
+         * @enum {string}
+         */
+        TextLanguage: "en" | "pt" | "fr";
+        CountryLocations: {
+            country: components["schemas"]["Country"];
+            subdivisions: {
+                code: components["schemas"]["Location"];
+                /** @example São Paulo */
+                name: string;
+            }[];
+        };
+        PreviewLocation: {
+            location: components["schemas"]["Location"];
+            /** @example France · Auvergne-Rhône-Alpes */
+            label: string;
         };
     };
     responses: {
@@ -1518,6 +1626,76 @@ export interface operations {
             404: components["responses"]["Problem"];
         };
     };
+    listPreviewLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["versionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewLocation"][];
+                };
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    getAdminSource: {
+        parameters: {
+            query?: {
+                section?: string;
+                translate?: boolean;
+                language?: components["schemas"]["Language"];
+            };
+            header?: never;
+            path: {
+                fileId: components["parameters"]["fileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDocument"];
+                };
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    listLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountryLocations"][];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -1709,6 +1887,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SituationSummary"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    updateSituationContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situationId: components["parameters"]["situationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contractType?: string;
+                    location?: components["schemas"]["Location"];
+                };
+            };
+        };
+        responses: {
+            /** @description The new answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantMessage"];
+                    "text/event-stream": components["schemas"]["ReplyEvents"];
                 };
             };
             400: components["responses"]["Problem"];

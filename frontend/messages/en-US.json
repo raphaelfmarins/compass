@@ -61,10 +61,12 @@
       "markDone": "Mark as done",
       "done": "Done",
       "editContext": "Change contract or location for this situation",
-      "editContextPrefill": "Correction: ",
       "followUp": "Ask a follow-up",
       "send": "Send",
-      "quickReplies": "Quick replies"
+      "quickReplies": "Quick replies",
+      "contextTitle": "Change contract or location",
+      "contract": "Contract",
+      "answerAgain": "Answer again"
     },
     "answer": {
       "why": "Why:",
@@ -186,7 +188,8 @@
       "cited": "Cited in your answer",
       "machine": "Machine translation, for reference only · ",
       "show": "Show translation",
-      "hide": "Hide translation"
+      "hide": "Hide translation",
+      "original": "{language, select, pt {Portuguese original} fr {French original} other {English original}}"
     }
   },
   "policy": {

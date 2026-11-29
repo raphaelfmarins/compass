@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight, FileText, Heart, Link2, Mail, Pencil } from "lucide-react";
+import { ChevronDown, ChevronRight, FileText, Hash, Heart, Link2, Mail, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -35,7 +35,8 @@ export function Progress({ step }: { step?: ProgressStep }) {
 }
 
 /** Where a source chip leads: the manager's source page, or the admin file download in Preview. */
-export type SourceHref = (source: Source) => string | undefined;
+export type SourceLink = { href: string; newTab?: boolean };
+export type SourceHref = (source: Source) => SourceLink | undefined;
 
 type ReplyProps = {
   message: AssistantMessage;
@@ -105,7 +106,7 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
       {(message.sources?.length ?? 0) > 0 && (
         <div className="flex flex-wrap gap-2">
           {message.sources!.map((source) => (
-            <SourceChip key={source.label} source={source} href={sourceHref(source)} />
+            <SourceChip key={source.label} source={source} link={sourceHref(source)} />
           ))}
         </div>
       )}
@@ -127,6 +128,12 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
                     <Link2 className="size-3.5" aria-hidden />
                     {linkLabel(link)}
                   </a>
+                ))}
+                {contact.channels?.map((channel) => (
+                  <span key={channel} className={cn(CONTACT_CHIP, "mr-1.5 text-secondary-foreground")}>
+                    <Hash className="size-3.5" aria-hidden />
+                    {channel.replace(/^#/, "")}
+                  </span>
                 ))}
               </li>
             )}
@@ -159,7 +166,7 @@ function linkLabel(link: string): string {
   }
 }
 
-export function SourceChip({ source, href }: { source: Source; href?: string }) {
+export function SourceChip({ source, link }: { source: Source; link?: SourceLink }) {
   const className =
     "flex min-h-8 items-center gap-1.5 rounded-lg border border-input bg-background px-2.5 text-[13px] font-medium text-primary";
   const content = (
@@ -168,8 +175,13 @@ export function SourceChip({ source, href }: { source: Source; href?: string }) 
       {source.label}
     </>
   );
-  return href ? (
-    <Link href={href} prefetch={false} className={cn(className, "hover:bg-muted")}>
+  return link ? (
+    <Link
+      href={link.href}
+      prefetch={false}
+      {...(link.newTab && { target: "_blank", rel: "noopener" })}
+      className={cn(className, "hover:bg-muted")}
+    >
       {content}
     </Link>
   ) : (
@@ -213,6 +225,12 @@ function TraceToggle({ trace, sourceHref, onEditContext }: { trace: Trace; sourc
   const [open, setOpen] = useState(false);
   const Chevron = open ? ChevronDown : ChevronRight;
   const rule = trace.ruleApplied;
+  const ruleMeta = [
+    rule?.versionNumber !== undefined && rule.effectiveAt
+      ? t("trace.ruleMeta", { version: rule.versionNumber, date: formatDate(rule.effectiveAt, locale) })
+      : undefined,
+    rule?.language && t("source.original", { language: rule.language }),
+  ].filter(Boolean);
   return (
     <div className="flex flex-col gap-2.5 border-t border-muted pt-1">
       <button
@@ -239,7 +257,7 @@ function TraceToggle({ trace, sourceHref, onEditContext }: { trace: Trace; sourc
             <span className={STEP_LABEL}>{t("trace.checked")}</span>
             {trace.policiesChecked.map((check) => (
               <div key={check.label} className="flex items-start justify-between gap-2.5 text-sm">
-                <SourceChip source={{ label: check.label }} />
+                <SourceChip source={check.source ?? { label: check.label }} link={check.source && sourceHref(check.source)} />
                 <span className={cn("shrink-0 rounded-[10px] px-2 py-0.5 text-xs font-semibold", STATUS_STYLE[check.status])}>
                   {t(`trace.status.${check.status}`)}
                   {check.note && ` · ${check.note}`}
@@ -250,14 +268,12 @@ function TraceToggle({ trace, sourceHref, onEditContext }: { trace: Trace; sourc
           {rule && (
             <li className="flex flex-col gap-1.5">
               <span className={STEP_LABEL}>{t("trace.rule")}</span>
-              <p className="border-l-[3px] border-[#9fd3c2] pl-2.5 text-sm leading-[21px] text-secondary-foreground italic">“{rule.quote}”</p>
-              {rule.versionNumber !== undefined && rule.effectiveAt && (
-                <span className="text-[13px] text-muted-foreground">
-                  {t("trace.ruleMeta", { version: rule.versionNumber, date: formatDate(rule.effectiveAt, locale) })}
-                </span>
-              )}
+              <p lang={rule.language} className="border-l-[3px] border-[#9fd3c2] pl-2.5 text-sm leading-[21px] text-secondary-foreground italic">
+                “{rule.quote}”
+              </p>
+              {ruleMeta.length > 0 && <span className="text-[13px] text-muted-foreground">{ruleMeta.join(" · ")}</span>}
               <div className="flex">
-                <SourceChip source={rule.source} href={sourceHref(rule.source)} />
+                <SourceChip source={rule.source} link={sourceHref(rule.source)} />
               </div>
             </li>
           )}

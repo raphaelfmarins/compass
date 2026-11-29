@@ -4,11 +4,10 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { savePreferences } from "@/app/[locale]/(manager)/actions";
-import { LANGUAGES, type Language, type Me } from "@/lib/api/types";
+import { type CountryLocations, LANGUAGES, type Language, type Me } from "@/lib/api/types";
 import { LANGUAGE_NAMES } from "@/lib/locale";
-import { countryOf } from "@/lib/locations";
 import { cn } from "@/lib/utils";
-import { LocationPicker, type LocationValue } from "./location-picker";
+import { initialLocation, LocationPicker, type LocationValue } from "./location-picker";
 import { PrivacyLine } from "./welcome";
 
 /** A fixed sample, so each language shows how it writes dates and times. */
@@ -21,13 +20,13 @@ function sampleFormat(language: Language): string {
 }
 
 /** Language, Location (same control as Welcome) and Privacy. Saving applies the language to the whole app. */
-export function PreferencesForm({ me }: { me: Me }) {
+export function PreferencesForm({ me, locations }: { me: Me; locations: CountryLocations[] }) {
   const t = useTranslations("manager");
   const tc = useTranslations("common");
   const router = useRouter();
   const legend = useId();
   const [language, setLanguage] = useState<Language>(me.language ?? "en-US");
-  const [place, setPlace] = useState<LocationValue>({ country: (me.location && countryOf(me.location)) || "BR", location: me.location });
+  const [place, setPlace] = useState<LocationValue>(initialLocation(locations, me.location));
   const [status, setStatus] = useState<"saved" | "error">();
   const [pending, startTransition] = useTransition();
 
@@ -74,7 +73,7 @@ export function PreferencesForm({ me }: { me: Me }) {
       <section className="flex flex-col gap-2.5">
         <h2 className="text-base font-bold">{t("preferences.location")}</h2>
         <p className="text-sm text-muted-foreground">{t("location.intro")}</p>
-        <LocationPicker value={place} onChange={setPlace} />
+        <LocationPicker locations={locations} value={place} onChange={setPlace} />
       </section>
       <section id="privacy" className="flex flex-col gap-2.5">
         <h2 className="text-base font-bold">{t("privacy.title")}</h2>

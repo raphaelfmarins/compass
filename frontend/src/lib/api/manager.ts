@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { apiFetch, apiJson, apiManagerCachedJson } from "./client";
 import type {
+  CountryLocations,
   Me,
   Outcome,
   Preferences,
@@ -19,6 +20,8 @@ const query = (params: Record<string, string | undefined>) => {
 };
 
 export const getMe = cache(() => apiManagerCachedJson<Me>("/me"));
+
+export const listLocations = cache(() => apiManagerCachedJson<CountryLocations[]>("/locations"));
 
 export const updatePreferences = (preferences: Preferences) =>
   apiJson<Me>("/me/preferences", { method: "PUT", body: JSON.stringify(preferences) });

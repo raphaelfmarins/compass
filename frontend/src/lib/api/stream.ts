@@ -4,16 +4,18 @@ import { z } from "zod";
 import { requiredEnv } from "@/lib/auth";
 
 export const newMessage = z.object({ text: z.string().trim().min(1).max(4000) });
+export const situationId = z.uuid();
+export const location = z.string().regex(/^[A-Z]{2}-[A-Z0-9]{1,3}$/);
 
 /**
  * Forwards a reply request to the API asking for server-sent events and pipes the stream to the browser unchanged.
  * The token stays on the server; the browser only sees the events.
  */
-export async function streamReply(path: string, body: unknown): Promise<Response> {
+export async function streamReply(path: string, body: unknown, method: "POST" | "PUT" = "POST"): Promise<Response> {
   const token = (await cookies()).get(requiredEnv("AUTH_COOKIE_NAME"))?.value;
   if (!token) return new Response(null, { status: 401 });
   const response = await fetch(`${requiredEnv("API_BASE_URL")}${path}`, {
-    method: "POST",
+    method,
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "text/event-stream" },
     body: JSON.stringify(body),
     cache: "no-store",

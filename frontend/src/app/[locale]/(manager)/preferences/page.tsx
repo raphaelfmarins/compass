@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { TopBar } from "@/components/manager/manager-shell";
 import { PreferencesForm } from "@/components/manager/preferences-form";
 import { Bone, Skeleton } from "@/components/skeleton";
-import { getMe } from "@/lib/api/manager";
+import { getMe, listLocations } from "@/lib/api/manager";
 
 export default async function PreferencesPage() {
   const t = await getTranslations("manager.preferences");
@@ -29,5 +29,6 @@ export default async function PreferencesPage() {
 }
 
 async function Preferences() {
-  return <PreferencesForm me={await getMe()} />;
+  const [me, locations] = await Promise.all([getMe(), listLocations()]);
+  return <PreferencesForm me={me} locations={locations} />;
 }

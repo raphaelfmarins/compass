@@ -1,6 +1,5 @@
 import type {
   AssistantMessage,
-  Location,
   Message,
   PreviewTurn,
   Route,
@@ -15,6 +14,11 @@ export const PREFERENCES_PATH = "/preferences";
 export const WELCOME_PATH = "/welcome";
 export const sourcePath = (fileId: string, section?: string) =>
   `/sources/${fileId}${section ? `?${new URLSearchParams({ section })}` : ""}`;
+
+/** A source page's URL (`path` without `translate`) that toggles the cited section's translation. */
+export function translateToggle(path: string, translate: boolean): string {
+  return translate ? path : `${path}${path.includes("?") ? "&" : "?"}translate=true`;
+}
 
 export function situationsHref(route?: Route): string {
   return route ? `${SITUATIONS_PATH}?${new URLSearchParams({ route })}` : SITUATIONS_PATH;
@@ -44,7 +48,8 @@ export type AnswerLabels = { why: string; nextSteps: string };
 /** Plain text of an assistant reply for Copy: what the manager sees, without the trace. */
 export function messageText(message: AssistantMessage, labels: AnswerLabels): string {
   if (message.kind === "CLARIFY") return message.clarify?.question ?? "";
-  const contact = message.hrContact && [message.hrContact.text, ...(message.hrContact.emails ?? []), ...(message.hrContact.links ?? [])].join(" ");
+  const hr = message.hrContact;
+  const contact = hr && [hr.text, ...(hr.emails ?? []), ...(hr.links ?? []), ...(hr.channels ?? [])].join(" ");
   const steps = [...(contact ? [contact] : []), ...(message.nextSteps ?? [])];
   return [
     message.verdict,
@@ -87,9 +92,6 @@ export function replyFromJson(json: SituationDetail | AssistantMessage): ReplySt
 export function previewHistory(messages: Message[], labels: AnswerLabels): PreviewTurn[] {
   return messages.map((m) => ({ role: m.role, text: m.role === "MANAGER" ? m.text : messageText(m, labels) }));
 }
-
-/** Sample locations an admin can preview as (one per supported country). */
-export const PREVIEW_LOCATIONS: Location[] = ["BR-SP", "FR-ARA", "US-TX"];
 
 /** Route colours, always shown with the route's label. */
 export const ROUTE_DOT: Record<Route, string> = {

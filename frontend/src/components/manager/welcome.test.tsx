@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { savePreferences, setLanguage } from "@/app/[locale]/(manager)/actions";
 import type { Me } from "@/lib/api/types";
+import { locations } from "@/test/manager-fixtures";
 import { renderWithIntl } from "@/test/render";
 import { PreferencesForm } from "./preferences-form";
 import { Welcome } from "./welcome";
@@ -23,7 +24,7 @@ async function chooseState(user: ReturnType<typeof userEvent.setup>, name: strin
 describe("Welcome", () => {
   it("walks Language → Location → Ready, saving each step", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<Welcome me={me} />);
+    renderWithIntl(<Welcome me={me} locations={locations} />);
     expect(screen.getByRole("heading", { name: "Welcome, Ana" })).toBeInTheDocument();
     expect(screen.getByText(/Varanda Retail Group's policies/)).toBeInTheDocument();
 
@@ -49,7 +50,7 @@ describe("Welcome", () => {
 
   it("goes back to a step with Change", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<Welcome me={{ ...me, companyName: undefined }} />);
+    renderWithIntl(<Welcome me={{ ...me, companyName: undefined }} locations={locations} />);
     expect(screen.getByText(/your company's policies/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "English" }));
     await user.click(screen.getByRole("button", { name: "Change" }));
@@ -60,7 +61,7 @@ describe("Welcome", () => {
 describe("PreferencesForm", () => {
   it("saves language and location, then re-renders in the new language", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<PreferencesForm me={{ ...me, onboarded: true, language: "en-US", location: "BR-SP" }} />);
+    renderWithIntl(<PreferencesForm me={{ ...me, onboarded: true, language: "en-US", location: "BR-SP" }} locations={locations} />);
     expect(screen.getByRole("radio", { name: /English \(US\)/ })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("11/26/2026 · 2:30 PM")).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "State" })).toHaveTextContent("São Paulo");
@@ -75,7 +76,7 @@ describe("PreferencesForm", () => {
   it("says when saving fails", async () => {
     vi.mocked(savePreferences).mockResolvedValueOnce({ error: "boom" });
     const user = userEvent.setup();
-    renderWithIntl(<PreferencesForm me={{ ...me, onboarded: true, language: "en-US", location: "BR-SP" }} />);
+    renderWithIntl(<PreferencesForm me={{ ...me, onboarded: true, language: "en-US", location: "BR-SP" }} locations={locations} />);
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Something went wrong. Try again.")).toBeInTheDocument();
   });

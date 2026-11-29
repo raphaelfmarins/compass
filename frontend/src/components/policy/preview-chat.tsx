@@ -7,21 +7,22 @@ import { useState } from "react";
 import { Conversation } from "@/components/manager/conversation";
 import { AssistantReply, type SourceHref } from "@/components/manager/thread";
 import { useReply } from "@/hooks/use-reply";
-import type { AssistantMessage, Language, Location, Message } from "@/lib/api/types";
-import { countryName } from "@/lib/format";
+import type { AssistantMessage, Language, Location, Message, PreviewLocation } from "@/lib/api/types";
 import { isLocale } from "@/lib/locale";
-import { countryOf, subdivisionName } from "@/lib/locations";
-import { PREVIEW_LOCATIONS, previewHistory } from "@/lib/manager";
+import { previewHistory } from "@/lib/manager";
+import { adminSourceHref } from "@/lib/policy-url";
 
-const sourceHref: SourceHref = (source) => (source.fileId ? `/admin/policy/files/${source.fileId}/download` : undefined);
+/** Sources open in the admin source view, in a new tab so the preview conversation (browser only) is kept. */
+const sourceHref: SourceHref = (source) =>
+  source.fileId ? { href: adminSourceHref(source.fileId, source.section), newTab: true } : undefined;
 
-type Props = { versionId: string; versionLabel: string; closeHref: string };
+type Props = { versionId: string; versionLabel: string; closeHref: string; locations: PreviewLocation[] };
 
 /**
  * 10e Preview: the manager chat against one version, inside the Admin layout. Asks the location first (chips), then
  * keeps the conversation in the browser only; nothing is saved or counted in Insights. Replies offer Copy only.
  */
-export function PreviewChat({ versionId, versionLabel, closeHref }: Props) {
+export function PreviewChat({ versionId, versionLabel, closeHref, locations }: Props) {
   const t = useTranslations("policy.preview");
   const tm = useTranslations("manager.answer");
   const locale = useLocale();
@@ -30,14 +31,14 @@ export function PreviewChat({ versionId, versionLabel, closeHref }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const { reply, send } = useReply();
 
-  const label = (code: Location) => `${countryName(countryOf(code) ?? code, locale)} · ${subdivisionName(code) ?? code}`;
+  const label = (code: Location) => locations.find((item) => item.location === code)?.label ?? code;
 
   const question: AssistantMessage = {
     id: "location",
     role: "ASSISTANT",
     kind: "CLARIFY",
     createdAt: "",
-    clarify: { field: "LOCATION", question: t("location"), options: PREVIEW_LOCATIONS.map((code) => ({ label: label(code), value: code })) },
+    clarify: { field: "LOCATION", question: t("location"), options: locations.map((item) => ({ label: item.label, value: item.location })) },
   };
 
   const sendText = async (text: string) => {
@@ -72,7 +73,7 @@ export function PreviewChat({ versionId, versionLabel, closeHref }: Props) {
           sourceHref={sourceHref}
           actions="copy-only"
           chosen={location && label(location)}
-          onChoose={(chosen) => setLocation(PREVIEW_LOCATIONS.find((code) => label(code) === chosen))}
+          onChoose={(chosen) => setLocation(locations.find((item) => item.label === chosen)?.location)}
         />
       </Conversation>
     </div>

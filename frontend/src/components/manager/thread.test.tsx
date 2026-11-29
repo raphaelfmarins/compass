@@ -10,7 +10,7 @@ vi.mock("@/app/[locale]/(manager)/actions", () => ({
   reportMessage: vi.fn(async () => ({})),
 }));
 
-const sourceHref = (source: { fileId?: string }) => (source.fileId ? `/sources/${source.fileId}` : undefined);
+const sourceHref = (source: { fileId?: string }) => (source.fileId ? { href: `/sources/${source.fileId}` } : undefined);
 
 describe("AssistantReply", () => {
   it("renders the structured answer: verdict, why with sources, next steps with contacts, wellbeing and the HR message", () => {
@@ -23,6 +23,7 @@ describe("AssistantReply", () => {
     expect(screen.getByText("Next steps")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "people.br@varanda.example" })).toHaveAttribute("href", "mailto:people.br@varanda.example");
     expect(screen.getByRole("link", { name: "chat.example/people-br" })).toHaveAttribute("target", "_blank");
+    expect(screen.getByText("people-br")).toBeInTheDocument();
     expect(screen.getByText(answer.wellbeing!)).toBeInTheDocument();
     expect(screen.getByText("Message to HR")).toBeInTheDocument();
   });
@@ -38,8 +39,10 @@ describe("AssistantReply", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Carla Mendes · Brazil · Temporary")).toBeInTheDocument();
     expect(screen.getByText("Overridden · union agreement")).toBeInTheDocument();
-    expect(screen.getByText("“Regra original.”")).toBeInTheDocument();
-    expect(screen.getByText("v3 · effective Jan 1, 2026")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Temporary Staff, Brazil · §4" })).toHaveLength(3);
+    expect(screen.queryByRole("link", { name: "Global Leave Policy · §4" })).not.toBeInTheDocument();
+    expect(screen.getByText("“Regra original.”")).toHaveAttribute("lang", "pt");
+    expect(screen.getByText("v3 · effective Jan 1, 2026 · Portuguese original")).toBeInTheDocument();
     expect(screen.getByText("Can't see payroll.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Change contract or location for this situation" }));

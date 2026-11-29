@@ -1,9 +1,8 @@
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SituationView } from "@/components/manager/situation-view";
+import { notFoundOn404 } from "@/lib/api/not-found";
 import { Bone, Skeleton } from "@/components/skeleton";
-import { ApiError } from "@/lib/api/client";
-import { getSituation } from "@/lib/api/manager";
+import { getSituation, listLocations } from "@/lib/api/manager";
 
 type Params = Promise<{ id: string }>;
 
@@ -17,11 +16,8 @@ export default function SituationPage({ params }: { params: Params }) {
 
 async function Situation({ params }: { params: Params }) {
   const { id } = await params;
-  const situation = await getSituation(id).catch((error: unknown) => {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
-    throw error;
-  });
-  return <SituationView key={id} situation={situation} />;
+  const [situation, locations] = await Promise.all([getSituation(id).catch(notFoundOn404), listLocations()]);
+  return <SituationView key={id} situation={situation} locations={locations} />;
 }
 
 function SituationSkeleton() {

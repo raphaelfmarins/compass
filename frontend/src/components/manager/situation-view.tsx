@@ -1,11 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { refreshManager } from "@/app/[locale]/(manager)/actions";
 import { useReply } from "@/hooks/use-reply";
 import { useSituationActions } from "@/hooks/use-situation-actions";
-import type { SituationDetail } from "@/lib/api/types";
+import type { ContextUpdate, CountryLocations, SituationDetail } from "@/lib/api/types";
 import { sourcePath } from "@/lib/manager";
 import { Conversation, type ConversationHandle } from "./conversation";
 import { TopBar } from "./manager-shell";
@@ -14,27 +15,33 @@ import { DoneDialog } from "./situation-dialogs";
 import { useContextLine } from "./situation-meta";
 import { EditContextButton, type SourceHref } from "./thread";
 
-const sourceHref: SourceHref = (source) => (source.fileId ? sourcePath(source.fileId, source.section) : undefined);
+/** Secondary UI (with the location select): its JS loads when the pencil is first used. */
+const ContextDialog = dynamic(() => import("./context-dialog").then((m) => m.ContextDialog));
+
+const sourceHref: SourceHref = (source) => (source.fileId ? { href: sourcePath(source.fileId, source.section) } : undefined);
 
 /** A situation: header (route, title, who and where, Mark as done), the conversation and the follow-up composer. */
-export function SituationView({ situation }: { situation: SituationDetail }) {
+export function SituationView({ situation, locations }: { situation: SituationDetail; locations: CountryLocations[] }) {
   const t = useTranslations("manager");
   const contextLine = useContextLine();
-  const { reply, send } = useReply();
+  const { reply: streaming, send } = useReply();
   const { items, run } = useSituationActions([situation]);
   const current = items[0] ?? situation;
   const [doneOpen, setDoneOpen] = useState(false);
+  const [contextOpen, setContextOpen] = useState(false);
   const conversation = useRef<ConversationHandle>(null);
   const done = current.status === "DONE";
   const context = contextLine(situation.context);
 
-  const sendText = async (text: string) => {
-    const result = await send(`/api/situations/${situation.id}/messages`, { text });
+  const reply = async (path: string, body: unknown) => {
+    const result = await send(`/api/situations/${situation.id}/${path}`, body);
     await refreshManager();
     return !result.error;
   };
 
-  const editContext = () => conversation.current?.prefill(t("situation.editContextPrefill"));
+  const sendText = (text: string) => reply("messages", { text });
+  const editContext = () => setContextOpen(true);
+  const saveContext = (update: ContextUpdate, shown: string) => void conversation.current?.run(shown, () => reply("context", update));
 
   const doneButton = (
     <button
@@ -69,12 +76,15 @@ export function SituationView({ situation }: { situation: SituationDetail }) {
           ref={conversation}
           messages={situation.messages}
           send={sendText}
-          step={reply?.step}
+          step={streaming?.step}
           sourceHref={sourceHref}
           actions={{ situationId: situation.id }}
           onEditContext={editContext}
         />
       </main>
+      {contextOpen && (
+        <ContextDialog open onOpenChange={setContextOpen} context={situation.context} locations={locations} onSave={saveContext} />
+      )}
       <DoneDialog open={doneOpen} onOpenChange={setDoneOpen} onPick={(outcome) => run({ type: "done", id: situation.id, outcome })} />
     </>
   );

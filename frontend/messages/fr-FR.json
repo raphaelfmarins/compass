@@ -53,10 +53,12 @@
       "markDone": "Terminer",
       "done": "Terminée",
       "editContext": "Modifier le contrat ou le lieu de cette situation",
-      "editContextPrefill": "Correction : ",
       "followUp": "Posez une autre question",
       "send": "Envoyer",
-      "quickReplies": "Réponses rapides"
+      "quickReplies": "Réponses rapides",
+      "contextTitle": "Modifier le contrat ou le lieu",
+      "contract": "Contrat",
+      "answerAgain": "Répondre à nouveau"
     },
     "answer": {
       "why": "Pourquoi :",
@@ -178,7 +180,8 @@
       "cited": "Cité dans votre réponse",
       "machine": "Traduction automatique, à titre indicatif · ",
       "show": "Afficher la traduction",
-      "hide": "Masquer la traduction"
+      "hide": "Masquer la traduction",
+      "original": "{language, select, pt {original en portugais} fr {original en français} other {original en anglais}}"
     }
   }
 }

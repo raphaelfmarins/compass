@@ -2,13 +2,14 @@
 
 import { ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useImperativeHandle, useRef, useState } from "react";
+import { useImperativeHandle, useState } from "react";
 import type { Message } from "@/lib/api/types";
 import type { ProgressStep } from "@/lib/manager";
 import type { ActionsMode } from "./message-actions";
 import { AssistantReply, ManagerBubble, Progress, type SourceHref } from "./thread";
 
-export type ConversationHandle = { prefill: (text: string) => void };
+/** Runs a request that shows as a manager message (`text`) followed by the reply, like a follow-up. */
+export type ConversationHandle = { run: (text: string, request: () => Promise<boolean>) => Promise<void> };
 
 type Props = {
   messages: Message[];
@@ -31,27 +32,24 @@ export function Conversation({ messages, send, step, sourceHref, actions, onEdit
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string>();
   const [failed, setFailed] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
 
-  useImperativeHandle(ref, () => ({
-    prefill: (value) => {
-      setText(value);
-      input.current?.focus();
-    },
-  }));
+  const run = async (shown: string, request: () => Promise<boolean>) => {
+    if (pending) return false;
+    setFailed(false);
+    setPending(shown);
+    const ok = await request();
+    setPending(undefined);
+    setFailed(!ok);
+    return ok;
+  };
+
+  useImperativeHandle(ref, () => ({ run: async (shown, request) => void (await run(shown, request)) }));
 
   const submit = async (value: string) => {
     const trimmed = value.trim();
     if (!trimmed || pending) return;
-    setFailed(false);
-    setPending(trimmed);
     setText("");
-    const ok = await send(trimmed);
-    setPending(undefined);
-    if (!ok) {
-      setFailed(true);
-      setText(trimmed);
-    }
+    if (!(await run(trimmed, () => send(trimmed)))) setText(trimmed);
   };
 
   const chosenAfter = (index: number) => {
@@ -104,7 +102,6 @@ export function Conversation({ messages, send, step, sourceHref, actions, onEdit
             {t("situation.followUp")}
           </label>
           <input
-            ref={input}
             id="followup"
             type="text"
             value={text}
