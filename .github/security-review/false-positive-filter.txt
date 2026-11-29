@@ -1,2 +1,3 @@
-Ignore findings in test code, e2e mocks, fixtures and synthetic demo data.
-Ignore local-only docker-compose credentials and the dev JWKS mode, which never run in AWS.
+Ignore findings in test code (src/test, *.test.ts, *.spec.ts), frontend/e2e mocks, evals fixtures and synthetic demo data seeds.
+Ignore credentials that appear only in docker-compose.yml and .env.example for local runs.
+Do not ignore anything under infra/ or any auth, session or token code, including dev-mode switches.
