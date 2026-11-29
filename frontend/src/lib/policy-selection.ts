@@ -37,7 +37,8 @@ export function selectPolicy(overview: PolicyOverview, query: PolicyQuery): Poli
   const topic = query.topic || undefined;
   const type = CHANGE_TYPES.includes(query.type as FilterType) ? (query.type as FilterType) : undefined;
   const fileCountry = query.country === country ? country : undefined;
-  const allCountries = view !== "files" && query.country === ALL_COUNTRIES;
+  // Rules and changes show every country unless the URL picks one.
+  const allCountries = view !== "files" && !countries.includes(query.country as Country);
   const viewCountries = allCountries ? countries : [country];
   const paramCountry = view === "files" ? fileCountry : allCountries ? ALL_COUNTRIES : country;
   const params: PolicyParams = { v: query.v, view, country: paramCountry, topic, type };
