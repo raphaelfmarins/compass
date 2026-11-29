@@ -23,7 +23,9 @@ class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVer
         val user = values.entries.fold(prompt.user) { text, (name, value) -> text.replace("{$name}", value) } +
             format?.let { "\n$it" }.orEmpty()
         // Start from the model's own options type: Bedrock Converse only accepts BedrockChatOptions.
-        val options = chatModel.defaultOptions.mutate().model(prompt.model).maxTokens(prompt.maxTokens).build()
+        val options = chatModel.defaultOptions.mutate().model(prompt.model).maxTokens(prompt.maxTokens)
+            .apply { prompt.temperature?.let { temperature(it) } }
+            .build()
         val response = chatModel.call(Prompt(listOf(SystemMessage(prompt.system), UserMessage(user)), options))
         return checkNotNull(response.result?.output?.text) { "The model returned no output" }
     }

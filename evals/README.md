@@ -30,10 +30,11 @@ One YAML file per category in `cases/`, each a list of cases.
 - id: SS-01                    # <PREFIX>-<NN>, unique
   category: self_service
   title: Short human-readable title
-  manager: ana                 # ana | julien | maya (sets team and org-chart context)
+  manager: ana                 # ana | julien | maya (sets name, language default and home location)
   locale: en                   # en | pt-BR | fr; the answer must be in this language
   turns:                       # manager messages; >1 = follow-ups in the same thread
     - "..."
+    - chip: CLT                # a chip the manager taps, only if Compass just asked a clarifying question
   expected:
     clarify: location          # optional: location | contract; the reply must be that clarifying question (other checks skipped)
     route: self_service        # self_service | hr_alignment | hr_escalation | not_covered; a list = any of
@@ -98,7 +99,7 @@ cd backend && ./gradlew eval               # AWS credentials with Bedrock access
 ./gradlew eval -Pcategory=conflicts        # one category
 ```
 
-The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, language and no approval claimed. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
+The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, language and no approval claimed. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
 
 Not in CI yet: a run calls Bedrock about 130 times (a few cents) and needs the embeddings image and AWS credentials through OIDC in the `production` environment. Run it locally before merging prompt, model or retrieval changes.
 

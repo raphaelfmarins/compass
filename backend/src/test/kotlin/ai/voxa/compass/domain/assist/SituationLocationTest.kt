@@ -48,6 +48,17 @@ class SituationLocationTest {
     }
 
     @Test
+    fun `elsewhere counts only with the manager's own words`() {
+        val guessed = Reading(elsewhere = true, elsewhereWords = "abroad")
+        assertEquals(false, guessed.checkedAgainst("Someone on my team wants to work on Sunday").elsewhere)
+        assertEquals(false, Reading(elsewhere = true).checkedAgainst("Someone abroad").elsewhere)
+        assertEquals(true, guessed.checkedAgainst("A colleague ABROAD asks for leave").elsewhere)
+        assertEquals(Reading(), Reading().checkedAgainst("Hello"))
+        assertEquals(false, Reading(elsewhere = true, elsewhereWords = "on my team").checkedAgainst("Someone on my team").elsewhere)
+        assertEquals(true, Reading(elsewhere = true, elsewhereWords = "em outro país").checkedAgainst("Alguém em outro país").elsewhere)
+    }
+
+    @Test
     fun `ignores unsupported countries and invalid locations from the model`() {
         assertEquals(SituationContext(), Reading(country = "DE", location = "DE-BE").context)
         assertEquals(SituationContext(country = "FR"), Reading(country = "FR", location = "BR-SP").context)

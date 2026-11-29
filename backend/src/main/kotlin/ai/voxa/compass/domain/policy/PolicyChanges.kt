@@ -10,18 +10,27 @@ data class PolicyChanges(
     val kept: List<Rule> = emptyList(),
 ) {
     companion object {
+        /**
+         * Compares rules per topic and scope. A topic can hold several clauses: identical texts are unchanged, the
+         * remaining ones pair up in order as changes, and what is left over is added or removed.
+         */
         fun between(live: List<Rule>, draft: List<Rule>): PolicyChanges {
-            val liveByKey = live.associateBy { it.key }
-            val draftKeys = draft.map { it.key }.toSet()
             val (kept, compared) = draft.partition { it.origin == RuleOrigin.PREVIOUS_VERSION }
-            return PolicyChanges(
-                added = compared.filter { it.key !in liveByKey },
-                changed = compared.mapNotNull { after ->
-                    liveByKey[after.key]?.takeIf { it.text != after.text }?.let { RuleChange(it, after) }
-                },
-                removed = live.filter { it.key !in draftKeys },
-                kept = kept,
-            )
+            val liveByKey = live.groupBy { it.key }
+            val draftByKey = compared.groupBy { it.key }
+            val added = mutableListOf<Rule>()
+            val changed = mutableListOf<RuleChange>()
+            val removed = mutableListOf<Rule>()
+            (draftByKey.keys + liveByKey.keys).forEach { key ->
+                val before = liveByKey[key].orEmpty()
+                val after = draftByKey[key].orEmpty()
+                val beforeLeft = before.filter { old -> after.none { it.text == old.text } }
+                val afterLeft = after.filter { new -> before.none { it.text == new.text } }
+                beforeLeft.zip(afterLeft).forEach { (old, new) -> changed += RuleChange(old, new) }
+                added += afterLeft.drop(beforeLeft.size)
+                removed += beforeLeft.drop(afterLeft.size)
+            }
+            return PolicyChanges(added, changed, removed, kept)
         }
     }
 }

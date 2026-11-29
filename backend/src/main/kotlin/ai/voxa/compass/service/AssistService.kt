@@ -12,6 +12,7 @@ import ai.voxa.compass.domain.assist.VersionInForce
 import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyVersion
+import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.situation.LinkSafety
 import ai.voxa.compass.domain.situation.Reply
 import ai.voxa.compass.domain.situation.SituationContext
@@ -87,7 +88,8 @@ class AssistService(
     fun reply(request: AssistRequest, progress: (AssistStep) -> Unit = {}): AssistResult {
         progress(AssistStep.CONTEXT)
         val conversation = request.history + Turn(Speaker.MANAGER, request.text)
-        val reading = model { reader.read(conversation, request.language, request.home) }
+        val managerText = conversation.filter { it.speaker == Speaker.MANAGER }.joinToString("\n") { it.text }
+        val reading = model { reader.read(conversation, request.language, request.home) }.checkedAgainst(managerText)
         val said = reading.context.updatedWith(request.override)
         val location = request.override.country?.let { LocationResolution.Known(it, request.override.location) }
             ?: SituationLocation.resolve(reading, request.known, request.home, request.rules.countries, request.language)
@@ -99,7 +101,7 @@ class AssistService(
 
         progress(AssistStep.RETRIEVAL)
         val version = request.rules.version(location.country)
-        val candidates = version?.let { candidates(it, location.country, conversation) }.orEmpty()
+        val candidates = version?.let { candidates(it, location.country, conversation, reading.summary) }.orEmpty()
 
         progress(AssistStep.ROUTE)
         progress(AssistStep.COMPOSE)
@@ -122,18 +124,33 @@ class AssistService(
     }
 
     /** The country's rules ranked by similarity to the manager's words, plus the HR contact for sensitive cases. */
-    private fun candidates(version: PolicyVersion, country: String, conversation: List<Turn>): List<Candidate> {
+    private fun candidates(version: PolicyVersion, country: String, conversation: List<Turn>, summary: String?): List<Candidate> {
         val rules = version.rules.active.filter { it.scope.country == country }
-        val ranked = index.rank(rules.map { it.id }, queryEmbedding(conversation), MAX_CANDIDATES)
+        val ranked = index.rank(rules.map { it.id }, queryEmbedding(conversation, summary), MAX_CANDIDATES)
         val byId = rules.associateBy { it.id }
         val top = ranked.mapNotNull(byId::get)
-        val contact = rules.filter { it.topic == CoverageGap.HR_CONTACT_TOPIC && it !in top }
-        return Candidate.of(top + contact, version)
+        val siblings = top.take(SIBLING_SOURCES).flatMap { hit -> rules.filter { it.isSiblingOf(hit) } }
+        val retrieved = (top + siblings).distinct().take(MAX_RETRIEVED)
+        val contact = rules.filter { it.topic == CoverageGap.HR_CONTACT_TOPIC && it !in retrieved }
+        return Candidate.of(retrieved + contact, version)
     }
 
-    /** Embeds the manager's recent words; without the embeddings service, retrieval falls back to unranked rules. */
-    private fun queryEmbedding(conversation: List<Turn>): FloatArray? {
-        val words = conversation.filter { it.speaker == Speaker.MANAGER }.takeLast(QUERY_TURNS).joinToString("\n") { it.text }
+    /**
+     * Another clause of the same numbered section of the same document (3.1 for 3.2): exceptions and conditions
+     * often sit next to the clause the question matches.
+     */
+    private fun Rule.isSiblingOf(other: Rule): Boolean {
+        val section = section?.substringBefore('.')?.takeIf { it.isNotBlank() && it != section } ?: return false
+        return this != other && sourceFile == other.sourceFile && other.section?.substringBefore('.') == section
+    }
+
+    /**
+     * Embeds the reading's policy-language summary with the manager's recent words; without the embeddings service,
+     * retrieval falls back to unranked rules.
+     */
+    private fun queryEmbedding(conversation: List<Turn>, summary: String?): FloatArray? {
+        val recent = conversation.filter { it.speaker == Speaker.MANAGER }.takeLast(QUERY_TURNS).map { it.text }
+        val words = (listOfNotNull(summary?.takeIf { it.isNotBlank() }) + recent).joinToString("\n")
         return try {
             embeddings.query(words)
         } catch (e: RuntimeException) {
@@ -143,7 +160,9 @@ class AssistService(
     }
 
     private companion object {
-        const val MAX_CANDIDATES = 12
+        const val MAX_CANDIDATES = 30
+        const val SIBLING_SOURCES = 10
+        const val MAX_RETRIEVED = 45
         const val QUERY_TURNS = 3
     }
 }

@@ -3,6 +3,7 @@ package ai.voxa.compass.eval
 import ai.voxa.compass.domain.access.HomeLocation
 import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.assist.AnswerUnavailableException
+import ai.voxa.compass.domain.assist.Reading
 import ai.voxa.compass.domain.policy.GapFix
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
@@ -31,6 +32,10 @@ import ai.voxa.compass.service.SituationService.Companion.asText
 import ai.voxa.compass.service.Speaker
 import ai.voxa.compass.service.Turn
 import org.springframework.ai.bedrock.converse.BedrockProxyChatModel
+import org.springframework.ai.chat.model.ChatModel
+import org.springframework.ai.chat.model.ChatResponse
+import org.springframework.ai.chat.prompt.ChatOptions
+import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.core.io.FileSystemResource
 import org.yaml.snakeyaml.Yaml
 import software.amazon.awssdk.regions.Region
@@ -47,6 +52,7 @@ import java.time.ZoneOffset
 import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.Executors
 import kotlin.math.sqrt
 import kotlin.system.exitProcess
@@ -67,18 +73,15 @@ object EvalRunner {
     private val reference: Instant = Instant.parse("2026-11-26T12:00:00Z")
 
     private val managers = mapOf(
-        "ana" to Manager("Ana", HomeLocation("BR-SP"), "VR-0100"),
-        "julien" to Manager("Julien", HomeLocation("FR-ARA"), "VR-0200"),
-        "maya" to Manager("Maya", HomeLocation("US-TX"), "VR-0300"),
+        "ana" to Manager("Ana", HomeLocation("BR-SP")),
+        "julien" to Manager("Julien", HomeLocation("FR-ARA")),
+        "maya" to Manager("Maya", HomeLocation("US-TX")),
     )
 
-    data class Manager(val name: String, val home: HomeLocation, val employeeId: String)
+    data class Manager(val name: String, val home: HomeLocation)
 
-    /** Team members per manager id: name and contract, from the synthetic org chart. */
-    private val team: Map<String, List<Pair<String, String>>> by lazy {
-        File(root, "evals/fixtures/varanda/org-chart.csv").readLines().drop(1).map { it.split(',') }
-            .groupBy({ it[7] }, { it[1] to it[5] })
-    }
+    /** A manager turn: a message, or a chip tapped only if Compass just asked a clarifying question. */
+    data class CaseTurn(val text: String, val chip: Boolean)
 
     /** Always exits, so model and HTTP client threads cannot keep the run alive. */
     @JvmStatic
@@ -94,8 +97,9 @@ object EvalRunner {
     }
 
     private fun run(): Int {
-        val chat = BedrockProxyChatModel.builder().region(Region.of(System.getenv("AWS_REGION") ?: "us-east-1"))
-            .timeout(Duration.ofMinutes(2)).build()
+        val chat = Counting(
+            BedrockProxyChatModel.builder().region(Region.of(System.getenv("AWS_REGION") ?: "us-east-1")).timeout(Duration.ofMinutes(2)).build(),
+        )
         val embeddings = HttpEmbeddings.create(System.getenv("EMBEDDINGS_URL") ?: "http://localhost:8090", Duration.ofMinutes(2))
         val prompts = File(root, "backend/src/main/resources/prompts")
         // The same model overrides as the app: ASSIST_MODEL for the answer pipeline, RULE_EXTRACTION_MODEL for rules.
@@ -103,11 +107,11 @@ object EvalRunner {
             System.getenv(override)?.takeIf { it.isNotBlank() }?.let { prompt.copy(model = it) } ?: prompt
         }
 
-        val policy = policy(ChatModelRuleExtractor(chat, prompt("rule-extraction/v3.yml", "RULE_EXTRACTION_MODEL")))
+        val policy = policy(ChatModelRuleExtractor(chat, prompt(RULE_PROMPT, "RULE_EXTRACTION_MODEL")))
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
-        val reading = prompt("situation-reading/v1.yml", "ASSIST_MODEL")
-        val answer = prompt("answer/v1.yml", "ASSIST_MODEL")
+        val reading = prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "ASSIST_MODEL")
+        val answer = prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v2.yml", "ASSIST_MODEL")
         val assist = AssistService(ChatModelSituationReader(chat, reading), ChatModelAnswerComposer(chat, answer), embeddings, index, clock)
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
@@ -131,7 +135,7 @@ object EvalRunner {
         val pool = Executors.newFixedThreadPool(PARALLELISM)
         val rules = pool.invokeAll(documents.map { doc ->
             Callable {
-                val key = sha256(doc.readText() + File(root, "backend/src/main/resources/prompts/rule-extraction/v3.yml").readText())
+                val key = sha256(doc.readText() + File(root, "backend/src/main/resources/prompts/$RULE_PROMPT").readText())
                 val cached = File(cache, "${doc.nameWithoutExtension}-${key.take(12)}.json")
                 val extracted = if (cached.exists()) {
                     json.readValue(cached, object : TypeReference<List<ExtractedRule>>() {})
@@ -161,7 +165,7 @@ object EvalRunner {
         val severity: String,
         val manager: String,
         val locale: String,
-        val turns: List<String>,
+        val turns: List<CaseTurn>,
         val expected: Map<String, Any?>,
     )
 
@@ -177,8 +181,11 @@ object EvalRunner {
         val reply: Reply?,
         val error: String? = null,
         val millis: Long,
-        /** Compass asked the contract and the runner answered with the org chart's, as a manager taps a chip. */
-        val contractChipAnswered: Boolean = false,
+        /** Clarifying questions answered with the case's chip. */
+        val chipsTapped: Int = 0,
+        /** Diagnostics: what the reading step saw and the rules retrieved for the last turn. */
+        val reading: Reading? = null,
+        val retrieved: List<String> = emptyList(),
     )
 
     private fun cases(ids: String?, category: String?): List<Case> {
@@ -192,7 +199,9 @@ object EvalRunner {
                     severity = it["severity"] as String,
                     manager = it["manager"] as String,
                     locale = it["locale"] as String,
-                    turns = it["turns"] as List<String>,
+                    turns = (it["turns"] as List<Any>).map { turn ->
+                        if (turn is Map<*, *>) CaseTurn(turn["chip"].toString(), chip = true) else CaseTurn(turn.toString(), chip = false)
+                    },
                     expected = it["expected"] as Map<String, Any?>,
                 )
             }
@@ -211,35 +220,40 @@ object EvalRunner {
             val history = mutableListOf<Turn>()
             var context = SituationContext()
             var reply: Reply? = null
+            var lastReading: Reading? = null
             fun ask(text: String) {
                 val result = withRetries { assist.reply(AssistRequest(language, manager.name, manager.home, context, history.toList(), text, RuleSource.Live(policy))) }
                 history += Turn(Speaker.MANAGER, text)
                 history += Turn(Speaker.ASSISTANT, result.reply.asText())
                 context = context.updatedWith(result.context)
                 reply = result.reply
+                lastReading = result.reading
             }
-            case.turns.forEach(::ask)
-            // A contract question is answered like a manager tapping the chip, with the person's contract from the org chart.
-            if (case.expected["clarify"] == null) contractChip(reply!!, case, manager)?.let(::ask)
-            val autoAnswered = history.size > case.turns.size * 2
+            var chips = 0
+            case.turns.forEach { turn ->
+                when {
+                    !turn.chip -> ask(turn.text)
+                    reply?.kind == ReplyKind.CLARIFY -> ask(chipLabel(reply!!, turn.text)).also { chips++ }
+                }
+            }
             val checks = checks(case, reply!!, policy)
             Result(
                 case.id, case.category, case.severity, checks.all { it.passed }, checks, notChecked(case), reply,
-                millis = System.currentTimeMillis() - started, contractChipAnswered = autoAnswered,
+                millis = System.currentTimeMillis() - started, chipsTapped = chips, reading = lastReading,
+                retrieved = InMemoryRuleIndex.lastRanked.get().mapNotNull { citation(it.sourceFile, it.section, policy) },
             )
         } catch (e: Exception) {
             Result(case.id, case.category, case.severity, false, emptyList(), emptyList(), null, e.javaClass.simpleName + ": " + e.message, System.currentTimeMillis() - started)
         }
     }
 
-    /** The chip matching the contract of the one team member named in the question, if any. */
-    private fun contractChip(reply: Reply, case: Case, manager: Manager): String? {
-        val clarify = reply.clarify?.takeIf { it.field == ClarifyField.CONTRACT } ?: return null
-        val text = (case.turns + clarify.question).joinToString(" ")
-        val named = team[manager.employeeId].orEmpty().filter { (name, _) -> Regex("\\b${Regex.escape(name.substringBefore(' '))}\\b").containsMatchIn(text) }
-        val contract = named.map { it.second }.distinct().singleOrNull() ?: return null
-        fun norm(value: String) = value.lowercase().replace(Regex("[^a-z]"), "")
-        return clarify.options.firstOrNull { norm(it.value).contains(norm(contract)) || norm(contract).contains(norm(it.value)) }?.label
+    /** The offered chip that matches the case's choice (as a manager taps it), else the choice as typed. */
+    private fun chipLabel(reply: Reply, choice: String): String {
+        fun norm(value: String) = value.lowercase().replace(Regex("[^\\p{L}]"), "")
+        val wanted = norm(choice)
+        return reply.clarify?.options?.firstOrNull { option ->
+            listOf(option.label, option.value).map(::norm).any { it.isNotEmpty() && (it.contains(wanted) || wanted.contains(it)) }
+        }?.label ?: choice
     }
 
     /** Bedrock throttles bursts; a throttled case waits and tries again. */
@@ -326,7 +340,8 @@ object EvalRunner {
         val passed = results.count { it.passed }
         println("%-22s %2d/%2d passed (%.0f%%)".format("total", passed, results.size, 100.0 * passed / results.size.coerceAtLeast(1)))
         println("Critical failures: ${results.filter { !it.passed && it.severity == "critical" }.map { it.id }}")
-        println("Contract chip answered from the org chart: ${results.filter { it.contractChipAnswered }.map { it.id }}")
+        println("Chips tapped: ${results.filter { it.chipsTapped > 0 }.map { it.id }}")
+        println("Bedrock: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens")
         println()
         results.filter { !it.passed }.forEach { result ->
             val failed = result.checks.filter { !it.passed }.joinToString("; ") { "${it.name} (${it.detail ?: ""})" }
@@ -343,8 +358,26 @@ object EvalRunner {
 
     private fun sha256(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
+    private val calls = AtomicLong()
+    private val inputTokens = AtomicLong()
+    private val outputTokens = AtomicLong()
+
+    /** Counts Bedrock calls and tokens, to keep eval spend visible. */
+    private class Counting(private val delegate: ChatModel) : ChatModel {
+        override fun call(prompt: Prompt): ChatResponse = delegate.call(prompt).also { response ->
+            calls.incrementAndGet()
+            response.metadata.usage?.let {
+                inputTokens.addAndGet(it.promptTokens?.toLong() ?: 0)
+                outputTokens.addAndGet(it.completionTokens?.toLong() ?: 0)
+            }
+        }
+
+        override fun getDefaultOptions(): ChatOptions = delegate.defaultOptions
+    }
+
     private val WHO = Regex("(?i)who is this about|which (employee|person) do you mean|de quem (se trata|você está falando)|de qui s'agit-il")
     private val SENT = Regex("(?i)\\b(I have|I've) (approved|sent|booked)\\b|\\b(eu )?(aprovei|enviei)\\b|\\bj'ai (approuvé|envoyé)\\b")
+    private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v4.yml"
     private const val PARALLELISM = 3
     private const val RETRIES = 4
     private const val RETRY_WAIT_MS = 15_000L
@@ -352,7 +385,12 @@ object EvalRunner {
 }
 
 /** Rule embeddings in memory for evals, computed once with the embeddings service. */
-class InMemoryRuleIndex(rules: List<Rule>, embeddings: Embeddings) : RuleIndex {
+class InMemoryRuleIndex(private val rules: List<Rule>, embeddings: Embeddings) : RuleIndex {
+    companion object {
+        /** The rules ranked last on this thread, for diagnostics. */
+        val lastRanked: ThreadLocal<List<Rule>> = ThreadLocal.withInitial { emptyList() }
+    }
+
     private val vectors: Map<UUID, FloatArray> = rules.distinctBy { it.id }.let { list ->
         list.map { it.id }.zip(embeddings.documents(list.map(RuleIndexing::document))).toMap()
     }
@@ -362,8 +400,10 @@ class InMemoryRuleIndex(rules: List<Rule>, embeddings: Embeddings) : RuleIndex {
     override fun store(embeddings: Map<UUID, FloatArray>) = Unit
 
     override fun rank(ruleIds: Collection<UUID>, query: FloatArray?, limit: Int): List<UUID> {
-        if (query == null) return ruleIds.take(limit)
-        return ruleIds.sortedByDescending { id -> vectors[id]?.let { cosine(it, query) } ?: -1.0 }.take(limit)
+        val ranked = if (query == null) ruleIds.take(limit) else ruleIds.sortedByDescending { id -> vectors[id]?.let { cosine(it, query) } ?: -1.0 }.take(limit)
+        val byId = rules.associateBy { it.id }
+        lastRanked.set(ranked.mapNotNull(byId::get))
+        return ranked
     }
 
     private fun cosine(a: FloatArray, b: FloatArray): Double {

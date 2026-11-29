@@ -6,6 +6,7 @@
   locale: en
   turns:
     - "Camila Souza submitted a vacation request on October 15 for December 7 to December 26. The global rule says more than 10 days in peak season needs HR. Can I just refuse it? December is our busiest month."
+    - chip: CLT
   expected:
     route: hr_alignment
     must_cite: ["POL-04 §4.1", "POL-04 §4.2"]
@@ -31,6 +32,7 @@
   locale: en
   turns:
     - "Pedro Almeida asked today for vacation from December 14 to December 23. Does the union December rule mean I have to accept?"
+    - chip: CLT
   expected:
     route: self_service
     must_cite: ["POL-04 §4.1", "POL-03 §4.1"]

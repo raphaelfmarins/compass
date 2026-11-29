@@ -83,6 +83,15 @@ class AssistServiceTest {
     }
 
     @Test
+    fun `retrieval embeds the reading's summary with the manager's words`() {
+        every { reader.read(any(), any(), any()) } returns Reading(summary = "Vacation of 3 weeks in December?", person = "Marcos")
+
+        service.reply(request())
+
+        verify { embeddings.query("Vacation of 3 weeks in December?\nHi\nCan Marcos take 3 weeks?") }
+    }
+
+    @Test
     fun `the HR contact joins the candidates when ranking leaves it out`() {
         every { index.rank(any(), any(), any()) } returns listOf(vacation.id)
 
@@ -93,9 +102,9 @@ class AssistServiceTest {
 
     @Test
     fun `asks where the person works before retrieving anything`() {
-        every { reader.read(any(), any(), any()) } returns Reading(elsewhere = true, person = "Léa")
+        every { reader.read(any(), any(), any()) } returns Reading(elsewhere = true, elsewhereWords = "in another country", person = "Léa")
 
-        val result = service.reply(request())
+        val result = service.reply(request(text = "Can Léa, in another country, take 3 weeks?"))
 
         assertEquals(ReplyKind.CLARIFY, result.reply.kind)
         assertEquals(listOf("BR", "FR"), result.reply.clarify!!.options.map { it.value })

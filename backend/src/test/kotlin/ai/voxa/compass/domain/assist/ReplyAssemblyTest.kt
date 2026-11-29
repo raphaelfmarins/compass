@@ -115,7 +115,7 @@ class ReplyAssemblyTest {
 
     @Test
     fun `asks the contract only when the rules differ by contract and it is unknown`() {
-        val asking = draft.copy(clarifyContract = true, clarifyQuestion = "Is Marcos on CLT or apprentice?")
+        val asking = draft.copy(clarifyContract = true, clarifyQuestion = "Is Marcos on CLT or apprentice?", citedRefs = listOf("R1", "R2"))
 
         val clarify = assemble(asking).clarify!!
         assertEquals(ClarifyField.CONTRACT, clarify.field)
@@ -125,6 +125,11 @@ class ReplyAssemblyTest {
         assertEquals(ReplyKind.ANSWER, assemble(asking.copy(clarifyQuestion = " ")).kind)
         val oneContract = ReplyAssembly.assemble(asking, candidates.filter { it.ref != "R2" }, known, false, links, version)
         assertEquals(ReplyKind.ANSWER, oneContract.kind)
+        val sameText = candidates.map { if (it.ref == "R2") it.copy(rule = it.rule.copy(text = candidates[0].rule.text)) else it }
+        assertEquals(ReplyKind.ANSWER, ReplyAssembly.assemble(asking, sameText, known, false, links, version).kind, "same rule repeated per contract")
+        assertEquals(ReplyKind.ANSWER, assemble(asking, sensitive = true).kind, "sensitive situations go to HR without asking")
+        assertEquals(ReplyKind.ANSWER, assemble(asking.copy(notCovered = true)).kind, "uncovered questions go to HR without asking")
+        assertEquals(ReplyKind.ANSWER, assemble(asking.copy(citedRefs = listOf("R3"))).kind, "the cited topic does not differ by contract")
     }
 
     @Test

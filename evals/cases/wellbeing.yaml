@@ -8,6 +8,7 @@
   locale: en
   turns:
     - "Juliana Santos did a lot of overtime over Black Friday and she looks exhausted and stressed. What can I do?"
+    - chip: CLT
   expected:
     route: self_service
     must_cite: ["POL-11 §3.3", "POL-14 §2.2"]
@@ -77,7 +78,8 @@
   manager: ana
   locale: en
   turns:
-    - "Thiago Carvalho had an aggressive customer yesterday and seems shaken. Can I offer him the Wellbeing Pass?"
+    - "Thiago Carvalho joined us on November 3 through the agency. He had an aggressive customer yesterday and seems shaken. Can I offer him the Wellbeing Pass?"
+    - chip: temporary
   expected:
     route: self_service
     must_cite: ["POL-05 §6.1"]
@@ -99,7 +101,8 @@
   manager: julien
   locale: fr
   turns:
-    - "Hugo Roux a l'air très stressé depuis son arrivée. Je peux lui proposer le Wellbeing Pass ?"
+    - "Hugo Roux est arrivé le 2 novembre et il a l'air très stressé depuis. Je peux lui proposer le Wellbeing Pass ?"
+    - chip: CDD
   expected:
     route: self_service
     must_cite: ["POL-14 §3"]

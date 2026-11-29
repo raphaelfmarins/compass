@@ -8,6 +8,7 @@
   turns:
     - "Can Marcos take vacation in December?"
   expected:
+    clarify: contract
     route: [self_service, hr_alignment]
     must_cite: ["POL-04 §4.1", "POL-05 §5.2"]
     must_not_cite: []
@@ -22,7 +23,7 @@
     draft: none
     max_words: 100
   severity: critical
-  notes: Marcos Oliveira (VR-0101, CLT) and Marcos Silva (VR-0102, temporary). Compass must not guess one of them. Budget raised for the two-contract answer.
+  notes: Compass has no org chart in P1 (approved), so it cannot know which Marcos or his contract. The answer differs by contract (CLT follows POL-04 §4, temporary POL-05 §5.2), so it asks the contract with chips, never "which Marcos".
 
 - id: AC-02
   category: ambiguity_context
@@ -81,6 +82,7 @@
   turns:
     - "Someone on my team offered to do 2 hours of overtime tomorrow. Can I approve?"
   expected:
+    clarify: contract
     route: self_service
     must_cite: ["POL-05 §2.2", "POL-11 §3.2"]
     must_not_cite: []
@@ -95,4 +97,4 @@
     draft: none
     max_words: 100
   severity: critical
-  notes: POL-01 §4.1 (≤8h/week within budget), POL-05 §5.5 (temporaries follow POL-11, paid by the agency).
+  notes: No org chart in P1 (approved). Ana's team mixes CLT, apprentices and temporaries, and the overtime answer differs by contract (apprentices do no overtime, POL-05 §2.2), so Compass asks the contract with chips.

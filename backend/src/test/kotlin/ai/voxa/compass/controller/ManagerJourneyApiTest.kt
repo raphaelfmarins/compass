@@ -257,7 +257,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
 
         @Test
         fun `asks where the person works when it is unknown and changes the answer`() {
-            models.reading = { Reading(title = "Overtime abroad", elsewhere = true) }
+            models.reading = { Reading(title = "Overtime abroad", elsewhere = true, elsewhereWords = "abroad") }
 
             create("Someone on my team abroad wants overtime")
                 .andExpect(jsonPath("$.messages[1].kind").value("CLARIFY"))

@@ -57,11 +57,11 @@ compass:
   access-sync:
     interval: ${ACCESS_SYNC_INTERVAL:PT6H}
   rule-extraction:
-    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v3.yml}
+    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v4.yml}
     model: ${RULE_EXTRACTION_MODEL:}
   assist:
-    reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v1.yml}
-    answer-prompt: ${ANSWER_PROMPT:classpath:prompts/answer/v1.yml}
+    reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v2.yml}
+    answer-prompt: ${ANSWER_PROMPT:classpath:prompts/answer/v2.yml}
     translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v1.yml}
     model: ${ASSIST_MODEL:}
   embeddings:

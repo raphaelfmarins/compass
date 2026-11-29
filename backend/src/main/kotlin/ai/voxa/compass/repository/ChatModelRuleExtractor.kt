@@ -15,6 +15,8 @@ data class PromptVersion(
     val maxTokens: Int,
     val system: String,
     val user: String,
+    /** Sampling temperature; the model's default when absent. */
+    val temperature: Double? = null,
 ) {
     companion object {
         fun load(resource: Resource): PromptVersion {
@@ -26,6 +28,7 @@ data class PromptVersion(
                 maxTokens = entry.getValue("max-tokens") as Int,
                 system = entry.getValue("system") as String,
                 user = entry.getValue("user") as String,
+                temperature = (entry["temperature"] as Number?)?.toDouble(),
             )
         }
     }

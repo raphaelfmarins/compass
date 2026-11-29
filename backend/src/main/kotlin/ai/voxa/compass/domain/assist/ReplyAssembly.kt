@@ -78,8 +78,8 @@ class AnswerUnavailableException(message: String) : RuntimeException(message)
 
 /**
  * Turns the model's draft into the reply the manager sees, enforcing the pipeline's rules: sensitive situations and
- * questions no policy covers go to HR; a contract question is asked only when the candidate rules differ by contract
- * and the contract is unknown; only candidate rules are cited; the HR contact comes from the policy; unsafe links are
+ * questions no policy covers go to HR; a contract question is asked only when the model says the answer depends on the
+ * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; the HR contact comes from the policy; unsafe links are
  * removed everywhere.
  */
 object ReplyAssembly {
@@ -91,10 +91,10 @@ object ReplyAssembly {
         links: LinkSafety,
         version: VersionInForce?,
     ): Reply {
-        contractQuestion(draft, candidates, context)?.let { return Reply.clarifying(it) }
-        val verdict = draft.verdict?.takeIf { it.isNotBlank() } ?: throw AnswerUnavailableException("The model returned no verdict")
         val byRef = candidates.associateBy { it.ref }
         val cited = draft.citedRefs.mapNotNull(byRef::get).distinct()
+        if (!sensitive && !draft.notCovered) contractQuestion(draft, candidates, cited, context)?.let { return Reply.clarifying(it) }
+        val verdict = draft.verdict?.takeIf { it.isNotBlank() } ?: throw AnswerUnavailableException("The model returned no verdict")
         val applied = draft.appliedRef?.let(byRef::get) ?: cited.firstOrNull()
         val overridden = draft.overriddenRefs.mapNotNull(byRef::get).toSet() - cited.toSet()
         val notCovered = draft.notCovered
@@ -126,11 +126,21 @@ object ReplyAssembly {
         )
     }
 
-    private fun contractQuestion(draft: AnswerDraft, candidates: List<Candidate>, context: SituationContext): Clarify? {
+    /**
+     * The contract question, asked when the model says the answer depends on the contract and the rules it relies on
+     * (the cited rules and the others on their topics) really differ by contract: some rule text applies to some
+     * contracts and not others (rules a document repeats per contract with the same text do not count). Chips offer
+     * those contracts.
+     */
+    private fun contractQuestion(draft: AnswerDraft, candidates: List<Candidate>, cited: List<Candidate>, context: SituationContext): Clarify? {
         if (!draft.clarifyContract || context.contractType != null) return null
         val question = draft.clarifyQuestion?.takeIf { it.isNotBlank() } ?: return null
-        val contracts = candidates.mapNotNull { it.rule.scope.contractType?.trim() }.distinctBy { it.lowercase() }
+        val topics = cited.map { it.rule.topic }.toSet()
+        val specific = candidates.filter { (it in cited || it.rule.topic in topics) && !it.rule.scope.contractType.isNullOrBlank() }
+        val contracts = specific.map { it.rule.scope.contractType!!.trim() }.distinctBy { it.lowercase() }
         if (contracts.size < 2) return null
+        val contractsByText = specific.groupBy({ it.rule.text.trim() }, { it.rule.scope.contractType!!.trim().lowercase() })
+        if (contractsByText.values.all { it.toSet().size == contracts.size }) return null
         return Clarify(ClarifyField.CONTRACT, question, contracts.map { ClarifyOption(it, it) })
     }
 

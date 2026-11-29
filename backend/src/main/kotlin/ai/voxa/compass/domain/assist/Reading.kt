@@ -13,12 +13,16 @@ import ai.voxa.compass.domain.situation.SituationContext
  * said where the person works; [elsewhere] means somewhere other than the manager's own location, not named.
  */
 data class Reading(
+    /** The question restated in policy terms, without names; embedded for retrieval. */
+    val summary: String? = null,
     val title: String? = null,
     val people: List<String> = emptyList(),
     val person: String? = null,
     val country: String? = null,
     val location: String? = null,
     val elsewhere: Boolean = false,
+    /** The manager's own words that say the person works elsewhere; [elsewhere] counts only with them. */
+    val elsewhereWords: String? = null,
     val contractType: String? = null,
     val agreement: String? = null,
     val category: Category = Category.OTHER,
@@ -34,6 +38,24 @@ data class Reading(
         )
 
     private fun isValidLocation(code: String) = runCatching { HomeLocation(code) }.isSuccess
+
+    /**
+     * Keeps [elsewhere] only when its words are in what the manager wrote and say another place (in the answer
+     * languages), so a guess never triggers a question.
+     */
+    fun checkedAgainst(managerText: String): Reading {
+        val words = elsewhereWords?.trim()?.takeIf { it.length >= MIN_WORDS_LENGTH }
+        val said = words != null && managerText.contains(words, ignoreCase = true) &&
+            OTHER_PLACE.containsMatchIn(words)
+        return if (elsewhere && !said) copy(elsewhere = false) else this
+    }
+
+    private companion object {
+        const val MIN_WORDS_LENGTH = 4
+        val OTHER_PLACE = Regex(
+            "(?i)another|other|abroad|elsewhere|different|outr[oa]s?|exterior|fora|autres?|ailleurs|étranger",
+        )
+    }
 }
 
 /** Where the situation happens: known, or to be asked. */
