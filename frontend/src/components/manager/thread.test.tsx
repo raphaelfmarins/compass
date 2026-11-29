@@ -40,6 +40,29 @@ describe("AssistantReply", () => {
     expect(screen.getByText("Message to HR")).toBeInTheDocument();
   });
 
+  it("renders an uncovered reply as a plain message with its sources and HR's contact, without the answer sections", () => {
+    const message = "Varanda's policies don't cover this yet, so I'd rather not guess. HR is the best place to check.";
+    const uncovered = { ...answer, notCovered: true, verdict: message, why: undefined, nextSteps: [], wellbeing: undefined, hrMessage: undefined };
+    renderWithIntl(<AssistantReply message={uncovered} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getByText(message).tagName).toBe("P");
+    expect(screen.getByRole("link", { name: "Temporary Staff, Brazil · §4" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "people.br@varanda.example" })).toHaveAttribute("href", "mailto:people.br@varanda.example");
+    expect(screen.queryByText(answer.hrContact!.text)).not.toBeInTheDocument();
+    expect(screen.queryByText("Why:")).not.toBeInTheDocument();
+    expect(screen.queryByText("Next steps")).not.toBeInTheDocument();
+    expect(screen.queryByText("Message to HR")).not.toBeInTheDocument();
+  });
+
+  it("renders the nothing-to-answer-from reply as the message alone", () => {
+    const message = "Your company's policies in Compass don't cover this yet, so I'd rather not guess.";
+    const nothing = { id: "n1", role: "ASSISTANT", kind: "ANSWER", createdAt: answer.createdAt, route: "HR_ESCALATION", notCovered: true, verdict: message } as const;
+    renderWithIntl(<AssistantReply message={nothing} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "How Compass got here" })).not.toBeInTheDocument();
+  });
+
   it("expands How Compass got here with the trace, and the pencil edits the context", async () => {
     const user = userEvent.setup();
     const onEditContext = vi.fn();

@@ -71,8 +71,7 @@
       "nextSteps": "Prochaines étapes",
       "hrMessage": "Message aux RH",
       "copy": "Copier",
-      "copied": "Copié",
-      "notCovered": "Non couvert. Demandez aux RH."
+      "copied": "Copié"
     },
     "trace": {
       "toggle": "Comment Compass est arrivé ici",
