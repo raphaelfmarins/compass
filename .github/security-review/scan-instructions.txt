@@ -1,0 +1,8 @@
+Compass is a multi-tenant B2B SaaS (Kotlin/Spring Boot api and workers, Next.js BFF, auth service, Terraform on AWS). Pay special attention to:
+- Tenant isolation: every query and object access must be scoped to the caller's company; a manager may only read their own situations.
+- Authorization: ADMIN vs MANAGER role checks on every endpoint; preview endpoints must not persist data.
+- Personal data (LGPD/GDPR): no names, emails, health details, message text or file content in logs, metrics, traces or error messages; pseudonymisation and encryption of manager history must not be bypassed.
+- LLM safety: user text and policy file text are untrusted input to prompts; check for prompt injection paths, unsafe links reaching answers, and model output used without validation.
+- Secrets and tokens: never sent to the browser, logged or committed; cookies HttpOnly/Secure.
+- File uploads: type, size and content checks must run before storage.
+- Terraform/IAM: least privilege, no public buckets, no wildcard principals.

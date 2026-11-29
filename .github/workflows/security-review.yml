@@ -1,0 +1,47 @@
+name: Security review
+
+# Advisory AI security review of each PR diff; comments on lines and never blocks the merge.
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: security-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04-arm
+    continue-on-error: true
+    steps:
+      - name: Check for the API key
+        id: key
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: echo "present=$([ -n "$KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7.0.1
+        if: steps.key.outputs.present == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+      # Instructions come from main, so a PR cannot weaken its own review.
+      - name: Load review instructions from main
+        if: steps.key.outputs.present == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          git fetch --depth=1 origin main
+          git show origin/main:.github/security-review/scan-instructions.txt > "$RUNNER_TEMP/review/scan.txt" 2>/dev/null || cp .github/security-review/scan-instructions.txt "$RUNNER_TEMP/review/scan.txt"
+          git show origin/main:.github/security-review/false-positive-filter.txt > "$RUNNER_TEMP/review/filter.txt" 2>/dev/null || cp .github/security-review/false-positive-filter.txt "$RUNNER_TEMP/review/filter.txt"
+      # No releases are published upstream, so the action is pinned to a reviewed commit.
+      - uses: anthropics/claude-code-security-review@0c6a49f1fa56a1d472575da86a94dbc1edb78eda
+        if: steps.key.outputs.present == 'true'
+        with:
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude-model: claude-haiku-5-5
+          exclude-directories: docs,evals/fixtures,frontend/e2e
+          custom-security-scan-instructions: ${{ runner.temp }}/review/scan.txt
+          false-positive-filtering-instructions: ${{ runner.temp }}/review/filter.txt
