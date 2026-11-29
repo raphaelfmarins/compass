@@ -1,11 +1,13 @@
 package ai.voxa.compass.domain.assist
 
+import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.RuleOrigin
 import ai.voxa.compass.domain.policy.Scope
+import ai.voxa.compass.domain.policy.TextLanguage
 import ai.voxa.compass.domain.situation.CheckStatus
 import ai.voxa.compass.domain.situation.ClarifyField
 import ai.voxa.compass.domain.situation.LinkSafety
@@ -106,6 +108,39 @@ class ReplyAssemblyTest {
         assertTrue(reply.notCovered)
         assertTrue(reply.sources.isEmpty())
         assertNull(reply.trace!!.ruleApplied)
+    }
+
+    @Test
+    fun `an uncovered answer is a plain message with its sources and the HR contact, without the answer sections`() {
+        val message = "Varanda's policies don't cover this yet, so I don't want to guess. HR is the best place to check."
+
+        val reply = assemble(draft.copy(notCovered = true, verdict = message, citedRefs = listOf("R3")))
+
+        assertEquals(message, reply.verdict)
+        assertEquals(listOf("global-leave · §4"), reply.sources.map { it.label })
+        assertEquals(listOf("people.br@varanda.example"), reply.hrContact!!.emails)
+        assertNull(reply.why)
+        assertTrue(reply.nextSteps.isEmpty())
+        assertNull(reply.wellbeing)
+        assertNull(reply.hrMessage)
+    }
+
+    @Test
+    fun `with nothing to answer from, the reply is a short message in the manager's language that points to HR`() {
+        Language.entries.forEach { language ->
+            val reply = ReplyAssembly.nothingToAnswerFrom(language)
+
+            assertEquals(ReplyKind.ANSWER, reply.kind)
+            assertEquals(Route.HR_ESCALATION, reply.route)
+            assertTrue(reply.notCovered)
+            assertEquals(language.tag.substringBefore('-'), TextLanguage.detect(reply.verdict!!), language.tag)
+            assertTrue(Regex("\\b(HR|RH)\\b").containsMatchIn(reply.verdict!!), language.tag)
+            assertEquals(3, reply.verdict!!.split(Regex("(?<=[.!?])\\s+")).size, language.tag)
+            assertNull(reply.why)
+            assertTrue(reply.sources.isEmpty() && reply.nextSteps.isEmpty())
+            assertNull(reply.hrContact)
+            assertNull(reply.trace, "nothing was checked")
+        }
     }
 
     @Test

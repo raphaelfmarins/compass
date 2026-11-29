@@ -230,7 +230,8 @@
                   "pm.collectionVariables.set(\"messageId\", reply.id);",
                   "if (reply.sources && reply.sources.length && reply.sources[0].fileId) pm.collectionVariables.set(\"sourceFileId\", reply.sources[0].fileId);",
                   "pm.test(\"manager message then assistant reply\", () => pm.expect(s.messages.map((m) => m.role)).to.eql([\"MANAGER\", \"ASSISTANT\"]));",
-                  "pm.test(\"an answer has a route and a verdict, a question has chips\", () => { if (reply.kind === \"ANSWER\") { pm.expect(reply.route).to.be.oneOf([\"SELF_SERVICE\", \"HR_ALIGNMENT\", \"HR_ESCALATION\"]); pm.expect(reply.verdict).to.be.a(\"string\"); } else { pm.expect(reply.clarify.options).to.not.be.empty; } });"
+                  "pm.test(\"an answer has a route and a verdict, a question has chips\", () => { if (reply.kind === \"ANSWER\") { pm.expect(reply.route).to.be.oneOf([\"SELF_SERVICE\", \"HR_ALIGNMENT\", \"HR_ESCALATION\"]); pm.expect(reply.verdict).to.be.a(\"string\"); } else { pm.expect(reply.clarify.options).to.not.be.empty; } });",
+                  "pm.test(\"an uncovered reply is a plain message routed to HR, without answer sections\", () => { if (reply.notCovered) { pm.expect(reply.route).to.eql(\"HR_ESCALATION\"); pm.expect(reply.why).to.be.undefined; pm.expect(reply.nextSteps || []).to.be.empty; pm.expect(reply.wellbeing).to.be.undefined; pm.expect(reply.hrMessage).to.be.undefined; } });"
                 ]
               }
             }

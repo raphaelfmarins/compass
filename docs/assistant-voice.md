@@ -46,5 +46,5 @@ Detail (assumptions, other policies checked, the exact rule quote) goes under "H
 
 ## How it is checked
 
-- Deterministic eval checks (`evals/`): route, required citations, language, no "who is this about", no claim of approval, and the HR draft on HR routes.
+- Deterministic eval checks (`evals/`): route, required citations, language, no "who is this about", no claim of approval, the HR draft on HR routes, and the plain message when there is nothing to answer from (no answer sections, two or three sentences, points to HR).
 - The eval judge scores faithfulness, usefulness, concision (no redundancy) and tone.

@@ -74,6 +74,7 @@ data class AssistResult(val reply: Reply, val reading: Reading, val context: Sit
 /**
  * The manager answer pipeline, one synchronous request: context, location, retrieval (live version for the country,
  * ranked by vector similarity), route and answer (Claude Haiku), then the pipeline's own checks (ReplyAssembly).
+ * With no rule to answer from, it skips the answer model and replies that the policy does not cover it yet.
  */
 @Service
 class AssistService(
@@ -102,6 +103,7 @@ class AssistService(
         progress(AssistStep.RETRIEVAL)
         val version = request.rules.version(location.country)
         val candidates = version?.let { candidates(it, location.country, conversation, reading.summary) }.orEmpty()
+        if (candidates.isEmpty()) return AssistResult(ReplyAssembly.nothingToAnswerFrom(request.language), reading, context)
 
         progress(AssistStep.ROUTE)
         progress(AssistStep.COMPOSE)

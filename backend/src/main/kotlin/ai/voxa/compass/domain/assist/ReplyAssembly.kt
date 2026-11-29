@@ -1,5 +1,6 @@
 package ai.voxa.compass.domain.assist
 
+import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.Rule
@@ -81,6 +82,9 @@ class AnswerUnavailableException(message: String) : RuntimeException(message)
  * questions no policy covers go to HR; a contract question is asked only when the model says the answer depends on the
  * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; the HR contact comes from the policy; unsafe links are
  * removed everywhere; internal rule refs (R1, R2) are removed from every text the model writes.
+ *
+ * An uncovered answer is a plain message (docs/assistant-voice.md, "When there is nothing to answer from"): the
+ * verdict holds the whole message, with its sources and the HR contact, and no why, next steps, wellbeing or HR draft.
  */
 object ReplyAssembly {
     fun assemble(
@@ -104,17 +108,18 @@ object ReplyAssembly {
             else -> draft.route ?: Route.HR_ALIGNMENT
         }
         val toHr = route != Route.SELF_SERVICE
+        val sections = !notCovered
         return Reply(
             kind = ReplyKind.ANSWER,
             route = route,
             notCovered = notCovered,
             verdict = verdict,
-            why = draft.why?.let(clean)?.takeIf { it.isNotBlank() },
+            why = draft.why?.takeIf { sections }?.let(clean)?.takeIf { it.isNotBlank() },
             sources = cited.map { it.source },
-            nextSteps = draft.nextSteps.map(clean).filter { it.isNotBlank() },
-            wellbeing = draft.wellbeing?.let(clean)?.takeIf { it.isNotBlank() },
+            nextSteps = if (sections) draft.nextSteps.map(clean).filter { it.isNotBlank() } else emptyList(),
+            wellbeing = draft.wellbeing?.takeIf { sections }?.let(clean)?.takeIf { it.isNotBlank() },
             hrContact = if (toHr) hrContact(candidates, links) else null,
-            hrMessage = if (toHr) draft.hrMessage?.let(clean)?.takeIf { it.isNotBlank() } else null,
+            hrMessage = draft.hrMessage?.takeIf { toHr && sections }?.let(clean)?.takeIf { it.isNotBlank() },
             trace = Trace(
                 appliesTo = context,
                 policiesChecked = policiesChecked(candidates, cited.toSet() + listOfNotNull(applied), overridden, draft.overriddenBecause?.let(clean)),
@@ -125,6 +130,13 @@ object ReplyAssembly {
             ),
         )
     }
+
+    /**
+     * The reply when there is no rule to answer from (no published policy for the country): the uncovered plain
+     * message, written here so no model is called. No HR contact is known, since it would be one of the rules.
+     */
+    fun nothingToAnswerFrom(language: Language): Reply =
+        Reply(ReplyKind.ANSWER, route = Route.HR_ESCALATION, notCovered = true, verdict = NOTHING_TO_ANSWER_FROM.getValue(language))
 
     /**
      * The contract question, asked when the model says the answer depends on the contract and the rules it relies on
@@ -170,6 +182,15 @@ object ReplyAssembly {
             else -> CheckedPolicy(policy, CheckStatus.NOT_APPLICABLE, source = rules.first().source)
         }
     }.sortedBy { it.status.ordinal }
+
+    private val NOTHING_TO_ANSWER_FROM = mapOf(
+        Language.EN_US to "Your company's policies in Compass don't cover this yet, so I'd rather not guess. " +
+            "HR is the best place to check. Happy to help with anything else in the meantime.",
+        Language.PT_BR to "As políticas da sua empresa no Compass ainda não cobrem isso, então prefiro não arriscar. " +
+            "O RH é o melhor lugar para confirmar. Posso ajudar com qualquer outra coisa enquanto isso.",
+        Language.FR_FR to "Les politiques de votre entreprise dans Compass ne couvrent pas encore ce sujet, je préfère donc ne pas deviner. " +
+            "Les RH sont les mieux placés pour vous répondre. Je reste disponible pour toute autre question.",
+    )
 
     private val EMAIL = Regex("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")
 
