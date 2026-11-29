@@ -1,4 +1,4 @@
-name: Deploy app
+name: Deploy
 
 # Called by ci.yml (release on main) and rollback.yml (docs/deploy.md).
 # Release (no version input): builds the manifest version once, deploys it, then tags <component>/v<version> and
