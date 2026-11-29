@@ -2,7 +2,7 @@
 
 import { Upload, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { removeFile, uploadFiles } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
@@ -17,7 +17,7 @@ type Rejected = RejectedFile & { key: string };
  * Drawer content of "Add files"; loaded on demand. Removing a file hides it at once and rolls back on error.
  * Rejected uploads are not stored: they stay as rows with the reason until removed here.
  */
-export function AddFilesSheet({ files, onDone }: { files: PolicyFile[]; onDone: () => void }) {
+export function AddFilesSheet({ files, dropped, onDone }: { files: PolicyFile[]; dropped?: File[]; onDone: () => void }) {
   const t = useTranslations("policy.upload");
   const tc = useTranslations("common");
   const input = useRef<HTMLInputElement>(null);
@@ -35,7 +35,7 @@ export function AddFilesSheet({ files, onDone }: { files: PolicyFile[]; onDone: 
       if (result.error) setError(tc("error"));
     });
 
-  const upload = (list: FileList | null) => {
+  const upload = (list: ArrayLike<File> | null) => {
     if (!list || list.length === 0) return;
     const form = new FormData();
     for (const file of Array.from(list)) form.append("files", file);
@@ -47,6 +47,14 @@ export function AddFilesSheet({ files, onDone }: { files: PolicyFile[]; onDone: 
     });
     if (input.current) input.current.value = "";
   };
+
+  /** Files dropped outside the drawer (first access) are uploaded once, as if dropped here. */
+  const uploaded = useRef<File[]>(undefined);
+  useEffect(() => {
+    if (!dropped || uploaded.current === dropped) return;
+    uploaded.current = dropped;
+    upload(dropped);
+  });
 
   const remove = (id: string) =>
     run(() => {

@@ -192,7 +192,14 @@
     }
   },
   "policy": {
-    "empty": "No policy yet. Add files to start a draft.",
+    "firstAccess": {
+      "rules": "Rules",
+      "files": "Files",
+      "title": "Add your policy files",
+      "description": "Compass turns them into the rules managers get answers from.",
+      "drop": "Drop files here or choose them.",
+      "formats": "PDF, DOCX or TXT"
+    },
     "preview": {
       "title": "Preview",
       "open": "Preview as manager",
