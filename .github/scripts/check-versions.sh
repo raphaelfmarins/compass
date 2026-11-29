@@ -10,20 +10,21 @@ version_of() { # <ref-or-worktree> <component>
   local ref="$1" component="$2" manifest
   case "$component" in
     backend) manifest="backend/build.gradle.kts" ;;
+    embeddings) manifest="embeddings/pyproject.toml" ;;
     *) manifest="$component/package.json" ;;
   esac
   local content
   if [ "$ref" = "HEAD" ]; then content="$(cat "$manifest")"; else content="$(git show "$ref:$manifest" 2>/dev/null)" || return 0; fi
-  if [ "$component" = "backend" ]; then
+  if [ "$component" = "backend" ] || [ "$component" = "embeddings" ]; then
     sed -n 's/^version = "\(.*\)"$/\1/p' <<<"$content"
   else
     jq -r .version <<<"$content"
   fi
 }
 
-for component in backend frontend auth; do
+for component in backend frontend auth embeddings; do
   changed="$(git diff --name-only "$base...HEAD" -- "$component" \
-    | grep -v -E '\.md$|/src/test/|\.test\.tsx?$|^frontend/e2e/' || true)"
+    | grep -v -E '\.md$|/src/test/|\.test\.tsx?$|^frontend/e2e/|^embeddings/tests/' || true)"
   [ -z "$changed" ] && continue
 
   before="$(version_of "$base" "$component")"

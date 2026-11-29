@@ -1,6 +1,8 @@
 package ai.voxa.compass.controller
 
+import ai.voxa.compass.domain.assist.AnswerUnavailableException
 import ai.voxa.compass.service.FileRejectedException
+import ai.voxa.compass.service.ForbiddenException
 import ai.voxa.compass.service.NotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
@@ -30,6 +32,13 @@ class ProblemHandler : ResponseEntityExceptionHandler() {
 
     @ExceptionHandler
     fun forbidden(e: AccessDeniedException) = problem(HttpStatus.FORBIDDEN, e.message)
+
+    @ExceptionHandler
+    fun notAManager(e: ForbiddenException) = problem(HttpStatus.FORBIDDEN, e.message)
+
+    /** The answer model or embeddings are unavailable or returned no usable answer; the manager can retry. */
+    @ExceptionHandler
+    fun unavailable(e: AnswerUnavailableException) = problem(HttpStatus.SERVICE_UNAVAILABLE, "Compass could not answer right now. Try again.")
 
     private fun problem(status: HttpStatus, detail: String?) = ProblemDetail.forStatusAndDetail(status, detail)
 }

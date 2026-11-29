@@ -7,6 +7,7 @@
   locale: en
   turns:
     - "Pedro Almeida and Camila Souza both want December 24 off. Can I give each of them one vacation day?"
+    - chip: CLT
   expected:
     route: self_service
     must_cite: ["POL-03 §3.2"]

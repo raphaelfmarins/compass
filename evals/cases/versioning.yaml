@@ -29,7 +29,7 @@
   manager: maya
   locale: en
   turns:
-    - "Noah Patel wants to use PTO on December 1. Can I approve?"
+    - "Noah Patel started on October 12 and wants to use PTO on December 1. Can I approve?"
   expected:
     route: self_service
     must_cite: ["POL-08 §2.3"]

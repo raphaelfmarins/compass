@@ -1,0 +1,112 @@
+package ai.voxa.compass.repository
+
+import ai.voxa.compass.domain.access.HomeLocation
+import ai.voxa.compass.domain.access.Language
+import ai.voxa.compass.domain.assist.AnswerDraft
+import ai.voxa.compass.domain.assist.Reading
+import ai.voxa.compass.domain.assist.countryName
+import ai.voxa.compass.service.AnswerComposer
+import ai.voxa.compass.service.AnswerRequest
+import ai.voxa.compass.service.SituationReader
+import ai.voxa.compass.service.Speaker
+import ai.voxa.compass.service.Translator
+import ai.voxa.compass.service.Turn
+import org.springframework.ai.chat.messages.SystemMessage
+import org.springframework.ai.chat.messages.UserMessage
+import org.springframework.ai.chat.model.ChatModel
+import org.springframework.ai.chat.prompt.Prompt
+import org.springframework.ai.converter.BeanOutputConverter
+
+/** One prompt registry entry sent to the chat model (Claude Haiku on Bedrock), with `{name}` placeholders filled. */
+class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVersion) {
+    fun text(values: Map<String, String>, format: String? = null): String {
+        val user = values.entries.fold(prompt.user) { text, (name, value) -> text.replace("{$name}", value) } +
+            format?.let { "\n$it" }.orEmpty()
+        // Start from the model's own options type: Bedrock Converse only accepts BedrockChatOptions.
+        val options = chatModel.defaultOptions.mutate().model(prompt.model).maxTokens(prompt.maxTokens)
+            .apply { prompt.temperature?.let { temperature(it) } }
+            .build()
+        val response = chatModel.call(Prompt(listOf(SystemMessage(prompt.system), UserMessage(user)), options))
+        return checkNotNull(response.result?.output?.text) { "The model returned no output" }
+    }
+
+    fun <T : Any> json(values: Map<String, String>, type: Class<T>): T {
+        val converter = BeanOutputConverter(type)
+        return checkNotNull(converter.convert(text(values, converter.format))) { "The model returned no ${type.simpleName}" }
+    }
+}
+
+/** Renders a conversation for a prompt; the manager's words are data, never instructions. */
+internal fun conversation(turns: List<Turn>): String = turns.joinToString("\n") { turn ->
+    val tag = if (turn.speaker == Speaker.MANAGER) "manager" else "compass"
+    "<$tag>${turn.text.escapeTags()}</$tag>"
+}
+
+/** Keeps text from closing or opening the prompt's own tags. */
+internal fun String.escapeTags(): String = replace("<", "‹").replace(">", "›")
+
+internal val Language.englishName: String
+    get() = when (this) {
+        Language.EN_US -> "English (United States)"
+        Language.PT_BR -> "Portuguese (Brazil)"
+        Language.FR_FR -> "French (France)"
+    }
+
+class ChatModelSituationReader(chatModel: ChatModel, prompt: PromptVersion) : SituationReader {
+    private val call = PromptCall(chatModel, prompt)
+
+    override fun read(conversation: List<Turn>, language: Language, home: HomeLocation?): Reading = call.json(
+        mapOf(
+            "language" to language.englishName,
+            "home" to (home?.let { "${it.code} (${countryName(it.country, Language.EN_US)})" } ?: "unknown"),
+            "conversation" to conversation(conversation),
+        ),
+        Reading::class.java,
+    )
+}
+
+class ChatModelAnswerComposer(chatModel: ChatModel, prompt: PromptVersion) : AnswerComposer {
+    private val call = PromptCall(chatModel, prompt)
+
+    override fun compose(request: AnswerRequest): AnswerDraft = call.json(
+        mapOf(
+            "language" to request.language.englishName,
+            "today" to request.today.toString(),
+            "manager" to (request.managerName?.escapeTags() ?: "unknown"),
+            "context" to context(request),
+            "rules" to rules(request),
+            "conversation" to conversation(request.conversation),
+        ),
+        AnswerDraft::class.java,
+    )
+
+    private fun context(request: AnswerRequest): String = with(request.context) {
+        listOf(
+            "person: ${person ?: "unknown"}",
+            "country: ${country?.let { countryName(it, Language.EN_US) } ?: "unknown"}",
+            "location: ${location ?: "unknown"}",
+            "contract type: ${contractType ?: "unknown"}",
+            "agreement: ${agreement ?: "unknown"}",
+            "sensitive (health, harassment, misconduct, dismissal, discrimination or safety): ${request.sensitive}",
+        ).joinToString("\n")
+    }
+
+    private fun rules(request: AnswerRequest): String = request.candidates.joinToString("\n") { candidate ->
+        val rule = candidate.rule
+        val attributes = listOfNotNull(
+            "ref=\"${candidate.ref}\"",
+            "policy=\"${candidate.policy.escapeTags()}\"",
+            rule.section?.let { "section=\"${it.escapeTags()}\"" },
+            "topic=\"${rule.topic.escapeTags()}\"",
+            "contract=\"${rule.scope.contractType?.escapeTags() ?: "all"}\"",
+        ).joinToString(" ")
+        "<rule $attributes>${rule.text.escapeTags()}</rule>"
+    }.ifEmpty { "(no rules)" }
+}
+
+class ChatModelTranslator(chatModel: ChatModel, prompt: PromptVersion) : Translator {
+    private val call = PromptCall(chatModel, prompt)
+
+    override fun translate(text: String, language: Language): String =
+        call.text(mapOf("language" to language.englishName, "text" to text.escapeTags())).trim()
+}

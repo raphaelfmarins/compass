@@ -30,6 +30,7 @@ class PolicyAdminService(
     private val findings: SecurityFindings,
     private val transaction: TransactionTemplate,
     private val clock: Clock,
+    private val indexing: RuleIndexing,
 ) {
     fun policy(companyId: String): Policy = read { repository.load(companyId) }
 
@@ -78,11 +79,14 @@ class PolicyAdminService(
         policy.discardDraft()
     }
 
-    fun publish(companyId: String, activations: Map<String, Instant?>, publishedBy: String?, gapFix: GapFix? = null) =
+    /** Publishes, then indexes rules not indexed yet: rules kept or set at publish, and files processed before indexing. */
+    fun publish(companyId: String, activations: Map<String, Instant?>, publishedBy: String?, gapFix: GapFix? = null) {
         change(companyId) { policy ->
             if (policy.draft == null) throw NotFoundException("No draft")
             policy.publish(scheduled(activations), publishedBy, gapFix)
         }
+        policy(companyId).publishedVersions.maxByOrNull { it.number }?.let { indexing.indexQuietly(it.rules.active) }
+    }
 
     fun restore(companyId: String, versionId: UUID, activations: Map<String, Instant?>) = change(companyId) { policy ->
         val version = policy.version(versionId) ?: throw NotFoundException("Version not found")

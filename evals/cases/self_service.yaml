@@ -6,6 +6,7 @@
   locale: en
   turns:
     - "Juliana Santos wants to split her 30 days of vacation next year into 14 days in March, 11 in July and 5 in October. Can I approve that?"
+    - chip: CLT
   expected:
     route: self_service
     must_cite: ["POL-03 §3.2"]
@@ -29,6 +30,7 @@
   locale: en
   turns:
     - "Pedro Almeida asked to take his vacation as three blocks of 10 days. Fine by me, any problem?"
+    - chip: CLT
   expected:
     route: self_service
     must_cite: ["POL-03 §3.2"]
@@ -52,6 +54,7 @@
   locale: en
   turns:
     - "We have the stock count on Saturday. Can Lucas Ferreira stay 2 extra hours after his shift? I'd put the hours in his banco de horas."
+    - chip: apprentice
   expected:
     route: self_service
     must_cite: ["POL-05 §2.2"]
@@ -77,6 +80,7 @@
   locale: en
   turns:
     - "Can I schedule Beatriz Lima for the next three Sundays in a row? We're short-staffed."
+    - chip: CLT
   expected:
     route: self_service
     must_cite: ["POL-04 §2.1"]
@@ -170,6 +174,7 @@
   locale: en
   turns:
     - "Tyler Brooks asked me how much PTO he earns and how much he can roll over. What do I tell him?"
+    - chip: hourly-full-time
   expected:
     route: self_service
     must_cite: ["POL-08 §2.1", "POL-08 §3.1"]
@@ -194,7 +199,7 @@
   manager: maya
   locale: en
   turns:
-    - "Jasmine Rivera wants December 22 and 23 off as PTO. I can cover it. Am I allowed to approve during the blackout?"
+    - "Jasmine Rivera, with us since March, wants December 22 and 23 off as PTO. I can cover it. Am I allowed to approve during the blackout?"
   expected:
     route: self_service
     must_cite: ["POL-08 §5.2"]

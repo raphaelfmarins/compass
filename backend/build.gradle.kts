@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "ai.voxa"
-version = "0.3.0"
+version = "0.4.0"
 
 kotlin {
     jvmToolchain(25)
@@ -46,6 +46,7 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("software.amazon.awssdk:s3")
     implementation("software.amazon.awssdk:bedrockruntime")
+    implementation("software.amazon.awssdk:kms")
     implementation("io.temporal:temporal-sdk:1.41.1")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.springframework.ai:spring-ai-starter-model-bedrock-converse")
@@ -83,4 +84,16 @@ kover {
             }
         }
     }
+}
+
+// Golden cases (evals/cases) against the real pipeline: Bedrock (AWS credentials) and the embeddings service
+// (EMBEDDINGS_URL, default http://localhost:8090). Filter with -Pcases=SE-03,AC-01 or -Pcategory=conflicts.
+tasks.register<JavaExec>("eval") {
+    group = "verification"
+    description = "Runs the eval golden cases against Claude Haiku on Bedrock and the embeddings service"
+    dependsOn("testClasses")
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("ai.voxa.compass.eval.EvalRunner")
+    systemProperty("eval.cases", findProperty("cases")?.toString().orEmpty())
+    systemProperty("eval.category", findProperty("category")?.toString().orEmpty())
 }

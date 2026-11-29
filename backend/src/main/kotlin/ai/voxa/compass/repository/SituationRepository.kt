@@ -40,6 +40,25 @@ class SituationRepository(private val jdbc: JdbcClient) {
             .query(Boolean::class.java)
             .single()
 
+    /** Records or updates the Insights entry of a manager situation (same id); deleting the conversation keeps it. */
+    fun record(id: UUID, companyId: String, situation: Situation) {
+        jdbc.sql(
+            """
+            INSERT INTO situation (id, company_id, country, category, outcome, manager_hash, created_at)
+            VALUES (:id, :companyId, :country, :category, :outcome, :managerHash, :createdAt)
+            ON CONFLICT (id) DO UPDATE SET country = EXCLUDED.country, category = EXCLUDED.category, outcome = EXCLUDED.outcome
+            """.trimIndent(),
+        )
+            .param("id", id)
+            .param("companyId", companyId)
+            .param("country", situation.country)
+            .param("category", situation.category.name)
+            .param("outcome", situation.outcome.name)
+            .param("managerHash", situation.managerHash)
+            .param("createdAt", Timestamp.from(situation.createdAt))
+            .update()
+    }
+
     fun saveAll(companyId: String, situations: List<Situation>) {
         situations.forEach { situation ->
             jdbc.sql(

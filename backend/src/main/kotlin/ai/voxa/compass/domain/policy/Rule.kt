@@ -32,17 +32,21 @@ data class RuleSet(val active: List<Rule>, val replaced: List<Rule>) {
 
     companion object {
         /**
-         * Files must be in upload order: a later file's rule replaces an earlier one for the same topic and scope.
-         * [versionRules] (kept or set at publish) only fill topic and scope pairs the files leave uncovered.
+         * Files must be in upload order: a later file's rules replace every earlier file's rule for the same topic and
+         * scope. Rules of one file never replace each other: a file can have several clauses on one topic (a period
+         * and its exceptions). [versionRules] (kept or set at publish) only fill topic and scope pairs the files leave
+         * uncovered.
          */
         fun from(files: List<PolicyFile>, versionRules: List<Rule> = emptyList()): RuleSet {
-            val active = LinkedHashMap<RuleKey, Rule>()
+            val active = LinkedHashMap<RuleKey, List<Rule>>()
             val replaced = mutableListOf<Rule>()
-            files.flatMap { it.rules }.forEach { rule ->
-                active.put(rule.key, rule)?.let(replaced::add)
+            files.forEach { file ->
+                file.rules.groupBy { it.key }.forEach { (key, rules) ->
+                    active.put(key, rules)?.let(replaced::addAll)
+                }
             }
-            versionRules.forEach { active.putIfAbsent(it.key, it) }
-            return RuleSet(active.values.toList(), replaced)
+            versionRules.groupBy { it.key }.forEach { (key, rules) -> active.putIfAbsent(key, rules) }
+            return RuleSet(active.values.flatten(), replaced)
         }
     }
 }

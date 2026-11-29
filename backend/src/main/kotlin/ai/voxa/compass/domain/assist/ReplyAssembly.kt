@@ -1,0 +1,178 @@
+package ai.voxa.compass.domain.assist
+
+import ai.voxa.compass.domain.policy.CoverageGap
+import ai.voxa.compass.domain.policy.PolicyVersion
+import ai.voxa.compass.domain.policy.Rule
+import ai.voxa.compass.domain.policy.RuleOrigin
+import ai.voxa.compass.domain.policy.TextLanguage
+import ai.voxa.compass.domain.policy.TextScreening
+import ai.voxa.compass.domain.situation.CheckStatus
+import ai.voxa.compass.domain.situation.CheckedPolicy
+import ai.voxa.compass.domain.situation.Clarify
+import ai.voxa.compass.domain.situation.ClarifyField
+import ai.voxa.compass.domain.situation.ClarifyOption
+import ai.voxa.compass.domain.situation.HrContact
+import ai.voxa.compass.domain.situation.LinkSafety
+import ai.voxa.compass.domain.situation.Reply
+import ai.voxa.compass.domain.situation.ReplyKind
+import ai.voxa.compass.domain.situation.Route
+import ai.voxa.compass.domain.situation.RuleApplied
+import ai.voxa.compass.domain.situation.SituationContext
+import ai.voxa.compass.domain.situation.SourceRef
+import ai.voxa.compass.domain.situation.Trace
+import java.time.Instant
+import java.util.UUID
+
+/** A rule the answer may cite, with the file it comes from. The model refers to it by [ref] (R1, R2, ...). */
+data class Candidate(val ref: String, val rule: Rule, val fileId: UUID?) {
+    /** The policy, named after its file without the extension; rules set by an Admin have none. */
+    val policy: String get() = rule.sourceFile?.substringBeforeLast('.') ?: ADMIN_POLICY
+
+    val source: SourceRef
+        get() = SourceRef(
+            label = listOfNotNull(policy, rule.section?.let(::sectionLabel)).joinToString(" · "),
+            fileId = fileId,
+            fileName = rule.sourceFile,
+            section = rule.section,
+        )
+
+    companion object {
+        const val ADMIN_POLICY = "HR contact"
+
+        /** Candidates in rank order, numbered R1, R2, ...; [version] tells each rule's file id. */
+        fun of(rules: List<Rule>, version: PolicyVersion): List<Candidate> = rules.mapIndexed { index, rule ->
+            val fileId = when (rule.origin) {
+                RuleOrigin.FILE -> version.files.firstOrNull { it.name == rule.sourceFile }?.id
+                RuleOrigin.PREVIOUS_VERSION -> rule.sourceFileId
+                RuleOrigin.ADMIN -> null
+            }
+            Candidate("R${index + 1}", rule, fileId)
+        }
+
+        private fun sectionLabel(section: String) = if (section.first().isDigit()) "§$section" else section
+    }
+}
+
+/** What the answer model returns; rule references are [Candidate.ref]s. */
+data class AnswerDraft(
+    val clarifyContract: Boolean = false,
+    val clarifyQuestion: String? = null,
+    val route: Route? = null,
+    val notCovered: Boolean = false,
+    val verdict: String? = null,
+    val why: String? = null,
+    val citedRefs: List<String> = emptyList(),
+    val appliedRef: String? = null,
+    val overriddenRefs: List<String> = emptyList(),
+    val overriddenBecause: String? = null,
+    val nextSteps: List<String> = emptyList(),
+    val wellbeing: String? = null,
+    val hrMessage: String? = null,
+    val assumptions: List<String> = emptyList(),
+)
+
+/** Where the answer's rules come from: the version and when it took effect in the situation's country. */
+data class VersionInForce(val number: Int, val effectiveAt: Instant?)
+
+class AnswerUnavailableException(message: String) : RuntimeException(message)
+
+/**
+ * Turns the model's draft into the reply the manager sees, enforcing the pipeline's rules: sensitive situations and
+ * questions no policy covers go to HR; a contract question is asked only when the model says the answer depends on the
+ * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; the HR contact comes from the policy; unsafe links are
+ * removed everywhere.
+ */
+object ReplyAssembly {
+    fun assemble(
+        draft: AnswerDraft,
+        candidates: List<Candidate>,
+        context: SituationContext,
+        sensitive: Boolean,
+        links: LinkSafety,
+        version: VersionInForce?,
+    ): Reply {
+        val byRef = candidates.associateBy { it.ref }
+        val cited = draft.citedRefs.mapNotNull(byRef::get).distinct()
+        if (!sensitive && !draft.notCovered) contractQuestion(draft, candidates, cited, context)?.let { return Reply.clarifying(it) }
+        val verdict = draft.verdict?.takeIf { it.isNotBlank() } ?: throw AnswerUnavailableException("The model returned no verdict")
+        val applied = draft.appliedRef?.let(byRef::get) ?: cited.firstOrNull()
+        val overridden = draft.overriddenRefs.mapNotNull(byRef::get).toSet() - cited.toSet()
+        val notCovered = draft.notCovered
+        val route = when {
+            sensitive || notCovered -> Route.HR_ESCALATION
+            else -> draft.route ?: Route.HR_ALIGNMENT
+        }
+        val clean = links::clean
+        val toHr = route != Route.SELF_SERVICE
+        return Reply(
+            kind = ReplyKind.ANSWER,
+            route = route,
+            notCovered = notCovered,
+            verdict = clean(verdict),
+            why = draft.why?.let(clean)?.takeIf { it.isNotBlank() },
+            sources = cited.map { it.source },
+            nextSteps = draft.nextSteps.map(clean).filter { it.isNotBlank() },
+            wellbeing = draft.wellbeing?.let(clean)?.takeIf { it.isNotBlank() },
+            hrContact = if (toHr) hrContact(candidates, links) else null,
+            hrMessage = if (toHr) draft.hrMessage?.let(clean)?.takeIf { it.isNotBlank() } else null,
+            trace = Trace(
+                appliesTo = context,
+                policiesChecked = policiesChecked(candidates, cited.toSet() + listOfNotNull(applied), overridden, draft.overriddenBecause),
+                ruleApplied = applied?.let {
+                    RuleApplied(clean(it.rule.text), it.source, version?.number, version?.effectiveAt, TextLanguage.detect(it.rule.text))
+                },
+                assumptions = draft.assumptions.map(clean).filter { it.isNotBlank() },
+            ),
+        )
+    }
+
+    /**
+     * The contract question, asked when the model says the answer depends on the contract and the rules it relies on
+     * (the cited rules and the others on their topics) really differ by contract: some rule text applies to some
+     * contracts and not others (rules a document repeats per contract with the same text do not count). Chips offer
+     * those contracts.
+     */
+    private fun contractQuestion(draft: AnswerDraft, candidates: List<Candidate>, cited: List<Candidate>, context: SituationContext): Clarify? {
+        if (!draft.clarifyContract || context.contractType != null) return null
+        val question = draft.clarifyQuestion?.takeIf { it.isNotBlank() } ?: return null
+        val topics = cited.map { it.rule.topic }.toSet()
+        val specific = candidates.filter { (it in cited || it.rule.topic in topics) && !it.rule.scope.contractType.isNullOrBlank() }
+        val contracts = specific.map { it.rule.scope.contractType!!.trim() }.distinctBy { it.lowercase() }
+        if (contracts.size < 2) return null
+        val contractsByText = specific.groupBy({ it.rule.text.trim() }, { it.rule.scope.contractType!!.trim().lowercase() })
+        if (contractsByText.values.all { it.toSet().size == contracts.size }) return null
+        return Clarify(ClarifyField.CONTRACT, question, contracts.map { ClarifyOption(it, it) })
+    }
+
+    private fun hrContact(candidates: List<Candidate>, links: LinkSafety): HrContact? {
+        val contact = candidates.firstOrNull { it.rule.topic == CoverageGap.HR_CONTACT_TOPIC } ?: return null
+        val text = links.clean(contact.rule.text)
+        return HrContact(
+            text = text,
+            emails = EMAIL.findAll(text).map { it.value }.distinct().toList(),
+            links = TextScreening.links(text).filter(links::isSafe),
+            channels = CHANNEL.findAll(text).map { it.value }.distinct().toList(),
+            source = contact.source,
+        )
+    }
+
+    private fun policiesChecked(
+        candidates: List<Candidate>,
+        used: Set<Candidate>,
+        overridden: Set<Candidate>,
+        because: String?,
+    ): List<CheckedPolicy> = candidates.groupBy { it.policy }.map { (policy, rules) ->
+        val applied = rules.firstOrNull { it in used }
+        val replaced = rules.firstOrNull { it in overridden }
+        when {
+            applied != null -> CheckedPolicy(policy, CheckStatus.APPLIED, source = applied.source)
+            replaced != null -> CheckedPolicy(policy, CheckStatus.OVERRIDDEN, because?.takeIf { it.isNotBlank() }, replaced.source)
+            else -> CheckedPolicy(policy, CheckStatus.NOT_APPLICABLE, source = rules.first().source)
+        }
+    }.sortedBy { it.status.ordinal }
+
+    private val EMAIL = Regex("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")
+
+    /** A chat channel such as #people-br (not part of a link or a word). */
+    private val CHANNEL = Regex("(?<![\\w/#&])#[\\p{L}0-9][\\p{L}0-9_-]*")
+}

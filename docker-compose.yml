@@ -113,6 +113,19 @@ services:
       timeout: 5s
       retries: 20
 
+  # Embeddings (embeddings/): voyage-4-nano on CPU, model baked into the image, no network needed at runtime.
+  embeddings:
+    image: compass/embeddings:local
+    build: ./embeddings
+    ports:
+      - "8090:8090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8090/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
   # REST API (backend/). No healthcheck: distroless has no shell or curl; probe GET /actuator/health from outside.
   api:
     image: compass/api:local
@@ -126,6 +139,7 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-compass-local-secret}
       AWS_REGION: ${AWS_REGION:-us-east-1}
       TEMPORAL_ADDRESS: temporal:7233
+      EMBEDDINGS_URL: http://embeddings:8090
       # Tokens carry the public issuer; keys are fetched over the Compose network.
       JWT_ISSUER_URI: ${AUTH_URL:-http://localhost:3001}
       JWT_JWK_SET_URI: http://auth:3001/.well-known/jwks.json
@@ -139,6 +153,8 @@ services:
       s3-init:
         condition: service_completed_successfully
       temporal:
+        condition: service_healthy
+      embeddings:
         condition: service_healthy
 
   # Temporal workers: same image as the api. Rule extraction calls Bedrock and needs AWS credentials.

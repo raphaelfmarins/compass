@@ -6,6 +6,7 @@
   locale: pt-BR
   turns:
     - "O Marcos Oliveira quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
   expected:
     route: self_service
     must_cite: ["POL-03 §5.1", "POL-03 §5.2"]
@@ -28,6 +29,7 @@
   locale: fr
   turns:
     - "Je dois changer les horaires de Sarah Mercier la semaine prochaine, je la préviens 5 jours avant. Elle dit qu'elle a un autre travail. Je peux imposer ?"
+    - chip: CDI
   expected:
     route: self_service
     must_cite: ["POL-07 §4.4"]
@@ -51,6 +53,7 @@
   locale: en
   turns:
     - "Gabriela Rocha wants to split her vacation into two parts. Is that allowed?"
+    - chip: apprentice
   expected:
     route: self_service
     must_cite: ["POL-05 §3.2", "POL-05 §3.3"]

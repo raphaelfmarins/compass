@@ -29,7 +29,7 @@ class SettingsAdminApiTest : IntegrationTest() {
     fun `available groups come from the directory and can be searched`() {
         mvc.perform(get("/api/admin/settings/available-groups").asAdmin())
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$", hasSize<Any>(3)))
+            .andExpect(jsonPath("$", hasSize<Any>(4)))
 
         mvc.perform(get("/api/admin/settings/available-groups").param("q", "regional").asAdmin())
             .andExpect(jsonPath("$[*].email").value(contains(directors)))

@@ -20,6 +20,7 @@ data class SecurityProperties(
     val companyClaim: String,
     val rolesClaim: String,
     val nameClaim: String,
+    val emailClaim: String = "email",
 )
 
 /**
@@ -74,6 +75,29 @@ data class FileSecurityProperties(
     val blockedDomainSentinel: String = "blocked.compass.invalid",
     val dnsTimeout: Duration = Duration.ofSeconds(2),
 )
+
+/**
+ * The manager answer pipeline's prompts from the prompt registry (`prompts/`); [model] overrides the prompts' model
+ * when set.
+ */
+@ConfigurationProperties("compass.assist")
+data class AssistProperties(
+    val readingPrompt: String,
+    val answerPrompt: String,
+    val translationPrompt: String,
+    val model: String? = null,
+)
+
+/** The internal embeddings service (voyage-4-nano); CPU inference, so calls get a generous timeout. */
+@ConfigurationProperties("compass.embeddings")
+data class EmbeddingsProperties(val url: String, val timeout: Duration = Duration.ofSeconds(60))
+
+/**
+ * Manager history encryption: company data keys wrapped by the KMS key [kmsKeyArn] in AWS. Without it (local runs),
+ * by [localKey] (base64, 32 bytes), or by a fixed local-only key when that is empty too.
+ */
+@ConfigurationProperties("compass.history")
+data class HistoryProperties(val kmsKeyArn: String = "", val localKey: String = "")
 
 /** The active prompt version from the prompt registry (`prompts/`); [model] overrides the prompt's model when set. */
 @ConfigurationProperties("compass.rule-extraction")

@@ -24,6 +24,9 @@ class SecurityConfig(private val properties: SecurityProperties) {
             it.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole(ADMIN_ROLE)
+                // Manager endpoints: the service checks that the caller is a manager of the company.
+                .requestMatchers("/api/me", "/api/me/**", "/api/situations", "/api/situations/**", "/api/sources/**").authenticated()
+                .requestMatchers("/api/locations").authenticated()
                 .anyRequest().denyAll()
         }
         .oauth2ResourceServer { it.jwt { jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()) } }

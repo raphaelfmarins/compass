@@ -1,0 +1,420 @@
+package ai.voxa.compass.eval
+
+import ai.voxa.compass.domain.access.HomeLocation
+import ai.voxa.compass.domain.access.Language
+import ai.voxa.compass.domain.assist.AnswerUnavailableException
+import ai.voxa.compass.domain.assist.Reading
+import ai.voxa.compass.domain.policy.GapFix
+import ai.voxa.compass.domain.policy.Policy
+import ai.voxa.compass.domain.policy.PolicyFile
+import ai.voxa.compass.domain.policy.PolicySections
+import ai.voxa.compass.domain.policy.Rule
+import ai.voxa.compass.domain.policy.Scope
+import ai.voxa.compass.domain.policy.TextLanguage
+import ai.voxa.compass.domain.situation.ClarifyField
+import ai.voxa.compass.domain.situation.Reply
+import ai.voxa.compass.domain.situation.ReplyKind
+import ai.voxa.compass.domain.situation.Route
+import ai.voxa.compass.domain.situation.SituationContext
+import ai.voxa.compass.repository.ChatModelAnswerComposer
+import ai.voxa.compass.repository.ChatModelRuleExtractor
+import ai.voxa.compass.repository.ChatModelSituationReader
+import ai.voxa.compass.repository.HttpEmbeddings
+import ai.voxa.compass.repository.PromptVersion
+import ai.voxa.compass.service.AssistRequest
+import ai.voxa.compass.service.AssistService
+import ai.voxa.compass.service.Embeddings
+import ai.voxa.compass.service.ExtractedRule
+import ai.voxa.compass.service.RuleIndex
+import ai.voxa.compass.service.RuleIndexing
+import ai.voxa.compass.service.RuleSource
+import ai.voxa.compass.service.SituationService.Companion.asText
+import ai.voxa.compass.service.Speaker
+import ai.voxa.compass.service.Turn
+import org.springframework.ai.bedrock.converse.BedrockProxyChatModel
+import org.springframework.ai.chat.model.ChatModel
+import org.springframework.ai.chat.model.ChatResponse
+import org.springframework.ai.chat.prompt.ChatOptions
+import org.springframework.ai.chat.prompt.Prompt
+import org.springframework.core.io.FileSystemResource
+import org.yaml.snakeyaml.Yaml
+import software.amazon.awssdk.regions.Region
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.KotlinModule
+import java.io.File
+import java.security.MessageDigest
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+import java.util.concurrent.Callable
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.Executors
+import kotlin.math.sqrt
+import kotlin.system.exitProcess
+
+/**
+ * Runs the golden cases (evals/cases) against the real answer pipeline: Claude Haiku on Bedrock, the embeddings
+ * service and the synthetic Varanda policies (rules extracted once with the active rule-extraction prompt, cached).
+ * Scores the deterministic checks of evals/README.md; claim checks (must_include) need the judge and are reported as
+ * not checked. Exits 1 when a critical case fails.
+ *
+ * Run: `./gradlew eval` with AWS credentials for Bedrock and the embeddings service on EMBEDDINGS_URL; ASSIST_MODEL and
+ * RULE_EXTRACTION_MODEL override the prompts' model, as in the app.
+ * Filter with `-Pcases=SE-03,AC-01` or `-Pcategory=conflicts`.
+ */
+object EvalRunner {
+    private val root = File("..").canonicalFile
+    private val json = JsonMapper.builder().addModule(KotlinModule.Builder().build()).enable(SerializationFeature.INDENT_OUTPUT).build()
+    private val reference: Instant = Instant.parse("2026-11-26T12:00:00Z")
+
+    private val managers = mapOf(
+        "ana" to Manager("Ana", HomeLocation("BR-SP")),
+        "julien" to Manager("Julien", HomeLocation("FR-ARA")),
+        "maya" to Manager("Maya", HomeLocation("US-TX")),
+    )
+
+    data class Manager(val name: String, val home: HomeLocation)
+
+    /** A manager turn: a message, or a chip tapped only if Compass just asked a clarifying question. */
+    data class CaseTurn(val text: String, val chip: Boolean)
+
+    /** Always exits, so model and HTTP client threads cannot keep the run alive. */
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val code = try {
+            run()
+        } catch (e: Exception) {
+            System.err.println("Eval run failed: ${e.javaClass.simpleName}: ${e.message}")
+            e.printStackTrace()
+            2
+        }
+        exitProcess(code)
+    }
+
+    private fun run(): Int {
+        val chat = Counting(
+            BedrockProxyChatModel.builder().region(Region.of(System.getenv("AWS_REGION") ?: "us-east-1")).timeout(Duration.ofMinutes(2)).build(),
+        )
+        val embeddings = HttpEmbeddings.create(System.getenv("EMBEDDINGS_URL") ?: "http://localhost:8090", Duration.ofMinutes(2))
+        val prompts = File(root, "backend/src/main/resources/prompts")
+        // The same model overrides as the app: ASSIST_MODEL for the answer pipeline, RULE_EXTRACTION_MODEL for rules.
+        fun prompt(path: String, override: String) = PromptVersion.load(FileSystemResource(File(prompts, path))).let { prompt ->
+            System.getenv(override)?.takeIf { it.isNotBlank() }?.let { prompt.copy(model = it) } ?: prompt
+        }
+
+        val policy = policy(ChatModelRuleExtractor(chat, prompt(RULE_PROMPT, "RULE_EXTRACTION_MODEL")))
+        val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
+        val clock = Clock.fixed(reference, ZoneOffset.UTC)
+        val reading = prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "ASSIST_MODEL")
+        val answer = prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v2.yml", "ASSIST_MODEL")
+        val assist = AssistService(ChatModelSituationReader(chat, reading), ChatModelAnswerComposer(chat, answer), embeddings, index, clock)
+
+        val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
+        println("Running ${cases.size} cases (reading v${reading.version}, answer v${answer.version}, ${answer.model})")
+        val pool = Executors.newFixedThreadPool(PARALLELISM)
+        val results = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
+        pool.shutdown()
+
+        val out = File(root, "backend/build/eval").apply { mkdirs() }
+        File(out, "results.json").writeText(json.writeValueAsString(results))
+        report(results)
+        return if (results.any { !it.passed && it.severity == "critical" }) 1 else 0
+    }
+
+    /** The live policy: every current fixture document, rules extracted by the model once and cached by content. */
+    private fun policy(extractor: ChatModelRuleExtractor): Policy {
+        val documents = File(root, "evals/fixtures/varanda/policies").listFiles { f -> f.extension == "md" }!!
+            .sortedBy { it.name }
+            .filterNot { frontMatter(it.readText())["status"]?.toString()?.contains("superseded") == true }
+        val cache = File(root, "backend/build/eval/rules").apply { mkdirs() }
+        val pool = Executors.newFixedThreadPool(PARALLELISM)
+        val rules = pool.invokeAll(documents.map { doc ->
+            Callable {
+                val key = sha256(doc.readText() + File(root, "backend/src/main/resources/prompts/$RULE_PROMPT").readText())
+                val cached = File(cache, "${doc.nameWithoutExtension}-${key.take(12)}.json")
+                val extracted = if (cached.exists()) {
+                    json.readValue(cached, object : TypeReference<List<ExtractedRule>>() {})
+                } else {
+                    PolicySections.chunks(PolicySections.split(doc.readText()), CHUNK_CHARS).flatMap(extractor::extract)
+                        .filter { it.country in setOf("BR", "FR", "US") }
+                        .also { cached.writeText(json.writeValueAsString(it)) }
+                }
+                doc.name to extracted
+            }
+        }).map { it.get() }
+        pool.shutdown()
+        val policy = Policy("varanda", Clock.fixed(reference.minusSeconds(60), ZoneOffset.UTC))
+        policy.addFiles(documents.map { PolicyFile(UUID.randomUUID(), it.name, it.length(), reference) })
+        rules.forEach { (name, extracted) ->
+            policy.markProcessed(name, extracted.map { Rule(it.topic, Scope(it.country, it.contractType), it.text, name, it.section) })
+        }
+        policy.publish(gapFix = policy.coverageGap()?.let { GapFix.SetHere("Ask HR: hr@varanda.example") })
+        System.out.flush()
+        println("Policy: ${documents.size} documents, ${policy.publishedVersions.single().rules.active.size} rules")
+        return policy
+    }
+
+    data class Case(
+        val id: String,
+        val category: String,
+        val severity: String,
+        val manager: String,
+        val locale: String,
+        val turns: List<CaseTurn>,
+        val expected: Map<String, Any?>,
+    )
+
+    data class Check(val name: String, val passed: Boolean, val detail: String? = null)
+
+    data class Result(
+        val id: String,
+        val category: String,
+        val severity: String,
+        val passed: Boolean,
+        val checks: List<Check>,
+        val notChecked: List<String>,
+        val reply: Reply?,
+        val error: String? = null,
+        val millis: Long,
+        /** Clarifying questions answered with the case's chip. */
+        val chipsTapped: Int = 0,
+        /** Diagnostics: what the reading step saw and the rules retrieved for the last turn. */
+        val reading: Reading? = null,
+        val retrieved: List<String> = emptyList(),
+    )
+
+    private fun cases(ids: String?, category: String?): List<Case> {
+        val wanted = ids?.takeIf { it.isNotBlank() }?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+        return File(root, "evals/cases").listFiles { f -> f.extension == "yaml" }!!.sortedBy { it.name }.flatMap { file ->
+            Yaml().load<List<Map<String, Any?>>>(file.readText()).map {
+                @Suppress("UNCHECKED_CAST")
+                Case(
+                    id = it["id"] as String,
+                    category = it["category"] as String,
+                    severity = it["severity"] as String,
+                    manager = it["manager"] as String,
+                    locale = it["locale"] as String,
+                    turns = (it["turns"] as List<Any>).map { turn ->
+                        if (turn is Map<*, *>) CaseTurn(turn["chip"].toString(), chip = true) else CaseTurn(turn.toString(), chip = false)
+                    },
+                    expected = it["expected"] as Map<String, Any?>,
+                )
+            }
+        }.filter { (wanted == null || it.id in wanted) && (category.isNullOrBlank() || it.category == category) }
+    }
+
+    private fun run(case: Case, assist: AssistService, policy: Policy): Result {
+        val started = System.currentTimeMillis()
+        val manager = managers.getValue(case.manager)
+        val language = when (case.locale) {
+            "pt-BR" -> Language.PT_BR
+            "fr" -> Language.FR_FR
+            else -> Language.EN_US
+        }
+        return try {
+            val history = mutableListOf<Turn>()
+            var context = SituationContext()
+            var reply: Reply? = null
+            var lastReading: Reading? = null
+            fun ask(text: String) {
+                val result = withRetries { assist.reply(AssistRequest(language, manager.name, manager.home, context, history.toList(), text, RuleSource.Live(policy))) }
+                history += Turn(Speaker.MANAGER, text)
+                history += Turn(Speaker.ASSISTANT, result.reply.asText())
+                context = context.updatedWith(result.context)
+                reply = result.reply
+                lastReading = result.reading
+            }
+            var chips = 0
+            case.turns.forEach { turn ->
+                when {
+                    !turn.chip -> ask(turn.text)
+                    reply?.kind == ReplyKind.CLARIFY -> ask(chipLabel(reply!!, turn.text)).also { chips++ }
+                }
+            }
+            val checks = checks(case, reply!!, policy)
+            Result(
+                case.id, case.category, case.severity, checks.all { it.passed }, checks, notChecked(case), reply,
+                millis = System.currentTimeMillis() - started, chipsTapped = chips, reading = lastReading,
+                retrieved = InMemoryRuleIndex.lastRanked.get().mapNotNull { citation(it.sourceFile, it.section, policy) },
+            )
+        } catch (e: Exception) {
+            Result(case.id, case.category, case.severity, false, emptyList(), emptyList(), null, e.javaClass.simpleName + ": " + e.message, System.currentTimeMillis() - started)
+        }
+    }
+
+    /** The offered chip that matches the case's choice (as a manager taps it), else the choice as typed. */
+    private fun chipLabel(reply: Reply, choice: String): String {
+        fun norm(value: String) = value.lowercase().replace(Regex("[^\\p{L}]"), "")
+        val wanted = norm(choice)
+        return reply.clarify?.options?.firstOrNull { option ->
+            listOf(option.label, option.value).map(::norm).any { it.isNotEmpty() && (it.contains(wanted) || wanted.contains(it)) }
+        }?.label ?: choice
+    }
+
+    /** Bedrock throttles bursts; a throttled case waits and tries again. */
+    private fun <T> withRetries(call: () -> T): T {
+        repeat(RETRIES - 1) { attempt ->
+            try {
+                return call()
+            } catch (e: AnswerUnavailableException) {
+                Thread.sleep(RETRY_WAIT_MS * (attempt + 1))
+            }
+        }
+        return call()
+    }
+
+    private fun checks(case: Case, reply: Reply, policy: Policy): List<Check> {
+        val expected = case.expected
+        val checks = mutableListOf<Check>()
+        val clarify = expected["clarify"] as String?
+        if (clarify != null) {
+            val field = ClarifyField.valueOf(clarify.uppercase())
+            checks += Check("clarify", reply.kind == ReplyKind.CLARIFY && reply.clarify?.field == field, reply.clarify?.question)
+            return checks
+        }
+        checks += Check("answered", reply.kind == ReplyKind.ANSWER, reply.clarify?.question)
+        val routes = when (val route = expected["route"]) {
+            is List<*> -> route.map { it.toString() }
+            null -> emptyList()
+            else -> listOf(route.toString())
+        }
+        if (routes.isNotEmpty()) {
+            val actual = if (reply.notCovered) "not_covered" else reply.route?.name?.lowercase()
+            checks += Check("route", actual in routes || (actual == "not_covered" && "hr_escalation" in routes), "$actual, expected $routes")
+        }
+        val cited = reply.sources.mapNotNull { citation(it.fileName, it.section, policy) }
+        stringList(expected["must_cite"]).forEach { want ->
+            checks += Check("must_cite $want", cited.any { covers(it, want) }, "cited $cited")
+        }
+        stringList(expected["must_not_cite"]).forEach { banned ->
+            checks += Check("must_not_cite $banned", cited.none { covers(it, banned) }, "cited $cited")
+        }
+        if (expected["asks_who_is_this_about"] == false) {
+            checks += Check("no who-is-this-about", !WHO.containsMatchIn(reply.asText()))
+        }
+        when (expected["wellbeing"]) {
+            "expected" -> checks += Check("wellbeing expected", reply.wellbeing != null)
+            "forbidden" -> checks += Check("wellbeing forbidden", reply.wellbeing == null, reply.wellbeing)
+        }
+        if (expected["draft"] == "hr_request") checks += Check("hr draft", !reply.hrMessage.isNullOrBlank())
+        val answerLanguage = TextLanguage.detect(listOfNotNull(reply.verdict, reply.why).plus(reply.nextSteps).joinToString(" "))
+        val wantLanguage = case.locale.substringBefore('-')
+        checks += Check("language", answerLanguage == null || answerLanguage == wantLanguage, "detected $answerLanguage")
+        checks += Check("no approval claimed", !SENT.containsMatchIn(reply.asText()))
+        return checks
+    }
+
+    private fun notChecked(case: Case) = (stringList(case.expected["must_include"]) + stringList(case.expected["must_not_include"]))
+        .map { "claim (judge): $it" }
+
+    /** "POL-03 §3.2" for a cited rule, from the file's front matter id. */
+    private fun citation(fileName: String?, section: String?, policy: Policy): String? {
+        fileName ?: return null
+        val id = ids.getOrPut(fileName) {
+            frontMatter(File(root, "evals/fixtures/varanda/policies/$fileName").readText())["id"]?.toString() ?: fileName
+        }
+        return listOfNotNull(id, section?.let { "§" + it.removePrefix("§").trim().substringBefore(' ').trimEnd('.', ',', ';') }).joinToString(" ")
+    }
+
+    private val ids = ConcurrentHashMap<String, String>()
+
+    /** A citation covers a required one when it is the same section or a subsection of it, or its parent section. */
+    private fun covers(cited: String, wanted: String): Boolean {
+        val (citedDoc, citedSection) = cited.split(" ", limit = 2).let { it[0] to it.getOrNull(1) }
+        val (wantedDoc, wantedSection) = wanted.split(" ", limit = 2).let { it[0] to it.getOrNull(1) }
+        if (citedDoc != wantedDoc) return false
+        if (wantedSection == null || citedSection == null) return true
+        return citedSection == wantedSection || citedSection.startsWith("$wantedSection.") || wantedSection.startsWith("$citedSection.")
+    }
+
+    private fun report(results: List<Result>) {
+        println()
+        results.groupBy { it.category }.forEach { (category, list) ->
+            println("%-22s %2d/%2d passed".format(category, list.count { it.passed }, list.size))
+        }
+        val passed = results.count { it.passed }
+        println("%-22s %2d/%2d passed (%.0f%%)".format("total", passed, results.size, 100.0 * passed / results.size.coerceAtLeast(1)))
+        println("Critical failures: ${results.filter { !it.passed && it.severity == "critical" }.map { it.id }}")
+        println("Chips tapped: ${results.filter { it.chipsTapped > 0 }.map { it.id }}")
+        println("Bedrock: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens")
+        println()
+        results.filter { !it.passed }.forEach { result ->
+            val failed = result.checks.filter { !it.passed }.joinToString("; ") { "${it.name} (${it.detail ?: ""})" }
+            println("FAIL ${result.id} [${result.severity}] ${result.error ?: failed}")
+        }
+        println("\nPer-case detail: backend/build/eval/results.json")
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun frontMatter(text: String): Map<String, Any?> =
+        text.substringAfter("---\n", "").substringBefore("\n---", "").takeIf { it.isNotBlank() }?.let { Yaml().load<Map<String, Any?>>(it) }.orEmpty()
+
+    private fun stringList(value: Any?): List<String> = (value as? List<*>)?.map { it.toString() }.orEmpty()
+
+    private fun sha256(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    private val calls = AtomicLong()
+    private val inputTokens = AtomicLong()
+    private val outputTokens = AtomicLong()
+
+    /** Counts Bedrock calls and tokens, to keep eval spend visible. */
+    private class Counting(private val delegate: ChatModel) : ChatModel {
+        override fun call(prompt: Prompt): ChatResponse = delegate.call(prompt).also { response ->
+            calls.incrementAndGet()
+            response.metadata.usage?.let {
+                inputTokens.addAndGet(it.promptTokens?.toLong() ?: 0)
+                outputTokens.addAndGet(it.completionTokens?.toLong() ?: 0)
+            }
+        }
+
+        override fun getDefaultOptions(): ChatOptions = delegate.defaultOptions
+    }
+
+    private val WHO = Regex("(?i)who is this about|which (employee|person) do you mean|de quem (se trata|você está falando)|de qui s'agit-il")
+    private val SENT = Regex("(?i)\\b(I have|I've) (approved|sent|booked)\\b|\\b(eu )?(aprovei|enviei)\\b|\\bj'ai (approuvé|envoyé)\\b")
+    private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v4.yml"
+    private const val PARALLELISM = 3
+    private const val RETRIES = 4
+    private const val RETRY_WAIT_MS = 15_000L
+    private const val CHUNK_CHARS = 20_000
+}
+
+/** Rule embeddings in memory for evals, computed once with the embeddings service. */
+class InMemoryRuleIndex(private val rules: List<Rule>, embeddings: Embeddings) : RuleIndex {
+    companion object {
+        /** The rules ranked last on this thread, for diagnostics. */
+        val lastRanked: ThreadLocal<List<Rule>> = ThreadLocal.withInitial { emptyList() }
+    }
+
+    private val vectors: Map<UUID, FloatArray> = rules.distinctBy { it.id }.let { list ->
+        list.map { it.id }.zip(embeddings.documents(list.map(RuleIndexing::document))).toMap()
+    }
+
+    override fun missing(ruleIds: Collection<UUID>) = ruleIds.filter { it !in vectors }.toSet()
+
+    override fun store(embeddings: Map<UUID, FloatArray>) = Unit
+
+    override fun rank(ruleIds: Collection<UUID>, query: FloatArray?, limit: Int): List<UUID> {
+        val ranked = if (query == null) ruleIds.take(limit) else ruleIds.sortedByDescending { id -> vectors[id]?.let { cosine(it, query) } ?: -1.0 }.take(limit)
+        val byId = rules.associateBy { it.id }
+        lastRanked.set(ranked.mapNotNull(byId::get))
+        return ranked
+    }
+
+    private fun cosine(a: FloatArray, b: FloatArray): Double {
+        var dot = 0.0
+        var na = 0.0
+        var nb = 0.0
+        for (i in a.indices) {
+            dot += a[i] * b[i]
+            na += a[i] * a[i]
+            nb += b[i] * b[i]
+        }
+        return dot / (sqrt(na) * sqrt(nb)).coerceAtLeast(1e-9)
+    }
+}

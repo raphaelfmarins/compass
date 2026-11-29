@@ -9,8 +9,9 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `bootstrap/` | S3 state bucket (versioned, SSE-KMS, TLS only), applied once with local state |
 | `versions.tf` | Terraform, providers (pinned) and the S3 backend with native lockfile |
 | `network.tf` | VPC `10.60.0.0/16` in 2 AZs, public + private subnets, NAT instance (t4g.nano), S3 gateway endpoint |
-| `ecr.tf` | Repositories `compass/{api,web,auth}` (immutable tags, scan on push); image digests read from SSM `/compass/images/<repo>` |
-| `ecs.tf` | Fargate ARM cluster, services `web`, `auth`, `api`, `workers` (one task each), security groups, execution and task roles, CloudWatch logs |
+| `ecr.tf` | Repositories `compass/{api,web,auth,embeddings}` (immutable tags, scan on push); image digests read from SSM `/compass/images/<repo>`, or the placeholder tag `pending-first-deploy` until a new repository's first pipeline run |
+| `ecs.tf` | Fargate ARM cluster, services `web`, `auth`, `api`, `workers`, `embeddings` (one task each), security groups, execution and task roles (Bedrock invoke for api and workers), CloudWatch logs |
+| `history.tf` | Customer managed KMS key `alias/compass-history` that wraps each company's situation-history data key (encryption context `company_id`); api and workers may use it only with that context |
 | `alb.tf` | ALB (ingress from Cloudflare only), ACM certificate, Cloudflare DNS and zone SSL mode |
 | `database.tf` | RDS PostgreSQL 18, db.t4g.small, single-AZ, gp3, encrypted |
 | `storage.tf` | Policy files bucket: private, SSE-KMS with a customer managed key, versioned, one prefix per company (`{companyId}/...`) |
@@ -27,6 +28,7 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 - Cookies: the access token is set for `.vox-a.ai` (read by `web`); the refresh token stays host-only on `auth.vox-a.ai` with `Path=/session`.
 - `api` has no public path: `web` reaches it at `http://api:8080` through ECS Service Connect; only `web`'s security group may connect.
 - `workers` is the api image with `SPRING_PROFILES_ACTIVE=worker`; no inbound traffic.
+- `embeddings` (voyage-4-nano, `embeddings/`) has no public path: api and workers reach it at `http://embeddings:8090` (`EMBEDDINGS_URL`) through Service Connect; only their security groups may connect. No secrets, no Bedrock access.
 - Tasks run in private subnets and reach the internet (Cognito, Temporal Cloud, Bedrock, ECR) through the NAT instance; S3 goes through the gateway endpoint.
 - Tokens: Cognito access tokens carry `custom:company_id` and `name` (pre-token Lambda, event V2_0) and `cognito:groups` (`ADMIN`/`MANAGER`), as the api expects.
 - Directory: `DIRECTORY_PROVIDER=configured` (the demo groups) until the Google Directory service account key is stored in `compass/google-directory-credentials`.
@@ -63,7 +65,7 @@ scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan
 scripts/set-demo-passwords.sh                               # demo passwords → Cognito + Secrets Manager
 ```
 
-Service Connect gives a client task only the endpoints that exist when it starts. After the first apply (when `web` and `api` start together), restart web once: `aws ecs update-service --cluster compass --service web --force-new-deployment`.
+Service Connect gives a client task only the endpoints that exist when it starts. After the first apply (when `web` and `api` start together), restart web once: `aws ecs update-service --cluster compass --service web --force-new-deployment`. Likewise, once `embeddings` is first running, restart `api` and `workers` once so they see it.
 
 On a fresh account the first full apply can stop at `ephemeral.aws_secretsmanager_secret_version.db` ("couldn't find resource"): the password is read back before its new secret version is visible. Run `scripts/tf.sh apply` again; it continues with RDS.
 
@@ -99,13 +101,13 @@ aws ecs execute-command --cluster compass --task <web task> --container web --in
 
 | Item | US$ |
 |---|---|
-| Fargate ARM: web 0.5 vCPU/1 GB, api 1/2, auth 0.25/0.5, workers 0.5/1 | ~64 |
+| Fargate ARM: web 0.5 vCPU/1 GB, api 1/2, auth 0.25/0.5, workers 0.5/1, embeddings 1/3 | ~95 |
 | ALB (incl. 2 public IPv4) | ~25 |
 | RDS db.t4g.small + 20 GB gp3 + backups | ~26 |
 | NAT instance t4g.nano + public IPv4 + 8 GB gp3 | ~8 |
 | Secrets Manager (8), ECR, CloudWatch Logs, Cloud Map, S3 | ~7 |
 | Cognito Essentials (free tier up to 10k MAU), Cloudflare free | 0 |
-| **AWS fixed** | **~130** |
+| **AWS fixed** | **~162** |
 | Temporal Cloud (usage) and Bedrock Claude Haiku (usage) | ~30 + ~40 at pilot volume |
 
 Not deployed yet (later phases, see `docs/cost-estimate.md`): embeddings service, observability stack, evals runner.

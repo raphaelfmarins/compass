@@ -32,5 +32,33 @@ class RuleSetTest {
         assertEquals(emptyList(), rules.replaced)
     }
 
+    @Test
+    fun `clauses of one file on the same topic are all kept, and a newer file replaces all of them`() {
+        val period = Rule("blackout", Scope("US"), "No PTO from Nov 15 to Jan 5.", "pto.md", "5.1")
+        val exception = Rule("blackout", Scope("US"), "Managers may approve up to 3 days.", "pto.md", "5.2")
+        val newer = Rule("blackout", Scope("US"), "No PTO from Dec 1 to Jan 2.", "addendum.md", "1")
+
+        assertEquals(listOf(period, exception), RuleSet.from(listOf(processed("pto.md", period, exception))).active)
+
+        val replaced = RuleSet.from(listOf(processed("pto.md", period, exception), processed("addendum.md", newer)))
+        assertEquals(listOf(newer), replaced.active)
+        assertEquals(listOf(period, exception), replaced.replaced)
+    }
+
+    @Test
+    fun `changes compare the clauses of a topic`() {
+        val period = Rule("blackout", Scope("US"), "Nov 15 to Jan 5.", "pto.md", "5.1")
+        val exception = Rule("blackout", Scope("US"), "Up to 3 days.", "pto.md", "5.2")
+        val newException = exception.copy(text = "Up to 2 days.")
+        val extra = Rule("blackout", Scope("US"), "Sick use is not affected.", "pto.md", "5.4")
+
+        val changes = PolicyChanges.between(listOf(period, exception), listOf(period, newException, extra))
+
+        assertEquals(listOf(RuleChange(exception, newException)), changes.changed)
+        assertEquals(listOf(extra), changes.added)
+        assertEquals(emptyList(), changes.removed)
+        assertEquals(listOf(exception), PolicyChanges.between(listOf(period, exception), listOf(period)).removed)
+    }
+
     private fun processed(name: String, vararg rules: Rule) = file(name).processed(rules.toList())
 }

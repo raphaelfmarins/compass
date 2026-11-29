@@ -54,6 +54,9 @@ interface PolicyFileActivities {
 
     fun storeRules(file: PolicyFileRef, rulesKey: String)
 
+    /** Embeds the stored rules for retrieval (embeddings service). */
+    fun indexRules(file: PolicyFileRef)
+
     fun blockFile(file: PolicyFileRef, reason: BlockReason)
 
     fun failFile(file: PolicyFileRef, error: String)
@@ -61,7 +64,7 @@ interface PolicyFileActivities {
     fun discardResults(file: PolicyFileRef)
 }
 
-/** One run per uploaded file: malware scan, text, screening, sections, rules, then the processed status. */
+/** One run per uploaded file: malware scan, text, screening, sections, rules, the processed status, then rule embeddings. */
 @WorkflowInterface
 interface PolicyFileProcessingWorkflow {
     @WorkflowMethod
@@ -99,6 +102,15 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
             .build(),
     )
 
+    /** The embeddings service runs on CPU: a large file takes a while; a few retries cover a restart. */
+    private val indexActivities = Workflow.newActivityStub(
+        PolicyFileActivities::class.java,
+        ActivityOptions.newBuilder()
+            .setStartToCloseTimeout(Duration.ofMinutes(15))
+            .setRetryOptions(RetryOptions.newBuilder().setInitialInterval(Duration.ofSeconds(5)).setMaximumAttempts(3).build())
+            .build(),
+    )
+
     /**
      * Every change to the steps is versioned (docs/deploy.md, Running workflows): executions started before a change replay
      * and finish on the old path, new ones take the new path.
@@ -113,7 +125,9 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
             }
             val rulesKey = modelActivities.extractRules(file, sectionsKey)
             activities.storeRules(file, rulesKey)
-            // Embeddings seam: index the stored rules here once the manager answer pipeline is approved.
+            if (Workflow.getVersion(RULE_EMBEDDINGS_CHANGE, Workflow.DEFAULT_VERSION, RULE_EMBEDDINGS_VERSION) != Workflow.DEFAULT_VERSION) {
+                indexRules(file)
+            }
         } catch (e: ActivityFailure) {
             val cause = e.cause as? ApplicationFailure
             when (cause?.type) {
@@ -163,10 +177,23 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         }
     }
 
+    /** The file stays processed when indexing fails; publishing indexes what is still missing. */
+    private fun indexRules(file: PolicyFileRef) {
+        try {
+            indexActivities.indexRules(file)
+        } catch (e: ActivityFailure) {
+            Workflow.getLogger(javaClass).warn("Could not index the rules of policy file {}", file.fileId)
+        }
+    }
+
     private companion object {
         /** Malware scan, hidden-text screening and link checks before rule extraction. */
         const val FILE_SECURITY_CHANGE = "file-security"
         const val FILE_SECURITY_VERSION = 1
+
+        /** Rule embeddings after the rules are stored. */
+        const val RULE_EMBEDDINGS_CHANGE = "rule-embeddings"
+        const val RULE_EMBEDDINGS_VERSION = 1
     }
 
     private fun failFile(file: PolicyFileRef, error: String) {

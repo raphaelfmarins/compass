@@ -13,7 +13,7 @@ import java.util.UUID
 
 /**
  * The steps that turn an uploaded policy file into rules, run one by one by the processing workflow:
- * malware scan, text, screening (hidden instructions, links), sections, rules.
+ * malware scan, text, screening (hidden instructions, links), sections, rules, rule embeddings.
  * Steps hand document text to each other through [ProcessingStorage] keys, never through the workflow.
  */
 @Service
@@ -29,6 +29,7 @@ class PolicyFilePipeline(
     private val findings: SecurityFindings,
     private val processing: PolicyProcessingService,
     private val json: JsonMapper,
+    private val indexing: RuleIndexing,
 ) {
     /** The malware scan status of the original; stops when the file left the draft. */
     fun malwareScanStatus(companyId: String, fileId: UUID): ScanStatus {
@@ -95,6 +96,9 @@ class PolicyFilePipeline(
         val rules = json.readValue(results.getResult(rulesKey), object : TypeReference<List<ExtractedRule>>() {})
         processing.complete(fileId, rules)
     }
+
+    /** Indexes the processed file's rules for retrieval; returns how many were indexed. */
+    fun indexRules(fileId: UUID): Int = indexing.index(processing.draftFile(fileId).rules)
 
     /** Blocks the file, records the finding for audit and deletes the original when it carries malware. */
     fun block(companyId: String, fileId: UUID, reason: BlockReason) {

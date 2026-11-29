@@ -45,6 +45,10 @@ class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : Polic
         pipeline.storeRules(file.fileId, rulesKey)
     }
 
+    override fun indexRules(file: PolicyFileRef) {
+        translated { pipeline.indexRules(file.fileId) }
+    }
+
     override fun blockFile(file: PolicyFileRef, reason: BlockReason) = translated {
         pipeline.block(file.companyId, file.fileId, reason)
     }

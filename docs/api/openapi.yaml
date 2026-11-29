@@ -1,12 +1,16 @@
 openapi: 3.1.0
 info:
-  title: Compass API — Admin policy, insights and settings
-  version: 0.2.0
+  title: Compass API — Manager journey, Admin policy, insights and settings
+  version: 0.3.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
-    user's bearer token from the auth service (Cognito JWT). The company (tenant) and
-    role come from the token; every endpoint here requires the Admin role.
-    Countries are ISO 3166-1 alpha-2 (BR, FR, US). Timestamps are ISO 8601 UTC.
+    user's bearer token from the auth service (Cognito JWT). The company (tenant), the
+    caller's email and role come from the token.
+    `/admin/**` endpoints require the Admin role; `/locations` any signed-in user. `/me`, `/situations/**` and `/sources/**`
+    require the caller to be a manager of the company (a member of an enabled manager group,
+    see Admin · Settings); a situation is visible only to the manager who created it (others get 404).
+    Countries are ISO 3166-1 alpha-2 (BR, FR, US); locations are ISO 3166-2 (e.g. BR-SP).
+    Timestamps are ISO 8601 UTC.
 servers:
   - url: /api
 security:
@@ -327,6 +331,389 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ManagerPage' }
 
+  /admin/policy/versions/{versionId}/preview:
+    post:
+      summary: Preview a version as a manager (10e); nothing is saved or counted in Insights
+      description: |
+        Runs the same answer pipeline as a manager message against the chosen version (Previous, Live or
+        Draft) and a sample location. Stateless: the web app keeps the preview conversation and sends the
+        earlier turns in `history`. The reply is the same AssistantMessage a manager gets (its `id` is not
+        stored, so it cannot receive feedback). Streams like postMessage when the client accepts
+        `text/event-stream`.
+      operationId: previewMessage
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreviewRequest' }
+      responses:
+        '200':
+          description: The assistant reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssistantMessage' }
+            text/event-stream:
+              schema: { $ref: '#/components/schemas/ReplyEvents' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /admin/policy/versions/{versionId}/preview-locations:
+    get:
+      summary: Sample locations for the Admin preview chips, one per country the version covers
+      description: |
+        For each country, the location most of the company's managers have set, or a default one. Pass `location`
+        to previewMessage.
+      operationId: listPreviewLocations
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PreviewLocation' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /admin/policy/files/{fileId}/source:
+    get:
+      summary: A policy document as a source chip opens it, for any version's file (Admin preview)
+      description: Same as getSource, for Admins; `language` sets the translation language (default en-US).
+      operationId: getAdminSource
+      parameters:
+        - $ref: '#/components/parameters/fileId'
+        - name: section
+          in: query
+          schema: { type: string }
+        - name: translate
+          in: query
+          schema: { type: boolean, default: false }
+        - name: language
+          in: query
+          schema: { $ref: '#/components/schemas/Language' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceDocument' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /locations:
+    get:
+      summary: Supported locations (countries and their ISO 3166-2 subdivisions) for Welcome and Preferences
+      description: Any signed-in user. Subdivision names are as used in each country.
+      operationId: listLocations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CountryLocations' }
+
+  /me:
+    get:
+      summary: The signed-in manager's profile
+      description: |
+        `onboarded` is false until the manager sets language and location (Welcome); the web app shows Welcome
+        while it is false. 403 when the caller is not a manager of the company.
+      operationId: getMe
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /me/preferences:
+    put:
+      summary: Set language and location (Welcome and Preferences)
+      description: The first call completes Welcome and moves the manager from INVITED to ACTIVE.
+      operationId: updatePreferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Preferences' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /situations:
+    get:
+      summary: All situations, paginated (20 per page)
+      description: |
+        Ordered by group (PINNED, then OPEN, then DONE) and, inside each group, by last activity, newest first.
+        Pass `nextCursor` from the previous page to load more. `counts` and `total` ignore the cursor.
+        Situations are kept 12 months after their last activity.
+      operationId: listSituations
+      parameters:
+        - name: route
+          in: query
+          description: Omit for all routes.
+          schema: { $ref: '#/components/schemas/Route' }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 20, default: 20 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituationPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+    post:
+      summary: Start a situation with its first message and get the assistant reply
+      description: |
+        Answers in the manager's language. Streams pipeline progress and the reply as server-sent events when
+        the client accepts `text/event-stream`; otherwise returns the created situation as JSON.
+      operationId: createSituation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewMessage' }
+      responses:
+        '201':
+          description: Created, with the manager message and the assistant reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituationDetail' }
+            text/event-stream:
+              schema: { $ref: '#/components/schemas/ReplyEvents' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /situations/search:
+    get:
+      summary: Search the manager's situations by title and people (⌘K)
+      description: Best matches first, by last activity; at most 20. An empty query returns the most recent ones.
+      operationId: searchSituations
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SituationSummary' }
+
+  /situations/{situationId}:
+    get:
+      summary: A situation with its messages, oldest first
+      operationId: getSituation
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituationDetail' }
+        '404': { $ref: '#/components/responses/Problem' }
+    patch:
+      summary: Rename, pin or unpin
+      operationId: updateSituation
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                title: { type: string, minLength: 1, maxLength: 120 }
+                pinned: { type: boolean }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituationSummary' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      summary: Delete one situation and its messages (cannot be undone)
+      description: Its anonymous Insights count is kept.
+      operationId: deleteSituation
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /situations/{situationId}/context:
+    put:
+      summary: Set or correct the situation's contract or location (pencil), then get a new answer
+      description: |
+        The given values replace what Compass resolved; the manager's last question is answered again with them.
+        The change shows in the conversation as a manager message (e.g. "CLT · São Paulo, Brazil"). Streams like
+        postMessage when the client accepts `text/event-stream`.
+      operationId: updateSituationContext
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                contractType: { type: string, minLength: 1, maxLength: 60 }
+                location: { $ref: '#/components/schemas/Location' }
+      responses:
+        '200':
+          description: The new answer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssistantMessage' }
+            text/event-stream:
+              schema: { $ref: '#/components/schemas/ReplyEvents' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /situations/{situationId}/done:
+    post:
+      summary: Mark as done with how it ended
+      operationId: markSituationDone
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: { $ref: '#/components/schemas/SituationOutcome' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituationSummary' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /situations/{situationId}/reopen:
+    post:
+      summary: Reopen a done situation (clears its outcome)
+      operationId: reopenSituation
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      responses:
+        '200':
+          description: Reopened
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituationSummary' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /situations/{situationId}/messages:
+    post:
+      summary: Post a follow-up (or a clarifying chip's label) and get the assistant reply
+      description: |
+        A done situation is reopened by a new message. Streams like createSituation when the client accepts
+        `text/event-stream`.
+      operationId: postMessage
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewMessage' }
+      responses:
+        '200':
+          description: The assistant reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssistantMessage' }
+            text/event-stream:
+              schema: { $ref: '#/components/schemas/ReplyEvents' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /situations/{situationId}/messages/{messageId}/feedback:
+    put:
+      summary: Rate an assistant reply (thumbs up or down; NONE clears it)
+      operationId: rateMessage
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+        - $ref: '#/components/parameters/messageId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { $ref: '#/components/schemas/Rating' }
+      responses:
+        '204': { description: Saved }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /situations/{situationId}/messages/{messageId}/report:
+    post:
+      summary: Report an assistant reply as wrong or harmful
+      operationId: reportMessage
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+        - $ref: '#/components/parameters/messageId'
+      responses:
+        '204': { description: Reported }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /sources/{fileId}:
+    get:
+      summary: A cited policy document (source chip, 4c)
+      description: |
+        The document's sections as extracted from the original file, with the cited one marked. Only files of a
+        version that is live (or scheduled) in some country are readable by managers. Policy text stays in its
+        original language; `translate=true` adds a machine translation of the cited section into the manager's
+        language.
+      operationId: getSource
+      parameters:
+        - $ref: '#/components/parameters/fileId'
+        - name: section
+          in: query
+          description: The cited section, as given in Source.section
+          schema: { type: string }
+        - name: translate
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceDocument' }
+        '404': { $ref: '#/components/responses/Problem' }
+
 components:
   securitySchemes:
     bearer:
@@ -342,6 +729,16 @@ components:
       schema: { type: string, format: uuid }
     fileId:
       name: fileId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    situationId:
+      name: situationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    messageId:
+      name: messageId
       in: path
       required: true
       schema: { type: string, format: uuid }
@@ -702,3 +1099,328 @@ components:
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
+
+    Language:
+      type: string
+      enum: [en-US, pt-BR, fr-FR]
+
+    Location:
+      type: string
+      pattern: '^[A-Z]{2}-[A-Z0-9]{1,3}$'
+      description: ISO 3166-2 subdivision in a supported country, e.g. BR-SP, FR-ARA, US-TX.
+
+    Me:
+      type: object
+      required: [name, email, status, onboarded]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        status: { $ref: '#/components/schemas/ManagerStatus' }
+        onboarded: { type: boolean, description: False until language and location are set }
+        language: { $ref: '#/components/schemas/Language' }
+        location: { $ref: '#/components/schemas/Location' }
+        companyName: { type: string, description: Shown on Welcome; absent when unknown }
+
+    Preferences:
+      type: object
+      required: [language, location]
+      properties:
+        language: { $ref: '#/components/schemas/Language' }
+        location: { $ref: '#/components/schemas/Location' }
+
+    Route:
+      type: string
+      enum: [SELF_SERVICE, HR_ALIGNMENT, HR_ESCALATION]
+      description: |
+        Pipeline route, shown with its colour and label: SELF_SERVICE "You can handle this" (green),
+        HR_ALIGNMENT "Align with HR" (amber), HR_ESCALATION "HR involved" (red).
+
+    SituationStatus:
+      type: string
+      enum: [OPEN, DONE]
+
+    SituationOutcome:
+      type: string
+      enum: [HANDLED_MYSELF, ALIGNED_WITH_HR, HR_TOOK_OVER, NO_OUTCOME]
+      description: Handled it myself | Aligned with HR | HR took it over | No outcome.
+
+    SituationGroup:
+      type: string
+      enum: [PINNED, OPEN, DONE]
+
+    SituationContext:
+      type: object
+      description: |
+        Who and where the situation is about, as resolved from the conversation; every field is absent until
+        known. Shown as "Marcos P. · Brazil · CLT · Comerciários SP".
+      properties:
+        person: { type: string, description: The team member's name as the manager wrote it }
+        country: { $ref: '#/components/schemas/Country' }
+        location: { $ref: '#/components/schemas/Location' }
+        contractType: { type: string, example: CLT }
+        agreement: { type: string, description: 'Union or collective agreement, e.g. Comerciários SP' }
+
+    SituationSummary:
+      type: object
+      required: [id, title, status, pinned, group, context, createdAt, lastActivityAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        route: { $ref: '#/components/schemas/Route' }
+        status: { $ref: '#/components/schemas/SituationStatus' }
+        outcome: { $ref: '#/components/schemas/SituationOutcome' }
+        pinned: { type: boolean }
+        group: { $ref: '#/components/schemas/SituationGroup' }
+        context: { $ref: '#/components/schemas/SituationContext' }
+        createdAt: { type: string, format: date-time }
+        lastActivityAt: { type: string, format: date-time }
+
+    SituationPage:
+      type: object
+      required: [items, total, counts]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SituationSummary' }
+        nextCursor: { type: string, description: Absent on the last page }
+        total: { type: integer, description: Situations matching the route filter ("Showing 20 of 64") }
+        counts:
+          type: object
+          description: Tab counts, regardless of the route filter
+          required: [all, selfService, hrAlignment, hrEscalation]
+          properties:
+            all: { type: integer }
+            selfService: { type: integer }
+            hrAlignment: { type: integer }
+            hrEscalation: { type: integer }
+
+    SituationDetail:
+      allOf:
+        - $ref: '#/components/schemas/SituationSummary'
+        - type: object
+          required: [messages]
+          properties:
+            messages:
+              type: array
+              description: Oldest first
+              items:
+                oneOf:
+                  - $ref: '#/components/schemas/ManagerMessage'
+                  - $ref: '#/components/schemas/AssistantMessage'
+                discriminator:
+                  propertyName: role
+                  mapping:
+                    MANAGER: '#/components/schemas/ManagerMessage'
+                    ASSISTANT: '#/components/schemas/AssistantMessage'
+
+    NewMessage:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 4000, description: "The situation, a follow-up or a chip's label" }
+
+    ManagerMessage:
+      type: object
+      required: [id, role, text, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string, enum: [MANAGER] }
+        text: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    AssistantMessage:
+      type: object
+      description: |
+        Either an ANSWER (verdict, why with sources, next steps, optional wellbeing line, HR contact and message on
+        HR routes) or a CLARIFY question with chips, asked only when contract or location changes the answer.
+        Policy quotes stay in their original language; everything else is in the manager's language.
+      required: [id, role, kind, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string, enum: [ASSISTANT] }
+        kind: { type: string, enum: [ANSWER, CLARIFY] }
+        createdAt: { type: string, format: date-time }
+        route: { $ref: '#/components/schemas/Route' }
+        notCovered:
+          type: boolean
+          description: No policy covers the question; the answer says so and routes to HR ("Not covered. Ask HR.")
+        verdict: { type: string, description: 'ANSWER: one line, what the manager can do' }
+        why: { type: string, description: 'ANSWER: the rule for this person, in plain words' }
+        sources:
+          type: array
+          description: 'ANSWER: the cited rules; each opens getSource'
+          items: { $ref: '#/components/schemas/Source' }
+        nextSteps:
+          type: array
+          description: 'ANSWER: every relevant step, in order'
+          items: { type: string }
+        wellbeing: { type: string, description: 'One quiet sentence, only when it fits' }
+        hrContact: { $ref: '#/components/schemas/HrContact' }
+        hrMessage:
+          type: string
+          description: HR routes only; a ready-to-copy message to HR for the manager to review and send
+        clarify: { $ref: '#/components/schemas/Clarify' }
+        trace: { $ref: '#/components/schemas/Trace' }
+        feedback:
+          type: object
+          required: [rating, reported]
+          properties:
+            rating: { $ref: '#/components/schemas/Rating' }
+            reported: { type: boolean }
+
+    Source:
+      type: object
+      required: [label]
+      properties:
+        label: { type: string, example: 'Férias, Brasil · §3.2' }
+        fileId: { type: string, format: uuid, description: Absent for a contact set by an Admin }
+        fileName: { type: string }
+        section: { type: string }
+
+    HrContact:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, description: The policy's HR contact for sensitive cases in the situation's country }
+        emails:
+          type: array
+          items: { type: string, format: email }
+        links:
+          type: array
+          description: Only links that passed the reputation check
+          items: { type: string, format: uri }
+        channels:
+          type: array
+          description: 'Chat channels named in the contact, e.g. "#people-br"'
+          items: { type: string }
+        source: { $ref: '#/components/schemas/Source' }
+
+    Clarify:
+      type: object
+      required: [field, question, options]
+      properties:
+        field: { type: string, enum: [CONTRACT, LOCATION] }
+        question: { type: string, example: 'Is Marcos on CLT, apprentice or temporary?' }
+        options:
+          type: array
+          description: Chips; the web app posts the chosen label as the next message
+          items:
+            type: object
+            required: [label, value]
+            properties:
+              label: { type: string, example: CLT }
+              value: { type: string, description: 'Contract type, or ISO 3166-1 / 3166-2 code for LOCATION' }
+
+    Trace:
+      type: object
+      description: '"How Compass got here", collapsed under the answer'
+      required: [policiesChecked, assumptions]
+      properties:
+        appliesTo: { $ref: '#/components/schemas/SituationContext' }
+        policiesChecked:
+          type: array
+          items:
+            type: object
+            required: [label, status]
+            properties:
+              label: { type: string, example: 'Global Leave Policy · §4' }
+              status: { type: string, enum: [APPLIED, OVERRIDDEN, NOT_APPLICABLE] }
+              note: { type: string, example: union agreement }
+              source: { $ref: '#/components/schemas/Source' }
+        ruleApplied:
+          type: object
+          required: [quote, source]
+          properties:
+            quote: { type: string, description: "The rule text, in the policy's language" }
+            source: { $ref: '#/components/schemas/Source' }
+            versionNumber: { type: integer }
+            effectiveAt: { type: string, format: date-time }
+            language: { $ref: '#/components/schemas/TextLanguage' }
+        assumptions:
+          type: array
+          description: Assumed or unknown, e.g. "Can't see payroll. Assumed a full 30-day balance."
+          items: { type: string }
+
+    Rating:
+      type: string
+      enum: [GOOD, BAD, NONE]
+
+    ReplyEvents:
+      type: string
+      description: |
+        Server-sent events, in order:
+        - `situation` (createSituation only): `{"id": "<uuid>"}` as soon as the situation exists;
+        - `progress`, zero or more: `{"step": "CONTEXT" | "RETRIEVAL" | "ROUTE" | "COMPOSE"}`;
+        - then exactly one of `message` (an AssistantMessage) or `error` (a Problem).
+        The stream closes after `message` or `error`.
+
+    PreviewRequest:
+      type: object
+      required: [location, language, text]
+      properties:
+        location: { $ref: '#/components/schemas/Location' }
+        language: { $ref: '#/components/schemas/Language' }
+        text: { type: string, minLength: 1, maxLength: 4000 }
+        history:
+          type: array
+          description: Earlier turns of this preview, oldest first
+          maxItems: 40
+          items:
+            type: object
+            required: [role, text]
+            properties:
+              role: { type: string, enum: [MANAGER, ASSISTANT] }
+              text: { type: string, maxLength: 8000 }
+
+    SourceDocument:
+      type: object
+      required: [fileId, fileName, title, sections]
+      properties:
+        fileId: { type: string, format: uuid }
+        fileName: { type: string }
+        title: { type: string, description: "The document's first heading, else the file name without extension" }
+        language: { $ref: '#/components/schemas/TextLanguage' }
+        versionNumber: { type: integer, description: The live version that holds the file }
+        effectiveAt: { type: string, format: date-time }
+        sections:
+          type: array
+          items:
+            type: object
+            required: [text, cited]
+            properties:
+              title: { type: string }
+              text: { type: string }
+              cited: { type: boolean }
+        translation:
+          type: object
+          description: With translate=true and a cited section
+          required: [language, text]
+          properties:
+            language: { $ref: '#/components/schemas/Language' }
+            text: { type: string }
+
+    TextLanguage:
+      type: string
+      enum: [en, pt, fr]
+      description: Language of a policy text, detected from it; absent when unknown (e.g. "Portuguese original").
+
+    CountryLocations:
+      type: object
+      required: [country, subdivisions]
+      properties:
+        country: { $ref: '#/components/schemas/Country' }
+        subdivisions:
+          type: array
+          items:
+            type: object
+            required: [code, name]
+            properties:
+              code: { $ref: '#/components/schemas/Location' }
+              name: { type: string, example: São Paulo }
+
+    PreviewLocation:
+      type: object
+      required: [location, label]
+      properties:
+        location: { $ref: '#/components/schemas/Location' }
+        label: { type: string, example: 'France · Auvergne-Rhône-Alpes' }

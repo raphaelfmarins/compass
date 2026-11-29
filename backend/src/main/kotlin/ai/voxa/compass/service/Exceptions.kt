@@ -9,3 +9,6 @@ class FileRejectedException(val reason: RejectionReason) : RuntimeException("The
 
 /** The file cannot be processed however often it is retried; the message is shown to Admin. */
 class UnprocessableFileException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
+
+/** The caller is signed in but may not use this part of the product (e.g. not a manager of the company). */
+class ForbiddenException(message: String) : RuntimeException(message)

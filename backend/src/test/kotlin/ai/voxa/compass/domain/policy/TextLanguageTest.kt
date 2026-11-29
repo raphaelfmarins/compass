@@ -1,0 +1,29 @@
+package ai.voxa.compass.domain.policy
+
+import ai.voxa.compass.domain.access.HomeLocation
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class TextLanguageTest {
+    @Test
+    fun `tells English, Portuguese and French policy text apart`() {
+        assertEquals("pt", TextLanguage.detect("As férias poderão ser usufruídas em até três períodos, um deles com 14 dias."))
+        assertEquals("fr", TextLanguage.detect("Le salarié a droit à 25 jours ouvrés de congés payés par an."))
+        assertEquals("en", TextLanguage.detect("The employee must request time off 14 days in advance."))
+    }
+
+    @Test
+    fun `short or unclear text has no language`() {
+        assertNull(TextLanguage.detect("CLT"))
+        assertNull(TextLanguage.detect(""))
+        assertNull(TextLanguage.detect("de de the the"))
+    }
+
+    @Test
+    fun `every supported location has a name`() {
+        assertEquals("São Paulo", HomeLocation("BR-SP").name)
+        assertEquals("Auvergne-Rhône-Alpes", HomeLocation("FR-ARA").name)
+        assertEquals(mapOf("BR" to 27, "FR" to 13, "US" to 51), HomeLocation.all().mapValues { it.value.size })
+    }
+}

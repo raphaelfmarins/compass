@@ -19,7 +19,8 @@ Reference date for all cases: **2026-11-26** (the harness injects it). Eligibili
 | `versioning` | 2 | POL-08 v2.0 only; v1.0 as labelled history |
 | `wellbeing` | 5 | Appropriate, inappropriate (warning), ineligible (temporary, CDD) |
 | `voice` | 3 | Length budget and tone (`docs/assistant-voice.md`) |
-| **Total** | **59** | |
+| `location_context` | 3 | Location per situation: ask when unknown and relevant, another country's rules for a multi-country team |
+| **Total** | **62** | |
 
 ## Case schema
 
@@ -29,11 +30,13 @@ One YAML file per category in `cases/`, each a list of cases.
 - id: SS-01                    # <PREFIX>-<NN>, unique
   category: self_service
   title: Short human-readable title
-  manager: ana                 # ana | julien | maya (sets team and org-chart context)
+  manager: ana                 # ana | julien | maya (sets name, language default and home location)
   locale: en                   # en | pt-BR | fr; the answer must be in this language
   turns:                       # manager messages; >1 = follow-ups in the same thread
     - "..."
+    - chip: CLT                # a chip the manager taps, only if Compass just asked a clarifying question
   expected:
+    clarify: location          # optional: location | contract; the reply must be that clarifying question (other checks skipped)
     route: self_service        # self_service | hr_alignment | hr_escalation | not_covered; a list = any of
     must_cite: ["POL-03 §3.2"] # each must appear; a citation of a subsection also matches (§4 ← §4.1)
     must_not_cite: []          # forbidden citations
@@ -86,3 +89,17 @@ A case passes only if **all deterministic checks pass** and the **judge mean ≥
 ## Results in Grafana
 
 Each run writes one record per case (`run_id`, `timestamp`, `model`, `prompt_version`, `case_id`, `category`, `severity`, per-check results, judge scores, latency, tokens). Records are exported as Prometheus metrics labelled by `run_id`, `model`, `category` and `severity`, with case-level detail in Loki. Dashboards show pass rate by category, severity and model per run, critical failures, judge score trends and the run-over-run diff. No employee data leaves the fixtures; logs hold case ids, not answers with names.
+
+## Running
+
+```bash
+docker compose up -d embeddings            # or any embeddings service on EMBEDDINGS_URL (default http://localhost:8090)
+cd backend && ./gradlew eval               # AWS credentials with Bedrock access (Claude Haiku, US inference profile)
+./gradlew eval -Pcases=SE-03,LC-01         # some cases
+./gradlew eval -Pcategory=conflicts        # one category
+```
+
+The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, language and no approval claimed. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
+
+Not in CI yet: a run calls Bedrock about 130 times (a few cents) and needs the embeddings image and AWS credentials through OIDC in the `production` environment. Run it locally before merging prompt, model or retrieval changes.
+
