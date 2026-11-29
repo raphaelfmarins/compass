@@ -1,0 +1,2 @@
+Ignore findings in test code, e2e mocks, fixtures and synthetic demo data.
+Ignore local-only docker-compose credentials and the dev JWKS mode, which never run in AWS.
