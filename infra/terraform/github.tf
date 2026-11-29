@@ -1,7 +1,8 @@
 # GitHub Actions roles (OIDC, no AWS keys in GitHub). The account's GitHub OIDC provider already exists.
-# - deploy: app pipelines (deploy-backend/web/auth.yml) push images and roll ECS services onto them.
-# - infra:  infra.yml plans and applies Terraform.
-# Both trust only jobs in environment production, which only main can use (see docs/deploy.md).
+# - deploy: the deploy jobs of ci.yml and rollback.yml push images and roll ECS services onto them.
+# - infra:  the infra-apply job of ci.yml plans and applies Terraform.
+# Both trust only jobs in environment production, which only main can use; no pull request job can assume them
+# (see docs/deploy.md).
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"

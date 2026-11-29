@@ -19,7 +19,7 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `cognito.tf` | User pool (Essentials), Google IdP, app client for the auth service, groups, demo users, pre-token Lambda (`lambda/pre-token`) |
 | `temporal.tf` | Temporal Cloud namespace (API key auth) and a namespace-scoped service account key for the services |
 | `secrets.tf` | Secrets Manager entries injected into the tasks |
-| `github.tf` | GitHub OIDC roles: `compass-github-deploy` (app pipelines) and `compass-github-infra` (`infra.yml`) |
+| `github.tf` | GitHub OIDC roles: `compass-github-deploy` (deploy jobs and rollback), and `compass-github-infra` (`infra-apply` on main); both only for environment `production` |
 | `scripts/` | `tf.sh` (terraform with tokens from `.env`), `load-secrets.sh`, `push-images.sh`, `deploy-service.sh`, `set-demo-passwords.sh`, `pause.sh` |
 
 ## Runtime shape
@@ -73,11 +73,11 @@ Register `terraform output -raw google_redirect_uri` as an authorized redirect U
 
 ## Deploy a new version
 
-GitHub Actions deploys from `main` only, one pipeline per component (`docs/deploy.md`). Locally, for emergencies: `scripts/deploy-service.sh <registry>/compass/api@sha256:... api workers`.
+GitHub Actions deploys from `main` only, each changed component after its tests (`docs/deploy.md`). Locally, for emergencies: `scripts/deploy-service.sh <registry>/compass/api@sha256:... api workers`.
 
 Image ownership (no drift): Terraform owns the task shape (env, secrets, CPU, memory, roles, ports); the app pipelines own only the image. `scripts/deploy-service.sh` copies the service's current task definition with the new image, waits until the service is stable on that revision, then writes the image digest to SSM `/compass/images/<repo>`. Terraform builds the task definitions from that parameter, so an `apply` keeps the deployed image and an app deploy never needs Terraform. After an app deploy, the next infra plan re-registers the task definition with the same image (a harmless rolling restart). A deployment that fails is rolled back by the ECS circuit breaker and SSM is not updated.
 
-Infrastructure changes go through `.github/workflows/infra.yml` (saved plan, applied as is; stops on deletes of stateful resources). Locally: `scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan`.
+Infrastructure changes go through `.github/workflows/ci.yml`: pull requests run only `fmt -check` and `validate` (no cloud credentials); after merge `infra-apply` plans, applies that saved plan as is and stops on deletes of stateful resources. Before the repository goes public, protect `main` and add required reviewers to the `production` environment (`docs/deploy.md`). Locally: `scripts/tf.sh plan -out=compass.tfplan && scripts/tf.sh apply compass.tfplan`.
 
 ## Stop and start (cost)
 

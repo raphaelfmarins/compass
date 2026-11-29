@@ -2,25 +2,46 @@
 
 Production deploys and releases come only from `main`, run by GitHub Actions. `main` is changed only through pull requests (a convention, not enforced). Infrastructure details: [`infra/terraform/README.md`](../infra/terraform/README.md).
 
-## Pipelines
+## Pipeline
 
-A merge to `main` deploys only the components whose files changed, with no approval step.
+One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `changes` (`.github/scripts/changes.sh`), lists the components a run touches (`backend/`, `frontend/`, `auth/`, `embeddings/`, `infra/terraform/`); a change to `.github/workflows/` or `.github/scripts/` tests every component but deploys none.
 
-| Workflow | Paths | Deploys |
+```text
+changes ──► backend · frontend · auth · embeddings · compose · images · perf (PR) · terraform (PR) · infra-apply (main)
+versions (PR) · security-review (PR)
+deploy-<component> (main) ◄── changes + that component's tests + images + infra-apply
+summary ◄── every check
+```
+
+| Job | Runs when | Does |
 |---|---|---|
-| `deploy-backend.yml` | `backend/**` | One arm64 image to the ECS services `api` and `workers` |
-| `deploy-web.yml` | `frontend/**` | `web`, smoke test `https://compass.vox-a.ai/health` |
-| `deploy-auth.yml` | `auth/**` | `auth`, smoke test `https://auth.vox-a.ai/sign-in` |
-| `deploy-embeddings.yml` | `embeddings/**` | `embeddings` (internal; reached by api and workers over Service Connect) |
-| `infra.yml` | `infra/terraform/**` | `terraform plan -out`, summary in the job summary, `terraform apply` of that saved plan |
+| `backend`, `frontend`, `auth`, `embeddings` | Their directory (or the pipeline) changed | Build, tests, coverage; `frontend` also the JS budget per route |
+| `perf` | Pull request, `frontend/` changed | Mobile performance budgets against the production build |
+| `compose`, `images` | Any app component, `docker-compose.yml`, `.env.example` or the pipeline changed | Validate compose; build the four production images, run the stack on them and smoke-test it |
+| `versions` | Pull request | Changed components bump their manifest version |
+| `security-review` | Pull request | Advisory AI security review (below) |
+| `terraform` | Pull request, `infra/terraform/` (or the pipeline) changed | `terraform fmt -check` and `terraform validate` (`init -backend=false`); no credentials, no plan |
+| `infra-apply` | `main`, `infra/terraform/` changed; or a manual run | `terraform plan -out`, stateful-delete guard, `terraform apply` of that saved plan |
+| `deploy-backend` | `main`, `backend/` released files changed, after `backend` and `images` pass | One arm64 image to the ECS services `api` and `workers` |
+| `deploy-web` | `main`, `frontend/`, after `frontend` and `images` | `web`, smoke test `https://compass.vox-a.ai/health` |
+| `deploy-auth` | `main`, `auth/`, after `auth` and `images` | `auth`, smoke test `https://auth.vox-a.ai/sign-in` |
+| `deploy-embeddings` | `main`, `embeddings/`, after `embeddings` and `images` | `embeddings` (internal; reached by api and workers over Service Connect) |
 
-The app workflows share `deploy-app.yml`: build the image once (buildx, GitHub Actions cache), push it to ECR tagged with the version and the commit SHA (immutable tags), register a task definition revision with it, update the services, wait until they are stable on the new revision (the ECS circuit breaker rolls back a failed deployment), smoke test, then tag and release.
+A merge to `main` deploys only the components whose files changed, with no approval step. Changes only to Markdown or tests (the same exemptions as the version check, `.github/scripts/release-exempt.sh`) are tested but not released. Deploys also wait for `infra-apply` when the same merge changes Terraform, and are skipped if it fails. Runs on `main` never cancel each other; a newer push cancels an older pull request run.
 
-`infra.yml` stops without applying when the plan deletes or replaces a stateful resource (RDS instance, S3 bucket, Cognito user pool, KMS key, Secrets Manager secret, ECR repository). To apply such a plan on purpose, run the workflow manually with `allow_destroy` checked.
+The deploy jobs call `deploy-app.yml`: build the image once per version (buildx, with the same GitHub Actions cache scopes as `images`, so on `main` the build reuses the layers just tested), push it to ECR tagged with the version and the commit SHA (immutable tags), register a task definition revision with it, update the services, wait until they are stable on the new revision (the ECS circuit breaker rolls back a failed deployment), smoke test, then tag and release. Each component deploys one at a time (`concurrency: deploy-<component>`, no cancel); Terraform applies one at a time (`concurrency: infra`).
+
+`infra-apply` stops without applying when the plan deletes or replaces a stateful resource (RDS instance, S3 bucket, Cognito user pool, KMS key, Secrets Manager secret, ECR repository). To apply such a plan on purpose, run CI manually on `main` (Actions → CI → Run workflow) with `allow_destroy` checked; a manual run applies Terraform only.
+
+Terraform is planned and applied only after merge: pull request jobs never get cloud credentials. The plan is in the `infra-apply` job summary on `main`; to preview it before merging, run `scripts/tf.sh plan` locally.
+
+No pull request job has `id-token: write` (so none can assume an AWS role) or reads a secret, except the advisory security review's `ANTHROPIC_API_KEY`. GitHub withholds secrets from pull requests opened from forks, so on a fork pull request the review finds no key and skips its steps.
 
 ## Pull request checks
 
-`ci.yml` runs on every pull request: `versions`, `backend`, `frontend` (including the JS budget per route), `auth`, `perf` (the mobile performance budgets, pull requests only), `compose` and `images`. Each job uploads a small `quality-*` artifact; the `summary` job renders them into one quality table (tests, coverage against 85%, JS budget, API types, perf p75/p95, versions, plus the advisory security review's findings or a link to its run) in the job summary and in one sticky PR comment that each push updates.
+Each test job uploads a small `quality-*` artifact; the `summary` job renders them into one quality table (tests, coverage against 85%, JS budget, API types, perf p75/p95, versions, Terraform fmt/validate, the advisory security review's findings; skipped checks show ⏭️) in the job summary and in one sticky PR comment that each push updates.
+
+The security review runs `anthropics/claude-code-security-review` (pinned to a commit) with Claude Haiku on the diff, with instructions loaded from `main` so a pull request cannot weaken its own review. It comments on lines, never fails the run (`continue-on-error`), and only this job receives `ANTHROPIC_API_KEY` and `pull-requests: write`.
 
 ## Versions and releases
 
@@ -30,7 +51,7 @@ The app workflows share `deploy-app.yml`: build the image once (buildx, GitHub A
 
 ## First deploy of a new component
 
-Terraform creates the ECR repository and the ECS service; until the component's pipeline has published `/compass/images/<repo>` to SSM, the task definition points at the placeholder tag `pending-first-deploy` and the service cannot start tasks. On the merge that adds the component, `infra.yml` and the component's pipeline run in parallel: if the component's pipeline fails because the repository or the service does not exist yet, re-run it (Actions → Deploy <component> → Run workflow) once `infra.yml` has applied. It then deploys the image and publishes it to SSM, so later applies keep it.
+Terraform creates the ECR repository and the ECS service; until the component's deploy has published `/compass/images/<repo>` to SSM, the task definition points at the placeholder tag `pending-first-deploy` and the service cannot start tasks. Merge the Terraform for the component with (or before) its first version: the component's deploy job waits for `infra-apply` of the same run, then deploys the image and publishes it to SSM, so later applies keep it.
 
 ## Running workflows
 
@@ -42,10 +63,14 @@ Temporal executions survive deploys and replay their history on the new code, so
 
 ## Rollback
 
-Run the component's workflow manually (Actions → Deploy backend/web/auth/embeddings → Run workflow) with `version` set to a version already in ECR. It deploys that image to that component only; nothing is built or tagged. Leaving `version` empty releases the manifest version, like a push.
+Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` (backend, web, auth, embeddings) and a `version` already in ECR. It deploys that image to that component only through `deploy-app.yml`; nothing is built or tagged. To release the manifest version again, re-run the failed deploy job of the `main` run.
 
 ## Access
 
-- AWS through GitHub OIDC only (no AWS keys in GitHub). Both roles trust only `repo:raphaelfmarins/compass:environment:production`: `compass-github-deploy` (ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles) and `compass-github-infra` (Terraform: PowerUserAccess plus IAM on the `compass-*` roles).
+- AWS through GitHub OIDC only (no AWS keys in GitHub), roles in `infra/terraform/github.tf`, trust by the immutable subject `repo:raphaelfmarins@1062495/compass@1473056530:…`:
+  - `compass-github-deploy` and `compass-github-infra` trust only `…:environment:production`. Deploy: ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles. Infra: PowerUserAccess plus IAM on the `compass-*` roles.
 - Environment `production`: no reviewer, deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`).
+- Repository secret: `ANTHROPIC_API_KEY` (security review only).
 - Terraform state: S3 `compass-tfstate-696457893392` (versioned, SSE-KMS, native lockfile).
+
+Before the repository goes public: protect `main` (changes only through pull requests with a green CI) and add required reviewers to the `production` environment, so that neither a direct push nor an unreviewed run can reach the production roles and secrets.

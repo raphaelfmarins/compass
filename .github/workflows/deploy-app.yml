@@ -1,6 +1,6 @@
 name: Deploy app
 
-# Shared by deploy-backend.yml, deploy-web.yml and deploy-auth.yml (docs/deploy.md).
+# Called by ci.yml (release on main) and rollback.yml (docs/deploy.md).
 # Release (no version input): builds the manifest version once, deploys it, then tags <component>/v<version> and
 # publishes a GitHub Release. Rollback (version input): deploys an image already in ECR; no build, no tag.
 
@@ -11,18 +11,6 @@ on:
         description: backend, web, auth or embeddings (git tag prefix)
         type: string
         required: true
-      repository:
-        description: ECR repository under compass/
-        type: string
-        required: true
-      services:
-        description: ECS services to update, space-separated
-        type: string
-        required: true
-      smoke-url:
-        description: URL that must answer 200 after the deploy
-        type: string
-        default: ''
       version:
         description: Version already in ECR to deploy instead of building the manifest version
         type: string
@@ -35,7 +23,6 @@ permissions:
 env:
   AWS_REGION: us-east-1
   COMPONENT: ${{ inputs.component }}
-  REPOSITORY: compass/${{ inputs.repository }}
 
 jobs:
   deploy:
@@ -48,6 +35,20 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+
+      # Where each component lives and runs: ECR repository under compass/, ECS services, smoke test URL.
+      - name: Resolve component
+        id: component
+        run: |
+          case "$COMPONENT" in
+            backend) repository=api services="api workers" context=backend smoke='' ;;
+            web) repository=web services=web context=frontend smoke=https://compass.vox-a.ai/health ;;
+            auth) repository=auth services=auth context=auth smoke=https://auth.vox-a.ai/sign-in ;;
+            embeddings) repository=embeddings services=embeddings context=embeddings smoke='' ;;
+            *) echo "::error::Unknown component $COMPONENT"; exit 1 ;;
+          esac
+          echo "REPOSITORY=compass/$repository" >> "$GITHUB_ENV"
+          { echo "repository=$repository"; echo "services=$services"; echo "context=$context"; echo "smoke-url=$smoke"; } >> "$GITHUB_OUTPUT"
 
       - name: Resolve version
         id: version
@@ -106,21 +107,21 @@ jobs:
       - if: steps.image.outputs.build == 'true'
         uses: docker/build-push-action@v7.4.0
         with:
-          context: ${{ inputs.component == 'web' && 'frontend' || inputs.component }}
+          context: ${{ steps.component.outputs.context }}
           platforms: linux/arm64
           push: true
           provenance: false
           tags: |
             ${{ steps.ecr.outputs.registry }}/${{ env.REPOSITORY }}:${{ steps.version.outputs.version }}
             ${{ steps.ecr.outputs.registry }}/${{ env.REPOSITORY }}:${{ github.sha }}
-          cache-from: type=gha,scope=${{ inputs.repository }}
-          cache-to: type=gha,scope=${{ inputs.repository }},mode=max
+          cache-from: type=gha,scope=${{ steps.component.outputs.repository }}
+          cache-to: type=gha,scope=${{ steps.component.outputs.repository }},mode=max
 
       - name: Deploy
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
           VERSION: ${{ steps.version.outputs.version }}
-          SERVICES: ${{ inputs.services }}
+          SERVICES: ${{ steps.component.outputs.services }}
         run: |
           digest="$(aws ecr describe-images --repository-name "$REPOSITORY" --image-ids "imageTag=$VERSION" \
             --query 'imageDetails[0].imageDigest' --output text)"
@@ -128,9 +129,9 @@ jobs:
           infra/terraform/scripts/deploy-service.sh "$REGISTRY/$REPOSITORY@$digest" "${services[@]}"
 
       - name: Smoke test
-        if: inputs.smoke-url != ''
+        if: steps.component.outputs.smoke-url != ''
         env:
-          URL: ${{ inputs.smoke-url }}
+          URL: ${{ steps.component.outputs.smoke-url }}
         run: |
           for _ in $(seq 1 10); do
             status="$(curl -s -o /dev/null -w '%{http_code}' "$URL" || true)"
