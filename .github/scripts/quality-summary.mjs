@@ -93,7 +93,7 @@ function perfRows() {
     p95: Number(p95),
     fail: Number(fail),
   }));
-  if (!scenarios.length) return { row: ["Perf", needs.perf?.result === "success" ? "❔" : icon(needs.perf?.result), "no report"], details: "" };
+  if (!scenarios.length) return { row: ["Performance", needs.performance?.result === "success" ? "❔" : icon(needs.performance?.result), "no report"], details: "" };
   const slow = scenarios.filter((row) => row.p75 > row.target);
   const worst = Math.max(...scenarios.map((row) => row.p95));
   const details = `${scenarios.length} LCP/navigation scenarios · ${slow.length} with p75 over target · worst p95 ${worst} ms`;
@@ -106,7 +106,7 @@ function perfRows() {
     }),
   ].join("\n");
   return {
-    row: ["Perf", icon(needs.perf?.result, slow.length > 0), details],
+    row: ["Performance", icon(needs.performance?.result, slow.length > 0), details],
     details: `<details><summary>Perf p75/p95 per scenario</summary>\n\n${table}\n\n</details>`,
   };
 }
