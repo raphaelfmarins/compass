@@ -1,18 +1,50 @@
 name: CI
 
+# The single pipeline (docs/deploy.md). Pull requests test only the changed components and plan Terraform;
+# on main each changed component deploys once its tests pass, and Terraform applies its saved plan.
+# Run manually (main only) to apply Terraform, with allow_destroy to accept deletes of stateful resources.
+
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      allow_destroy:
+        description: Apply even if the plan deletes or replaces a stateful resource (RDS, S3, Cognito, KMS, secrets, ECR)
+        type: boolean
+        default: false
 
+# A newer push supersedes a pull request run; runs on main never cancel each other, so every merge deploys.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
+env:
+  AWS_REGION: us-east-1
+  TF_IN_AUTOMATION: 'true'
+
 jobs:
+  changes:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      tests: ${{ steps.changes.outputs.tests }}
+      deploys: ${{ steps.changes.outputs.deploys }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Changed components
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: .github/scripts/changes.sh | tee -a "$GITHUB_OUTPUT"
+
   # Every changed component deploys under a new version: a pull request must bump the manifests it changes.
   versions:
     if: github.event_name == 'pull_request'
@@ -25,6 +57,8 @@ jobs:
         run: bash .github/scripts/check-versions.sh "origin/${{ github.base_ref }}"
 
   backend:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.tests), 'backend')
     runs-on: ubuntu-24.04-arm
     defaults:
       run:
@@ -52,6 +86,8 @@ jobs:
           retention-days: 7
 
   frontend:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.tests), 'frontend')
     runs-on: ubuntu-24.04-arm
     defaults:
       run:
@@ -89,6 +125,8 @@ jobs:
           retention-days: 7
 
   auth:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.tests), 'auth')
     runs-on: ubuntu-24.04-arm
     defaults:
       run:
@@ -119,7 +157,8 @@ jobs:
 
   # Mobile performance budgets against the production build (frontend/README.md, "Performance").
   perf:
-    if: github.event_name == 'pull_request'
+    needs: changes
+    if: github.event_name == 'pull_request' && contains(fromJSON(needs.changes.outputs.tests), 'frontend')
     runs-on: ubuntu-24.04-arm
     defaults:
       run:
@@ -153,6 +192,8 @@ jobs:
           if-no-files-found: ignore
 
   embeddings:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.tests), 'embeddings')
     runs-on: ubuntu-24.04-arm
     defaults:
       run:
@@ -168,14 +209,19 @@ jobs:
         run: pytest
 
   compose:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.tests), 'stack')
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Validate docker-compose
         run: cp .env.example .env && docker compose config --quiet
 
-  # Builds the production images, runs the whole stack on them and smoke-tests it. No registry push yet (ECR comes with Terraform).
+  # Builds the production images, runs the whole stack on them and smoke-tests it. The deploy jobs build the same
+  # contexts with the same cache scopes, so on main their build reuses these layers.
   images:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.tests), 'stack')
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7.0.1
@@ -239,15 +285,212 @@ jobs:
         if: always()
         run: docker compose down -v
 
-  # One quality summary for the run: job summary always, plus a sticky comment on pull requests.
-  # Skipped when the run is cancelled, so a superseded run never overwrites the newer comment.
-  summary:
-    if: ${{ !cancelled() }}
-    needs: [versions, backend, frontend, auth, perf, compose, images]
+  # Advisory AI security review of the pull request diff: comments on lines and never blocks the merge.
+  security-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check for the API key
+        id: key
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: echo "present=$([ -n "$KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7.0.1
+        if: steps.key.outputs.present == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+      # Instructions come from main, so a PR cannot weaken its own review.
+      - name: Load review instructions from main
+        if: steps.key.outputs.present == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          git fetch --depth=1 origin main
+          git show origin/main:.github/security-review/scan-instructions.txt > "$RUNNER_TEMP/review/scan.txt" 2>/dev/null || cp .github/security-review/scan-instructions.txt "$RUNNER_TEMP/review/scan.txt"
+          git show origin/main:.github/security-review/false-positive-filter.txt > "$RUNNER_TEMP/review/filter.txt" 2>/dev/null || cp .github/security-review/false-positive-filter.txt "$RUNNER_TEMP/review/filter.txt"
+      # No releases are published upstream, so the action is pinned to a reviewed commit.
+      - uses: anthropics/claude-code-security-review@0c6a49f1fa56a1d472575da86a94dbc1edb78eda
+        id: scan
+        if: steps.key.outputs.present == 'true'
+        with:
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude-model: claude-haiku-5-5
+          exclude-directories: docs,evals/fixtures,frontend/e2e
+          custom-security-scan-instructions: ${{ runner.temp }}/review/scan.txt
+          false-positive-filtering-instructions: ${{ runner.temp }}/review/filter.txt
+      # Read by the quality summary. The count is empty when the action skips a commit it already reviewed.
+      - name: Record the findings count
+        if: steps.scan.outputs.findings-count != ''
+        env:
+          FINDINGS: ${{ steps.scan.outputs.findings-count }}
+        run: mkdir -p "$RUNNER_TEMP/quality" && echo "$FINDINGS" > "$RUNNER_TEMP/quality/findings-count.txt"
+      - uses: actions/upload-artifact@v7.0.2
+        if: steps.scan.outputs.findings-count != ''
+        with:
+          name: quality-security
+          path: ${{ runner.temp }}/quality/
+          retention-days: 7
+
+  # Read-only plan of the pull request, posted as a sticky comment. Skips (without failing) when the plan role or its
+  # read-only provider tokens are unavailable: fork pull requests, or before the apply that creates compass-github-plan.
+  infra-plan:
+    needs: changes
+    if: github.event_name == 'pull_request' && contains(fromJSON(needs.changes.outputs.tests), 'infra')
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
-      actions: read
+      id-token: write
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.TF_PLAN_CLOUDFLARE_API_TOKEN }}
+      TEMPORAL_CLOUD_API_KEY: ${{ secrets.TF_PLAN_TEMPORAL_CLOUD_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check for the provider tokens
+        id: tokens
+        run: echo "present=$([[ -n "$CLOUDFLARE_API_TOKEN" && -n "$TEMPORAL_CLOUD_API_KEY" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        id: aws
+        if: steps.tokens.outputs.present == 'true'
+        continue-on-error: true
+        with:
+          role-to-assume: arn:aws:iam::696457893392:role/compass-github-plan
+          aws-region: ${{ env.AWS_REGION }}
+          retry-max-attempts: 1
+      - name: Skip the plan
+        if: steps.aws.outcome != 'success'
+        run: |
+          {
+            echo '### Terraform plan'
+            echo "Skipped: the plan role compass-github-plan or the TF_PLAN_* provider tokens are not available."
+          } > plan.md
+          cat plan.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: hashicorp/setup-terraform@v4.0.1
+        if: steps.aws.outcome == 'success'
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - if: steps.aws.outcome == 'success'
+        run: terraform init -input=false
+      # No lock: the role cannot write the state bucket, and a plan never writes state.
+      - name: Plan
+        if: steps.aws.outcome == 'success'
+        run: bash ../../.github/scripts/terraform-plan.sh -lock=false | tee plan.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: terraform-plan
+          path: infra/terraform/plan.md
+
+  # Main only: plans, stops on deletes of stateful resources unless allow_destroy, and applies that saved plan.
+  infra-apply:
+    needs: changes
+    if: github.event_name != 'pull_request' && contains(fromJSON(needs.changes.outputs.deploys), 'infra')
+    runs-on: ubuntu-24.04-arm
+    environment: production
+    concurrency:
+      group: infra
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TEMPORAL_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLOUD_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: arn:aws:iam::696457893392:role/compass-github-infra
+          aws-region: ${{ env.AWS_REGION }}
+      - run: terraform init -input=false
+      - name: Plan
+        run: bash ../../.github/scripts/terraform-plan.sh -out=compass.tfplan >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop on stateful deletes
+        env:
+          ALLOW_DESTROY: ${{ inputs.allow_destroy || false }}
+        run: |
+          stateful='["aws_db_instance","aws_s3_bucket","aws_cognito_user_pool","aws_kms_key","aws_secretsmanager_secret","aws_ecr_repository"]'
+          deletes="$(terraform show -json compass.tfplan | jq -r --argjson types "$stateful" \
+            '.resource_changes[]? | select((.type as $t | $types | index($t)) and (.change.actions | index("delete"))) | .address')"
+          if [[ -n "$deletes" && "$ALLOW_DESTROY" != true ]]; then
+            echo "::error::The plan deletes or replaces stateful resources: ${deletes//$'\n'/, }. Run CI manually on main with allow_destroy to apply."
+            exit 1
+          fi
+      - name: Apply the saved plan
+        run: terraform apply -input=false -no-color compass.tfplan
+
+  # Main only: each changed component deploys after its tests and the stack test pass, and after any infra apply
+  # of the same merge (so a new component's repository and service exist). deploy-app.yml serialises per component.
+  deploy-backend:
+    needs: [changes, backend, images, infra-apply]
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'backend')
+      && needs.backend.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      component: backend
+
+  deploy-web:
+    needs: [changes, frontend, images, infra-apply]
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'web')
+      && needs.frontend.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      component: web
+
+  deploy-auth:
+    needs: [changes, auth, images, infra-apply]
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'auth')
+      && needs.auth.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      component: auth
+
+  deploy-embeddings:
+    needs: [changes, embeddings, images, infra-apply]
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'embeddings')
+      && needs.embeddings.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      component: embeddings
+
+  # One quality summary for the run: job summary always, plus a sticky comment on pull requests.
+  # Skipped when the run is cancelled, so a superseded run never overwrites the newer comment.
+  summary:
+    if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
+    needs: [versions, backend, frontend, auth, embeddings, perf, compose, images, security-review, infra-plan]
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v7.0.1
@@ -263,20 +506,6 @@ jobs:
         with:
           pattern: quality-*
           path: quality
-      # The security review is a separate, advisory workflow: report its run for this commit and its findings once it is done.
-      - name: Security review status
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          mkdir -p quality/quality-security
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/security-review.yml/runs?head_sha=$SHA&per_page=1" \
-            --jq '.workflow_runs[0] // {} | {html_url, status, conclusion, id}' > quality/quality-security/run.json
-          id="$(jq -r '.id // empty' quality/quality-security/run.json)"
-          if [ -n "$id" ]; then
-            gh run download "$id" -R "$GITHUB_REPOSITORY" -n security-review -D quality/quality-security 2>/dev/null || true
-          fi
       - name: Render
         env:
           NEEDS: ${{ toJSON(needs) }}

@@ -2,6 +2,7 @@
 # Fails when a component changed against the base ref but its manifest version did not.
 # Changes only to Markdown or tests do not need a bump. Usage: check-versions.sh <base-ref>, e.g. origin/main.
 set -euo pipefail
+source "$(dirname "$0")/release-exempt.sh"
 
 base="$1"
 status=0
@@ -24,7 +25,7 @@ version_of() { # <ref-or-worktree> <component>
 
 for component in backend frontend auth embeddings; do
   changed="$(git diff --name-only "$base...HEAD" -- "$component" \
-    | grep -v -E '\.md$|/src/test/|\.test\.tsx?$|^frontend/e2e/|^embeddings/tests/' || true)"
+    | grep -v -E "$RELEASE_EXEMPT" || true)"
   [ -z "$changed" ] && continue
 
   before="$(version_of "$base" "$component")"

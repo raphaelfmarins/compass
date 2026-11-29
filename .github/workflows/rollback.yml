@@ -1,0 +1,29 @@
+name: Rollback
+
+# Deploys a version already in ECR to one component (docs/deploy.md). Nothing is built or tagged.
+
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: Component to roll back
+        type: choice
+        options: [backend, web, auth, embeddings]
+        required: true
+      version:
+        description: Version already in ECR, e.g. 1.4.2
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      component: ${{ inputs.component }}
+      version: ${{ inputs.version }}

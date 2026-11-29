@@ -1,13 +1,17 @@
 # GitHub Actions roles (OIDC, no AWS keys in GitHub). The account's GitHub OIDC provider already exists.
-# - deploy: app pipelines (deploy-backend/web/auth.yml) push images and roll ECS services onto them.
-# - infra:  infra.yml plans and applies Terraform.
-# Both trust only jobs in environment production, which only main can use (see docs/deploy.md).
+# - deploy: the deploy jobs of ci.yml and rollback.yml push images and roll ECS services onto them.
+# - infra:  the infra-apply job of ci.yml plans and applies Terraform.
+# - plan:   the infra-plan job of ci.yml plans pull requests, read-only.
+# deploy and infra trust only jobs in environment production, which only main can use; plan trusts only
+# pull_request jobs of this repository (see docs/deploy.md).
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
-data "aws_iam_policy_document" "github_production" {
+data "aws_iam_policy_document" "github_trust" {
+  for_each = { production = "environment:production", pull_request = "pull_request" }
+
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
     principals {
@@ -22,14 +26,14 @@ data "aws_iam_policy_document" "github_production" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${var.github_oidc_subject_prefix}:environment:production"]
+      values   = ["${var.github_oidc_subject_prefix}:${each.value}"]
     }
   }
 }
 
 resource "aws_iam_role" "github_deploy" {
   name               = "${local.name}-github-deploy"
-  assume_role_policy = data.aws_iam_policy_document.github_production.json
+  assume_role_policy = data.aws_iam_policy_document.github_trust["production"].json
 }
 
 resource "aws_iam_role_policy" "github_deploy" {
@@ -73,7 +77,7 @@ resource "aws_iam_role_policy" "github_deploy" {
 # Infra: applies any plan, so it needs broad rights: PowerUserAccess plus IAM for the compass roles.
 resource "aws_iam_role" "github_infra" {
   name               = "${local.name}-github-infra"
-  assume_role_policy = data.aws_iam_policy_document.github_production.json
+  assume_role_policy = data.aws_iam_policy_document.github_trust["production"].json
 }
 
 resource "aws_iam_role_policy_attachment" "github_infra" {
@@ -94,5 +98,34 @@ resource "aws_iam_role_policy" "github_infra" {
         Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${local.name}-*"
       },
     ]
+  })
+}
+
+# Plan: pull requests run code that is not reviewed yet, so this role only reads. ReadOnlyAccess covers the state
+# object and every resource refresh; the plan runs with -lock=false, so it never writes the state bucket. The two
+# secrets are the values the configuration reads at plan time (cognito.tf, database.tf).
+resource "aws_iam_role" "github_plan" {
+  name               = "${local.name}-github-plan"
+  assume_role_policy = data.aws_iam_policy_document.github_trust["pull_request"].json
+}
+
+resource "aws_iam_role_policy_attachment" "github_plan" {
+  role       = aws_iam_role.github_plan.name
+  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+}
+
+resource "aws_iam_role_policy" "github_plan" {
+  name = "plan"
+  role = aws_iam_role.github_plan.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = "secretsmanager:GetSecretValue"
+      Resource = [
+        aws_secretsmanager_secret.db.arn,
+        "arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:${local.name}/google-oauth-*",
+      ]
+    }]
   })
 }

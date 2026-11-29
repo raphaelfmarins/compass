@@ -73,7 +73,9 @@ function frontendRows() {
   const budgetDetails = budgets.length
     ? budgets.map(([, state, route, used, budget]) => `${state === "FAIL" ? "❌ " : ""}\`${route}\` ${used}/${budget} kB`).join(" · ")
     : "n/a";
-  const budgetStatus = budgets.length ? icon(budgets.some(([, state]) => state === "FAIL") ? "failure" : "success") : "❔";
+  const budgetStatus = budgets.length
+    ? icon(budgets.some(([, state]) => state === "FAIL") ? "failure" : "success")
+    : needs.frontend?.result === "skipped" ? "⏭️" : "❔";
 
   return [
     [label, status, `${details} · API types ${apiTypes}`],
@@ -109,14 +111,13 @@ function perfRows() {
   };
 }
 
+// Advisory: its result never fails the summary.
 function securityRow() {
-  const run = readJson("security", "run.json");
-  if (!run?.html_url) return ["Security review", "⏭️", "no run for this commit"];
+  const result = needs["security-review"]?.result;
+  if (result === undefined || result === "skipped") return ["Security review", "⏭️", "not run"];
   const findings = read("security", "findings-count.txt")?.trim() || undefined;
-  const state = run.status === "completed" ? run.conclusion : run.status;
-  const details = findings === undefined ? `${state}, see [run](${run.html_url})` : `findings: ${findings} · [run](${run.html_url})`;
-  const result = run.status !== "completed" ? "success" : run.conclusion;
-  return ["Security review (advisory)", icon(result, Number(findings) > 0 || run.status !== "completed"), details];
+  const details = findings === undefined ? `${result}, no findings count (no API key or commit already reviewed)` : `findings: ${findings}, see the line comments`;
+  return ["Security review (advisory)", icon(result, Number(findings) > 0), details];
 }
 
 const perf = perfRows();
@@ -124,13 +125,15 @@ const rows = [
   backendRow(),
   ...frontendRows(),
   vitestRow("auth", "Auth"),
+  ["Embeddings", icon(needs.embeddings?.result), needs.embeddings?.result ?? "n/a"],
   perf.row,
   securityRow(),
   ["Versions check", icon(needs.versions?.result), needs.versions?.result ?? "n/a"],
+  ["Terraform plan", icon(needs["infra-plan"]?.result), needs["infra-plan"]?.result === "success" ? "see the Terraform plan comment" : (needs["infra-plan"]?.result ?? "n/a")],
   ["Stack (compose, images, smoke)", icon([needs.compose?.result, needs.images?.result].find((r) => r !== "success") ?? "success"), `compose ${needs.compose?.result ?? "n/a"} · images ${needs.images?.result ?? "n/a"}`],
 ];
 
-const failed = Object.entries(needs).filter(([, job]) => job.result === "failure" || job.result === "cancelled").map(([name]) => name);
+const failed = Object.entries(needs).filter(([name, job]) => name !== "security-review" && job.result === "failure" || job.result === "cancelled").map(([name]) => name);
 const overall = failed.length ? `❌ **Quality checks failed:** ${failed.join(", ")}` : "✅ **All quality checks passed**";
 
 const lines = [
