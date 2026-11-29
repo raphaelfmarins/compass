@@ -156,7 +156,7 @@ jobs:
           retention-days: 7
 
   # Mobile performance budgets against the production build (frontend/README.md, "Performance").
-  perf:
+  performance:
     needs: changes
     if: github.event_name == 'pull_request' && contains(fromJSON(needs.changes.outputs.tests), 'frontend')
     runs-on: ubuntu-24.04-arm
@@ -461,7 +461,7 @@ jobs:
   # Skipped when the run is cancelled, so a superseded run never overwrites the newer comment.
   summary:
     if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
-    needs: [versions, backend, frontend, auth, embeddings, perf, compose, images, security-review, terraform]
+    needs: [versions, backend, frontend, auth, embeddings, performance, compose, images, security-review, terraform]
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read

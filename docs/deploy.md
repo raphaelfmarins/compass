@@ -7,7 +7,7 @@ Production deploys and releases come only from `main`, run by GitHub Actions. `m
 One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `changes` (`.github/scripts/changes.sh`), lists the components a run touches (`backend/`, `frontend/`, `auth/`, `embeddings/`, `infra/terraform/`); a change to `.github/workflows/` or `.github/scripts/` tests every component but deploys none.
 
 ```text
-changes ──► backend · frontend · auth · embeddings · compose · images · perf (PR) · terraform (PR) · infra-apply (main)
+changes ──► backend · frontend · auth · embeddings · compose · images · performance (PR) · terraform (PR) · infra-apply (main)
 versions (PR) · security-review (PR)
 deploy-<component> (main) ◄── changes + that component's tests + images + infra-apply
 summary ◄── every check
@@ -16,7 +16,7 @@ summary ◄── every check
 | Job | Runs when | Does |
 |---|---|---|
 | `backend`, `frontend`, `auth`, `embeddings` | Their directory (or the pipeline) changed | Build, tests, coverage; `frontend` also the JS budget per route |
-| `perf` | Pull request, `frontend/` changed | Mobile performance budgets against the production build |
+| `performance` | Pull request, `frontend/` changed | Mobile performance budgets against the production build |
 | `compose`, `images` | Any app component, `docker-compose.yml`, `.env.example` or the pipeline changed | Validate compose; build the four production images, run the stack on them and smoke-test it |
 | `versions` | Pull request | Changed components bump their manifest version |
 | `security-review` | Pull request | Advisory AI security review (below) |
@@ -39,7 +39,7 @@ No pull request job has `id-token: write` (so none can assume an AWS role) or re
 
 ## Pull request checks
 
-Each test job uploads a small `quality-*` artifact; the `summary` job renders them into one quality table (tests, coverage against 85%, JS budget, API types, perf p75/p95, versions, Terraform fmt/validate, the advisory security review's findings; skipped checks show ⏭️) in the job summary and in one sticky PR comment that each push updates.
+Each test job uploads a small `quality-*` artifact; the `summary` job renders them into one quality table (tests, coverage against 85%, JS budget, API types, performance p75/p95, versions, Terraform fmt/validate, the advisory security review's findings; skipped checks show ⏭️) in the job summary and in one sticky PR comment that each push updates.
 
 The security review runs `anthropics/claude-code-security-review` (pinned to a commit) with Claude Haiku on the diff, with instructions loaded from `main` so a pull request cannot weaken its own review. It comments on lines, never fails the run (`continue-on-error`), and only this job receives `ANTHROPIC_API_KEY` and `pull-requests: write`.
 
