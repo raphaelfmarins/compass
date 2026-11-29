@@ -61,14 +61,21 @@ export function versionCountries(version: PolicyVersion): Country[] {
   return listed.length > 0 ? listed : COUNTRIES;
 }
 
-export type DraftProgress = { ready: number; blocked: number; total: number; percent: number };
+/** [noRules]: processed files without any rule; they can still be published. */
+export type DraftProgress = { ready: number; blocked: number; noRules: number; total: number; percent: number };
 
 export function draftProgress(files: PolicyFile[]): DraftProgress {
   const total = files.length;
   const ready = files.filter((f) => f.status === "PROCESSED").length;
   const blocked = files.filter((f) => f.status === "BLOCKED").length;
+  const noRules = files.filter(hasNoRules).length;
   const percent = total === 0 ? 0 : Math.round(files.reduce((sum, f) => sum + f.progress, 0) / total);
-  return { ready, blocked, total, percent };
+  return { ready, blocked, noRules, total, percent };
+}
+
+/** Processed, but nothing in it reads as a policy rule (e.g. the wrong file was uploaded). */
+export function hasNoRules(file: PolicyFile): boolean {
+  return file.status === "PROCESSED" && file.ruleCount === 0;
 }
 
 /** Nothing is left to process: every file is processed or blocked. */

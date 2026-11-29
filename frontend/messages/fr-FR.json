@@ -250,6 +250,8 @@
       "label": "État de la politique",
       "processing": "Traitement de la politique · {ready} sur {total} fichiers",
       "ready": "Prête · {ready} sur {total} fichiers",
+      "readyToPublish": "Prêt à publier · {total, plural, one {# fichier} other {# fichiers}}",
+      "noRules": "{count} sans règles",
       "blocked": "{count, plural, one {# bloqué} other {# bloqués}}",
       "blockedBar": "{ready} sur {total} fichiers prêts, {blocked, plural, one {# bloqué} other {# bloqués}}"
     },
@@ -279,6 +281,7 @@
       "failed": "Fichier illisible",
       "showRules": "Afficher les règles de {name}",
       "noRules": "Les règles extraites de ce fichier apparaîtront ici.",
+      "noPolicyRules": "Aucune règle de politique trouvée. Vérifiez qu’il s’agit bien d’un fichier de politique, ou retirez-le.",
       "edit": "Modifier le fichier",
       "download": "Télécharger",
       "replace": "Remplacer",

@@ -250,6 +250,8 @@
       "label": "Policy status",
       "processing": "Processing policy · {ready} of {total} files",
       "ready": "Ready · {ready} of {total} files",
+      "readyToPublish": "Ready to publish · {total, plural, one {# file} other {# files}}",
+      "noRules": "{count} with no rules",
       "blocked": "{count} blocked",
       "blockedBar": "{ready} of {total} files ready, {blocked} blocked"
     },
@@ -279,6 +281,7 @@
       "failed": "Can't read this file",
       "showRules": "Show rules from {name}",
       "noRules": "Rules extracted from this file appear here.",
+      "noPolicyRules": "No policy rules found. Check that this is a policy file, or remove it.",
       "edit": "Edit file",
       "download": "Download",
       "replace": "Replace",
