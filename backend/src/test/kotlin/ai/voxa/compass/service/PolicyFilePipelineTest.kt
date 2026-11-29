@@ -2,6 +2,7 @@ package ai.voxa.compass.service
 
 import ai.voxa.compass.Fixtures
 import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
@@ -90,7 +91,7 @@ class PolicyFilePipelineTest {
 
         val error = assertThrows<UnprocessableFileException> { pipeline.extractText(companyId, fileId) }
 
-        assertEquals("The file has no readable text", error.message)
+        assertEquals(FailureReason.NO_TEXT, error.reason)
     }
 
     @Test
@@ -168,7 +169,9 @@ class PolicyFilePipelineTest {
 
     @Test
     fun `text without sections is unprocessable`() {
-        assertThrows<UnprocessableFileException> { pipeline.extractSections(companyId, fileId, textKey(" ")) }
+        val error = assertThrows<UnprocessableFileException> { pipeline.extractSections(companyId, fileId, textKey(" ")) }
+
+        assertEquals(FailureReason.NO_TEXT, error.reason)
     }
 
     @Test
@@ -233,10 +236,10 @@ class PolicyFilePipelineTest {
     fun `fails the file and discards intermediate results`() {
         results.putResult(companyId, fileId, "sections.json", byteArrayOf(1))
 
-        pipeline.fail(fileId, "Could not read text from this file")
+        pipeline.fail(fileId, FailureReason.UNREADABLE)
         pipeline.discardResults(companyId, fileId)
 
-        verify { processing.fail(fileId, "Could not read text from this file") }
+        verify { processing.fail(fileId, FailureReason.UNREADABLE) }
         assertTrue(results.isEmpty())
     }
 

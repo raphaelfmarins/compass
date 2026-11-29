@@ -902,14 +902,30 @@ components:
           type: array
           description: Countries covered by the file's rules
           items: { $ref: '#/components/schemas/Country' }
-        error:
-          type: string
-          description: |
-            Present when FAILED (why it could not be processed) or BLOCKED (the finding, e.g.
-            "Malware detected" or "Hidden instructions found on page 3").
+        failureReason: { $ref: '#/components/schemas/FailureReason' }
+        blockReason: { $ref: '#/components/schemas/BlockReason' }
+        blockPage:
+          type: integer
+          minimum: 1
+          description: Page where the hidden instructions were found; absent when unknown or not BLOCKED by them.
         hiddenLinkCount:
           type: integer
           description: Links in the file that failed the reputation check and won't be shown to managers; absent when none.
+
+    FailureReason:
+      type: string
+      enum: [UNREADABLE, NO_TEXT, UNSCANNABLE, SCAN_TIMEOUT, PROCESSING_FAILED]
+      description: |
+        Present only when FAILED. UNREADABLE: corrupt or unreadable format; NO_TEXT: no text, e.g. a scanned image;
+        UNSCANNABLE: the malware scanner could not scan it; SCAN_TIMEOUT: the scan did not finish in time;
+        PROCESSING_FAILED: processing could not start or kept failing. The web app owns the copy.
+
+    BlockReason:
+      type: string
+      enum: [MALWARE, HIDDEN_INSTRUCTIONS]
+      description: |
+        Present only when BLOCKED. MALWARE: the original was deleted; HIDDEN_INSTRUCTIONS: text aimed at an AI was
+        found (see blockPage). The web app owns the copy.
 
     RejectionReason:
       type: string
