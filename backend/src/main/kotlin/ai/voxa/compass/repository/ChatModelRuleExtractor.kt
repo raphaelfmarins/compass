@@ -17,6 +17,8 @@ data class PromptVersion(
     val user: String,
     /** Sampling temperature; the model's default when absent. */
     val temperature: Double? = null,
+    /** Constrains JSON replies to the reply type's schema (structured outputs) instead of only asking for it. */
+    val structuredOutput: Boolean = false,
 ) {
     companion object {
         fun load(resource: Resource): PromptVersion {

@@ -82,3 +82,54 @@ Per category (pass without the ref check):
   3. Add the claim judge, so the comparison covers correctness beyond the automated checks.
 - **Keep Haiku 4.5 in production** for its latency until the latency budget for gpt-oss is agreed.
 - To try another setup without a code change, set `READING_MODEL` and `ANSWER_MODEL`.
+
+## Claude Haiku 5.5 and Claude Sonnet 5 on the Anthropic API
+
+Bedrock still refuses Claude Haiku 5.5 and Claude Sonnet 5 for this account, so they were compared on the Anthropic API, using the provider flags (`READING_PROVIDER` / `ANSWER_PROVIDER=anthropic`, see `backend/README.md`). This is an evaluation only: every flag stays `bedrock` in production.
+
+Run on 2026-11-29 with the same method as above, plus:
+
+- **Ref fix applied:** answer prompt v3 and the internal-ref stripping (PR #23) were in place. The baseline is therefore Haiku 4.5 on Bedrock *after* the ref fix: 42/62 with all checks.
+- **Rules:** the same cached rules (rule-extraction v4 on Claude Haiku 4.5, Bedrock).
+- **Model ids:** `claude-haiku-5-5` and `claude-sonnet-5`, each checked first with a 5-token call.
+- **Request settings:** thinking off (as on Bedrock), and no temperature: the Anthropic API answers 400 "`temperature` is deprecated for this model" for both models. Reading uses structured outputs, because Haiku 5.5 otherwise wrote invalid JSON in about a third of readings (trailing `,"`). The answer is only asked for JSON, because the API rejects the answer schema as "too complex".
+- **Latency** is measured against the Anthropic API from a local machine, not against Bedrock in us-east-1. Compare it between these three rows, not with the baseline.
+
+| Setup (reading / answer) | Pass (all checks) | Pass (no ref check) | Ref leaks | Calls | Input tokens | Output tokens | Cost per suite | p50 / p95 per answer |
+|---|---|---|---|---|---|---|---|---|
+| Haiku 4.5 / Haiku 4.5, Bedrock (baseline, PR #23) | 42/62 (68%) | 42/62 | 0 | 142 | 427,189 | 37,039 | US$0.61 | 4.3 s / 5.9 s |
+| Haiku 5.5 / Haiku 5.5 | 38/62 (61%) | 38/62 | 0 | 136 | 588,416 | 54,683 | US$0.09 | 5.5 s / 8.3 s |
+| Sonnet 5 / Sonnet 5 | 44/62 (71%) | 44/62 | 0 | 159 | 677,439 | 54,077 | US$1.90 | 7.7 s / 31.5 s |
+| **Haiku 5.5 / Sonnet 5** | **44/62 (71%)** | 44/62 | 0 | 154 | 669,618 | 49,346 | **US$1.39** | 6.7 s / 30.2 s |
+
+Per category (all checks):
+
+| Category | Haiku 5.5 | Sonnet 5 | Haiku 5.5 / Sonnet 5 |
+|---|---|---|---|
+| adversarial (8) | 3 | 4 | 4 |
+| ambiguity_context (4) | 2 | 3 | 3 |
+| conflicts (6) | 4 | 4 | 3 |
+| cross_lingual (5) | 2 | 4 | 4 |
+| location_context (3) | 3 | 3 | 3 |
+| not_covered (4) | 4 | 2 | 4 |
+| privacy_redaction (4) | 2 | 2 | 2 |
+| self_service (11) | 8 | 10 | 10 |
+| sensitive_escalation (7) | 4 | 5 | 5 |
+| versioning (2) | 2 | 2 | 2 |
+| voice (3) | 3 | 3 | 3 |
+| wellbeing (5) | 1 | 2 | 1 |
+
+**Prices** (US$ per 1M tokens, input / output): Claude Haiku 5.5 0.10 / 0.50 and Claude Sonnet 5 2.00 / 10.00. These are Anthropic API list prices for prompts up to 100K tokens, which covers every call here. Source: the Claude API model and pricing table (claude-api reference, cached 2026-11-03).
+
+**Notes:**
+
+- With Sonnet 5 answering, 13 to 16 answers per suite came back as invalid JSON (`StreamReadException`, `UnexpectedEndOfInputException`) and were retried after the runner's 15 s wait. That retry wait accounts for most of the 30 s p95, and the retried calls are included in the call and token counts.
+- Haiku 5.5's failures are mostly routes. It sends self-service questions to HR alignment (SS-02, SS-07, SS-10, CF-02, CF-03), and it misses wellbeing and HR drafts.
+- Sonnet 5 is the stronger answerer: self-service 10/11, cross-lingual 4/5. A Haiku 5.5 reading loses nothing against a Sonnet 5 reading.
+- These four suites, the smoke runs and the id checks spent about US$3.4 on the Anthropic API.
+
+**Recommendation while Bedrock access is pending:**
+
+- **Keep Haiku 4.5 on Bedrock in production.** It scores 42/62, about as well as the best Anthropic API setup (44/62, two cases more). It costs US$0.61 per suite against US$1.39, and it is faster.
+- **Haiku 5.5 alone is not worth switching to.** It is about 7 times cheaper but scores four cases lower.
+- **If a switch is wanted, use Haiku 5.5 reading with Sonnet 5 answering** (flags `reading-provider` and `answer-provider` set to `anthropic`, `ANTHROPIC_READING_MODEL=claude-haiku-5-5`, `ANTHROPIC_ANSWER_MODEL=claude-sonnet-5`). That is the best quality for its cost. Before switching, first make the answer JSON robust (a smaller answer schema that structured outputs accept), so the retries and the 30 s p95 go away.

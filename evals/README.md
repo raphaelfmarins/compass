@@ -97,7 +97,13 @@ docker compose up -d embeddings            # or any embeddings service on EMBEDD
 cd backend && ./gradlew eval               # AWS credentials with Bedrock access (Claude Haiku, US inference profile)
 ./gradlew eval -Pcases=SE-03,LC-01         # some cases
 ./gradlew eval -Pcategory=conflicts        # one category
+
+# A step on the Anthropic API: the same provider flags and models as the app (backend/README.md)
+READING_PROVIDER=anthropic ANSWER_PROVIDER=anthropic ANTHROPIC_API_KEY=... \
+  ANTHROPIC_READING_MODEL=claude-haiku-5-5 ANTHROPIC_ANSWER_MODEL=claude-sonnet-5 ./gradlew eval
 ```
+
+Only the synthetic fixtures and cases reach the model provider. Rules come from the cache when the fixtures and the rule-extraction prompt are unchanged, whatever the provider.
 
 The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, language, no approval claimed and no internal rule reference (R1, R2) in the text. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
 

@@ -67,6 +67,18 @@ compass:
     # Per-step overrides of ASSIST_MODEL (e.g. a cheaper model for reading); empty uses ASSIST_MODEL.
     reading-model: ${READING_MODEL:}
     answer-model: ${ANSWER_MODEL:}
+  # Used only by a step whose provider flag is anthropic (below); the key comes from Secrets Manager in AWS.
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+    reading-model: ${ANTHROPIC_READING_MODEL:claude-haiku-4-5}
+    answer-model: ${ANTHROPIC_ANSWER_MODEL:claude-haiku-4-5}
+    rule-extraction-model: ${ANTHROPIC_RULE_EXTRACTION_MODEL:claude-haiku-4-5}
+  flags:
+    # OpenFeature flags, fixed by configuration for now. Provider per model step: bedrock (default) or anthropic.
+    values:
+      reading-provider: ${READING_PROVIDER:bedrock}
+      answer-provider: ${ANSWER_PROVIDER:bedrock}
+      rule-extraction-provider: ${RULE_EXTRACTION_PROVIDER:bedrock}
   embeddings:
     url: ${EMBEDDINGS_URL:http://localhost:8090}
   history:

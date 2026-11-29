@@ -22,11 +22,15 @@ locals {
     ASSIST_MODEL          = var.bedrock_inference_profile
   }
 
-  backend_secrets = {
-    POSTGRES_USER     = "${aws_secretsmanager_secret.db.arn}:username::"
-    POSTGRES_PASSWORD = "${aws_secretsmanager_secret.db.arn}:password::"
-    TEMPORAL_API_KEY  = aws_secretsmanager_secret.temporal_api_key.arn
-  }
+  backend_secrets = merge(
+    {
+      POSTGRES_USER     = "${aws_secretsmanager_secret.db.arn}:username::"
+      POSTGRES_PASSWORD = "${aws_secretsmanager_secret.db.arn}:password::"
+      TEMPORAL_API_KEY  = aws_secretsmanager_secret.temporal_api_key.arn
+    },
+    # A task fails to start on a secret without a value, so the key is injected only once it is set.
+    var.anthropic_api_key_set ? { ANTHROPIC_API_KEY = aws_secretsmanager_secret.anthropic_api_key.arn } : {},
+  )
 
   node_health   = "fetch('http://localhost:%d%s').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
   python_health = "import urllib.request; urllib.request.urlopen('http://localhost:%d%s')"

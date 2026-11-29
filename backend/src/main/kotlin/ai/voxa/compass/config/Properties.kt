@@ -90,6 +90,29 @@ data class AssistProperties(
     val answerModel: String? = null,
 )
 
+/**
+ * Claude on the Anthropic API, used by a model step only when its provider flag is `anthropic`: the API key (a
+ * secret, never printed) and each step's Anthropic model id.
+ */
+@ConfigurationProperties("compass.anthropic")
+data class AnthropicProperties(
+    val apiKey: String = "",
+    val readingModel: String = DEFAULT_ANTHROPIC_MODEL,
+    val answerModel: String = DEFAULT_ANTHROPIC_MODEL,
+    val ruleExtractionModel: String = DEFAULT_ANTHROPIC_MODEL,
+) {
+    override fun toString() =
+        "AnthropicProperties(apiKey=${if (apiKey.isBlank()) "" else "***"}, readingModel=$readingModel, answerModel=$answerModel, ruleExtractionModel=$ruleExtractionModel)"
+
+    private companion object {
+        const val DEFAULT_ANTHROPIC_MODEL = "claude-haiku-4-5"
+    }
+}
+
+/** OpenFeature flag values by flag key (e.g. `reading-provider`), served by the in-memory provider. */
+@ConfigurationProperties("compass.flags")
+data class FlagProperties(val values: Map<String, String> = emptyMap())
+
 /** The internal embeddings service (voyage-4-nano); CPU inference, so calls get a generous timeout. */
 @ConfigurationProperties("compass.embeddings")
 data class EmbeddingsProperties(val url: String, val timeout: Duration = Duration.ofSeconds(60))

@@ -30,11 +30,12 @@ class AssistConfigTest {
         }
     }
 
-    private fun models(properties: AssistProperties): Pair<String?, String?> {
-        val config = AssistConfig(properties, DefaultResourceLoader())
+    private fun models(properties: AssistProperties, flags: Map<String, String> = emptyMap()): Pair<String?, String?> {
+        val config = AssistConfig(properties, AnthropicProperties(readingModel = "claude-haiku-5-5", answerModel = "claude-sonnet-5"), DefaultResourceLoader())
+        val steps = ModelSteps(staticFlags("assist-config-test", flags), chatModel) { chatModel }
         val turns = listOf(Turn(Speaker.MANAGER, "Can Marcos take 3 weeks?"))
-        config.situationReader(chatModel).read(turns, Language.EN_US, null)
-        config.answerComposer(chatModel).compose(AnswerRequest(Language.EN_US, null, SituationContext(), emptyList(), turns, false, LocalDate.EPOCH))
+        config.situationReader(steps).read(turns, Language.EN_US, null)
+        config.answerComposer(steps).compose(AnswerRequest(Language.EN_US, null, SituationContext(), emptyList(), turns, false, LocalDate.EPOCH))
         return sent[0].options?.model to sent[1].options?.model
     }
 
@@ -56,5 +57,14 @@ class AssistConfigTest {
     @Test
     fun `a model per step wins over the pipeline's, blank values are ignored`() {
         assertEquals("gpt-oss-20b" to "haiku-4-5", models(properties(model = "haiku-4-5", reading = "gpt-oss-20b", answer = " ")))
+    }
+
+    @Test
+    fun `a step flagged for anthropic uses its Anthropic model id and sends no temperature`() {
+        val models = models(properties(model = "haiku-4-5"), mapOf(ModelSteps.ANSWER to "anthropic"))
+
+        assertEquals("haiku-4-5" to "claude-sonnet-5", models)
+        assertEquals(0.0, sent[0].options?.temperature)
+        assertEquals(null, sent[1].options?.temperature)
     }
 }
