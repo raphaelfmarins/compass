@@ -9,13 +9,30 @@ function keys(messages: object, prefix = ""): string[] {
   );
 }
 
+/** Placeholder and argument names used by an ICU message ("{count, plural, ...}" → "count"). */
+function argumentsOf(message: string): string[] {
+  return [...new Set([...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map(([, name]) => name))].sort();
+}
+
+function messageAt(messages: object, path: string): string {
+  return path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], messages) as string;
+}
+
 describe("translations", () => {
   it.each([
     ["pt-BR", pt],
     ["fr-FR", fr],
-  ])("%s translates every message of the namespaces it ships", (_, messages) => {
-    const shipped = Object.keys(messages) as (keyof typeof en)[];
-    expect(shipped).toEqual(["session", "common", "manager"]);
-    for (const namespace of shipped) expect(keys(messages[namespace as keyof typeof messages]).sort()).toEqual(keys(en[namespace]).sort());
+  ])("%s translates every message of the Manager and Admin apps", (_, messages) => {
+    expect(keys(messages).sort()).toEqual(keys(en).sort());
+  });
+
+  it.each([
+    ["pt-BR", pt],
+    ["fr-FR", fr],
+  ])("%s keeps every placeholder", (_, messages) => {
+    for (const path of keys(en)) {
+      const english = argumentsOf(messageAt(en, path)).filter((name) => !/^[A-Z]/.test(name));
+      expect({ path, args: argumentsOf(messageAt(messages, path)).filter((name) => english.includes(name)) }).toEqual({ path, args: english });
+    }
   });
 });

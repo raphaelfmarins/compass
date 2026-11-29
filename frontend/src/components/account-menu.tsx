@@ -17,7 +17,7 @@ import type { Account } from "@/lib/token";
 import { cn } from "@/lib/utils";
 import { NavCollapsedContext } from "./nav-collapsed";
 
-/** `preferencesHref` adds a Preferences item above Sign out (Manager app). */
+/** `preferencesHref` adds a Preferences item above Sign out. */
 type Props = { account: Account; authUrl: string; preferencesHref?: string };
 
 const signOutClass = "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm";
@@ -36,7 +36,7 @@ export function AccountMenu({ account, authUrl, preferencesHref }: Props) {
           type="button"
           title={t("account")}
           className={cn(
-            "flex min-h-[52px] w-full items-center gap-2.5 border-t px-2 pt-2 pb-1.5 text-left hover:bg-muted",
+            "flex min-h-[52px] w-full items-center gap-2.5 px-2 pt-2 pb-1.5 text-left hover:bg-muted",
             collapsed && "justify-center px-0",
           )}
         >
@@ -73,7 +73,7 @@ export function AccountMenu({ account, authUrl, preferencesHref }: Props) {
 }
 
 /** Phone: the header avatar opens a bottom sheet with the same content and Close. */
-export function AccountSheet({ account, authUrl }: Props) {
+export function AccountSheet({ account, authUrl, preferencesHref }: Props) {
   const t = useTranslations("session");
   return (
     <Sheet>
@@ -92,6 +92,14 @@ export function AccountSheet({ account, authUrl }: Props) {
         <SheetTitle className="sr-only">{t("account")}</SheetTitle>
         <Identity account={account} className="min-h-[52px] px-2.5 py-1" />
         <div aria-hidden className="my-1.5 h-px bg-border" />
+        {preferencesHref && (
+          <SheetClose asChild>
+            <Link href={preferencesHref} className={cn(signOutClass, "min-h-11 text-muted-foreground hover:bg-muted")}>
+              <SlidersHorizontal className="size-[18px]" aria-hidden />
+              {t("preferences")}
+            </Link>
+          </SheetClose>
+        )}
         <SignOutForm authUrl={authUrl}>
           <button type="submit" className={cn(signOutClass, "min-h-11 text-muted-foreground hover:bg-muted")}>
             <LogOut className="size-[18px]" aria-hidden />

@@ -64,7 +64,7 @@ export function ManagerShell({ recents, session, drawerAccount, children }: Prop
         >
           <NavCollapsedContext value={collapsed}>
             <NavItems collapsed={collapsed} onSearch={openSearch} recents={recents} />
-            <div className="mt-auto">{session}</div>
+            <div className="mt-auto border-t">{session}</div>
           </NavCollapsedContext>
           <button
             type="button"
@@ -101,7 +101,7 @@ export function ManagerShell({ recents, session, drawerAccount, children }: Prop
                   </button>
                 }
               />
-              <div className="mt-auto">{drawerAccount}</div>
+              <div className="mt-auto border-t">{drawerAccount}</div>
             </nav>
           </SheetContent>
         </Sheet>

@@ -4,20 +4,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { savePreferences } from "@/app/[locale]/(manager)/actions";
-import { type CountryLocations, LANGUAGES, type Language, type Me } from "@/lib/api/types";
-import { LANGUAGE_NAMES } from "@/lib/locale";
+import { LanguageOptions } from "@/components/language-options";
+import type { CountryLocations, Language, Me } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { initialLocation, LocationPicker, type LocationValue } from "./location-picker";
 import { PrivacyLine } from "./welcome";
-
-/** A fixed sample, so each language shows how it writes dates and times. */
-const SAMPLE = new Date("2026-11-26T14:30:00Z");
-
-function sampleFormat(language: Language): string {
-  const date = new Intl.DateTimeFormat(language, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(SAMPLE);
-  const time = new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(SAMPLE);
-  return `${date} · ${time}`;
-}
 
 /** Language, Location (same control as Welcome) and Privacy. Saving applies the language to the whole app. */
 export function PreferencesForm({ me, locations }: { me: Me; locations: CountryLocations[] }) {
@@ -44,30 +35,7 @@ export function PreferencesForm({ me, locations }: { me: Me; locations: CountryL
         <h2 id={legend} className="text-base font-bold">
           {t("preferences.language")}
         </h2>
-        <div role="radiogroup" aria-labelledby={legend} className="flex flex-col gap-2">
-          {LANGUAGES.map((value) => {
-            const checked = value === language;
-            return (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={checked}
-                onClick={() => setLanguage(value)}
-                className={cn(
-                  "flex min-h-14 items-center justify-between rounded-xl px-3.5 py-2 text-left",
-                  checked ? "border-2 border-primary bg-background" : "border border-input bg-card",
-                )}
-              >
-                <span className="flex flex-col">
-                  <span className="text-[15px] font-semibold">{LANGUAGE_NAMES[value].full}</span>
-                  <span className="text-[13px] text-muted-foreground">{sampleFormat(value)}</span>
-                </span>
-                <span aria-hidden className={cn("size-[18px] shrink-0 rounded-full", checked ? "border-[6px] border-primary" : "border-2 border-pending")} />
-              </button>
-            );
-          })}
-        </div>
+        <LanguageOptions value={language} onChange={setLanguage} labelledBy={legend} />
         <span className="text-[13px] text-muted-foreground">{t("preferences.quotes")}</span>
       </section>
       <section className="flex flex-col gap-2.5">

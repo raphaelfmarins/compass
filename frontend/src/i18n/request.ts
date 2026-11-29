@@ -4,8 +4,8 @@ import { DEFAULT_LOCALE, resolveLocale } from "@/lib/locale";
 
 /**
  * The locale is the hidden root segment the proxy rewrites to from the manager's language cookie, so pages keep
- * their static shells. pt-BR and fr-FR translate the Manager app and the shared strings; namespaces they leave out
- * (the Admin app) fall back to en-US.
+ * their static shells. pt-BR and fr-FR translate every message (see messages.test.ts); en-US stays underneath as a
+ * fallback.
  */
 export default getRequestConfig(async () => {
   const locale = resolveLocale(await rootLocale());

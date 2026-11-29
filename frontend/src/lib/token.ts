@@ -55,3 +55,4 @@ export function rolesOf(token: string): Role[] {
 /** Managers land on the Manager app (also when they are admins too); admins who are not managers on /admin. */
 export const MANAGER_HOME = "/";
 export const ADMIN_HOME = "/admin/policy";
+export const ADMIN_PREFERENCES_PATH = "/admin/preferences";

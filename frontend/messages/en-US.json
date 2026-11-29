@@ -4,8 +4,7 @@
     "policy": "Policy",
     "insights": "Insights",
     "settings": "Settings",
-    "collapse": "Collapse",
-    "expand": "Expand"
+    "toggle": "Collapse or expand menu"
   },
   "session": {
     "account": "Account",
@@ -448,5 +447,10 @@
       "next": "Next page",
       "empty": "No managers yet."
     }
+  },
+  "adminPreferences": {
+    "language": "Language",
+    "note": "Policy files and rules stay in their original language.",
+    "save": "Save"
   }
 }
