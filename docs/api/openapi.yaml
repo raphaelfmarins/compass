@@ -6,7 +6,7 @@ info:
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant), the
     caller's email and role come from the token.
-    `/admin/**` endpoints require the Admin role. `/me`, `/situations/**` and `/sources/**`
+    `/admin/**` endpoints require the Admin role; `/locations` any signed-in user. `/me`, `/situations/**` and `/sources/**`
     require the caller to be a manager of the company (a member of an enabled manager group,
     see Admin · Settings); a situation is visible only to the manager who created it (others get 404).
     Countries are ISO 3166-1 alpha-2 (BR, FR, US); locations are ISO 3166-2 (e.g. BR-SP).
@@ -359,6 +359,63 @@ paths:
         '400': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
+  /admin/policy/versions/{versionId}/preview-locations:
+    get:
+      summary: Sample locations for the Admin preview chips, one per country the version covers
+      description: |
+        For each country, the location most of the company's managers have set, or a default one. Pass `location`
+        to previewMessage.
+      operationId: listPreviewLocations
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PreviewLocation' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /admin/policy/files/{fileId}/source:
+    get:
+      summary: A policy document as a source chip opens it, for any version's file (Admin preview)
+      description: Same as getSource, for Admins; `language` sets the translation language (default en-US).
+      operationId: getAdminSource
+      parameters:
+        - $ref: '#/components/parameters/fileId'
+        - name: section
+          in: query
+          schema: { type: string }
+        - name: translate
+          in: query
+          schema: { type: boolean, default: false }
+        - name: language
+          in: query
+          schema: { $ref: '#/components/schemas/Language' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceDocument' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /locations:
+    get:
+      summary: Supported locations (countries and their ISO 3166-2 subdivisions) for Welcome and Preferences
+      description: Any signed-in user. Subdivision names are as used in each country.
+      operationId: listLocations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CountryLocations' }
+
   /me:
     get:
       summary: The signed-in manager's profile
@@ -503,6 +560,37 @@ paths:
         - $ref: '#/components/parameters/situationId'
       responses:
         '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /situations/{situationId}/context:
+    put:
+      summary: Set or correct the situation's contract or location (pencil), then get a new answer
+      description: |
+        The given values replace what Compass resolved; the manager's last question is answered again with them.
+        The change shows in the conversation as a manager message (e.g. "CLT · São Paulo, Brazil"). Streams like
+        postMessage when the client accepts `text/event-stream`.
+      operationId: updateSituationContext
+      parameters:
+        - $ref: '#/components/parameters/situationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                contractType: { type: string, minLength: 1, maxLength: 60 }
+                location: { $ref: '#/components/schemas/Location' }
+      responses:
+        '200':
+          description: The new answer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssistantMessage' }
+            text/event-stream:
+              schema: { $ref: '#/components/schemas/ReplyEvents' }
+        '400': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
   /situations/{situationId}/done:
@@ -1201,6 +1289,10 @@ components:
           type: array
           description: Only links that passed the reputation check
           items: { type: string, format: uri }
+        channels:
+          type: array
+          description: 'Chat channels named in the contact, e.g. "#people-br"'
+          items: { type: string }
         source: { $ref: '#/components/schemas/Source' }
 
     Clarify:
@@ -1234,6 +1326,7 @@ components:
               label: { type: string, example: 'Global Leave Policy · §4' }
               status: { type: string, enum: [APPLIED, OVERRIDDEN, NOT_APPLICABLE] }
               note: { type: string, example: union agreement }
+              source: { $ref: '#/components/schemas/Source' }
         ruleApplied:
           type: object
           required: [quote, source]
@@ -1242,6 +1335,7 @@ components:
             source: { $ref: '#/components/schemas/Source' }
             versionNumber: { type: integer }
             effectiveAt: { type: string, format: date-time }
+            language: { $ref: '#/components/schemas/TextLanguage' }
         assumptions:
           type: array
           description: Assumed or unknown, e.g. "Can't see payroll. Assumed a full 30-day balance."
@@ -1280,10 +1374,12 @@ components:
 
     SourceDocument:
       type: object
-      required: [fileId, fileName, sections]
+      required: [fileId, fileName, title, sections]
       properties:
         fileId: { type: string, format: uuid }
         fileName: { type: string }
+        title: { type: string, description: "The document's first heading, else the file name without extension" }
+        language: { $ref: '#/components/schemas/TextLanguage' }
         versionNumber: { type: integer, description: The live version that holds the file }
         effectiveAt: { type: string, format: date-time }
         sections:
@@ -1302,3 +1398,29 @@ components:
           properties:
             language: { $ref: '#/components/schemas/Language' }
             text: { type: string }
+
+    TextLanguage:
+      type: string
+      enum: [en, pt, fr]
+      description: Language of a policy text, detected from it; absent when unknown (e.g. "Portuguese original").
+
+    CountryLocations:
+      type: object
+      required: [country, subdivisions]
+      properties:
+        country: { $ref: '#/components/schemas/Country' }
+        subdivisions:
+          type: array
+          items:
+            type: object
+            required: [code, name]
+            properties:
+              code: { $ref: '#/components/schemas/Location' }
+              name: { type: string, example: São Paulo }
+
+    PreviewLocation:
+      type: object
+      required: [location, label]
+      properties:
+        location: { $ref: '#/components/schemas/Location' }
+        label: { type: string, example: 'France · Auvergne-Rhône-Alpes' }
