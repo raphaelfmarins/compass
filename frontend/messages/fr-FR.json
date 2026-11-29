@@ -204,7 +204,9 @@
       "open": "Aperçu côté manager",
       "strip": "Aperçu · {version}",
       "close": "Fermer",
-      "location": "Depuis quel lieu voulez-vous tester ?"
+      "location": "Depuis quel lieu voulez-vous tester ?",
+      "ready": "Parfait, je répondrai en tant que manager à {place}. Décrivez-moi une situation avec votre équipe.",
+      "describe": "Décrivez une situation"
     },
     "timeline": {
       "label": "Historique de la politique",
@@ -254,7 +256,10 @@
     "rules": {
       "appliesTo": "S’applique à · {scope}",
       "replaces": "Remplace · {text}",
-      "empty": "Aucune règle ici."
+      "empty": "Aucune règle ici.",
+      "translatedFrom": "Traduit {from, select, en {de l’anglais} pt {du portugais} fr {du français} other {d’une autre langue}}",
+      "showOriginal": "Voir l’original",
+      "hideOriginal": "Masquer l’original"
     },
     "changes": {
       "live": "Ancienne · en vigueur",

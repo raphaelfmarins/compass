@@ -42,10 +42,12 @@ export const listTopics = cache((versionId: string, country: Country) =>
   read<Topic[]>(`${BASE}/versions/${versionId}/topics?${new URLSearchParams({ country })}`),
 );
 
-export const listRules = cache((versionId: string, country: Country, topic?: string, fileId?: string) => {
+/** With `language`, rules written in another language come with a translation into it. */
+export const listRules = cache((versionId: string, country: Country, topic?: string, fileId?: string, language?: Language) => {
   const query = new URLSearchParams({ country });
   if (topic) query.set("topic", topic);
   if (fileId) query.set("fileId", fileId);
+  if (language) query.set("language", language);
   return read<Rule[]>(`${BASE}/versions/${versionId}/rules?${query}`);
 });
 

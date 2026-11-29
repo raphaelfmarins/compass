@@ -11,7 +11,10 @@ export function subdivisionName(locations: CountryLocations[], location: Locatio
 
 /** "São Paulo, Brazil", from the supported locations and the localized country name. */
 export function locationLabel(locations: CountryLocations[], location: Location, countryName: (code: Country) => string): string {
-  const name = subdivisionName(locations, location);
-  const country = countryName(countryOf(location));
-  return name ? `${name}, ${country}` : country;
+  return placeName(subdivisionName(locations, location), countryName(countryOf(location)));
+}
+
+/** "São Paulo, Brazil"; the country alone without a subdivision name. */
+export function placeName(subdivision: string | undefined, country: string): string {
+  return subdivision ? `${subdivision}, ${country}` : country;
 }

@@ -204,7 +204,9 @@
       "open": "Ver como gestor",
       "strip": "Pré-visualização · {version}",
       "close": "Fechar",
-      "location": "Em qual local você quer testar?"
+      "location": "Em qual local você quer testar?",
+      "ready": "Ótimo, vou responder como gestor em {place}. Conte uma situação com sua equipe.",
+      "describe": "Descreva uma situação"
     },
     "timeline": {
       "label": "Linha do tempo da política",
@@ -254,7 +256,10 @@
     "rules": {
       "appliesTo": "Vale para · {scope}",
       "replaces": "Substitui · {text}",
-      "empty": "Nenhuma regra aqui."
+      "empty": "Nenhuma regra aqui.",
+      "translatedFrom": "Traduzido {from, select, en {do inglês} pt {do português} fr {do francês} other {de outro idioma}}",
+      "showOriginal": "Ver original",
+      "hideOriginal": "Ocultar original"
     },
     "changes": {
       "live": "Antiga · em vigor",

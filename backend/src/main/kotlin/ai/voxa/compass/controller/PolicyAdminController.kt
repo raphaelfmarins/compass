@@ -1,6 +1,8 @@
 package ai.voxa.compass.controller
 
+import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.service.PolicyAdminService
+import ai.voxa.compass.service.RuleTranslationService
 import ai.voxa.compass.service.Upload
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -20,7 +22,7 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/admin/policy")
-class PolicyAdminController(private val service: PolicyAdminService) {
+class PolicyAdminController(private val service: PolicyAdminService, private val translations: RuleTranslationService) {
     @GetMapping
     fun overview(@CompanyId companyId: String) = service.policy(companyId).toOverviewDto()
     @GetMapping("/versions/{versionId}/topics")
@@ -36,11 +38,16 @@ class PolicyAdminController(private val service: PolicyAdminService) {
         @RequestParam country: Country,
         @RequestParam(required = false) topic: String?,
         @RequestParam(required = false) fileId: UUID?,
+        @RequestParam(required = false) language: String?,
     ): List<RuleDto> {
         val version = service.version(companyId, versionId)
-        return version.rulesIn(country.name)
-            .map { version.toDto(it, withReplaced = true) }
-            .filter { (topic == null || it.topic == topic) && (fileId == null || it.source?.fileId == fileId) }
+        val rules = version.rulesIn(country.name)
+            .filter { rule -> topic == null || rule.topic == topic }
+            .filter { rule -> fileId == null || version.toDto(rule).source?.fileId == fileId }
+        val translations = language?.let(Language::fromTag)
+            ?.let { translations.translate(rules + rules.mapNotNull(version.rules::replacedBy), it) }
+            .orEmpty()
+        return rules.map { version.toDto(it, withReplaced = true, translations) }
     }
 
     @GetMapping("/versions/{versionId}/changes")

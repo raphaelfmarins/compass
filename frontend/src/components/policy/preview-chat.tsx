@@ -4,11 +4,14 @@ import { Eye, X } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Logo } from "@/components/logo";
 import { Conversation } from "@/components/manager/conversation";
 import { AssistantReply, type SourceHref } from "@/components/manager/thread";
 import { useReply } from "@/hooks/use-reply";
 import type { AssistantMessage, Language, Location, Message, PreviewLocation } from "@/lib/api/types";
+import { countryName } from "@/lib/format";
 import { isLocale } from "@/lib/locale";
+import { countryOf, placeName } from "@/lib/locations";
 import { previewHistory } from "@/lib/manager";
 import { adminSourceHref } from "@/lib/policy-url";
 
@@ -19,8 +22,9 @@ const sourceHref: SourceHref = (source) =>
 type Props = { versionId: string; versionLabel: string; closeHref: string; locations: PreviewLocation[] };
 
 /**
- * 10e Preview: the manager chat against one version, inside the Admin layout. Asks the location first (chips), then
- * keeps the conversation in the browser only; nothing is saved or counted in Insights. Replies offer Copy only.
+ * 10e Preview: the manager chat against one version, inside the Admin layout. Asks the location first (chips) and
+ * confirms it (UI copy, no model call), then keeps the conversation in the browser only; nothing is saved or counted
+ * in Insights. Replies offer Copy only.
  */
 export function PreviewChat({ versionId, versionLabel, closeHref, locations }: Props) {
   const t = useTranslations("policy.preview");
@@ -31,7 +35,7 @@ export function PreviewChat({ versionId, versionLabel, closeHref, locations }: P
   const [messages, setMessages] = useState<Message[]>([]);
   const { reply, send } = useReply();
 
-  const label = (code: Location) => locations.find((item) => item.location === code)?.label ?? code;
+  const chosen = locations.find((item) => item.location === location);
 
   const question: AssistantMessage = {
     id: "location",
@@ -56,10 +60,10 @@ export function PreviewChat({ versionId, versionLabel, closeHref, locations }: P
       <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-draft bg-draft-soft px-3.5 py-2 text-sm text-draft-foreground">
         <Eye className="size-4" aria-hidden />
         <span className="font-semibold">{t("strip", { version: versionLabel })}</span>
-        {location && (
+        {chosen && (
           <>
             <span aria-hidden>·</span>
-            <span>{label(location)}</span>
+            <span>{chosen.label}</span>
           </>
         )}
         <Link href={closeHref} className="ml-auto flex min-h-8 items-center gap-1 rounded-lg px-2 font-semibold hover:bg-card">
@@ -67,14 +71,30 @@ export function PreviewChat({ versionId, versionLabel, closeHref, locations }: P
           {t("close")}
         </Link>
       </div>
-      <Conversation messages={messages} send={sendText} step={reply?.step} sourceHref={sourceHref} actions="copy-only">
+      <Conversation
+        messages={messages}
+        send={sendText}
+        step={reply?.step}
+        sourceHref={sourceHref}
+        actions="copy-only"
+        composerLabel={chosen && messages.length === 0 ? t("describe") : undefined}
+        focusComposer={!!chosen}
+      >
         <AssistantReply
           message={question}
           sourceHref={sourceHref}
           actions="copy-only"
-          chosen={location && label(location)}
-          onChoose={(chosen) => setLocation(locations.find((item) => item.label === chosen)?.location)}
+          chosen={chosen?.label}
+          onChoose={(label) => setLocation(locations.find((item) => item.label === label)?.location)}
         />
+        {chosen && (
+          <div className="flex items-start gap-3">
+            <Logo size={24} />
+            <p role="status" className="pt-px text-[15px] leading-[23px]">
+              {t("ready", { place: placeName(chosen.name, countryName(countryOf(chosen.location), locale)) })}
+            </p>
+          </div>
+        )}
       </Conversation>
     </div>
   );

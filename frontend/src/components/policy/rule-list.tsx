@@ -1,8 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Rule } from "@/lib/api/types";
 import { ruleScope } from "@/lib/format";
+import { RuleTranslation } from "./rule-translation";
 import { SourceLink } from "./source-link";
 
+/** Rules written in another language show their translation into the Admin's language, with the original on demand. */
 export async function RuleList({ rules }: { rules: Rule[] }) {
   const t = await getTranslations("policy.rules");
   const locale = await getLocale();
@@ -10,18 +12,20 @@ export async function RuleList({ rules }: { rules: Rule[] }) {
 
   return (
     <ul className="flex flex-col rounded-xl border bg-card">
-      {rules.map((rule) => (
-        <li key={rule.id} className="flex flex-col gap-1.5 border-b px-4 py-3 last:border-b-0">
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-            <span className="min-w-0 flex-[1_1_300px] text-[15px] leading-[22px]">{rule.text}</span>
-            <SourceLink source={rule.source} />
-          </div>
-          <span className="text-[13px] text-secondary-foreground">{t("appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}</span>
-          {rule.replaces?.text && (
-            <span className="text-[13px] text-muted-foreground">{t("replaces", { text: rule.replaces.text })}</span>
-          )}
-        </li>
-      ))}
+      {rules.map((rule) => {
+        const replaced = rule.replaces?.translation?.text ?? rule.replaces?.text;
+        return (
+          <li key={rule.id} className="flex flex-col gap-1.5 border-b px-4 py-3 last:border-b-0">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+              <span className="min-w-0 flex-[1_1_300px] text-[15px] leading-[22px]">{rule.translation?.text ?? rule.text}</span>
+              <SourceLink source={rule.source} />
+            </div>
+            {rule.translation && <RuleTranslation translation={rule.translation} original={rule.text} />}
+            <span className="text-[13px] text-secondary-foreground">{t("appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}</span>
+            {replaced && <span className="text-[13px] text-muted-foreground">{t("replaces", { text: replaced })}</span>}
+          </li>
+        );
+      })}
     </ul>
   );
 }
