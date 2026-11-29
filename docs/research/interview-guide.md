@@ -4,6 +4,7 @@ Plan shared by the two interview guides:
 
 - [Manager interview guide](manager-interview-guide.md)
 - [HR interview guide](hr-interview-guide.md)
+- Visual overview (whiteboard): https://claude.ai/artifact/LdjJKZ7WFQA1Ck2hfXjUok
 
 Ask the questions in Portuguese. Write notes in English and keep quotes in the original language.
 
