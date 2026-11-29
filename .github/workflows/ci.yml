@@ -1,6 +1,6 @@
 name: CI
 
-# The single pipeline (docs/deploy.md). Pull requests test only the changed components and plan Terraform;
+# The single pipeline (docs/deploy.md). Pull requests test only the changed components, with no cloud credentials;
 # on main each changed component deploys once its tests pass, and Terraform applies its saved plan.
 # Run manually (main only) to apply Terraform, with allow_destroy to accept deletes of stateful resources.
 
@@ -335,58 +335,24 @@ jobs:
           path: ${{ runner.temp }}/quality/
           retention-days: 7
 
-  # Read-only plan of the pull request, posted as a sticky comment. Skips (without failing) when the plan role or its
-  # read-only provider tokens are unavailable: fork pull requests, or before the apply that creates compass-github-plan.
-  infra-plan:
+  # Pull requests get no cloud credentials and no production secrets, so Terraform is only checked here;
+  # it is planned and applied after merge (infra-apply).
+  terraform:
     needs: changes
     if: github.event_name == 'pull_request' && contains(fromJSON(needs.changes.outputs.tests), 'infra')
     runs-on: ubuntu-24.04-arm
-    permissions:
-      contents: read
-      id-token: write
-      pull-requests: write
     defaults:
       run:
         working-directory: infra/terraform
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.TF_PLAN_CLOUDFLARE_API_TOKEN }}
-      TEMPORAL_CLOUD_API_KEY: ${{ secrets.TF_PLAN_TEMPORAL_CLOUD_API_KEY }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Check for the provider tokens
-        id: tokens
-        run: echo "present=$([[ -n "$CLOUDFLARE_API_TOKEN" && -n "$TEMPORAL_CLOUD_API_KEY" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: aws-actions/configure-aws-credentials@v6.3.1
-        id: aws
-        if: steps.tokens.outputs.present == 'true'
-        continue-on-error: true
-        with:
-          role-to-assume: arn:aws:iam::696457893392:role/compass-github-plan
-          aws-region: ${{ env.AWS_REGION }}
-          retry-max-attempts: 1
-      - name: Skip the plan
-        if: steps.aws.outcome != 'success'
-        run: |
-          {
-            echo '### Terraform plan'
-            echo "Skipped: the plan role compass-github-plan or the TF_PLAN_* provider tokens are not available."
-          } > plan.md
-          cat plan.md >> "$GITHUB_STEP_SUMMARY"
       - uses: hashicorp/setup-terraform@v4.0.1
-        if: steps.aws.outcome == 'success'
         with:
           terraform_version: 1.17.2
           terraform_wrapper: false
-      - if: steps.aws.outcome == 'success'
-        run: terraform init -input=false
-      # No lock: the role cannot write the state bucket, and a plan never writes state.
-      - name: Plan
-        if: steps.aws.outcome == 'success'
-        run: bash ../../.github/scripts/terraform-plan.sh -lock=false | tee plan.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
-        with:
-          header: terraform-plan
-          path: infra/terraform/plan.md
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false -backend=false
+      - run: terraform validate -no-color
 
   # Main only: plans, stops on deletes of stateful resources unless allow_destroy, and applies that saved plan.
   infra-apply:
@@ -418,7 +384,15 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
       - run: terraform init -input=false
       - name: Plan
-        run: bash ../../.github/scripts/terraform-plan.sh -out=compass.tfplan >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          terraform plan -input=false -no-color -out=compass.tfplan | tee plan.txt
+          {
+            echo '### Terraform plan'
+            echo '```'
+            grep -E '^  # .+ (will|must) be|^Plan:|^No changes' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - name: Stop on stateful deletes
         env:
           ALLOW_DESTROY: ${{ inputs.allow_destroy || false }}
@@ -438,7 +412,7 @@ jobs:
   deploy-backend:
     needs: [changes, backend, images, infra-apply]
     if: >-
-      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'backend')
+      ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'backend')
       && needs.backend.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
     permissions:
       contents: write
@@ -450,7 +424,7 @@ jobs:
   deploy-web:
     needs: [changes, frontend, images, infra-apply]
     if: >-
-      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'web')
+      ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'web')
       && needs.frontend.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
     permissions:
       contents: write
@@ -462,7 +436,7 @@ jobs:
   deploy-auth:
     needs: [changes, auth, images, infra-apply]
     if: >-
-      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'auth')
+      ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'auth')
       && needs.auth.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
     permissions:
       contents: write
@@ -474,7 +448,7 @@ jobs:
   deploy-embeddings:
     needs: [changes, embeddings, images, infra-apply]
     if: >-
-      ${{ !cancelled() && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'embeddings')
+      ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'embeddings')
       && needs.embeddings.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
     permissions:
       contents: write
@@ -487,7 +461,7 @@ jobs:
   # Skipped when the run is cancelled, so a superseded run never overwrites the newer comment.
   summary:
     if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
-    needs: [versions, backend, frontend, auth, embeddings, perf, compose, images, security-review, infra-plan]
+    needs: [versions, backend, frontend, auth, embeddings, perf, compose, images, security-review, terraform]
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read

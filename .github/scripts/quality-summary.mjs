@@ -129,7 +129,7 @@ const rows = [
   perf.row,
   securityRow(),
   ["Versions check", icon(needs.versions?.result), needs.versions?.result ?? "n/a"],
-  ["Terraform plan", icon(needs["infra-plan"]?.result), needs["infra-plan"]?.result === "success" ? "see the Terraform plan comment" : (needs["infra-plan"]?.result ?? "n/a")],
+  ["Terraform (fmt, validate)", icon(needs.terraform?.result), needs.terraform?.result ?? "n/a"],
   ["Stack (compose, images, smoke)", icon([needs.compose?.result, needs.images?.result].find((r) => r !== "success") ?? "success"), `compose ${needs.compose?.result ?? "n/a"} · images ${needs.images?.result ?? "n/a"}`],
 ];
 

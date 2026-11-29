@@ -4,10 +4,10 @@ Production deploys and releases come only from `main`, run by GitHub Actions. `m
 
 ## Pipeline
 
-One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `changes` (`.github/scripts/changes.sh`), lists the components a run touches (`backend/`, `frontend/`, `auth/`, `embeddings/`, `infra/terraform/`); a change to `.github/workflows/` or `.github/scripts/` tests and plans every component but deploys none.
+One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `changes` (`.github/scripts/changes.sh`), lists the components a run touches (`backend/`, `frontend/`, `auth/`, `embeddings/`, `infra/terraform/`); a change to `.github/workflows/` or `.github/scripts/` tests every component but deploys none.
 
 ```text
-changes ──► backend · frontend · auth · embeddings · compose · images · perf (PR) · infra-plan (PR) · infra-apply (main)
+changes ──► backend · frontend · auth · embeddings · compose · images · perf (PR) · terraform (PR) · infra-apply (main)
 versions (PR) · security-review (PR)
 deploy-<component> (main) ◄── changes + that component's tests + images + infra-apply
 summary ◄── every check
@@ -20,7 +20,7 @@ summary ◄── every check
 | `compose`, `images` | Any app component, `docker-compose.yml`, `.env.example` or the pipeline changed | Validate compose; build the four production images, run the stack on them and smoke-test it |
 | `versions` | Pull request | Changed components bump their manifest version |
 | `security-review` | Pull request | Advisory AI security review (below) |
-| `infra-plan` | Pull request, `infra/terraform/` (or the pipeline) changed | Read-only `terraform plan`, summary in the job summary and a sticky PR comment |
+| `terraform` | Pull request, `infra/terraform/` (or the pipeline) changed | `terraform fmt -check` and `terraform validate` (`init -backend=false`); no credentials, no plan |
 | `infra-apply` | `main`, `infra/terraform/` changed; or a manual run | `terraform plan -out`, stateful-delete guard, `terraform apply` of that saved plan |
 | `deploy-backend` | `main`, `backend/` released files changed, after `backend` and `images` pass | One arm64 image to the ECS services `api` and `workers` |
 | `deploy-web` | `main`, `frontend/`, after `frontend` and `images` | `web`, smoke test `https://compass.vox-a.ai/health` |
@@ -33,11 +33,13 @@ The deploy jobs call `deploy-app.yml`: build the image once per version (buildx,
 
 `infra-apply` stops without applying when the plan deletes or replaces a stateful resource (RDS instance, S3 bucket, Cognito user pool, KMS key, Secrets Manager secret, ECR repository). To apply such a plan on purpose, run CI manually on `main` (Actions → CI → Run workflow) with `allow_destroy` checked; a manual run applies Terraform only.
 
-`infra-plan` skips (green, with a note) when the plan role cannot be assumed or its provider tokens are missing: fork pull requests, or before the apply that creates `compass-github-plan`.
+Terraform is planned and applied only after merge: pull request jobs never get cloud credentials. The plan is in the `infra-apply` job summary on `main`; to preview it before merging, run `scripts/tf.sh plan` locally.
+
+No pull request job has `id-token: write` (so none can assume an AWS role) or reads a secret, except the advisory security review's `ANTHROPIC_API_KEY`. GitHub withholds secrets from pull requests opened from forks, so on a fork pull request the review finds no key and skips its steps.
 
 ## Pull request checks
 
-Each test job uploads a small `quality-*` artifact; the `summary` job renders them into one quality table (tests, coverage against 85%, JS budget, API types, perf p75/p95, versions, Terraform plan, the advisory security review's findings; skipped checks show ⏭️) in the job summary and in one sticky PR comment that each push updates.
+Each test job uploads a small `quality-*` artifact; the `summary` job renders them into one quality table (tests, coverage against 85%, JS budget, API types, perf p75/p95, versions, Terraform fmt/validate, the advisory security review's findings; skipped checks show ⏭️) in the job summary and in one sticky PR comment that each push updates.
 
 The security review runs `anthropics/claude-code-security-review` (pinned to a commit) with Claude Haiku on the diff, with instructions loaded from `main` so a pull request cannot weaken its own review. It comments on lines, never fails the run (`continue-on-error`), and only this job receives `ANTHROPIC_API_KEY` and `pull-requests: write`.
 
@@ -67,7 +69,8 @@ Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` 
 
 - AWS through GitHub OIDC only (no AWS keys in GitHub), roles in `infra/terraform/github.tf`, trust by the immutable subject `repo:raphaelfmarins@1062495/compass@1473056530:…`:
   - `compass-github-deploy` and `compass-github-infra` trust only `…:environment:production`. Deploy: ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles. Infra: PowerUserAccess plus IAM on the `compass-*` roles.
-  - `compass-github-plan` trusts only `…:pull_request`: ReadOnlyAccess plus `GetSecretValue` on `compass/db` and `compass/google-oauth` (read at plan time). No write to the state bucket (`-lock=false`).
 - Environment `production`: no reviewer, deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`).
-- Repository secrets: `ANTHROPIC_API_KEY` (security review), and `TF_PLAN_CLOUDFLARE_API_TOKEN` and `TF_PLAN_TEMPORAL_CLOUD_API_KEY` (read-only provider tokens for `infra-plan`; pull request jobs cannot read the `production` secrets).
+- Repository secret: `ANTHROPIC_API_KEY` (security review only).
 - Terraform state: S3 `compass-tfstate-696457893392` (versioned, SSE-KMS, native lockfile).
+
+Before the repository goes public: protect `main` (changes only through pull requests with a green CI) and add required reviewers to the `production` environment, so that neither a direct push nor an unreviewed run can reach the production roles and secrets.
