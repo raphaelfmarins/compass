@@ -14,7 +14,7 @@ Validate, in Brazil, whether first-line managers face uncertain people situation
 
 ## 2. Two formats, one funnel
 
-1. **WhatsApp:** six short messages over one or two days. They capture what matters most for the MVP and start a relationship. The last message invites the person to a call.
+1. **WhatsApp:** five or six short messages over one or two days. They capture what matters most for the MVP and start a relationship. The last message invites the person to a call.
 2. **Call:** 30–40 minutes by video or in person, with people who told a good story on WhatsApp or came by referral. This is where the depth comes from.
 
 **WhatsApp rules:**

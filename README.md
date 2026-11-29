@@ -10,10 +10,11 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 
 | Item | Link | Status |
 |---|---|---|
-| Product & Architecture | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW | Phase 0 — draft, awaiting approval |
-| User journeys | https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf | Phase 0 — draft, awaiting approval |
-| Interface prototype | https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2 | Phase 0 — draft, awaiting approval |
-| Live product | https://compass.vox-a.ai | Planned — Phase 1 |
+| Product & Architecture | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW | Approved |
+| User journeys | https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf | Phase 0 — draft |
+| Interface prototype | https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2 | Approved (Admin and Manager journeys) |
+| Discovery interviews | https://claude.ai/artifact/LdjJKZ7WFQA1Ck2hfXjUok | Guides in `docs/research/` |
+| Live product | https://compass.vox-a.ai | Live — Phase 1 (Admin) |
 
 ## MVP scope
 

@@ -64,13 +64,65 @@ Show the Manager journey on mobile in this order: Welcome → Ask → an answer 
 
 ## WhatsApp version
 
-Six messages over one or two days. Send one at a time and wait for each reply before the next. Voice notes are welcome.
+Six messages over one or two days. Send one at a time and wait for each reply before the next. Voice notes are welcome. Each block is ready to paste into WhatsApp: replace the [brackets], keep the line breaks, and `*text*` turns bold.
 
-| # | Message | Tests |
-|---|---|---|
-| 1 | Oi, [nome]! Tudo bem? Sou [seu nome] e estou pesquisando como gestores resolvem dúvidas do dia a dia com a equipe. Não é venda. São 5 perguntas rápidas e você pode responder por áudio. Só peço que não cite nomes de pessoas nem detalhes de saúde. Topa? | Consent |
-| 2 | Com que frequência alguém da sua equipe te procura com algo em que você fica sem saber o que fazer (folga, atestado, escala, banco de horas, um problema pessoal)? 1) toda semana 2) todo mês 3) raramente | H1 |
-| 3 | Me conta a última vez que isso aconteceu: o que era, a quem você recorreu e quanto tempo levou para resolver? | H1, H8 |
-| 4 | Onde você estava nessa hora, e o que tinha à mão (celular, computador, nada)? | H2 |
-| 5 | Teve algo da situação que você preferiu não contar para quem te ajudou? Por quê? | H3 |
-| 6 | Última pergunta: se você pudesse descrever a situação no celular e receber na hora o que a política da empresa diz para aquela pessoa, com a fonte e os próximos passos, isso teria ajudado nessa história? Por quê? Obrigado! Se topar, eu adoraria uma conversa de 30 min para aprofundar, e te mando um resumo do que aprendermos. | Concept, invite |
+**1. Consent**
+
+```text
+Oi, [nome]! Tudo bem? 👋
+
+Sou [seu nome] e estou pesquisando como *gestores* resolvem as dúvidas do dia a dia com a equipe. Não é venda.
+
+São *5 perguntas rápidas*, e você pode responder por áudio.
+
+Só peço que não cite nomes de pessoas nem detalhes de saúde. Topa?
+```
+
+**2. Frequency · H1**
+
+```text
+*Pergunta 1 de 5*
+
+Com que frequência alguém da sua equipe te procura com algo em que você fica sem saber o que fazer? (folga, atestado, escala, banco de horas, um problema pessoal)
+
+1️⃣ Toda semana
+2️⃣ Todo mês
+3️⃣ Raramente
+```
+
+**3. Last time · H1, H8**
+
+```text
+*Pergunta 2 de 5*
+
+Me conta a última vez que isso aconteceu:
+• o que era?
+• a quem você recorreu?
+• quanto tempo levou para resolver?
+```
+
+**4. Moment · H2**
+
+```text
+*Pergunta 3 de 5*
+
+Onde você estava nessa hora, e o que tinha à mão? (celular, computador, nada)
+```
+
+**5. Confidentiality · H3**
+
+```text
+*Pergunta 4 de 5*
+
+Teve algo da situação que você preferiu *não contar* para quem te ajudou? Por quê?
+```
+
+**6. Concept and invite**
+
+```text
+*Pergunta 5 de 5*
+
+Se você pudesse descrever a situação no celular e receber na hora o que a política da empresa diz para aquela pessoa, com a fonte e os próximos passos, isso teria ajudado nessa história? Por quê?
+
+Muito obrigado! 🙏 Se topar, eu adoraria uma conversa de *30 min* para aprofundar, e depois te mando um resumo do que aprendermos.
+```

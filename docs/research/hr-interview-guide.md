@@ -54,13 +54,52 @@ Show the Admin journey on desktop: Policy (add files → processing → publish 
 
 ## WhatsApp version
 
-Six messages over one or two days. Send one at a time and wait for each reply before the next. Voice notes are welcome.
+Five messages over one or two days. Send one at a time and wait for each reply before the next. Voice notes are welcome. Each block is ready to paste into WhatsApp: replace the [brackets], keep the line breaks, and `*text*` turns bold.
 
-| # | Message | Tests |
-|---|---|---|
-| 1 | Oi, [nome]! Tudo bem? Sou [seu nome] e estou pesquisando como o RH apoia os gestores nas dúvidas do dia a dia. Não é venda. São 5 perguntas rápidas e você pode responder por áudio. Só peço que não cite nomes nem casos identificáveis. Topa? | Consent |
-| 2 | Qual pergunta de gestor mais se repete para você, e mais ou menos quantas chegam por semana? | H5 |
-| 3 | Me conta a última vez que um gestor respondeu errado algo sobre férias, atestado, escala, banco de horas ou desligamento. Qual foi o custo? | H5, H8 |
-| 4 | Onde ficam escritas as regras que os gestores precisam seguir (políticas, convenção coletiva, intranet)? Em que formato, e quem atualiza? | H6 |
-| 5 | Se uma ferramenta respondesse os gestores com base nesses documentos, e você visse só números agregados, nunca a conversa de um gestor, isso seria suficiente para você? Por quê? | H7 |
-| 6 | Obrigado! Se topar, eu adoraria uma conversa de 30 min para aprofundar, e te mando um resumo do que aprendermos. | Invite |
+**1. Consent**
+
+```text
+Oi, [nome]! Tudo bem? 👋
+
+Sou [seu nome] e estou pesquisando como o *RH* apoia os gestores nas dúvidas do dia a dia. Não é venda.
+
+São *4 perguntas rápidas*, e você pode responder por áudio.
+
+Só peço que não cite nomes nem casos identificáveis. Topa?
+```
+
+**2. Repeated requests · H5**
+
+```text
+*Pergunta 1 de 4*
+
+Qual pergunta de gestor mais se repete para você? E mais ou menos quantas chegam por semana?
+```
+
+**3. Cost of errors · H5, H8**
+
+```text
+*Pergunta 2 de 4*
+
+Me conta a última vez que um gestor respondeu *errado* algo sobre férias, atestado, escala, banco de horas ou desligamento. Qual foi o custo?
+```
+
+**4. Where rules live · H6**
+
+```text
+*Pergunta 3 de 4*
+
+Onde ficam escritas as regras que os gestores precisam seguir? (políticas, convenção coletiva, intranet)
+
+Em que formato, e quem atualiza?
+```
+
+**5. Visibility and invite · H7**
+
+```text
+*Pergunta 4 de 4*
+
+Se uma ferramenta respondesse os gestores com base nesses documentos, e você visse só *números agregados* (nunca a conversa de um gestor), isso seria suficiente para você? Por quê?
+
+Muito obrigado! 🙏 Se topar, eu adoraria uma conversa de *30 min* para aprofundar, e depois te mando um resumo do que aprendermos.
+```
