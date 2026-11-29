@@ -27,6 +27,7 @@ import org.springframework.ai.chat.model.Generation
 import org.springframework.ai.chat.prompt.ChatOptions
 import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.core.io.ClassPathResource
+import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClient
 import software.amazon.awssdk.core.SdkBytes
 import software.amazon.awssdk.services.kms.KmsClient
@@ -36,6 +37,7 @@ import software.amazon.awssdk.services.kms.model.GenerateDataKeyRequest
 import software.amazon.awssdk.services.kms.model.GenerateDataKeyResponse
 import java.time.Duration
 import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 import java.util.function.Consumer
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -158,6 +160,24 @@ class AssistAdaptersTest {
             assertTrue(request.body!!.utf8().contains(""""type":"query""""))
             assertEquals(request.body!!.size.toString(), request.headers["Content-Length"], "not chunked")
             assertTrue(server.takeRequest().body!!.utf8().contains(""""type":"document""""))
+        }
+    }
+
+    @Test
+    fun `a question gives up after its own short timeout, documents keep the long one`() {
+        MockWebServer().use { server ->
+            val vector = (1..1024).joinToString(",", "[", "]") { "0.01" }
+            repeat(2) {
+                server.enqueue(
+                    MockResponse.Builder().headersDelay(500, TimeUnit.MILLISECONDS)
+                        .addHeader("Content-Type", "application/json").body("""{"embeddings": [$vector]}""").build(),
+                )
+            }
+            server.start()
+            val embeddings = HttpEmbeddings.create(server.url("/").toString(), Duration.ofSeconds(5), Duration.ofMillis(100))
+
+            assertThrows<ResourceAccessException> { embeddings.query("vacation") }
+            assertEquals(1, embeddings.documents(listOf("rule")).size)
         }
     }
 

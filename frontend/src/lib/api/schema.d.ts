@@ -333,8 +333,9 @@ export interface paths {
         };
         /**
          * Sample locations for the Admin preview chips, one per country the version covers
-         * @description For each country, the location most of the company's managers have set, or a default one. Pass `location`
-         *     to previewMessage.
+         * @description For each country, the subdivision the version's rules for that country name most often (where the policy
+         *     applies); else the location most of the company's managers in that country have set; else the country's first
+         *     subdivision by name. Pass `location` to previewMessage.
          */
         get: operations["listPreviewLocations"];
         put?: never;

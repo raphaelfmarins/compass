@@ -11,6 +11,8 @@ Internal service that turns text into 1024-dimension vectors with **voyage-4-nan
 
 `type` selects the model's own retrieval prompts (`encode_query` / `encode_document`): use `document` for policy rules and `query` for questions. Vectors are truncated to 1024 dimensions (Matryoshka) and normalised, so cosine similarity is a dot product. Request bodies are never logged.
 
+Requests are served concurrently, but the model runs one call at a time. Documents are embedded in chunks of 8, and a waiting query goes before waiting document chunks, so a question waits for at most one chunk while rules are being indexed.
+
 ## Model
 
 - [MongoDB/voyage-4-nano](https://huggingface.co/MongoDB/voyage-4-nano) (published by Voyage AI, now under MongoDB), revision `587d8d6dcaec029a9779c2098d6af020e4a07c01`, ~340M parameters, multilingual.

@@ -35,6 +35,21 @@ describe("reply routes (BFF)", () => {
     expect(await response.text()).toBe("event: message\ndata: {}\n\n");
   });
 
+  it("pipes the API's heartbeat comments unchanged, so a slow reply keeps the stream open", async () => {
+    const events = ["event: progress\ndata: {}\n\n", ":keep-alive\n\n", "event: message\ndata: {}\n\n"];
+    const body = new ReadableStream({
+      start(controller) {
+        events.forEach((event) => controller.enqueue(new TextEncoder().encode(event)));
+        controller.close();
+      },
+    });
+    fetch.mockResolvedValue(new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+
+    const response = await preview(request({ location: "BR-SP", language: "pt-BR", text: "Oi" }), params({ versionId: ID }));
+
+    expect(await response.text()).toBe(events.join(""));
+  });
+
   it("passes JSON through when the API answers JSON", async () => {
     fetch.mockResolvedValue(Response.json({ id: "m1" }));
     const response = await postMessage(request({ text: "CLT" }), params({ id: ID }));

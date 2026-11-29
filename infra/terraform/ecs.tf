@@ -105,6 +105,10 @@ locals {
   public_services = toset(["web", "auth"])
   python_services = toset(["embeddings"]) # health check with the image's Python instead of Node
   exec_services   = toset(["web", "api"]) # ECS Exec for diagnostics (web reaches api over Service Connect)
+
+  # The Service Connect proxy ends a request after 15 s by default, which cut streamed replies and indexing calls.
+  # Seconds, above the callers' own limits: replies stream for up to 2 minutes, document embeddings wait up to 60 s.
+  service_connect_request_timeouts = { api = 150, embeddings = 90 }
 }
 
 resource "aws_ecs_cluster" "main" {
@@ -460,6 +464,9 @@ resource "aws_ecs_service" "service" {
           client_alias {
             port     = each.value.port
             dns_name = each.key
+          }
+          timeout {
+            per_request_timeout_seconds = local.service_connect_request_timeouts[each.key]
           }
         }
       }

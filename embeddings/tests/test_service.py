@@ -1,6 +1,7 @@
 import json
 import sys
 import threading
+import time
 import types
 import urllib.error
 import urllib.request
@@ -8,7 +9,7 @@ import urllib.request
 import pytest
 
 from compass_embeddings import service
-from compass_embeddings.service import BadRequest, parse_request, server
+from compass_embeddings.service import BadRequest, QueryFirstLock, embed_in_turn, parse_request, server
 
 
 class FakeEmbedder:
@@ -57,6 +58,108 @@ def test_embeds_inputs_in_order_with_their_type(running):
     assert status == 200
     assert payload == {"embeddings": [[0.0, 1.0], [1.0, 1.0]]}
     assert embedder.calls == [(["a", "b"], "document")]
+
+
+def test_documents_are_embedded_in_small_chunks_in_order(running):
+    embedder = FakeEmbedder()
+    url = running(embedder)
+
+    status, payload = call(url, "/embed", {"inputs": [f"rule {i}" for i in range(20)], "type": "document"})
+
+    assert status == 200
+    assert [len(inputs) for inputs, _ in embedder.calls] == [8, 8, 4]
+    assert [vector[0] for vector in payload["embeddings"]] == [float(i % 8) for i in range(20)]
+
+
+def test_a_query_is_one_call():
+    embedder = FakeEmbedder()
+    assert len(embed_in_turn(embedder, QueryFirstLock(), ["q"] * 20, "query")) == 20
+    assert len(embedder.calls) == 1
+
+
+def test_a_waiting_query_goes_before_waiting_documents():
+    lock = QueryFirstLock()
+    order = []
+    holding = lock.hold("document")
+    holding.__enter__()
+
+    def take(input_type):
+        with lock.hold(input_type):
+            order.append(input_type)
+
+    document = threading.Thread(target=take, args=("document",))
+    document.start()
+    query = threading.Thread(target=take, args=("query",))
+    query.start()
+    _wait_until(lambda: lock._queries_waiting == 1)
+    holding.__exit__(None, None, None)
+    document.join(2)
+    query.join(2)
+
+    assert order == ["query", "document"]
+
+
+def test_a_query_is_served_while_documents_are_being_indexed():
+    release = threading.Event()
+
+    class SlowDocuments(FakeEmbedder):
+        def embed(self, inputs, input_type):
+            if input_type == "document":
+                release.wait(2)
+            return super().embed(inputs, input_type)
+
+    embedder = SlowDocuments()
+    httpd = server(embedder, 0, host="127.0.0.1")
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{httpd.server_address[1]}"
+    lock = httpd.RequestHandlerClass.lock
+    try:
+        indexing = threading.Thread(target=call, args=(url, "/embed", {"inputs": ["d"] * 24, "type": "document"}))
+        indexing.start()
+        _wait_until(lambda: lock._busy)
+        answered = []
+        asking = threading.Thread(target=lambda: answered.append(call(url, "/embed", {"inputs": ["q"], "type": "query"})))
+        asking.start()
+        _wait_until(lambda: lock._queries_waiting == 1)
+        release.set()
+        asking.join(2)
+        indexing.join(2)
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+    assert answered[0][0] == 200
+    assert [input_type for _, input_type in embedder.calls] == ["document", "query", "document", "document"]
+
+
+def test_a_client_that_left_is_not_an_error(running, caplog):
+    class GoneClient(service.Handler):
+        def __init__(self):
+            pass
+
+    handler = GoneClient()
+    handler.request_version = "HTTP/1.1"
+    handler.requestline = "POST /embed HTTP/1.1"
+    handler.command = "POST"
+    handler.client_address = ("127.0.0.1", 0)
+    handler._headers_buffer = []
+
+    class BrokenPipe:
+        def write(self, _):
+            raise BrokenPipeError
+
+    handler.wfile = BrokenPipe()
+    handler.flush_headers = lambda: None
+    with caplog.at_level("INFO", logger="compass_embeddings"):
+        handler._send(service.HTTPStatus.OK, {"embeddings": []})
+    assert "Client closed the connection" in caplog.text
+
+
+def _wait_until(condition, timeout=2.0):
+    deadline = time.monotonic() + timeout
+    while not condition():
+        assert time.monotonic() < deadline, "timed out"
+        time.sleep(0.01)
 
 
 def test_health_answers_up(running):
