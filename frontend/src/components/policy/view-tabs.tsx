@@ -23,7 +23,7 @@ export async function ViewTabs({ views, current, counts, params, blockedFiles = 
         return (
           <Link
             key={view}
-            href={policyHref(params, { view, topic: undefined, type: undefined })}
+            href={policyHref(params, { view, country: undefined, topic: undefined, type: undefined })}
             aria-current={view === current ? "page" : undefined}
             title={blocked ? t("filesBlocked", { count: blockedFiles }) : undefined}
             className={cn(
