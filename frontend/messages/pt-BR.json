@@ -42,11 +42,10 @@
       "send": "Enviar"
     },
     "progress": {
-      "CONTEXT": "Entendendo a situação…",
-      "RETRIEVAL": "Consultando as políticas…",
-      "ROUTE": "Vendo quem cuida disso…",
-      "COMPOSE": "Escrevendo a resposta…",
-      "start": "Lendo a situação…",
+      "CONTEXT": "Lendo a situação",
+      "RETRIEVAL": "Consultando a política da empresa",
+      "ROUTE": "Vendo quem cuida disso",
+      "COMPOSE": "Escrevendo a resposta",
       "error": "O Compass não conseguiu responder agora. Envie de novo."
     },
     "situation": {

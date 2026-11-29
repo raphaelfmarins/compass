@@ -42,11 +42,10 @@
       "send": "Envoyer"
     },
     "progress": {
-      "CONTEXT": "Compréhension de la situation…",
-      "RETRIEVAL": "Vérification des politiques…",
-      "ROUTE": "Qui doit s’en occuper…",
-      "COMPOSE": "Rédaction de la réponse…",
-      "start": "Lecture de la situation…",
+      "CONTEXT": "Lecture de la situation",
+      "RETRIEVAL": "Vérification de la politique de l’entreprise",
+      "ROUTE": "Qui doit s’en occuper",
+      "COMPOSE": "Rédaction de la réponse",
       "error": "Compass n’a pas pu répondre cette fois. Renvoyez votre message."
     },
     "situation": {

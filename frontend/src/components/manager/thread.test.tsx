@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { rateMessage, reportMessage } from "@/app/[locale]/(manager)/actions";
 import { answer, clarify } from "@/test/manager-fixtures";
 import { renderWithIntl } from "@/test/render";
-import { AssistantReply } from "./thread";
+import { AssistantReply, Progress } from "./thread";
 
 vi.mock("@/app/[locale]/(manager)/actions", () => ({
   rateMessage: vi.fn(async () => ({})),
@@ -11,6 +11,18 @@ vi.mock("@/app/[locale]/(manager)/actions", () => ({
 }));
 
 const sourceHref = (source: { fileId?: string }) => (source.fileId ? { href: `/sources/${source.fileId}` } : undefined);
+
+describe("Progress", () => {
+  it("shows one line with the current step, replaced as the step changes, and no motion when reduced", () => {
+    const { rerender } = renderWithIntl(<Progress />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Reading the situation");
+    rerender(<Progress step="RETRIEVAL" />);
+    expect(status).toHaveTextContent("Checking your company policy");
+    expect(status).not.toHaveTextContent("Reading the situation");
+    expect(screen.getByText("Checking your company policy")).toHaveClass("motion-reduce:animate-none");
+  });
+});
 
 describe("AssistantReply", () => {
   it("renders the structured answer: verdict, why with sources, next steps with contacts, wellbeing and the HR message", () => {

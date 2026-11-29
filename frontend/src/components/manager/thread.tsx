@@ -21,15 +21,18 @@ export function ManagerBubble({ text }: { text: string }) {
   );
 }
 
-/** Pipeline progress while the reply is on its way. */
-export function Progress({ step }: { step?: ProgressStep }) {
+/**
+ * While the reply streams: one line with the current pipeline step, replaced by the next step and then by the
+ * answer. The pulse stops for prefers-reduced-motion.
+ */
+export function Progress({ step = "CONTEXT" }: { step?: ProgressStep }) {
   const t = useTranslations("manager.progress");
   return (
-    <div className="flex items-center gap-3" role="status">
-      <span className="animate-pulse">
-        <Logo size={24} />
+    <div className="flex items-center gap-3" role="status" aria-live="polite">
+      <Logo size={24} />
+      <span key={step} className="animate-pulse text-sm text-muted-foreground motion-reduce:animate-none">
+        {t(step)}
       </span>
-      <span className="text-sm text-muted-foreground">{step ? t(step) : t("start")}</span>
     </div>
   );
 }

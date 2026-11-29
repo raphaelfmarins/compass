@@ -50,11 +50,10 @@
       "send": "Send"
     },
     "progress": {
-      "CONTEXT": "Understanding the situation…",
-      "RETRIEVAL": "Checking the policies…",
-      "ROUTE": "Deciding who handles it…",
-      "COMPOSE": "Writing the answer…",
-      "start": "Reading the situation…",
+      "CONTEXT": "Reading the situation",
+      "RETRIEVAL": "Checking your company policy",
+      "ROUTE": "Deciding who handles it",
+      "COMPOSE": "Writing the answer",
       "error": "Compass couldn't answer this time. Send it again."
     },
     "situation": {
