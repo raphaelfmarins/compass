@@ -382,6 +382,8 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.items", hasSize<Any>(2)))
                 .andExpect(jsonPath("$.items[0].after.appliesTo.countries").value(contains("BR", "FR", "US")))
             changes("US").andExpect(jsonPath("$.counts.added").value(1)).andExpect(jsonPath("$.items", hasSize<Any>(1)))
+            // Per-country counts see the global rule in each country; the draft's total (Publish) is the list above.
+            overview().andExpect(jsonPath("$.versions[0].changeCounts[*].added").value(contains(2, 1, 1)))
         }
 
         @Test

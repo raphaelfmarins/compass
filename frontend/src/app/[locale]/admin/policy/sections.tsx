@@ -18,7 +18,7 @@ import { VersionTimeline } from "@/components/policy/version-timeline";
 import { ViewTabs } from "@/components/policy/view-tabs";
 import { getPolicy, listChanges, listFiles, listRules, listTopics } from "@/lib/api/policy";
 import { isLocale } from "@/lib/locale";
-import { canPublish, draftProgress, filesIn, filterChanges, totalChangeCounts } from "@/lib/policy";
+import { canPublish, draftProgress, filesIn, filterChanges } from "@/lib/policy";
 import { selectPolicy, type PolicyQuery } from "@/lib/policy-selection";
 
 export type SearchParams = Promise<PolicyQuery>;
@@ -39,11 +39,13 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
 
   const { timeline, version, views, view, countries, countryFilter, params } = selection;
   const isDraft = version.status === "DRAFT";
-  const [draftFiles, files, topics, changes] = await Promise.all([
+  // Publish summarises the draft's changes in every country, each change once (the same list as the All tab).
+  const [draftFiles, files, topics, changes, draftChanges] = await Promise.all([
     timeline.draft ? listFiles(timeline.draft.id) : [],
     listFiles(version.id),
     listTopics(version.id, countryFilter),
     views.includes("changes") ? listChanges(version.id, countryFilter) : undefined,
+    isDraft ? listChanges(version.id) : undefined,
   ]);
   const counts = {
     rules: topics.reduce((sum, item) => sum + item.ruleCount, 0),
@@ -51,7 +53,6 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
     changes: changes?.items.length ?? 0,
   };
   const fileCounts = Object.fromEntries(countries.map((c) => [c, filesIn(files, c).length]));
-  const changeTotals = timeline.draft && totalChangeCounts(timeline.draft);
   const blockedFiles = isDraft ? draftProgress(draftFiles).blocked : 0;
   const addFiles = (isDraft || !timeline.draft) && <AddFilesButton files={draftFiles} blocked={overview.rolloutPending} />;
 
@@ -69,7 +70,7 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
               countries={countries}
               canPublish={canPublish(draftFiles)}
               blockedFiles={blockedFiles}
-              changes={changeTotals}
+              changes={draftChanges?.counts}
               gap={version.coverageGap}
               files={draftFiles}
             />

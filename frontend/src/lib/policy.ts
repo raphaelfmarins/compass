@@ -41,14 +41,6 @@ export function viewsFor(version: PolicyVersion): PolicyView[] {
 
 export type ChangeTotals = { added: number; changed: number; removed: number };
 
-export function totalChangeCounts(version: PolicyVersion): ChangeTotals | undefined {
-  if (!version.changeCounts?.length) return undefined;
-  return version.changeCounts.reduce(
-    (sum, c) => ({ added: sum.added + c.added, changed: sum.changed + c.changed, removed: sum.removed + c.removed }),
-    { added: 0, changed: 0, removed: 0 },
-  );
-}
-
 /** Files covering a country; no country means all files. */
 export function filesIn(files: PolicyFile[], country?: Country): PolicyFile[] {
   return country ? files.filter((f) => f.countries?.includes(country)) : files;
