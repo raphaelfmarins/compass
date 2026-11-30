@@ -36,7 +36,7 @@ done
 if [[ ${#tests[@]} -gt 0 ]] || touches '^(docker-compose\.yml|\.env\.example)$' "$files"; then tests+=(stack); fi
 if touches '^infra/terraform/' "$files" || pipeline; then tests+=(infra); fi
 if touches '^infra/terraform/' "$files"; then deploys+=(infra); fi
-answer_pipeline='/(assist|situation|policy)/|/(Assist[^/]*|ChatModel[^/]*|HttpEmbeddings|RuleIndex[^/]*|ReplyTranslator|ModelSteps|SituationService)\.kt$'
+answer_pipeline='/(assist|situation|policy)/|/(Assist[^/]*|ChatModel[^/]*|HttpEmbeddings|RuleIndex[^/]*|ReplyTranslator|ModelSteps|BedrockConfig|SituationService)\.kt$'
 evals=false
 if touches "^backend/src/main/resources/prompts/|^backend/src/main/kotlin/.*($answer_pipeline)|^backend/src/test/kotlin/.*/eval/|^evals/" "$files"; then
   evals=true
