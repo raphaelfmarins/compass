@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "ai.voxa"
-version = "0.7.3"
+version = "0.8.0"
 
 kotlin {
     jvmToolchain(25)
@@ -47,6 +47,7 @@ dependencies {
     implementation("software.amazon.awssdk:s3")
     implementation("software.amazon.awssdk:bedrockruntime")
     implementation("software.amazon.awssdk:kms")
+    implementation("software.amazon.awssdk:secretsmanager")
     implementation("io.temporal:temporal-sdk:1.41.1")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.springframework.ai:spring-ai-starter-model-bedrock-converse")
@@ -71,6 +72,12 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+// The customer files (repository root, config/customers) are packaged at classpath:customers/. The image build gets
+// them as the named build context `customers`, copied to the same relative path (backend/Dockerfile).
+tasks.processResources {
+    from("../config/customers") { into("customers") }
 }
 
 kover {

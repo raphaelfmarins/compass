@@ -7,6 +7,8 @@ COPY gradlew settings.gradle.kts build.gradle.kts ./
 COPY gradle gradle
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon dependencies > /dev/null
 COPY src src
+# config/customers from the repository root (named build context `customers`), packaged by processResources.
+COPY --from=customers . /config/customers
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon bootJar \
     && java -Djarmode=tools -jar build/libs/compass-backend-*.jar extract --layers --destination /layers \
     && mv /layers/application/compass-backend-*.jar /layers/application/app.jar

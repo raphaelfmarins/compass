@@ -3,6 +3,7 @@ package ai.voxa.compass.controller
 import ai.voxa.compass.domain.StateConflict
 import ai.voxa.compass.domain.assist.AnswerUnavailableException
 import ai.voxa.compass.domain.policy.RejectionReason
+import ai.voxa.compass.service.DirectoryUnavailableException
 import ai.voxa.compass.service.FileRejectedException
 import ai.voxa.compass.service.ForbiddenException
 import ai.voxa.compass.service.NotFoundException
@@ -32,6 +33,7 @@ fun problemOf(e: Exception): ProblemDetail = when (e) {
     is AccessDeniedException, is ForbiddenException -> problem(HttpStatus.FORBIDDEN, e.message)
     is AnswerUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, "The answer model is unavailable", ANSWER_UNAVAILABLE)
     is PublishUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, e.message, PUBLISH_UNAVAILABLE)
+    is DirectoryUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, e.message)
     else -> problem(HttpStatus.INTERNAL_SERVER_ERROR, null)
 }
 
@@ -59,6 +61,13 @@ class ProblemHandler : ResponseEntityExceptionHandler() {
         AccessDeniedException::class, ForbiddenException::class, AnswerUnavailableException::class, PublishUnavailableException::class,
     )
     fun expected(e: Exception) = problemOf(e)
+
+    /** The customer must fix their directory setup (docs/customer-onboarding.md); logged with the cause type only. */
+    @ExceptionHandler
+    fun directoryUnavailable(e: DirectoryUnavailableException): ProblemDetail {
+        log.error("event=directory_unavailable cause={}", e.cause?.javaClass?.name)
+        return problemOf(e)
+    }
 
     @ExceptionHandler
     fun unexpected(e: Exception): ProblemDetail {

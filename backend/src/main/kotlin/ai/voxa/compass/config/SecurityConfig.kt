@@ -1,5 +1,7 @@
 package ai.voxa.compass.config
 
+import ai.voxa.compass.service.DirectoryRoleService
+import ai.voxa.compass.service.SignedInUser
 import jakarta.servlet.DispatcherType
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -15,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain
 const val ADMIN_ROLE = "ADMIN"
 
 @Configuration
-class SecurityConfig(private val properties: SecurityProperties) {
+class SecurityConfig(private val properties: SecurityProperties, private val roles: DirectoryRoleService) {
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain = http
         .csrf { it.disable() }
@@ -32,9 +34,33 @@ class SecurityConfig(private val properties: SecurityProperties) {
         .oauth2ResourceServer { it.jwt { jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()) } }
         .build()
 
-    /** Roles come from a configurable claim; each value becomes ROLE_<VALUE>. */
+    /**
+     * Roles come from the company's directory ([DirectoryRoleService]); each becomes ROLE_<ROLE>. A token without a
+     * company or email gets no role.
+     */
     fun jwtAuthenticationConverter() = Converter<Jwt, AbstractAuthenticationToken> { jwt ->
-        val roles = jwt.getClaimAsStringList(properties.rolesClaim).orEmpty()
-        JwtAuthenticationToken(jwt, roles.map { SimpleGrantedAuthority("ROLE_${it.uppercase()}") })
+        val companyId = jwt.text(properties.companyClaim)
+        val email = jwt.text(properties.emailClaim)
+        val granted = if (companyId == null || email == null) {
+            emptySet()
+        } else {
+            roles.roles(
+                SignedInUser(
+                    companyId = companyId,
+                    email = email,
+                    name = jwt.text(properties.nameClaim),
+                    signedInAt = jwt.getClaimAsInstant(AUTH_TIME),
+                    tokenGroups = jwt.getClaimAsStringList(properties.rolesClaim).orEmpty(),
+                ),
+            )
+        }
+        JwtAuthenticationToken(jwt, granted.map { SimpleGrantedAuthority("ROLE_${it.name}") })
+    }
+
+    private fun Jwt.text(claim: String): String? = getClaimAsString(claim)?.takeIf { it.isNotBlank() }
+
+    private companion object {
+        /** When the user signed in; kept across token refreshes (Cognito). */
+        const val AUTH_TIME = "auth_time"
     }
 }

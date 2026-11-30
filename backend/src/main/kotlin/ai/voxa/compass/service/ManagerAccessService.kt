@@ -4,6 +4,7 @@ import ai.voxa.compass.domain.access.Manager
 import ai.voxa.compass.domain.access.ManagerAccess
 import ai.voxa.compass.domain.access.ManagerGroup
 import ai.voxa.compass.domain.access.ManagerStatus
+import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.repository.ManagerAccessRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -66,6 +67,17 @@ class ManagerAccessService(
     /** Re-reads the members of every enabled group; scheduled every ACCESS_SYNC_INTERVAL by the workers. */
     @Transactional
     fun syncMembership(companyId: String) = sync(repository.loadForUpdate(companyId))
+
+    /** Re-reads one person's enabled groups at sign-in, so joining or leaving a group applies at once. */
+    @Transactional
+    fun syncMember(companyId: String, member: Member) {
+        val access = repository.loadForUpdate(companyId)
+        access.syncMember(member, access.enabledGroups.filter { directory.isMember(companyId, it, member.email) }.toSet())
+        repository.save(access)
+    }
+
+    @Transactional(readOnly = true)
+    fun canSignIn(companyId: String, email: String): Boolean = repository.canSignIn(companyId, email)
 
     private fun sync(access: ManagerAccess) {
         access.syncMembership(access.enabledGroups.associateWith { directory.members(access.companyId, it) })

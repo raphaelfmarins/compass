@@ -1,6 +1,6 @@
 package ai.voxa.compass.worker
 
-import ai.voxa.compass.service.ManagerAccessService
+import ai.voxa.compass.service.DirectoryRoleService
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test
 
 class AccessSyncWorkflowTest {
     private val env = testEnvironment()
-    private val access = mockk<ManagerAccessService>(relaxed = true)
+    private val roles = mockk<DirectoryRoleService>(relaxed = true)
 
     init {
         env.newWorker(TASK_QUEUE).apply {
             registerWorkflowImplementationTypes(AccessSyncWorkflowImpl::class.java)
-            registerActivitiesImplementations(AccessSyncActivitiesImpl(access))
+            registerActivitiesImplementations(AccessSyncActivitiesImpl(roles))
         }
         env.start()
     }
@@ -29,23 +29,23 @@ class AccessSyncWorkflowTest {
         .sync()
 
     @Test
-    fun `syncs the membership of every company with manager groups`() {
-        every { access.companiesWithManagerGroups() } returns listOf("company-1", "company-2")
+    fun `syncs every company to sync`() {
+        every { roles.companiesToSync() } returns listOf("company-1", "company-2")
 
         sync()
 
-        verify { access.syncMembership("company-1") }
-        verify { access.syncMembership("company-2") }
+        verify { roles.sync("company-1") }
+        verify { roles.sync("company-2") }
     }
 
     @Test
     fun `a failing company does not stop the others`() {
-        every { access.companiesWithManagerGroups() } returns listOf("company-1", "company-2")
-        every { access.syncMembership("company-1") } throws IllegalStateException("directory unavailable")
+        every { roles.companiesToSync() } returns listOf("company-1", "company-2")
+        every { roles.sync("company-1") } throws IllegalStateException("directory unavailable")
 
         sync()
 
-        verify(exactly = 3) { access.syncMembership("company-1") }
-        verify { access.syncMembership("company-2") }
+        verify(exactly = 3) { roles.sync("company-1") }
+        verify { roles.sync("company-2") }
     }
 }

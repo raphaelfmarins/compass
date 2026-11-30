@@ -100,11 +100,8 @@ compass:
     guardrail-version: ${GUARDRAIL_VERSION:DRAFT}
     dns-firewall: ${DNS_FIREWALL_ENABLED:false}
   directory:
-    # configured: the demo groups below (local and demo); google: Google Directory API.
-    provider: ${DIRECTORY_PROVIDER:configured}
-    google:
-      credentials: ${GOOGLE_DIRECTORY_CREDENTIALS:}
-      admin-subject: ${GOOGLE_DIRECTORY_ADMIN_SUBJECT:}
+    # Each company's directory comes from its customer file (config/customers). These demo groups serve the companies
+    # with `provider: configured` and those without a customer file (local runs); `google` uses the Directory API.
     groups:
       - email: store-managers@varanda.example
         name: Store managers

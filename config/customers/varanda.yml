@@ -1,0 +1,12 @@
+# Fictional demo customer. Secret-free: read by Terraform (sign-in domain → company) and packaged into the backend.
+# Format and onboarding steps: docs/customer-onboarding.md.
+id: varanda
+name: Varanda Retail Group
+emailDomains:
+  - varanda.example
+adminGroups:
+  - hr-team@varanda.example
+directory:
+  # The demo groups in the backend's application.yml (compass.directory.groups). The shared demo users (auth service)
+  # keep their Cognito ADMIN and MANAGER groups.
+  provider: configured

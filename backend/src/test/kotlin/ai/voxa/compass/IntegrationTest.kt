@@ -1,5 +1,6 @@
 package ai.voxa.compass
 
+import ai.voxa.compass.service.DirectoryCredentials
 import ai.voxa.compass.service.PolicyFileProcessing
 import ai.voxa.compass.service.PolicyPublishService
 import ai.voxa.compass.service.PolicyPublishing
@@ -42,6 +43,7 @@ import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 
 const val ISSUER = "https://auth.compass.test"
+const val ADMIN_EMAIL = "admin@varanda.example"
 
 @SpringBootTest(
     properties = [
@@ -78,13 +80,14 @@ abstract class IntegrationTest {
     /** Each test works in its own company, so tests never see each other's data. */
     protected val companyId = "company-${UUID.randomUUID()}"
 
+    /** The demo admin: a Cognito ADMIN group, trusted for companies with the configured directory or no customer file. */
     protected fun <B : AbstractMockHttpServletRequestBuilder<B>> B.asAdmin(company: String = companyId): B =
-        header("Authorization", "Bearer ${token(company, listOf("admin"))}")
+        header("Authorization", "Bearer ${token(company, listOf("admin"), ADMIN_EMAIL)}")
 
     protected fun <B : AbstractMockHttpServletRequestBuilder<B>> B.asManager(email: String? = null, company: String = companyId): B =
         header("Authorization", "Bearer ${token(company, listOf("manager"), email)}")
 
-    protected fun token(company: String?, roles: List<String>, email: String? = null): String {
+    protected fun token(company: String?, roles: List<String>, email: String? = null, signedInAt: Instant? = null): String {
         val claims = JWTClaimsSet.Builder()
             .issuer(ISSUER)
             .subject("user-1")
@@ -93,6 +96,7 @@ abstract class IntegrationTest {
             .claim("name", "Helena Costa")
             .apply { company?.let { claim("custom:company_id", it) } }
             .apply { email?.let { claim("email", it) } }
+            .apply { signedInAt?.let { claim("auth_time", it.epochSecond) } }
             .build()
         return SignedJWT(JWSHeader(JWSAlgorithm.RS256), claims).apply { sign(RSASSASigner(KEYS.private as RSAPrivateKey)) }.serialize()
     }
@@ -151,6 +155,11 @@ abstract class IntegrationTest {
         @Bean
         @Primary
         fun fakeEmbeddings() = FakeEmbeddings()
+
+        /** No AWS in tests: a Google customer's directory key is never there, so its directory is unavailable. */
+        @Bean
+        @Primary
+        fun noDirectoryCredentials() = DirectoryCredentials { throw IllegalStateException("No directory secret in tests") }
     }
 
     companion object {

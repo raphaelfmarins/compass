@@ -26,6 +26,10 @@ class ManagerAccessRepository(
 
     fun companiesWithGroups(): List<String> = groups.findCompanyIds()
 
+    /** Whether the person is a manager who can sign in, without loading the whole aggregate. */
+    fun canSignIn(companyId: String, email: String): Boolean =
+        managers.existsByCompanyIdAndEmailAndStatusNot(companyId, email.trim().lowercase(), ManagerStatus.REVOKED.name)
+
     /** Loads the access and blocks other changes to it until the transaction ends. */
     fun loadForUpdate(companyId: String): ManagerAccess {
         lock.acquire("access", companyId)

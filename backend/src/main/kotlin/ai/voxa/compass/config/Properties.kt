@@ -24,27 +24,17 @@ data class SecurityProperties(
 )
 
 /**
- * The customer's directory. `provider` is `configured` (demo groups below, for local and demo runs)
- * or `google` (Google Directory API, read-only, through a service account with domain-wide delegation).
+ * Directories: the demo [groups] served to every company whose customer file says `provider: configured` (and to
+ * companies without a customer file, e.g. local runs), and the Google Directory API base URL for `provider: google`.
  */
 @ConfigurationProperties("compass.directory")
 data class DirectoryProperties(
-    val provider: String = "configured",
     val groups: List<Group> = emptyList(),
-    val google: Google = Google(),
+    val googleApiUrl: String = "https://admin.googleapis.com",
 ) {
     data class Group(val email: String, val name: String, val members: List<Member> = emptyList())
 
     data class Member(val email: String, val name: String)
-
-    data class Google(
-        /** Service account key JSON. */
-        val credentials: String = "",
-        /** Workspace admin the service account acts as. */
-        val adminSubject: String = "",
-        val customer: String = "my_customer",
-        val apiUrl: String = "https://admin.googleapis.com",
-    )
 }
 
 /** Local dev server by default; Temporal Cloud when an API key is set. */

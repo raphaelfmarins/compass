@@ -1,34 +1,37 @@
 package ai.voxa.compass.repository
 
-import ai.voxa.compass.config.DirectoryProperties
+import ai.voxa.compass.domain.access.DirectorySettings
 import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.service.DirectoryGroup
 import ai.voxa.compass.service.DirectoryGroups
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.auth.oauth2.ServiceAccountCredentials
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.stereotype.Component
+import org.springframework.http.HttpHeaders
 import org.springframework.web.client.RestClient
 import org.springframework.web.util.UriBuilder
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
 
 /**
- * Google Workspace groups through the Admin SDK Directory API, read-only. A service account with domain-wide
- * delegation acts as a Workspace admin. Every company is served by the configured Workspace for now.
+ * One customer's Google Workspace groups through the Admin SDK Directory API, read-only. The customer's service
+ * account ([serviceAccountKey], JSON) acts as their Workspace admin ([DirectorySettings.adminSubject]) through
+ * domain-wide delegation. Created per company by [CompanyDirectories].
  */
-@Component
-@ConditionalOnProperty("compass.directory.provider", havingValue = "google")
-class GoogleDirectoryGroups(properties: DirectoryProperties, private val json: JsonMapper) : DirectoryGroups {
-    private val google = properties.google
+class GoogleDirectoryGroups(
+    private val settings: DirectorySettings,
+    serviceAccountKey: String,
+    private val apiUrl: String,
+    private val json: JsonMapper,
+) : DirectoryGroups {
     private val credentials: GoogleCredentials = ServiceAccountCredentials
-        .fromStream(google.credentials.byteInputStream())
+        .fromStream(serviceAccountKey.byteInputStream())
         .createScoped(SCOPES)
-        .createDelegated(google.adminSubject)
-    private val rest = RestClient.builder().baseUrl(google.apiUrl).build()
+        .createDelegated(settings.adminSubject)
+    private val rest = RestClient.builder().baseUrl(apiUrl).build()
 
     override fun search(companyId: String, query: String?): List<DirectoryGroup> =
-        pages(GroupsPage::class.java, { it.path("/admin/directory/v1/groups").queryParam("customer", google.customer) })
+        pages(GroupsPage::class.java, { it.path("/admin/directory/v1/groups").queryParam("customer", settings.customer) })
             .filter { query.isNullOrBlank() || it.email.contains(query, ignoreCase = true) || it.name.contains(query, ignoreCase = true) }
             .map { DirectoryGroup(it.email, it.name, it.directMembersCount.toInt()) }
 
@@ -41,6 +44,16 @@ class GoogleDirectoryGroups(properties: DirectoryProperties, private val json: J
             .map { Member(it.email!!, it.email) }
             .toSet()
 
+    /** `hasMember` also follows nested groups. */
+    override fun isMember(companyId: String, groupEmail: String, email: String): Boolean {
+        val body = rest.get()
+            .uri("/admin/directory/v1/groups/{group}/hasMember/{member}", groupEmail, email.trim())
+            .headers(::authorize)
+            .retrieve()
+            .body(String::class.java)
+        return json.readValue(body, HasMember::class.java).isMember
+    }
+
     /** Follows `nextPageToken` until every page is read. */
     private fun <T> pages(type: Class<out Page<T>>, uri: (UriBuilder) -> UriBuilder, vararg variables: Any): List<T> {
         val all = mutableListOf<T>()
@@ -52,7 +65,7 @@ class GoogleDirectoryGroups(properties: DirectoryProperties, private val json: J
                         .apply { pageToken?.let { queryParam("pageToken", it) } }
                         .build(*variables)
                 }
-                .headers { headers -> authorization().forEach { (name, values) -> headers.addAll(name, values) } }
+                .headers(::authorize)
                 .retrieve()
                 .body(String::class.java)
             val page = json.readValue(body, type)
@@ -62,7 +75,8 @@ class GoogleDirectoryGroups(properties: DirectoryProperties, private val json: J
         return all
     }
 
-    private fun authorization(): Map<String, List<String>> = credentials.getRequestMetadata(URI.create(google.apiUrl))
+    private fun authorize(headers: HttpHeaders) =
+        credentials.getRequestMetadata(URI.create(apiUrl)).forEach { (name, values) -> headers.addAll(name, values) }
 
     interface Page<T> {
         val items: List<T>
@@ -81,6 +95,8 @@ class GoogleDirectoryGroups(properties: DirectoryProperties, private val json: J
     }
 
     data class GroupMember(val email: String? = null, val type: String? = null)
+
+    data class HasMember(@JsonProperty("isMember") val isMember: Boolean = false)
 
     private companion object {
         const val USER = "USER"

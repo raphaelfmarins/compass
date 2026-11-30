@@ -1,6 +1,7 @@
 package ai.voxa.compass.repository
 
-import ai.voxa.compass.config.DirectoryProperties
+import ai.voxa.compass.domain.access.DirectoryProvider
+import ai.voxa.compass.domain.access.DirectorySettings
 import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.service.DirectoryGroup
 import mockwebserver3.Dispatcher
@@ -9,12 +10,15 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.web.client.HttpClientErrorException
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinModule
 import java.security.KeyPairGenerator
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class GoogleDirectoryGroupsTest {
@@ -23,14 +27,9 @@ class GoogleDirectoryGroupsTest {
     private val json = JsonMapper.builder().addModule(KotlinModule.Builder().build()).build()
 
     private val directory = GoogleDirectoryGroups(
-        DirectoryProperties(
-            provider = "google",
-            google = DirectoryProperties.Google(
-                credentials = serviceAccountKey(tokenUri = server.url("/token").toString()),
-                adminSubject = "admin@varanda.example",
-                apiUrl = server.url("/").toString().removeSuffix("/"),
-            ),
-        ),
+        DirectorySettings(DirectoryProvider.GOOGLE, "admin@varanda.example", credentialsSecret = "compass/directory/varanda"),
+        serviceAccountKey(tokenUri = server.url("/token").toString()),
+        server.url("/").toString().removeSuffix("/"),
         json,
     )
 
@@ -59,6 +58,8 @@ class GoogleDirectoryGroupsTest {
                           {"type": "CUSTOMER"}
                         ]}
                     """
+                    path == "/admin/directory/v1/groups/admin@varanda.example/hasMember/helena@varanda.example" -> """{"isMember": true}"""
+                    path == "/admin/directory/v1/groups/admin@varanda.example/hasMember/ana@varanda.example" -> """{"isMember": false}"""
                     else -> return MockResponse.Builder().code(404).body("{}").build()
                 }
                 return MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()
@@ -112,25 +113,38 @@ class GoogleDirectoryGroupsTest {
         assertEquals("true", request.url.queryParameter("includeDerivedMembership"))
     }
 
+    @Test
+    fun `asks the directory whether a person is in a group`() {
+        assertTrue(directory.isMember("company-1", "admin@varanda.example", " helena@varanda.example "))
+        assertFalse(directory.isMember("company-1", "admin@varanda.example", "ana@varanda.example"))
+        assertEquals("Bearer directory-token", requests.first { it.url.encodedPath.contains("/hasMember/") }.headers["Authorization"])
+    }
+
+    @Test
+    fun `a directory error fails the call`() {
+        assertThrows<HttpClientErrorException> { directory.isMember("company-1", "unknown@varanda.example", "ana@varanda.example") }
+    }
+
     private fun assertion(tokenRequest: String): String {
         val jwt = tokenRequest.substringAfter("assertion=").substringBefore('&')
         return String(Base64.getUrlDecoder().decode(jwt.split('.')[1]))
     }
+}
 
-    private fun serviceAccountKey(tokenUri: String): String {
-        val key = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair().private
-        val pem = "-----BEGIN PRIVATE KEY-----\n${Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(key.encoded)}\n-----END PRIVATE KEY-----\n"
-            .replace("\n", "\\n")
-        return """
-            {
-              "type": "service_account",
-              "project_id": "compass-test",
-              "private_key_id": "key-1",
-              "private_key": "$pem",
-              "client_email": "compass-directory@compass-test.iam.gserviceaccount.com",
-              "client_id": "1",
-              "token_uri": "$tokenUri"
-            }
-        """.trimIndent()
-    }
+/** A throwaway service-account key whose tokens come from [tokenUri] (unreachable by default). */
+fun serviceAccountKey(tokenUri: String = "http://127.0.0.1:1/token"): String {
+    val key = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair().private
+    val pem = "-----BEGIN PRIVATE KEY-----\n${Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(key.encoded)}\n-----END PRIVATE KEY-----\n"
+        .replace("\n", "\\n")
+    return """
+        {
+          "type": "service_account",
+          "project_id": "compass-test",
+          "private_key_id": "key-1",
+          "private_key": "$pem",
+          "client_email": "compass-directory@compass-test.iam.gserviceaccount.com",
+          "client_id": "1",
+          "token_uri": "$tokenUri"
+        }
+    """.trimIndent()
 }

@@ -37,4 +37,6 @@ interface ManagerGroupJpaRepository : JpaRepository<ManagerGroupEntity, UUID> {
 
 interface ManagerJpaRepository : JpaRepository<ManagerEntity, UUID> {
     fun findByCompanyId(companyId: String): List<ManagerEntity>
+
+    fun existsByCompanyIdAndEmailAndStatusNot(companyId: String, email: String, status: String): Boolean
 }

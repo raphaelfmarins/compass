@@ -1,6 +1,7 @@
 package ai.voxa.compass.controller
 
 import ai.voxa.compass.domain.access.HomeLocation
+import ai.voxa.compass.domain.access.Role
 import ai.voxa.compass.domain.situation.AssistantMessage
 import ai.voxa.compass.domain.situation.Route
 import ai.voxa.compass.domain.situation.SituationList
@@ -12,6 +13,7 @@ import ai.voxa.compass.service.SituationService
 import ai.voxa.compass.service.SourceService
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
@@ -32,6 +34,12 @@ import java.util.UUID
 class MeController(private val managers: ManagerService) {
     @GetMapping
     fun me(@CompanyId companyId: String, @UserEmail email: String) = managers.me(companyId, email).toDto()
+
+    /** The roles the security filter computed for this request from the company's directory. */
+    @GetMapping("/roles")
+    fun roles(authentication: Authentication) = RolesDto(
+        Role.entries.filter { role -> authentication.authorities.any { it.authority == "ROLE_${role.name}" } },
+    )
 
     @PutMapping("/preferences")
     fun preferences(@CompanyId companyId: String, @UserEmail email: String, @RequestBody request: PreferencesRequest) =
