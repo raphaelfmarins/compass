@@ -48,6 +48,7 @@ export type RouteCounts = SituationPage["counts"];
 export type SituationDetail = Schemas["SituationDetail"];
 export type ManagerMessage = Schemas["ManagerMessage"];
 export type AssistantMessage = Schemas["AssistantMessage"];
+export type SmallTalk = NonNullable<AssistantMessage["smallTalk"]>;
 export type Message = ManagerMessage | AssistantMessage;
 export type Source = Schemas["Source"];
 export type HrContact = Schemas["HrContact"];

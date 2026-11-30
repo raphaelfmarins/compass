@@ -7,6 +7,7 @@ import ai.voxa.compass.domain.situation.Clarify
 import ai.voxa.compass.domain.situation.ClarifyField
 import ai.voxa.compass.domain.situation.ClarifyOption
 import ai.voxa.compass.domain.situation.SituationContext
+import ai.voxa.compass.domain.situation.SmallTalk
 
 /**
  * What the first model step reads from the conversation. [country] and [location] are set only when the manager
@@ -27,7 +28,19 @@ data class Reading(
     val agreement: String? = null,
     val category: Category = Category.OTHER,
     val sensitive: Boolean = false,
+    /** Set when the latest message is not a situation (thanks, a greeting, an unrelated question); null otherwise. */
+    val smallTalk: SmallTalk? = null,
 ) {
+    /**
+     * The small talk to reply to [latestMessage] with, or null to answer it as a situation, whatever the reading says,
+     * when it is an acknowledgement that asks something ("Thanks! And for 20 days?") or a greeting or other message
+     * read as sensitive ("Hi, Ana says she was harassed"). Thanks in a sensitive conversation stay an acknowledgement,
+     * since sensitivity is read from the whole conversation.
+     */
+    fun smallTalkIn(latestMessage: String): SmallTalk? = smallTalk?.takeUnless {
+        if (it == SmallTalk.ACKNOWLEDGEMENT) QUESTION_MARK.containsMatchIn(latestMessage) else sensitive
+    }
+
     val context: SituationContext
         get() = SituationContext(
             person = person,
@@ -52,6 +65,7 @@ data class Reading(
 
     private companion object {
         const val MIN_WORDS_LENGTH = 4
+        val QUESTION_MARK = Regex("[?¿？]")
         val OTHER_PLACE = Regex(
             "(?i)another|other|abroad|elsewhere|different|outr[oa]s?|exterior|fora|autres?|ailleurs|étranger",
         )

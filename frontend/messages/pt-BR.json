@@ -85,6 +85,11 @@
       "contract": "Contrato",
       "answerAgain": "Responder de novo"
     },
+    "smallTalk": {
+      "ACKNOWLEDGEMENT": "Por nada! Se surgir algo novo, é só me contar.",
+      "INTRODUCTION": "Oi! Eu ajudo você a lidar com situações da sua equipe, como férias, escalas ou afastamentos, com base nas políticas da sua empresa. Me conte o que está acontecendo.",
+      "OFF_TOPIC": "Só consigo ajudar com situações da sua equipe, com base nas políticas da sua empresa. Me conte o que está acontecendo com a sua equipe."
+    },
     "answer": {
       "why": "Por quê:",
       "nextSteps": "Próximos passos",

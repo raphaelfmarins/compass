@@ -80,7 +80,8 @@ class AnswerUnavailableException(message: String) : RuntimeException(message)
  * Turns the model's draft into the reply the manager sees, enforcing the pipeline's rules: sensitive situations and
  * questions no policy covers go to HR; a contract question is asked only when the model says the answer depends on the
  * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; HR routes always get an HR contact: the policy's usable
- * contact rule, else a generic line in the answer [Language]; unsafe links are removed everywhere; internal refs (R1,
+ * contact rule, else a generic line in the answer [Language], left out when the reply has an HR message (the draft
+ * already says to contact HR); unsafe links are removed everywhere; internal refs (R1,
  * POL-12) are removed from every text the manager reads. Texts in another language are translated later
  * (ReplyLanguage).
  *
@@ -112,6 +113,8 @@ object ReplyAssembly {
         }
         val toHr = route != Route.SELF_SERVICE
         val sections = !notCovered
+        val hrMessage = draft.hrMessage?.takeIf { toHr && sections }?.let(clean)?.takeIf { it.isNotBlank() }
+        val hrContact = if (toHr) hrContact(candidates, cited, links, language).takeUnless { it.source == null && hrMessage != null } else null
         return Reply(
             kind = ReplyKind.ANSWER,
             route = route,
@@ -121,8 +124,8 @@ object ReplyAssembly {
             sources = cited.map { it.source },
             nextSteps = if (sections) draft.nextSteps.map(clean).filter { it.isNotBlank() } else emptyList(),
             wellbeing = draft.wellbeing?.takeIf { sections }?.let(clean)?.takeIf { it.isNotBlank() },
-            hrContact = if (toHr) hrContact(candidates, cited, links, language) else null,
-            hrMessage = draft.hrMessage?.takeIf { toHr && sections }?.let(clean)?.takeIf { it.isNotBlank() },
+            hrContact = hrContact,
+            hrMessage = hrMessage,
             trace = Trace(
                 appliesTo = context,
                 policiesChecked = policiesChecked(candidates, cited.toSet() + listOfNotNull(applied), overridden, draft.overriddenBecause?.let(clean)),

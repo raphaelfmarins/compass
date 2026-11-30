@@ -3,11 +3,13 @@ package ai.voxa.compass.repository
 import ai.voxa.compass.domain.access.HomeLocation
 import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.assist.Candidate
+import ai.voxa.compass.domain.assist.Reading
 import ai.voxa.compass.domain.insights.Category
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.domain.situation.Route
 import ai.voxa.compass.domain.situation.SituationContext
+import ai.voxa.compass.domain.situation.SmallTalk
 import ai.voxa.compass.service.AnswerRequest
 import ai.voxa.compass.service.Speaker
 import ai.voxa.compass.service.Turn
@@ -53,13 +55,13 @@ class AssistAdaptersTest {
             every { defaultOptions } returns AnthropicChatOptions.builder().build()
             every { call(capture(sent)) } returns ChatResponse(listOf(Generation(AssistantMessage("""{"title": "Vacation"}"""))))
         }
-        val reading = prompt("situation-reading", 2)
+        val reading = prompt("situation-reading", 3)
         val turns = listOf(Turn(Speaker.MANAGER, "Can Marcos take 3 weeks?"))
 
         ChatModelSituationReader(structured, reading.copy(structuredOutput = true)).read(turns, Language.EN_US, null)
         ChatModelSituationReader(structured, reading).read(turns, Language.EN_US, null)
 
-        assertTrue((sent[0].options as AnthropicChatOptions).outputSchema!!.contains("\"summary\""))
+        assertTrue((sent[0].options as AnthropicChatOptions).outputSchema!!.contains("\"smallTalk\""))
         assertEquals(null, (sent[1].options as AnthropicChatOptions).outputSchema)
     }
 
@@ -82,7 +84,7 @@ class AssistAdaptersTest {
     fun `the reader sends the conversation as data and parses the reading`() {
         val sent = replying("""{"title": "Vacation in December", "people": ["Marcos"], "person": "Marcos", "category": "TIME_OFF", "sensitive": false}""")
 
-        val reading = ChatModelSituationReader(chatModel, prompt("situation-reading", 2)).read(conversation, Language.PT_BR, HomeLocation("BR-SP"))
+        val reading = ChatModelSituationReader(chatModel, prompt("situation-reading", 3)).read(conversation, Language.PT_BR, HomeLocation("BR-SP"))
 
         assertEquals("Marcos", reading.person)
         assertEquals(Category.TIME_OFF, reading.category)
@@ -93,6 +95,46 @@ class AssistAdaptersTest {
         assertTrue(user.contains("<compass>Is Marcos on CLT?</compass>"))
         assertEquals("us.anthropic.claude-haiku-5-5", sent().options?.model)
         assertEquals(0.0, sent().options?.temperature)
+    }
+
+    @Test
+    fun `the reader parses small talk, absent for a situation`() {
+        replying("""{"title": "Agradecimento", "category": "OTHER", "smallTalk": "ACKNOWLEDGEMENT"}""")
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+
+        assertEquals(SmallTalk.ACKNOWLEDGEMENT, reader.read(conversation, Language.PT_BR, null).smallTalk)
+        replying("""{"title": "Vacation", "category": "TIME_OFF"}""")
+        assertEquals(null, reader.read(conversation, Language.PT_BR, null).smallTalk)
+    }
+
+    @Test
+    fun `a null the model writes for a field with a default reads as that default, but never for sensitive`() {
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+        replying("""{"title": "Oi", "people": null, "category": null, "smallTalk": "INTRODUCTION"}""")
+
+        assertEquals(Reading(title = "Oi", smallTalk = SmallTalk.INTRODUCTION), reader.read(conversation, Language.PT_BR, null))
+        replying("""{"title": "Oi", "sensitive": null}""")
+        assertThrows<RuntimeException> { reader.read(conversation, Language.PT_BR, null) }
+    }
+
+    @Test
+    fun `an unknown route the model writes reads as none`() {
+        replying("""{"route": "SELF-SERVICE", "verdict": "x"}""")
+
+        val draft = ChatModelAnswerComposer(chatModel, prompt("answer", 4))
+            .compose(AnswerRequest(Language.EN_US, null, SituationContext(), emptyList(), conversation, false, LocalDate.parse("2026-11-26")))
+
+        assertEquals(null, draft.route)
+    }
+
+    @Test
+    fun `an empty or unknown small talk the model writes reads as none`() {
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+
+        listOf("\"\"", "\"THANKS\"").forEach { value ->
+            replying("""{"title": "Vacation", "category": "TIME_OFF", "smallTalk": $value}""")
+            assertEquals(null, reader.read(conversation, Language.PT_BR, null).smallTalk, value)
+        }
     }
 
     @Test

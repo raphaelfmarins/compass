@@ -28,7 +28,7 @@ type Props = { versionId: string; versionLabel: string; closeHref: string; locat
  */
 export function PreviewChat({ versionId, versionLabel, closeHref, locations }: Props) {
   const t = useTranslations("policy.preview");
-  const tm = useTranslations("manager.answer");
+  const tm = useTranslations("manager");
   const locale = useLocale();
   const language: Language = isLocale(locale) ? locale : "en-US";
   const [location, setLocation] = useState<Location>();
@@ -47,7 +47,7 @@ export function PreviewChat({ versionId, versionLabel, closeHref, locations }: P
 
   const sendText = async (text: string) => {
     if (!location) return false;
-    const history = previewHistory(messages, { why: tm("why"), nextSteps: tm("nextSteps") });
+    const history = previewHistory(messages, { why: tm("answer.why"), nextSteps: tm("answer.nextSteps"), smallTalk: (code) => tm(`smallTalk.${code}`) });
     const result = await send(`/api/preview/${versionId}`, { location, language, text, history });
     if (!result.message) return false;
     const asked: Message = { id: `${result.message.id}-q`, role: "MANAGER", text, createdAt: result.message.createdAt };

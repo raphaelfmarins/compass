@@ -427,6 +427,56 @@
           ]
         },
         {
+          "name": "Thanks after an answer (small talk, nothing retrieved)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{situationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{situationId}}",
+                "messages"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Obrigado\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const reply = pm.response.json();",
+                  "pm.test(\"acknowledgement code, no answer\", () => { pm.expect(reply.kind).to.eql(\"SMALL_TALK\"); pm.expect(reply.smallTalk).to.eql(\"ACKNOWLEDGEMENT\"); pm.expect(reply.route).to.be.undefined; pm.expect(reply.verdict).to.be.undefined; pm.expect(reply.sources || []).to.be.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "All situations (pinned, open, done; 20 per page)",
           "request": {
             "method": "GET",

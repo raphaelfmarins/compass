@@ -6,6 +6,7 @@ import ai.voxa.compass.domain.assist.Reading
 import ai.voxa.compass.domain.insights.Category
 import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.situation.Route
+import ai.voxa.compass.domain.situation.SmallTalk
 import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.HistoryRetentionService
 import ai.voxa.compass.service.PolicyProcessingService
@@ -278,6 +279,66 @@ class ManagerJourneyApiTest : IntegrationTest() {
             assertEquals(listOf(Speaker.MANAGER, Speaker.ASSISTANT, Speaker.MANAGER), conversation.map { it.speaker })
             assertTrue(conversation[1].text.startsWith("You can approve it."))
             situation(id).andExpect(jsonPath("$.messages", hasSize<Any>(4)))
+        }
+
+        @Test
+        fun `thanks after an answer gets an acknowledgement code, leaving the situation and its answer as they were`() {
+            val id = createId()
+            mvc.perform(post("/api/situations/$id/done").asManager(ana).contentType(MediaType.APPLICATION_JSON).content("""{"outcome": "HANDLED_MYSELF"}"""))
+            val answers = models.answerRequests.size
+            models.reading = { Reading(title = "Agradecimento", category = Category.PAY, smallTalk = SmallTalk.ACKNOWLEDGEMENT) }
+
+            mvc.perform(post("/api/situations/$id/messages").asManager(ana).contentType(MediaType.APPLICATION_JSON).content("""{"text": "Obrigado"}"""))
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.kind").value("SMALL_TALK"))
+                .andExpect(jsonPath("$.smallTalk").value("ACKNOWLEDGEMENT"))
+                .andExpect(jsonPath("$.route").doesNotExist())
+                .andExpect(jsonPath("$.verdict").doesNotExist())
+                .andExpect(jsonPath("$.sources").isEmpty())
+                .andExpect(jsonPath("$.nextSteps").isEmpty())
+                .andExpect(jsonPath("$.hrMessage").doesNotExist())
+
+            assertEquals(answers, models.answerRequests.size, "no answer model call")
+            situation(id)
+                .andExpect(jsonPath("$.route").value("SELF_SERVICE"))
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.title").value("Vacation in December"))
+                .andExpect(jsonPath("$.context.person").value("Marcos"))
+                .andExpect(jsonPath("$.messages", hasSize<Any>(4)))
+                .andExpect(jsonPath("$.messages[1].verdict").value("You can approve it."))
+                .andExpect(jsonPath("$.messages[3].smallTalk").value("ACKNOWLEDGEMENT"))
+            val category = jdbc.sql("SELECT category FROM situation WHERE id = :id").param("id", UUID.fromString(id)).query(String::class.java).single()
+            assertEquals("OTHER", category, "Insights keep the situation's category")
+
+            models.reading = { Reading(title = "Vacation in December") }
+            mvc.perform(post("/api/situations/$id/messages").asManager(ana).contentType(MediaType.APPLICATION_JSON).content("""{"text": "And for 20 days?"}"""))
+                .andExpect(jsonPath("$.kind").value("ANSWER"))
+            assertTrue(models.answerRequests.last().conversation[3].text.startsWith("You're welcome!"), "the models read what the acknowledgement said")
+        }
+
+        @Test
+        fun `a situation that starts with a greeting is not answered until the manager describes one, then takes its title`() {
+            models.reading = { Reading(title = "Saudação", smallTalk = SmallTalk.INTRODUCTION) }
+
+            val id = JsonPath.read<String>(
+                create("Oi")
+                    .andExpect(status().isCreated)
+                    .andExpect(jsonPath("$.messages[1].kind").value("SMALL_TALK"))
+                    .andExpect(jsonPath("$.messages[1].smallTalk").value("INTRODUCTION"))
+                    .andExpect(jsonPath("$.route").doesNotExist())
+                    .andReturn().response.contentAsString,
+                "$.id",
+            )
+            assertTrue(models.answerRequests.isEmpty())
+            val counted = jdbc.sql("SELECT count(*) FROM situation WHERE id = :id").param("id", UUID.fromString(id)).query(Long::class.java).single()
+            assertEquals(0, counted, "not in Insights until answered")
+
+            models.reading = { Reading(title = "Vacation in December", people = listOf("Marcos"), person = "Marcos") }
+            mvc.perform(post("/api/situations/$id/messages").asManager(ana).contentType(MediaType.APPLICATION_JSON).content("""{"text": "Can Marcos take 3 weeks in December?"}"""))
+                .andExpect(jsonPath("$.kind").value("ANSWER"))
+            situation(id)
+                .andExpect(jsonPath("$.title").value("Vacation in December"))
+                .andExpect(jsonPath("$.route").value("SELF_SERVICE"))
         }
 
         @Test

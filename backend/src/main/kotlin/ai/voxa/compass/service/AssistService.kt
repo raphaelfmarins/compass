@@ -77,7 +77,9 @@ data class AssistResult(val reply: Reply, val reading: Reading, val context: Sit
 /**
  * The manager answer pipeline, one synchronous request: context, location, retrieval (live version for the country,
  * ranked by vector similarity), route and answer (Claude Haiku), then the pipeline's own checks (ReplyAssembly) and the answer language (ReplyLanguage).
- * With no rule to answer from, it skips the answer model and replies that the policy does not cover it yet.
+ * With no rule to answer from, it skips the answer model and replies that the policy does not cover it yet. Small talk
+ * (thanks, a greeting, an unrelated question) gets its code right after the reading, with nothing retrieved or learnt;
+ * a contract or location set by hand is always answered.
  */
 @Service
 class AssistService(
@@ -92,14 +94,18 @@ class AssistService(
 
     /**
      * The reply, every manager-facing text in the request's language (ReplyLanguage). A reply that falls back to the
-     * generic HR contact line is logged (ids only) as `hr_contact outcome=generic`, to track policies without one.
+     * generic HR contact line is logged (ids only) as `hr_contact outcome=generic`, and an HR reply whose generic line
+     * was left out for its HR message as `outcome=omitted`, to track policies without a contact.
      */
     fun reply(request: AssistRequest, progress: (AssistStep) -> Unit = {}): AssistResult {
         val result = answer(request, progress)
         val reply = ReplyLanguage.inLanguage(result.reply, request.language) { texts -> translator.translate(texts, request.language, request.situationId) }
-        if (reply.hrContact?.source == null && reply.hrContact != null) {
-            log.info("hr_contact situation={} country={} outcome=generic", request.situationId ?: "none", result.context.country)
+        val outcome = when {
+            reply.hrContact != null -> "generic".takeIf { reply.hrContact.source == null }
+            reply.hrMessage != null -> "omitted"
+            else -> null
         }
+        outcome?.let { log.info("hr_contact situation={} country={} outcome={}", request.situationId ?: "none", result.context.country, it) }
         return result.copy(reply = reply)
     }
 
@@ -108,6 +114,9 @@ class AssistService(
         val conversation = request.history + Turn(Speaker.MANAGER, request.text)
         val managerText = conversation.filter { it.speaker == Speaker.MANAGER }.joinToString("\n") { it.text }
         val reading = model { reader.read(conversation, request.language, request.home) }.checkedAgainst(managerText)
+        if (request.override == SituationContext()) {
+            reading.smallTalkIn(request.text)?.let { return AssistResult(Reply.smallTalk(it), reading, request.known) }
+        }
         val said = reading.context.updatedWith(request.override)
         val location = request.override.country?.let { LocationResolution.Known(it, request.override.location) }
             ?: SituationLocation.resolve(reading, request.known, request.home, request.rules.countries, request.language)
