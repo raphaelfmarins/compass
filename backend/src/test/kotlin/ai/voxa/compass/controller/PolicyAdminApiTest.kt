@@ -6,6 +6,7 @@ import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.CoverageGap
+import ai.voxa.compass.domain.policy.RuleTopic
 import ai.voxa.compass.repository.FileSecurityFindingJpaRepository
 import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.NotFoundException
@@ -58,8 +59,8 @@ class PolicyAdminApiTest : IntegrationTest() {
     private fun uploadIds(vararg names: String): List<String> =
         JsonPath.read(upload(*names).andExpect(status().isOk).andReturn().response.contentAsString, "$.accepted[*].id")
 
-    private fun rule(topic: String, country: String, text: String, section: String? = null) =
-        ExtractedRule(topic, country, null, text, section)
+    private fun rule(subject: String, country: String, text: String, section: String? = null) =
+        ExtractedRule(TOPICS[subject]?.name ?: "INVENTED", subject, listOf(country), null, text, section)
 
     private fun uploadProcessed(name: String, vararg rules: ExtractedRule): String =
         uploadIds(name).single().also { workers.complete(UUID.fromString(it), rules.toList()) }
@@ -81,7 +82,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             .content("""{"activations": [${activations(*activations)}]${gapFix?.let { ""","gapFix": $it""" }.orEmpty()}}"""),
     )
 
-    private val hrContact = CoverageGap.HR_CONTACT_TOPIC
+    private val hrContact = CoverageGap.HR_CONTACT_SUBJECT
 
     private fun filesOf(versionIndex: Int) = mvc.perform(get("/api/admin/policy/versions/${versionId(versionIndex)}/files").asAdmin())
 
@@ -238,10 +239,12 @@ class PolicyAdminApiTest : IntegrationTest() {
 
             mvc.perform(get("/api/admin/policy/versions/$draft/topics").param("country", "BR").asAdmin())
                 .andExpect(status().isOk)
-                .andExpect(jsonPath("$", hasSize<Any>(2)))
-                .andExpect(jsonPath("$[?(@.name == 'vacation')].ruleCount").value(1))
+                .andExpect(jsonPath("$[*].code").value(contains(*RuleTopic.entries.map { it.name }.toTypedArray())))
+                .andExpect(jsonPath("$[?(@.code == 'TIME_OFF')].ruleCount").value(contains(1)))
+                .andExpect(jsonPath("$[?(@.code == 'OTHER')].ruleCount").value(contains(1)))
+                .andExpect(jsonPath("$[?(@.code == 'CONDUCT')].ruleCount").value(contains(0)))
 
-            mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("country", "BR").param("topic", "vacation").asAdmin())
+            mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("country", "BR").param("topic", "TIME_OFF").asAdmin())
                 .andExpect(jsonPath("$", hasSize<Any>(1)))
                 .andExpect(jsonPath("$[0].text").value("20 days"))
                 .andExpect(jsonPath("$[0].appliesTo.countries").value(contains("BR")))
@@ -252,7 +255,7 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$[0].replaces.fileName").value("handbook.txt"))
 
             mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("country", "BR").param("fileId", handbook).asAdmin())
-                .andExpect(jsonPath("$[*].topic").value(contains("parking")))
+                .andExpect(jsonPath("$[*].topic").value(contains("OTHER")))
 
             mvc.perform(get("/api/admin/policy/versions/$draft/files").asAdmin())
                 .andExpect(jsonPath("$[0].id").value(handbook))
@@ -284,13 +287,13 @@ class PolicyAdminApiTest : IntegrationTest() {
             )
 
             rules("en-US").andExpect(status().isOk)
-                .andExpect(jsonPath("$[?(@.topic == 'vacation')].text").value(contains(newer)))
-                .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.from").value(contains("pt")))
-                .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.text").value(contains("Vacation: 45 days' notice.")))
-                .andExpect(jsonPath("$[?(@.topic == 'vacation')].replaces.translation.text").value(contains("Vacation: 30 days' notice.")))
-                .andExpect(jsonPath("$[?(@.translation)].topic").value(contains("vacation")))
+                .andExpect(jsonPath("$[?(@.topic == 'TIME_OFF')].text").value(contains(newer)))
+                .andExpect(jsonPath("$[?(@.topic == 'TIME_OFF')].translation.from").value(contains("pt")))
+                .andExpect(jsonPath("$[?(@.topic == 'TIME_OFF')].translation.text").value(contains("Vacation: 45 days' notice.")))
+                .andExpect(jsonPath("$[?(@.topic == 'TIME_OFF')].replaces.translation.text").value(contains("Vacation: 30 days' notice.")))
+                .andExpect(jsonPath("$[?(@.translation)].topic").value(contains("TIME_OFF")))
             rules("pt-BR").andExpect(jsonPath("$[?(@.translation)].translation.text").value(contains("O empregado pede folga com 14 dias.")))
-            rules("fr-FR").andExpect(jsonPath("$[?(@.topic == 'vacation')].replaces.translation").doesNotExist())
+            rules("fr-FR").andExpect(jsonPath("$[?(@.topic == 'TIME_OFF')].replaces.translation").doesNotExist())
             rules(null).andExpect(jsonPath("$[*].translation").doesNotExist())
             rules("de-DE").andExpect(status().isBadRequest)
             assertTrue(models.translated.isEmpty())
@@ -335,10 +338,8 @@ class PolicyAdminApiTest : IntegrationTest() {
             rules("FR").andExpect(jsonPath("$", hasSize<Any>(1)))
                 .andExpect(jsonPath("$[0].appliesTo.countries").value(contains("BR", "FR", "US")))
             rules("BR").andExpect(jsonPath("$", hasSize<Any>(2)))
-            topics(null)
-                .andExpect(jsonPath("$[?(@.name == 'time off approval')].ruleCount").value(contains(1)))
-                .andExpect(jsonPath("$[?(@.name == 'vacation')].ruleCount").value(contains(1)))
-            topics("US").andExpect(jsonPath("$[*].name").value(contains("time off approval")))
+            topics(null).andExpect(jsonPath("$[?(@.code == 'TIME_OFF')].ruleCount").value(contains(2)))
+            topics("US").andExpect(jsonPath("$[?(@.code == 'TIME_OFF')].ruleCount").value(contains(1)))
             mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("fileId", globalFile).asAdmin())
                 .andExpect(jsonPath("$", hasSize<Any>(1)))
             filesOf(0).andExpect(jsonPath("$[0].ruleCount").value(1)).andExpect(jsonPath("$[0].countries").value(contains("BR", "FR", "US")))
@@ -352,6 +353,27 @@ class PolicyAdminApiTest : IntegrationTest() {
             changes("US").andExpect(jsonPath("$.counts.added").value(1)).andExpect(jsonPath("$.items", hasSize<Any>(1)))
             // Per-country counts see the global rule in each country; the draft's total (Publish) is the list above.
             overview().andExpect(jsonPath("$.versions[0].changeCounts[*].added").value(contains(2, 1, 1)))
+        }
+
+        @Test
+        fun `a global rule stored once is listed and counted once, in every country it applies in`() {
+            val global = ExtractedRule("CONDUCT", "harassment reports", listOf("BR", "FR", "US"), null, "Report harassment to HR within 24 hours.", "3.1")
+            uploadProcessed("global.txt", global, rule("vacation", "BR", "30 days", "2.1"))
+            val draft = versionId(0)
+            fun topics(country: String?) =
+                mvc.perform(get("/api/admin/policy/versions/$draft/topics").apply { country?.let { param("country", it) } }.asAdmin())
+
+            topics(null).andExpect(jsonPath("$[?(@.code == 'CONDUCT')].ruleCount").value(contains(1)))
+            topics("FR")
+                .andExpect(jsonPath("$[?(@.code == 'CONDUCT')].ruleCount").value(contains(1)))
+                .andExpect(jsonPath("$[?(@.code == 'TIME_OFF')].ruleCount").value(contains(0)))
+            mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("country", "US").param("topic", "CONDUCT").asAdmin())
+                .andExpect(jsonPath("$", hasSize<Any>(1)))
+                .andExpect(jsonPath("$[0].topic").value("CONDUCT"))
+                .andExpect(jsonPath("$[0].appliesTo.countries").value(contains("BR", "FR", "US")))
+            filesOf(0).andExpect(jsonPath("$[0].ruleCount").value(2)).andExpect(jsonPath("$[0].countries").value(contains("BR", "FR", "US")))
+            mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("topic", "harassment").asAdmin())
+                .andExpect(status().isBadRequest)
         }
 
         @Test
@@ -386,7 +408,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/changes").param("country", "BR").param("type", "CHANGED").asAdmin())
                 .andExpect(jsonPath("$.counts.added").value(1))
                 .andExpect(jsonPath("$.items", hasSize<Any>(1)))
-                .andExpect(jsonPath("$.items[0].topic").value("vacation"))
+                .andExpect(jsonPath("$.items[0].topic").value("TIME_OFF"))
                 .andExpect(jsonPath("$.items[0].before.text").value("30 days"))
                 .andExpect(jsonPath("$.items[0].after.text").value("20 days"))
 
@@ -698,7 +720,7 @@ class PolicyAdminApiTest : IntegrationTest() {
 
             publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": "#people-care"}""").andExpect(status().isNoContent)
 
-            mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", hrContact).asAdmin())
+            mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", "CONDUCT").asAdmin())
                 .andExpect(jsonPath("$[0].text").value("#people-care"))
                 .andExpect(jsonPath("$[0].origin").value("ADMIN"))
                 .andExpect(jsonPath("$[0].source").doesNotExist())
@@ -719,7 +741,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isNoContent)
 
             fun kept(language: String) = mvc.perform(
-                get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", hrContact)
+                get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", "CONDUCT")
                     .param("language", language).asAdmin(),
             )
             kept("en-US")
@@ -751,5 +773,15 @@ class PolicyAdminApiTest : IntegrationTest() {
 
     private companion object {
         const val SET_HERE = """{"type": "SET_HERE", "contact": "#people-care"}"""
+
+        /** The topic extraction gives each subject used here; any other subject comes with an invented topic. */
+        val TOPICS = mapOf(
+            "vacation" to RuleTopic.TIME_OFF,
+            "time off approval" to RuleTopic.TIME_OFF,
+            "leave" to RuleTopic.SICK_LEAVE,
+            "overtime" to RuleTopic.SCHEDULING,
+            "remote work" to RuleTopic.SCHEDULING,
+            CoverageGap.HR_CONTACT_SUBJECT to RuleTopic.CONDUCT,
+        )
     }
 }

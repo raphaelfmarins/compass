@@ -33,4 +33,22 @@ class PolicyChangesTest {
 
         assertEquals(PolicyChanges(emptyList(), emptyList(), emptyList()), changes)
     }
+
+    @Test
+    fun `the same subject under another topic is a removal and an addition`() {
+        val before = Rule("notice", brazil, "30 days", "a.pdf", topic = RuleTopic.TIME_OFF)
+        val after = Rule("notice", brazil, "20 days", "a.pdf", topic = RuleTopic.SEPARATION)
+
+        val changes = PolicyChanges.between(live = listOf(before), draft = listOf(after))
+
+        assertEquals(PolicyChanges(listOf(after), emptyList(), listOf(before)), changes)
+    }
+
+    @Test
+    fun `a clause whose subject differs only in case and spacing is a change, not a removal`() {
+        val before = Rule("Vacation  Notice", brazil, "30 days", "a.pdf", "3.1", topic = RuleTopic.TIME_OFF)
+        val after = Rule("vacation notice", brazil, "45 days", "a.pdf", "3.1", topic = RuleTopic.TIME_OFF)
+
+        assertEquals(listOf(RuleChange(before, after)), PolicyChanges.between(listOf(before), listOf(after)).changed)
+    }
 }

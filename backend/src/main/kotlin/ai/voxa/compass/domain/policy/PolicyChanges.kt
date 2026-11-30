@@ -11,8 +11,8 @@ data class PolicyChanges(
 ) {
     companion object {
         /**
-         * Compares rules per topic and scope. A topic can hold several clauses: identical texts are unchanged, the
-         * remaining ones pair up in order as changes, and what is left over is added or removed.
+         * Compares the rules of one country per [RuleKey]. A key can hold several clauses: identical texts are
+         * unchanged, the remaining ones pair up in order as changes, and what is left over is added or removed.
          */
         fun between(live: List<Rule>, draft: List<Rule>): PolicyChanges {
             val (kept, compared) = draft.partition { it.origin == RuleOrigin.PREVIOUS_VERSION }

@@ -6,11 +6,11 @@ import java.util.UUID
 
 /**
  * The only coverage gap: the draft must say how managers reach HR for sensitive cases, in every country it covers.
- * [previousRules] are the previous version's rules on that topic for the missing countries.
+ * [previousRules] are the previous version's HR contact rules, limited to the missing countries.
  */
 data class CoverageGap(val missingCountries: Set<String>, val previousRules: List<Rule>) {
     /** True when "Keep previous version" can close the gap in every missing country. */
-    val canKeepPrevious: Boolean get() = previousRules.map { it.scope.country }.toSet().containsAll(missingCountries)
+    val canKeepPrevious: Boolean get() = previousRules.flatMap { it.scope.countries }.toSet().containsAll(missingCountries)
 
     val previousContact: String? get() = previousRules.takeIf { canKeepPrevious }?.map { it.text }?.distinct()?.joinToString(" ")
 
@@ -22,22 +22,26 @@ data class CoverageGap(val missingCountries: Set<String>, val previousRules: Lis
                 it.copy(id = UUID.randomUUID(), origin = RuleOrigin.PREVIOUS_VERSION, sourceFileId = it.sourceFileId ?: sourceFileId(it))
             }
         }
-        is GapFix.SetHere -> missingCountries.sorted().map {
-            Rule(HR_CONTACT_TOPIC, Scope(it), fix.contact, sourceFile = null, origin = RuleOrigin.ADMIN)
-        }
+        is GapFix.SetHere -> listOf(
+            Rule(HR_CONTACT_SUBJECT, Scope(missingCountries.sorted()), fix.contact, sourceFile = null, origin = RuleOrigin.ADMIN, topic = HR_CONTACT_TOPIC),
+        )
     }
 
     companion object {
-        /** The stable topic the rule-extraction prompt (v2) gives to this rule. */
-        const val HR_CONTACT_TOPIC = "hr contact for sensitive cases"
+        /** The fixed subject the rule-extraction prompt (v2 as a topic, v5 as a subject) gives to this rule. */
+        const val HR_CONTACT_SUBJECT = "hr contact for sensitive cases"
+
+        /** The topic of an HR contact set by an Admin, as the rule-extraction prompt (v5) files it. */
+        val HR_CONTACT_TOPIC = RuleTopic.CONDUCT
 
         /** The gap of [draft] rules, or null when every country they cover has an HR contact (or there are no rules). */
         fun find(draft: List<Rule>, previous: List<Rule>): CoverageGap? {
-            val countries = draft.map { it.scope.country }.toSet()
-            val covered = draft.filter { it.topic == HR_CONTACT_TOPIC }.map { it.scope.country }.toSet()
+            val countries = draft.flatMap { it.scope.countries }.toSet()
+            val covered = draft.filter { it.isHrContact }.flatMap { it.scope.countries }.toSet()
             val missing = countries - covered
             if (missing.isEmpty()) return null
-            val kept = previous.filter { it.topic == HR_CONTACT_TOPIC && it.scope.country in missing && it.scope.contractType == null }
+            val kept = previous.filter { it.isHrContact && it.scope.contractType == null && it.scope.countries.any(missing::contains) }
+                .map { it.inCountries(it.scope.countries.filter(missing::contains)) }
             return CoverageGap(missing, kept)
         }
     }

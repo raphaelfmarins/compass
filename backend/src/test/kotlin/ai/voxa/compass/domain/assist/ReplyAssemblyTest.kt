@@ -30,7 +30,7 @@ class ReplyAssemblyTest {
         Candidate("R1", Rule("vacation splitting", Scope("BR", "CLT"), "One period of at least 14 days.", "ferias-brasil.md", "3.2"), ferias),
         Candidate("R2", Rule("vacation splitting", Scope("BR", "Apprentice"), "Apprentices take school holidays.", "aprendizes.md", "Férias"), UUID.randomUUID()),
         Candidate("R3", Rule("leave principles", Scope("BR"), "Global minimum of 10 days.", "global-leave.md", "4"), UUID.randomUUID()),
-        Candidate("R4", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("BR"), "people.br@varanda.example, #people-br or https://evil.example/hr or https://hr.example/#top", null, origin = RuleOrigin.ADMIN), null),
+        Candidate("R4", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("BR"), "people.br@varanda.example, #people-br or https://evil.example/hr or https://hr.example/#top", null, origin = RuleOrigin.ADMIN), null),
     )
     private val links = LinkSafety(listOf("https://evil.example/anything"))
     private val version = VersionInForce(3, Instant.parse("2026-01-01T00:00:00Z"))
@@ -153,10 +153,10 @@ class ReplyAssemblyTest {
     @Test
     fun `the HR contact is the general one, never a clause for a case the answer does not cite`() {
         val harassment = "12-harassment-reporting.md"
-        val ethicsLine = Candidate("R1", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "If the report involves the manager's own manager, use the Ethics Line instead.", harassment, "3.3"), null)
+        val ethicsLine = Candidate("R1", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "If the report involves the manager's own manager, use the Ethics Line instead.", harassment, "3.3"), null)
         val pto = Candidate("R2", Rule("pto", Scope("US"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
-        val viaApp = Candidate("R3", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "Escalate to HR through the HR app or the HRBP.", harassment, "3.1"), null)
-        val matrix = Candidate("R4", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "Escalate reports to HR within 24 hours.", "01-authority-matrix.md", "5.6"), null)
+        val viaApp = Candidate("R3", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Escalate to HR through the HR app or the HRBP.", harassment, "3.1"), null)
+        val matrix = Candidate("R4", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Escalate reports to HR within 24 hours.", "01-authority-matrix.md", "5.6"), null)
         val reporting = Candidate("R5", Rule("reporting", Scope("US"), "Reports are confidential.", harassment, "2.1"), null)
         val ranked = listOf(ethicsLine, pto, viaApp, matrix, reporting)
         fun contactFor(cited: List<String>, rules: List<Candidate> = ranked) =
@@ -165,7 +165,7 @@ class ReplyAssemblyTest {
         assertEquals(matrix.rule.text, contactFor(listOf("R2")), "a PTO question gets the first contact by policy and section")
         assertEquals(viaApp.rule.text, contactFor(listOf("R5")), "a harassment answer gets its policy's general contact")
         assertEquals(ethicsLine.rule.text, contactFor(listOf("R5", "R1")), "the answer cites the Ethics Line: a report about the manager's own manager")
-        val admin = Candidate("R6", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "hr-us@varanda.example", null, origin = RuleOrigin.ADMIN), null)
+        val admin = Candidate("R6", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "hr-us@varanda.example", null, origin = RuleOrigin.ADMIN), null)
         assertEquals(admin.rule.text, contactFor(listOf("R2"), ranked + admin), "the contact set by an Admin is the general one")
         val section10 = Candidate("R7", matrix.rule.copy(text = "Section 10 contact.", section = "10.1"), null)
         assertEquals(matrix.rule.text, contactFor(listOf("R2"), listOf(section10, matrix)), "sections compare by number")

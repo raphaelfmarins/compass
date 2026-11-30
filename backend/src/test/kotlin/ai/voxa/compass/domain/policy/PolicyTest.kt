@@ -125,7 +125,7 @@ class PolicyTest {
 
             policy.removeFile("a.pdf")
 
-            assertEquals(listOf("parking"), policy.draft!!.rules.active.map { it.topic })
+            assertEquals(listOf("parking"), policy.draft!!.rules.active.map { it.subject })
         }
 
         @Test
@@ -192,7 +192,7 @@ class PolicyTest {
 
             val changes = policy.changesAgainstLive("BR")
 
-            assertEquals(listOf("vacation"), changes.added.map { it.topic })
+            assertEquals(listOf("vacation"), changes.added.map { it.subject })
             assertEquals(emptyList(), changes.changed)
             assertEquals(emptyList(), changes.removed)
         }
@@ -217,9 +217,9 @@ class PolicyTest {
             val brazil = policy.changesAgainstLive("BR")
             val france = policy.changesAgainstLive("FR")
 
-            assertEquals(listOf("remote work"), brazil.added.map { it.topic })
+            assertEquals(listOf("remote work"), brazil.added.map { it.subject })
             assertEquals(listOf("30 days" to "20 days"), brazil.changed.map { it.before.text to it.after.text })
-            assertEquals(listOf("parking"), brazil.removed.map { it.topic })
+            assertEquals(listOf("parking"), brazil.removed.map { it.subject })
             assertEquals(PolicyChanges(emptyList(), emptyList(), emptyList()), france)
         }
 

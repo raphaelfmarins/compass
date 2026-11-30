@@ -57,7 +57,7 @@ compass:
   access-sync:
     interval: ${ACCESS_SYNC_INTERVAL:PT6H}
   rule-extraction:
-    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v4.yml}
+    prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v5.yml}
     model: ${RULE_EXTRACTION_MODEL:}
   assist:
     reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v2.yml}

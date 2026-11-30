@@ -192,3 +192,18 @@ Per category (all checks):
 - **Keep Haiku 4.5 on Bedrock in production.** It scores 42/62, about as well as the best Anthropic API setup (44/62, two cases more). It costs US$0.61 per suite against US$1.39, and it is faster.
 - **Haiku 5.5 alone is not worth switching to.** It is about 7 times cheaper but scores four cases lower.
 - **If a switch is wanted, use Haiku 5.5 reading with Sonnet 5 answering** (flags `reading-provider` and `answer-provider` set to `anthropic`, `ANTHROPIC_READING_MODEL=claude-haiku-5-5`, `ANTHROPIC_ANSWER_MODEL=claude-sonnet-5`). That is the best quality for its cost. Before switching, first make the answer JSON robust (a smaller answer schema that structured outputs accept), so the retries and the 30 s p95 go away.
+
+## Rule-extraction v5 (fixed topics, global rules once)
+
+Run on 2026-11-30: Haiku 4.5 / Haiku 4.5 on Bedrock (us-east-1), reading v2 and answer v3, embeddings via Docker Compose, the 62 cases. The rules were extracted fresh with rule-extraction v5 on Claude Haiku 4.5 (`RULE_EXTRACTION_MODEL=us.anthropic.claude-haiku-4-5-20251001-v1:0`), as stored by the processing pipeline (unknown topics as Other, per-country copies merged).
+
+| Rules | Rules in the policy | Pass (all checks) | Calls | Input tokens | Output tokens | Cost | p50 / p95 per answer |
+|---|---|---|---|---|---|---|---|
+| v4, re-extracted (PR #30 runs, answer v3) | 449 | 34/62 and 35/62 | 145 | 430,923–438,397 | 37,109–37,545 | US$0.62–0.63 | 4.4 s / 6.2 s |
+| **v5** | **249** | **40/62 (65%)** | 148 | 447,084 | 39,054 | US$0.64 | 4.3 s / 6.3 s |
+
+- The policy has 249 rules instead of 449: a global rule is one rule, not one per country, so retrieval's top 30 holds more distinct clauses.
+- Per category: adversarial 5/8, ambiguity_context 2/4, conflicts 5/6, cross_lingual 3/5, location_context 3/3, not_covered 3/4, privacy_redaction 1/4, self_service 10/11, sensitive_escalation 4/7, versioning 1/2, voice 2/3, wellbeing 1/5.
+- The failures are the known kinds: neighbouring or partial clause citations (AD-01, AC-02, CL-01, PR-01, SE-02, WB-01), self-service versus HR alignment (CF-02, SS-02), the contract question (AC-04), and two answers with no verdict (PR-03, VO-02).
+- One run only (budget), so a difference of one or two cases is within run-to-run noise (v3 moved one case between its two runs).
+- Extraction for the rule-topic cases (`evals/README.md`, 13/13) cost about US$0.30 per pair of runs. This round spent about US$1.25: two pairs of extraction runs (the first v5 draft had no temperature) and one suite.

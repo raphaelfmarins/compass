@@ -1,7 +1,6 @@
 package ai.voxa.compass.domain.assist
 
 import ai.voxa.compass.domain.access.Language
-import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.RuleOrigin
@@ -141,15 +140,15 @@ object ReplyAssembly {
 
     /**
      * The contract question, asked when the model says the answer depends on the contract and the rules it relies on
-     * (the cited rules and the others on their topics) really differ by contract: some rule text applies to some
+     * (the cited rules and the others on their subjects) really differ by contract: some rule text applies to some
      * contracts and not others (rules a document repeats per contract with the same text do not count). Chips offer
      * those contracts.
      */
     private fun contractQuestion(draft: AnswerDraft, candidates: List<Candidate>, cited: List<Candidate>, context: SituationContext): Clarify? {
         if (!draft.clarifyContract || context.contractType != null) return null
         val question = draft.clarifyQuestion?.let(InternalRefs::strip)?.takeIf { it.isNotBlank() } ?: return null
-        val topics = cited.map { it.rule.topic }.toSet()
-        val specific = candidates.filter { (it in cited || it.rule.topic in topics) && !it.rule.scope.contractType.isNullOrBlank() }
+        val subjects = cited.map { it.rule.key.subject }.toSet()
+        val specific = candidates.filter { (it in cited || it.rule.key.subject in subjects) && !it.rule.scope.contractType.isNullOrBlank() }
         val contracts = specific.map { it.rule.scope.contractType!!.trim() }.distinctBy { it.lowercase() }
         if (contracts.size < 2) return null
         val contractsByText = specific.groupBy({ it.rule.text.trim() }, { it.rule.scope.contractType!!.trim().lowercase() })
@@ -167,7 +166,7 @@ object ReplyAssembly {
      * policy and section. Retrieval rank is ignored, so a clause for a specific case is never picked by similarity.
      */
     private fun hrContact(candidates: List<Candidate>, cited: List<Candidate>, links: LinkSafety): HrContact? {
-        val contacts = candidates.filter { it.rule.topic == CoverageGap.HR_CONTACT_TOPIC }
+        val contacts = candidates.filter { it.rule.isHrContact }
             .sortedWith(compareBy<Candidate> { it.rule.origin == RuleOrigin.FILE }.thenBy { it.policy }.thenBy(SECTION_ORDER) { it.rule.section.orEmpty() })
         val citedPolicies = cited.map { it.policy }.toSet()
         val contact = cited.firstOrNull { it in contacts } ?: contacts.firstOrNull { it.policy in citedPolicies } ?: contacts.firstOrNull() ?: return null

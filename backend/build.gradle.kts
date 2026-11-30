@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "ai.voxa"
-version = "0.6.5"
+version = "0.6.6"
 
 kotlin {
     jvmToolchain(25)
@@ -89,7 +89,8 @@ kover {
 }
 
 // Golden cases (evals/cases) against the real pipeline: Bedrock (AWS credentials) and the embeddings service
-// (EMBEDDINGS_URL, default http://localhost:8090). Filter with -Pcases=SE-03,AC-01 or -Pcategory=conflicts.
+// (EMBEDDINGS_URL, default http://localhost:8090). Filter with -Pcases=SE-03,AC-01 or -Pcategory=conflicts;
+// -Ptopics=true runs the rule-topic cases (evals/cases/extraction) instead.
 tasks.register<JavaExec>("eval") {
     group = "verification"
     description = "Runs the eval golden cases against Claude Haiku on Bedrock and the embeddings service"
@@ -98,4 +99,5 @@ tasks.register<JavaExec>("eval") {
     mainClass.set("ai.voxa.compass.eval.EvalRunner")
     systemProperty("eval.cases", findProperty("cases")?.toString().orEmpty())
     systemProperty("eval.category", findProperty("category")?.toString().orEmpty())
+    systemProperty("eval.topics", findProperty("topics")?.toString().orEmpty())
 }

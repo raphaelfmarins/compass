@@ -127,7 +127,7 @@ class WorkerIntegrationTest : IntegrationTest() {
     fun `the backfill translates rules processed without translations, once however often it runs`() {
         val text = "As horas extras são limitadas a 2 horas por dia para o empregado ($companyId)."
         val fileId = upload("jornada.txt", text.toByteArray())
-        workers.complete(fileId, listOf(ExtractedRule("overtime", "BR", null, text, null)))
+        workers.complete(fileId, listOf(ExtractedRule("SCHEDULING", "overtime", listOf("BR"), null, text, null)))
         assertEquals(emptyList(), JsonPath.read<List<Any>>(rules("en-US"), "$[*].translation"))
 
         repeat(2) {
@@ -253,10 +253,10 @@ class WorkerIntegrationTest : IntegrationTest() {
                         AssistantMessage(
                             """
                             {"rules": [
-                              {"topic": "pto accrual", "country": "US", "contractType": "hourly-full-time",
+                              {"topic": "TIME_OFF", "subject": "pto accrual", "countries": ["US"], "contractType": "hourly-full-time",
                                "text": "Hourly full-time employees accrue 1 hour of PTO for every 20 hours worked, up to 120 hours a year.",
                                "section": "2. Accrual"},
-                              {"topic": "pto carryover", "country": "US",
+                              {"topic": "TIME_OFF", "subject": "pto carryover", "countries": ["US"],
                                "text": "Up to 40 hours of unused PTO carry over to the next calendar year.", "section": "3. Carryover and payout"}
                             ]}
                             """.trimIndent(),

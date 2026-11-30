@@ -37,9 +37,9 @@ class AssistServiceTest {
 
     private val vacation = Rule("vacation", Scope("BR"), "30 days", "ferias.md", "2.1")
     private val overtime = Rule("overtime", Scope("BR"), "2 hours a day", "jornada.md", "1")
-    private val contact = Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("BR"), "people.br@varanda.example", "ferias.md")
+    private val contact = Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("BR"), "people.br@varanda.example", "ferias.md")
     private val french = Rule("congés", Scope("FR"), "25 jours", "conges.md", "1")
-    private val frenchContact = Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("FR"), "rh@varanda.example", "conges.md")
+    private val frenchContact = Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("FR"), "rh@varanda.example", "conges.md")
 
     private val policy = Policy("acme", clock).apply {
         val files = listOf("ferias.md", "jornada.md", "conges.md").map { PolicyFile(UUID.randomUUID(), it, 1, clock.instant()) }

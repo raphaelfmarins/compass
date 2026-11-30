@@ -1061,7 +1061,7 @@
           }
         },
         {
-          "name": "Topics (all countries, each rule counted once)",
+          "name": "Topics (the fixed list, each rule counted once)",
           "request": {
             "method": "GET",
             "header": [],
@@ -1085,7 +1085,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"every fixed topic, as a code with a count\", () => {",
+                  "  const codes = pm.response.json().map((t) => t.code);",
+                  "  pm.expect(codes).to.eql(['TIME_OFF', 'SICK_LEAVE', 'SCHEDULING', 'CONDUCT', 'SEPARATION', 'WELLBEING_PASS', 'OTHER']);",
+                  "  pm.response.json().forEach((t) => pm.expect(t.ruleCount).to.be.a('number'));",
+                  "});"
                 ]
               }
             }

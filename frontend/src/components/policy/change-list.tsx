@@ -33,7 +33,7 @@ export async function ChangeList({ items }: { items: Change[] }) {
               <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", BADGE[change.type])}>
                 {t(`changeType.${change.type}`)}
               </span>
-              <span className="text-sm font-semibold">{change.topic}</span>
+              <span className="text-sm font-semibold">{t(`topic.${change.topic}`)}</span>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               {change.before && <Side head={t("changes.live")} rule={change.before} muted={change.type === "REMOVED"} />}

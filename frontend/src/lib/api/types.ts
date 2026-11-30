@@ -7,6 +7,7 @@ export type PolicyOverview = Schemas["PolicyOverview"];
 export type PolicyVersion = Schemas["PolicyVersion"];
 export type CountryRollout = PolicyVersion["countries"][number];
 export type Topic = Schemas["Topic"];
+export type RuleTopic = Schemas["RuleTopic"];
 export type Rule = Schemas["Rule"];
 export type PolicyFile = Schemas["PolicyFile"];
 export type ChangeType = Schemas["ChangeType"];

@@ -77,8 +77,8 @@ class ManagerJourneyApiTest : IntegrationTest() {
             .content("""{"language": "$language", "location": "$location"}"""),
     )
 
-    private fun rule(topic: String, country: String, text: String, section: String? = null, contract: String? = null) =
-        ExtractedRule(topic, country, contract, text, section)
+    private fun rule(subject: String, country: String, text: String, section: String? = null, contract: String? = null) =
+        ExtractedRule(null, subject, listOf(country), contract, text, section)
 
     /** Publishes one file with Brazilian and French rules, including the HR contact for sensitive cases. */
     private fun publishPolicy(): String {
@@ -94,9 +94,9 @@ class ManagerJourneyApiTest : IntegrationTest() {
             listOf(
                 rule("vacation splitting", "BR", "Vacation in up to three periods, one of at least 14 days.", "3.2"),
                 rule("vacation payment", "BR", "Paid two days before in the São Paulo stores.", "4.1"),
-                rule(CoverageGap.HR_CONTACT_TOPIC, "BR", "People team Brazil: people.br@varanda.example or https://evil.example/hr"),
+                rule(CoverageGap.HR_CONTACT_SUBJECT, "BR", "People team Brazil: people.br@varanda.example or https://evil.example/hr"),
                 rule("vacation splitting", "FR", "Congés en deux périodes.", "2.1"),
-                rule(CoverageGap.HR_CONTACT_TOPIC, "FR", "RH France: rh.france@varanda.example"),
+                rule(CoverageGap.HR_CONTACT_SUBJECT, "FR", "RH France: rh.france@varanda.example"),
             ),
         )
         mvc.perform(
@@ -218,9 +218,9 @@ class ManagerJourneyApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.messages[1].feedback.rating").value("NONE"))
 
             val request = models.answerRequests.single()
-            assertEquals(listOf("BR"), request.candidates.map { it.rule.scope.country }.distinct())
-            assertEquals("vacation splitting", request.candidates.first().rule.topic, "ranked by similarity")
-            assertTrue(request.candidates.any { it.rule.topic == CoverageGap.HR_CONTACT_TOPIC })
+            assertEquals(listOf("BR"), request.candidates.flatMap { it.rule.scope.countries }.distinct())
+            assertEquals("vacation splitting", request.candidates.first().rule.subject, "ranked by similarity")
+            assertTrue(request.candidates.any { it.rule.subject == CoverageGap.HR_CONTACT_SUBJECT })
             assertEquals("Ana", request.managerName)
         }
 
@@ -297,7 +297,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
 
             create("Claire, on my team in Lyon, wants to split her leave").andExpect(jsonPath("$.context.country").value("FR"))
 
-            assertEquals(setOf("FR"), models.answerRequests.single().candidates.map { it.rule.scope.country }.toSet())
+            assertEquals(setOf("FR"), models.answerRequests.single().candidates.flatMap { it.rule.scope.countries }.toSet())
         }
 
         @Test
@@ -501,7 +501,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
 
             val request = models.answerRequests.last()
             assertEquals("CLT", request.context.contractType)
-            assertEquals(setOf("FR"), request.candidates.map { it.rule.scope.country }.toSet())
+            assertEquals(setOf("FR"), request.candidates.flatMap { it.rule.scope.countries }.toSet())
             situation(id)
                 .andExpect(jsonPath("$.context.country").value("FR"))
                 .andExpect(jsonPath("$.context.location").value("FR-ARA"))
@@ -551,7 +551,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.role").value("ASSISTANT"))
                 .andExpect(jsonPath("$.kind").value("ANSWER"))
                 .andExpect(jsonPath("$.feedback").doesNotExist())
-            assertEquals(setOf("FR"), models.answerRequests.single().candidates.map { it.rule.scope.country }.toSet())
+            assertEquals(setOf("FR"), models.answerRequests.single().candidates.flatMap { it.rule.scope.countries }.toSet())
             assertEquals(2, models.answerRequests.single().conversation.size)
             val stored = jdbc.sql("SELECT count(*) FROM manager_situation WHERE company_id = :c").param("c", companyId).query(Long::class.java).single()
             assertEquals(0, stored)

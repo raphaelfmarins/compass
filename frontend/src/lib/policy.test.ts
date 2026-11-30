@@ -3,6 +3,8 @@ import {
   canConfirmGap,
   canPublish,
   changeTopics,
+  RULE_TOPICS,
+  sidebarTopics,
   countChanges,
   draftProgress,
   gapFixFor,
@@ -117,27 +119,37 @@ describe("rollout", () => {
   });
 });
 
+describe("rules sidebar", () => {
+  const topics = RULE_TOPICS.map((code) => ({ code, ruleCount: code === "CONDUCT" ? 3 : 0 }));
+
+  it("lists every fixed topic, with Other only when it has rules or is selected", () => {
+    expect(sidebarTopics(topics).map((t) => t.code)).toEqual(["TIME_OFF", "SICK_LEAVE", "SCHEDULING", "CONDUCT", "SEPARATION", "WELLBEING_PASS"]);
+    expect(sidebarTopics(topics, "OTHER").map((t) => t.code)).toContain("OTHER");
+    expect(sidebarTopics([...topics.slice(0, 6), { code: "OTHER", ruleCount: 2 }]).map((t) => t.code)).toContain("OTHER");
+  });
+});
+
 describe("changes", () => {
   const items = [
     change(),
     change({ type: "CHANGED" }),
-    change({ type: "REMOVED", topic: "Conduct" }),
-    change({ type: "ADDED", topic: "Conduct" }),
+    change({ type: "REMOVED", topic: "CONDUCT" }),
+    change({ type: "ADDED", topic: "CONDUCT" }),
   ];
 
-  it("lists topics in order of appearance", () => {
-    expect(changeTopics(items)).toEqual(["Time off", "Conduct"]);
+  it("lists the topics with changes in sidebar order", () => {
+    expect(changeTopics([change({ topic: "CONDUCT" }), ...items])).toEqual(["TIME_OFF", "CONDUCT"]);
   });
 
   it("filters by topic and type", () => {
-    expect(filterChanges(items, "Conduct")).toHaveLength(2);
+    expect(filterChanges(items, "CONDUCT")).toHaveLength(2);
     expect(filterChanges(items, undefined, "ADDED")).toHaveLength(2);
-    expect(filterChanges(items, "Conduct", "REMOVED")).toEqual([items[2]]);
+    expect(filterChanges(items, "CONDUCT", "REMOVED")).toEqual([items[2]]);
   });
 
   it("counts by type", () => {
     expect(countChanges(items)).toEqual({ ADDED: 2, CHANGED: 1, REMOVED: 1, total: 4 });
-    expect(countChanges(items, "Time off")).toEqual({ ADDED: 1, CHANGED: 1, REMOVED: 0, total: 2 });
+    expect(countChanges(items, "TIME_OFF")).toEqual({ ADDED: 1, CHANGED: 1, REMOVED: 0, total: 2 });
   });
 });
 

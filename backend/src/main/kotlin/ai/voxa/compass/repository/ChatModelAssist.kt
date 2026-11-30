@@ -107,7 +107,7 @@ class ChatModelAnswerComposer(chatModel: ChatModel, prompt: PromptVersion) : Ans
             "ref=\"${candidate.ref}\"",
             "policy=\"${candidate.policy.escapeTags()}\"",
             rule.section?.let { "section=\"${it.escapeTags()}\"" },
-            "topic=\"${rule.topic.escapeTags()}\"",
+            "topic=\"${rule.subject.escapeTags()}\"",
             "contract=\"${rule.scope.contractType?.escapeTags() ?: "all"}\"",
         ).joinToString(" ")
         "<rule $attributes>${rule.text.escapeTags()}</rule>"

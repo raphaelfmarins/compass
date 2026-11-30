@@ -230,7 +230,7 @@ function FileRules({ rules, hiddenLinks }: { rules?: Rule[]; hiddenLinks?: numbe
             <span className="text-sm leading-5">{rule.text}</span>
             <span className="text-xs text-muted-foreground">{t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale, t("rules.everyCountry")) })}</span>
           </span>
-          <span className="text-xs text-secondary-foreground">{rule.topic}</span>
+          <span className="text-xs text-secondary-foreground">{t(`topic.${rule.topic}`)}</span>
         </li>
       ))}
       {!!hiddenLinks && <li className="pt-2.5 text-[13px] text-muted-foreground">{t("files.hiddenLinks", { count: hiddenLinks })}</li>}

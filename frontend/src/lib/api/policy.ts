@@ -13,6 +13,7 @@ import type {
   PublishRequest,
   RolloutRequest,
   Rule,
+  RuleTopic,
   SourceDocument,
   Topic,
   UploadResult,
@@ -50,7 +51,7 @@ export const listTopics = cache((versionId: string, country?: Country) =>
 );
 
 /** With `language`, rules written in another language come with their stored translation into it. */
-export const listRules = cache((versionId: string, country?: Country, topic?: string, fileId?: string, language?: Language) =>
+export const listRules = cache((versionId: string, country?: Country, topic?: RuleTopic, fileId?: string, language?: Language) =>
   read<Rule[]>(`${BASE}/versions/${versionId}/rules${inCountry(country, { topic, fileId, language })}`),
 );
 

@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class PolicyGuardTest {
     private val clock = MutableClock(Instant.parse("2026-01-01T00:00:00Z"))
     private val policy = Policy("acme", clock)
-    private val topic = CoverageGap.HR_CONTACT_TOPIC
+    private val topic = CoverageGap.HR_CONTACT_SUBJECT
     private val contact = "Email people-care@varanda.example."
 
     private fun rule(topic: String, country: String, text: String, file: String) = Rule(topic, Scope(country), text, file)
@@ -86,7 +86,7 @@ class PolicyGuardTest {
         policy.publish(gapFix = GapFix.SetHere("#people-care"))
 
         val live = policy.liveVersion("BR")!!
-        val set = live.rules.active.single { it.topic == topic }
+        val set = live.rules.active.single { it.subject == topic }
         assertEquals(RuleOrigin.ADMIN, set.origin)
         assertEquals("#people-care", set.text)
     }
@@ -102,7 +102,7 @@ class PolicyGuardTest {
 
         policy.publish(gapFix = GapFix.KeepPrevious)
 
-        val kept = policy.liveVersion("BR")!!.rules.active.single { it.topic == topic }
+        val kept = policy.liveVersion("BR")!!.rules.active.single { it.subject == topic }
         assertEquals(RuleOrigin.PREVIOUS_VERSION, kept.origin)
         assertEquals(previousFile.id, kept.sourceFileId)
         assertEquals(contact, kept.text)
@@ -120,7 +120,7 @@ class PolicyGuardTest {
 
         policy.addFiles(files("contacts.pdf"))
         policy.markProcessed("contacts.pdf", listOf(rule(topic, "BR", contact, "contacts.pdf")))
-        assertEquals(contact, policy.draft!!.rules.active.single { it.topic == topic }.text)
+        assertEquals(contact, policy.draft!!.rules.active.single { it.subject == topic }.text)
     }
 
     @Test
@@ -134,8 +134,8 @@ class PolicyGuardTest {
         val rollingOut = policy.allVersions.last()
         val changes = policy.changesAgainstLive("BR", rollingOut)
 
-        assertEquals(listOf(topic), changes.kept.map { it.topic })
+        assertEquals(listOf(topic), changes.kept.map { it.subject })
         assertTrue(changes.added.isEmpty())
-        assertEquals(listOf("vacation"), changes.changed.map { it.after.topic })
+        assertEquals(listOf("vacation"), changes.changed.map { it.after.subject })
     }
 }

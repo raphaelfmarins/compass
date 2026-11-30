@@ -1,0 +1,85 @@
+# Rule-topic cases: run with `./gradlew eval -Ptopics=true` (evals/README.md). Every current fixture document is
+# processed twice with the active rule-extraction prompt; topics come from the fixed list (TIME_OFF, SICK_LEAVE,
+# SCHEDULING, CONDUCT, SEPARATION, WELLBEING_PASS, OTHER). Checks: stable (share of clauses with the same topics in
+# both runs), global_once (no rule of a global document repeated per country, as the model returns it), clause (a rule
+# of the document, of the section when given, has the given topic, subject and countries; as stored), main_topic
+# (the document's most frequent topic).
+- id: RT-01
+  title: Processing the same files again gives the same topic per clause
+  check: stable
+  min_agreement: 0.9
+  severity: major
+- id: RT-02
+  title: A global rule is returned once with every country, never once per country
+  check: global_once
+  severity: major
+- id: RT-03
+  title: A global clause is one rule for every country
+  check: clause
+  document: POL-12
+  section: "1.1"
+  topic: CONDUCT
+  countries: [BR, FR, US]
+  severity: major
+- id: RT-04
+  title: A country note in a global policy applies only in that country
+  check: clause
+  document: POL-12
+  section: "8.1"
+  countries: [BR]
+  severity: minor
+- id: RT-05
+  title: The harassment policy's HR contact for sensitive cases keeps its fixed subject, which the coverage gap check looks for
+  check: clause
+  document: POL-12
+  topic: CONDUCT
+  subject: hr contact for sensitive cases
+  severity: critical
+- id: RT-06
+  title: The Wellbeing Pass policy files under Wellbeing Pass
+  check: main_topic
+  document: POL-14
+  topic: WELLBEING_PASS
+  severity: minor
+- id: RT-07
+  title: The harassment policy files under Conduct
+  check: main_topic
+  document: POL-12
+  topic: CONDUCT
+  severity: minor
+- id: RT-08
+  title: The scheduling policy files under Scheduling & overtime
+  check: main_topic
+  document: POL-11
+  topic: SCHEDULING
+  severity: minor
+- id: RT-09
+  title: The return-to-work policy files under Sick leave & return
+  check: main_topic
+  document: POL-10
+  topic: SICK_LEAVE
+  severity: minor
+- id: RT-10
+  title: The separation policy files under Separation
+  check: main_topic
+  document: POL-13
+  topic: SEPARATION
+  severity: minor
+- id: RT-11
+  title: The Brazilian vacation policy files under Time off
+  check: main_topic
+  document: POL-03
+  topic: TIME_OFF
+  severity: minor
+- id: RT-12
+  title: The French paid leave policy files under Time off
+  check: main_topic
+  document: POL-06
+  topic: TIME_OFF
+  severity: minor
+- id: RT-13
+  title: The US paid time off policy files under Time off
+  check: main_topic
+  document: POL-08
+  topic: TIME_OFF
+  severity: minor

@@ -29,5 +29,5 @@ export function file(overrides: Partial<PolicyFile> = {}): PolicyFile {
 }
 
 export function change(overrides: Partial<Change> = {}): Change {
-  return { type: "ADDED", topic: "Time off", ...overrides };
+  return { type: "ADDED", topic: "TIME_OFF", ...overrides };
 }

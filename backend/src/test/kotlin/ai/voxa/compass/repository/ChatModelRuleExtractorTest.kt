@@ -58,9 +58,9 @@ class ChatModelRuleExtractorTest {
         val reply = """
             ```json
             {"rules": [
-              {"topic": "pto accrual", "country": "US", "contractType": "hourly-full-time",
+              {"topic": "TIME_OFF", "subject": "pto accrual", "countries": ["US"], "contractType": "hourly-full-time",
                "text": "Hourly full-time employees accrue 1 hour of PTO for every 20 hours worked.", "section": "2. Accrual"},
-              {"topic": "pto eligibility", "country": "US", "text": "PTO may be used after 60 days.", "section": "2. Accrual"}
+              {"topic": "TIME_OFF", "subject": "pto eligibility", "countries": ["BR", "FR", "US"], "text": "PTO may be used after 60 days.", "section": "2. Accrual"}
             ]}
             ```
         """.trimIndent()
@@ -71,10 +71,10 @@ class ChatModelRuleExtractorTest {
         assertEquals(
             listOf(
                 ExtractedRule(
-                    "pto accrual", "US", "hourly-full-time",
+                    "TIME_OFF", "pto accrual", listOf("US"), "hourly-full-time",
                     "Hourly full-time employees accrue 1 hour of PTO for every 20 hours worked.", "2. Accrual",
                 ),
-                ExtractedRule("pto eligibility", "US", null, "PTO may be used after 60 days.", "2. Accrual"),
+                ExtractedRule("TIME_OFF", "pto eligibility", listOf("BR", "FR", "US"), null, "PTO may be used after 60 days.", "2. Accrual"),
             ),
             rules,
         )

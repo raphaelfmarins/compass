@@ -87,8 +87,8 @@ class Policy(val companyId: String, private val clock: Clock) {
 
     /** Changes of a version (the draft by default) against the version live in [country]. */
     fun changesAgainstLive(country: String, version: PolicyVersion = requireDraft()): PolicyChanges {
-        val versionRules = version.rules.active.filter { it.scope.country == country }
-        val liveRules = liveVersion(country)?.rules?.active.orEmpty().filter { it.scope.country == country }
+        val versionRules = version.rules.active.filter { it.scope.appliesIn(country) }
+        val liveRules = liveVersion(country)?.rules?.active.orEmpty().filter { it.scope.appliesIn(country) }
         return PolicyChanges.between(liveRules, versionRules)
     }
 

@@ -9,7 +9,6 @@ import ai.voxa.compass.domain.assist.Reading
 import ai.voxa.compass.domain.assist.ReplyAssembly
 import ai.voxa.compass.domain.assist.SituationLocation
 import ai.voxa.compass.domain.assist.VersionInForce
-import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.Rule
@@ -127,13 +126,13 @@ class AssistService(
 
     /** The country's rules ranked by similarity to the manager's words, plus the HR contact for sensitive cases. */
     private fun candidates(version: PolicyVersion, country: String, conversation: List<Turn>, summary: String?): List<Candidate> {
-        val rules = version.rules.active.filter { it.scope.country == country }
+        val rules = version.rules.active.filter { it.scope.appliesIn(country) }
         val ranked = index.rank(rules.map { it.id }, queryEmbedding(conversation, summary), MAX_CANDIDATES)
         val byId = rules.associateBy { it.id }
         val top = ranked.mapNotNull(byId::get)
         val siblings = top.take(SIBLING_SOURCES).flatMap { hit -> rules.filter { it.isSiblingOf(hit) } }
         val retrieved = (top + siblings).distinct().take(MAX_RETRIEVED)
-        val contact = rules.filter { it.topic == CoverageGap.HR_CONTACT_TOPIC && it !in retrieved }
+        val contact = rules.filter { it.isHrContact && it !in retrieved }
         return Candidate.of(retrieved + contact, version)
     }
 

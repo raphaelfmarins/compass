@@ -83,7 +83,7 @@ describe("FileTable", () => {
   it("lists a global file's rules once, as applying to all countries", async () => {
     const user = userEvent.setup();
     vi.mocked(listFileRules).mockResolvedValueOnce([
-      { id: "r1", topic: "Time off", text: "Approve within 3 days.", origin: "FILE", appliesTo: { countries: ["BR", "FR", "US"] } },
+      { id: "r1", topic: "TIME_OFF", text: "Approve within 3 days.", origin: "FILE", appliesTo: { countries: ["BR", "FR", "US"] } },
     ]);
     renderWithIntl(<FileTable files={[file({ id: "f-g", name: "02-global-time-off.txt", countries: ["BR", "FR", "US"] })]} versionId="v-draft" editable />);
 

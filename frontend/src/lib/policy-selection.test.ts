@@ -26,13 +26,13 @@ describe("selectPolicy", () => {
   });
 
   it("selects the requested version, view, country, topic and change type", () => {
-    const selection = selectPolicy(overview(draft, live, previous), { v: "v-prev", view: "changes", country: "FR", topic: "Leave", type: "ADDED" })!;
+    const selection = selectPolicy(overview(draft, live, previous), { v: "v-prev", view: "changes", country: "FR", topic: "SICK_LEAVE", type: "ADDED" })!;
     expect(selection.version.id).toBe("v-prev");
-    expect(selection).toMatchObject({ view: "changes", countryFilter: "FR", topic: "Leave", type: "ADDED" });
+    expect(selection).toMatchObject({ view: "changes", countryFilter: "FR", topic: "SICK_LEAVE", type: "ADDED" });
   });
 
   it("ignores views the version lacks and unknown values", () => {
-    const selection = selectPolicy(overview(live), { view: "changes", country: "XX", type: "MOVED", topic: "" })!;
+    const selection = selectPolicy(overview(live), { view: "changes", country: "XX", type: "MOVED", topic: "vacation" })!;
     expect(selection).toMatchObject({ view: "rules", countryFilter: undefined, topic: undefined, type: undefined });
   });
 

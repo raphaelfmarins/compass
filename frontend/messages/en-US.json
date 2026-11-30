@@ -252,6 +252,15 @@
     "goesLive": "Goes live {date}",
     "topics": "Topics",
     "allTopics": "All topics",
+    "topic": {
+      "TIME_OFF": "Time off",
+      "SICK_LEAVE": "Sick leave & return",
+      "SCHEDULING": "Scheduling & overtime",
+      "CONDUCT": "Conduct",
+      "SEPARATION": "Separation",
+      "WELLBEING_PASS": "Wellbeing Pass",
+      "OTHER": "Other"
+    },
     "changeFilter": "Filter by change",
     "changeType": {
       "ADDED": "Added",
