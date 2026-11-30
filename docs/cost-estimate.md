@@ -44,7 +44,7 @@ LLM assumptions:
 - **Per answer:** US$ 0.674 per suite / 62 ≈ **US$ 0.011**. **Per situation** (~3 answers): ≈ **US$ 0.033**.
 - **Volume:** ~500 managers × ~6 situations per month = ~3,000 situations; +20% for sampling and shadow runs.
 - **Evals:** one suite costs ~US$ 0.67; LLM-judge calls are not built yet and are not included.
-- **Check against measurement:** the evals report about US$ 0.01 per answer (US$ 0.61 per suite). They price tokens at US$ 1.00 / 5.00 (global profile), while the deployed `us.` profile costs 10% more; at US$ 1.10 / 5.50 the same tokens give US$ 0.011 per answer. The earlier figure (US$ 0.10 / 0.50) was the Haiku 5.5 Anthropic API price, not Haiku 4.5 on Bedrock.
+- **Check against measurement:** the evals first reported about US$ 0.01 per answer (US$ 0.61 per suite), priced at US$ 1.00 / 5.00 (the global profile); the deployed `us.` profile costs 10% more, so the same tokens give US$ 0.011 per answer, as `docs/model-comparison.md` now shows. The earlier figure (US$ 0.10 / 0.50) was the Haiku 5.5 Anthropic API price, not Haiku 4.5 on Bedrock.
 
 ## Added in later phases
 
