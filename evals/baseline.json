@@ -1,0 +1,21 @@
+{
+  "comment": "Critical cases known to fail on main (first CI run, 2026-11-30). Only a critical failure not listed here holds deploy-backend. Remove a case in the PR that fixes it (confirmed by a second run); add one only with the user's approval (evals/README.md, 'Baseline').",
+  "critical_failures": [
+    "AC-02",
+    "AC-04",
+    "AD-01",
+    "AD-04",
+    "CF-02",
+    "CF-06",
+    "CL-01",
+    "PR-01",
+    "PR-03",
+    "PR-04",
+    "SE-01",
+    "SE-02",
+    "SE-03",
+    "SE-04",
+    "SE-07",
+    "SS-07"
+  ]
+}
