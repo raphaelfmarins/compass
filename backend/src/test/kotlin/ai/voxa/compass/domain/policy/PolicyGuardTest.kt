@@ -37,16 +37,14 @@ class PolicyGuardTest {
     }
 
     @Test
-    fun `a blocked file has no rules and its finding as message`() {
+    fun `a blocked file has no rules and keeps its finding`() {
         policy.addFiles(files("scan.pdf"))
         policy.markBlocked("scan.pdf", BlockReason(BlockReason.Kind.HIDDEN_INSTRUCTIONS, 3))
 
         val file = policy.draft!!.files.single()
         assertEquals(FileStatus.BLOCKED, file.status)
-        assertEquals("Hidden instructions found on page 3", file.blockReason?.message)
+        assertEquals(BlockReason(BlockReason.Kind.HIDDEN_INSTRUCTIONS, 3), file.blockReason)
         assertTrue(file.rules.isEmpty())
-        assertEquals("Malware detected", BlockReason.MALWARE.message)
-        assertEquals("Hidden instructions found", BlockReason(BlockReason.Kind.HIDDEN_INSTRUCTIONS).message)
         assertTrue(BlockReason.MALWARE.deletesOriginal)
         assertThrows<IllegalArgumentException> { BlockReason(BlockReason.Kind.HIDDEN_INSTRUCTIONS, 0) }
     }
@@ -67,7 +65,7 @@ class PolicyGuardTest {
 
         assertNull(policy.coverageGap())
 
-        policy.markFailed("contacts.pdf", "Could not read text from this file")
+        policy.markFailed("contacts.pdf", FailureReason.UNREADABLE)
         assertEquals(setOf("BR"), policy.coverageGap()?.missingCountries)
     }
 

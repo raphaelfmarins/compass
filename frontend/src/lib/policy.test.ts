@@ -147,7 +147,7 @@ describe("changes", () => {
 });
 
 describe("status strip", () => {
-  const blocked = file({ id: "f-b", status: "BLOCKED", progress: 40, error: "Malware detected" });
+  const blocked = file({ id: "f-b", status: "BLOCKED", progress: 40, blockReason: "MALWARE" });
 
   it("counts blocked files and is settled once nothing is processing", () => {
     const progress = draftProgress([file(), blocked]);
@@ -221,8 +221,8 @@ describe("file uploaded from the publish dialog", () => {
     const upload = { fileId: "f-new" };
     expect(gapUploadState(upload, [file(), uploaded()], undefined)).toBe("covered");
     expect(gapUploadState(upload, [file(), uploaded()], gap)).toBe("notCovering");
-    expect(gapUploadState(upload, [file(), uploaded({ status: "BLOCKED", error: "Malware detected" })], undefined)).toBe("blocked");
-    expect(gapUploadState(upload, [file(), uploaded({ status: "FAILED", error: "Can't read" })], gap)).toBe("failed");
+    expect(gapUploadState(upload, [file(), uploaded({ status: "BLOCKED", blockReason: "MALWARE" })], undefined)).toBe("blocked");
+    expect(gapUploadState(upload, [file(), uploaded({ status: "FAILED", failureReason: "NO_TEXT" })], gap)).toBe("failed");
   });
 
   it("lets Publish confirm only a complete fix or a covering upload", () => {

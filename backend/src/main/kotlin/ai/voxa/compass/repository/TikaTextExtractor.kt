@@ -2,6 +2,7 @@ package ai.voxa.compass.repository
 
 import ai.voxa.compass.service.ExtractedText
 import ai.voxa.compass.service.TextExtractor
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.service.UnprocessableFileException
 import org.apache.tika.exception.TikaException
 import org.apache.tika.exception.WriteLimitReachedException
@@ -33,10 +34,10 @@ class TikaTextExtractor : TextExtractor {
                 parser.parse(stream, BodyContentHandler(WriteOutContentHandler(pages, MAX_TEXT_LENGTH)), metadata, ParseContext())
             }
         } catch (e: TikaException) {
-            throw UnprocessableFileException("Could not read text from this file", e)
+            throw UnprocessableFileException(FailureReason.UNREADABLE, e)
         } catch (e: SAXException) {
             // Very long documents keep their first MAX_TEXT_LENGTH characters.
-            if (!WriteLimitReachedException.isWriteLimitReached(e)) throw UnprocessableFileException("Could not read text from this file", e)
+            if (!WriteLimitReachedException.isWriteLimitReached(e)) throw UnprocessableFileException(FailureReason.UNREADABLE, e)
         }
         val text = writer.toString()
         if (!pages.paged) return ExtractedText(listOf(text), paged = false)

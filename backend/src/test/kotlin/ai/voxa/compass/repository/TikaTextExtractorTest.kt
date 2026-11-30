@@ -2,6 +2,7 @@ package ai.voxa.compass.repository
 
 import ai.voxa.compass.Fixtures
 import ai.voxa.compass.TestDocuments
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.service.UnprocessableFileException
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -46,8 +47,10 @@ class TikaTextExtractorTest {
 
     @Test
     fun `a corrupt file is unprocessable`() {
-        assertThrows<UnprocessableFileException> {
+        val error = assertThrows<UnprocessableFileException> {
             extractor.extract("broken.pdf", "%PDF-1.7\nnot really a pdf".toByteArray())
         }
+
+        assertEquals(FailureReason.UNREADABLE, error.reason)
     }
 }

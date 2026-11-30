@@ -60,7 +60,8 @@ class PolicyFileEntity(
     val uploadedAt: Instant,
     var status: String,
     var progress: Int,
-    var error: String?,
+    /** A [ai.voxa.compass.domain.policy.FailureReason] name; rows from before codes hold English text. */
+    @Column(name = "error") var failureReason: String?,
     var blockReason: String? = null,
     var blockPage: Int? = null,
     @ElementCollection

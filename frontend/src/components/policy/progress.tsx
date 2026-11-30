@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useFileIssue } from "@/hooks/use-file-issue";
 import type { PolicyFile } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export function ProgressBar({ value, label, done, failed, className }: BarProps)
 /** Bar plus percentage for one file; a failed file shows "!" with the reason in a tooltip, a blocked one "Blocked". */
 export function FileProgress({ file }: { file: PolicyFile }) {
   const t = useTranslations("policy.files");
+  const issue = useFileIssue();
   const failed = file.status === "FAILED";
   const blocked = file.status === "BLOCKED";
   const done = file.status === "PROCESSED";
@@ -62,7 +64,7 @@ export function FileProgress({ file }: { file: PolicyFile }) {
       {failed ? (
         <Tooltip>
           <TooltipTrigger asChild>{pct}</TooltipTrigger>
-          <TooltipContent>{file.error ?? label}</TooltipContent>
+          <TooltipContent>{issue(file)}</TooltipContent>
         </Tooltip>
       ) : (
         pct

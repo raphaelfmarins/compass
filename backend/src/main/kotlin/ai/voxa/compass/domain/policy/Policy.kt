@@ -59,7 +59,7 @@ class Policy(val companyId: String, private val clock: Clock) {
 
     fun markProcessed(name: String, rules: List<Rule>) = requireDraft().updateFile(name) { it.processed(rules) }
 
-    fun markFailed(name: String, error: String) = requireDraft().updateFile(name) { it.failed(error) }
+    fun markFailed(name: String, reason: FailureReason) = requireDraft().updateFile(name) { it.failed(reason) }
 
     fun markBlocked(name: String, reason: BlockReason) = requireDraft().updateFile(name) { it.blocked(reason) }
 
