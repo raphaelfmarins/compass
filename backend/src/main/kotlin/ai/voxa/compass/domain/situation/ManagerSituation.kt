@@ -127,13 +127,19 @@ class ManagerSituation(
         lastActivityAt = now
     }
 
-    /** Adds a manager message and the reply to it; a new message reopens a done situation. */
+    /**
+     * Adds a manager message and the reply to it; a new message reopens a done situation. Small talk (thanks, a
+     * goodbye) changes nothing about the situation: status, context and category stay as they were.
+     */
     fun addExchange(question: ManagerMessage, answer: AssistantMessage, update: SituationUpdate) {
-        if (status == SituationStatus.DONE) reopen(answer.createdAt)
+        val smallTalk = answer.reply.kind == ReplyKind.SMALL_TALK
+        if (status == SituationStatus.DONE && !smallTalk) reopen(answer.createdAt)
         thread += question
         thread += answer
-        context = context.updatedWith(update.context)
-        update.category?.let { category = it }
+        if (!smallTalk) {
+            context = context.updatedWith(update.context)
+            update.category?.let { category = it }
+        }
         lastActivityAt = answer.createdAt
     }
 

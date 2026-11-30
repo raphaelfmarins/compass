@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Compass API — Manager journey, Admin policy, insights and settings
-  version: 0.5.0
+  version: 0.6.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant), the
@@ -1354,13 +1354,21 @@ components:
       type: object
       description: |
         Either an ANSWER (verdict, why with sources, next steps, optional wellbeing line, HR contact and message on
-        HR routes) or a CLARIFY question with chips, asked only when contract or location changes the answer.
-        Policy quotes stay in their original language; everything else is in the manager's language.
+        HR routes) or a CLARIFY question with chips, asked only when contract or location changes the answer, or
+        SMALL_TALK for a message that is not a situation (only `smallTalk`; the web writes the line in the manager's
+        language). Policy quotes stay in their original language; everything else is in the manager's language.
       required: [id, role, kind, createdAt]
       properties:
         id: { type: string, format: uuid }
         role: { type: string, enum: [ASSISTANT] }
-        kind: { type: string, enum: [ANSWER, CLARIFY] }
+        kind: { type: string, enum: [ANSWER, CLARIFY, SMALL_TALK] }
+        smallTalk:
+          type: string
+          enum: [ACKNOWLEDGEMENT, INTRODUCTION, OFF_TOPIC]
+          description: |
+            SMALL_TALK only. ACKNOWLEDGEMENT: thanks, an acknowledgement or a goodbye. INTRODUCTION: a greeting or a
+            question about what Compass does. OFF_TOPIC: a question unrelated to people situations. Nothing is
+            retrieved, and the situation's route, status, context and answers stay as they were.
         createdAt: { type: string, format: date-time }
         route: { $ref: '#/components/schemas/Route' }
         notCovered:

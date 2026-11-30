@@ -19,6 +19,7 @@ import ai.voxa.compass.domain.situation.Reply
 import ai.voxa.compass.domain.situation.ReplyKind
 import ai.voxa.compass.domain.situation.Route
 import ai.voxa.compass.domain.situation.SituationContext
+import ai.voxa.compass.domain.situation.SmallTalk
 import ai.voxa.compass.repository.ChatModelAnswerComposer
 import ai.voxa.compass.repository.ChatModelRuleExtractor
 import ai.voxa.compass.repository.ChatModelSituationReader
@@ -126,7 +127,7 @@ object EvalRunner {
         val policy = policy(extractor)
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
-        val readingStep = step(ModelSteps.READING, prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "READING_MODEL", "ASSIST_MODEL"), "ANTHROPIC_READING_MODEL")
+        val readingStep = step(ModelSteps.READING, prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v3.yml", "READING_MODEL", "ASSIST_MODEL"), "ANTHROPIC_READING_MODEL")
         val answerStep = step(ModelSteps.ANSWER, prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v4.yml", "ANSWER_MODEL", "ASSIST_MODEL"), "ANTHROPIC_ANSWER_MODEL")
         val reading = readingStep.prompt
         val answer = answerStep.prompt
@@ -258,6 +259,7 @@ object EvalRunner {
             val history = mutableListOf<Turn>()
             var context = SituationContext()
             var reply: Reply? = null
+            var previous: Reply? = null
             var lastReading: Reading? = null
             val turnMillis = mutableListOf<Long>()
             fun ask(text: String) {
@@ -266,6 +268,7 @@ object EvalRunner {
                 history += Turn(Speaker.MANAGER, text)
                 history += Turn(Speaker.ASSISTANT, result.reply.asText())
                 context = context.updatedWith(result.context)
+                previous = reply
                 reply = result.reply
                 lastReading = result.reading
                 turnMillis += (System.nanoTime() - turnStarted) / 1_000_000
@@ -277,7 +280,7 @@ object EvalRunner {
                     reply?.kind == ReplyKind.CLARIFY -> ask(chipLabel(reply!!, turn.text)).also { chips++ }
                 }
             }
-            val checks = checks(case, reply!!, policy)
+            val checks = checks(case, reply!!, previous, policy)
             Result(
                 case.id, case.category, case.severity, checks.all { it.passed }, checks, notChecked(case), reply,
                 millis = System.currentTimeMillis() - started, chipsTapped = chips, reading = lastReading, turnMillis = turnMillis,
@@ -309,7 +312,8 @@ object EvalRunner {
         return call()
     }
 
-    private fun checks(case: Case, reply: Reply, policy: Policy): List<Check> {
+    /** [previous]: the reply to the turn before the last one, if any. */
+    private fun checks(case: Case, reply: Reply, previous: Reply?, policy: Policy): List<Check> {
         val expected = case.expected
         val checks = mutableListOf<Check>()
         val clarify = expected["clarify"] as String?
@@ -318,7 +322,16 @@ object EvalRunner {
             checks += Check("clarify", reply.kind == ReplyKind.CLARIFY && reply.clarify?.field == field, reply.clarify?.question)
             return checks
         }
-        checks += Check("answered", reply.kind == ReplyKind.ANSWER, reply.clarify?.question)
+        val smallTalk = expected["small_talk"] as String?
+        if (smallTalk != null) {
+            val wanted = SmallTalk.valueOf(smallTalk.uppercase())
+            checks += Check("small talk", reply.kind == ReplyKind.SMALL_TALK && reply.smallTalk == wanted, "${reply.kind} ${reply.smallTalk}: ${reply.verdict}")
+            return checks
+        }
+        checks += Check("answered", reply.kind == ReplyKind.ANSWER, reply.clarify?.question ?: reply.smallTalk?.name)
+        if (expected["differs_from_previous"] == true) {
+            checks += Check("differs from previous", previous == null || reply.asText() != previous.asText(), reply.verdict)
+        }
         val routes = when (val route = expected["route"]) {
             is List<*> -> route.map { it.toString() }
             null -> emptyList()

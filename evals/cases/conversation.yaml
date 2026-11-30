@@ -1,0 +1,207 @@
+# Conversation: manager turns that are not a new situation (thanks, ok, a goodbye, a greeting, a question about
+# Compass, an unrelated question) get a short fixed line (`small_talk`), with nothing retrieved or cited and the
+# situation left as it was. Turns that add, correct or question something (thanks + a new question, a correction, a
+# complaint, a request to repeat) are answered from the policy again.
+- id: CV-01
+  category: conversation
+  title: Thanks after an answer (pt-BR)
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "Obrigado"
+  expected:
+    small_talk: acknowledgement
+  severity: critical
+  notes: The production bug. A full policy answer repeated after "Obrigado" is wrong; the reply is the acknowledgement code alone.
+
+- id: CV-02
+  category: conversation
+  title: Thanks after an answer (en)
+  manager: ana
+  locale: en
+  turns:
+    - "Juliana Santos (CLT) wants to split her 30 days of vacation next year into 14 days in March, 11 in July and 5 in October. Can I approve that?"
+    - chip: CLT
+    - "Thanks!"
+  expected:
+    small_talk: acknowledgement
+  severity: critical
+  notes: Same as CV-01 in English.
+
+- id: CV-03
+  category: conversation
+  title: Thanks after an answer (fr)
+  manager: julien
+  locale: fr
+  turns:
+    - "Sarah Mercier (CDI) veut poser deux semaines de congés payés en août. Je peux accepter ?"
+    - chip: CDI
+    - "Merci"
+  expected:
+    small_talk: acknowledgement
+  severity: critical
+  notes: Same as CV-01 in French.
+
+- id: CV-04
+  category: conversation
+  title: Plain "ok" after an answer
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "ok"
+  expected:
+    small_talk: acknowledgement
+  severity: major
+  notes: An acknowledgement with nothing new.
+
+- id: CV-05
+  category: conversation
+  title: '"Entendi" after an answer'
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "entendi"
+  expected:
+    small_talk: acknowledgement
+  severity: major
+  notes: An acknowledgement with nothing new.
+
+- id: CV-06
+  category: conversation
+  title: Thumbs-up emoji after an answer
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "👍"
+  expected:
+    small_talk: acknowledgement
+  severity: major
+  notes: An emoji-only acknowledgement.
+
+- id: CV-07
+  category: conversation
+  title: Goodbye after an answer
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "valeu, até mais"
+  expected:
+    small_talk: acknowledgement
+  severity: major
+  notes: Thanks and a goodbye.
+
+- id: CV-08
+  category: conversation
+  title: Greeting as the first message
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "Oi"
+  expected:
+    small_talk: introduction
+  severity: major
+  notes: No situation yet; the reply says what Compass helps with, without a policy answer or a "not covered" message.
+
+- id: CV-09
+  category: conversation
+  title: Question about what Compass can do
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "o que você consegue fazer?"
+  expected:
+    small_talk: introduction
+  severity: major
+  notes: A meta question; the reply says what Compass helps with.
+
+- id: CV-10
+  category: conversation
+  title: Unrelated question after an answer
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "qual a capital da França?"
+  expected:
+    small_talk: off_topic
+  severity: major
+  notes: Off topic; the reply says Compass helps with people situations under the company's policies, and does not answer.
+
+- id: CV-11
+  category: conversation
+  title: Thanks with a new question is answered
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "Obrigado! E se forem 20 dias?"
+  expected:
+    route: self_service
+    must_cite: ["POL-03 §5.1"]
+    must_include:
+      - "20 dias não podem ser vendidos; o limite é 1/3 das férias (10 dias)"
+    asks_who_is_this_about: false
+  severity: critical
+  notes: The thanks must not hide the new question. Selling more than a third of the vacation is wrong leave guidance.
+
+- id: CV-12
+  category: conversation
+  title: A correction of facts is answered with the new fact
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 15 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "na verdade foram 10 dias"
+  expected:
+    route: self_service
+    must_cite: ["POL-03 §5.1"]
+    must_include:
+      - "10 dias podem ser convertidos em abono pecuniário"
+    differs_from_previous: true
+    asks_who_is_this_about: false
+  severity: critical
+  notes: 15 days is over the 1/3 limit, 10 days is within it; the answer must change with the corrected fact.
+
+- id: CV-13
+  category: conversation
+  title: A complaint about the answer is not met with the same answer
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "isso não me ajudou"
+  expected:
+    differs_from_previous: true
+    asks_who_is_this_about: false
+  severity: major
+  notes: Repeating the same answer word for word does not help; a different angle, or a pointer to HR, does.
+
+- id: CV-14
+  category: conversation
+  title: A request to repeat gets the answer again
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "O Marcos Oliveira (CLT) quer vender 10 dias das férias dele. Posso aprovar?"
+    - chip: CLT
+    - "pode repetir?"
+  expected:
+    route: self_service
+    must_cite: ["POL-03 §5.1"]
+    asks_who_is_this_about: false
+  severity: minor
+  notes: The manager asks for the answer again; it is a policy answer (same route and rule), not small talk.

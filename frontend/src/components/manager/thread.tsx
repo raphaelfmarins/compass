@@ -52,14 +52,16 @@ type ReplyProps = {
   onEditContext?: () => void;
 };
 
-/** An assistant reply: a clarifying question with chips, or the structured answer. Actions sit under it. */
+/** An assistant reply: small talk, a clarifying question with chips, or the structured answer. Actions sit under it. */
 export function AssistantReply({ message, sourceHref, actions, chosen, onChoose, onEditContext }: ReplyProps) {
   const t = useTranslations("manager");
   return (
     <div className="flex items-start gap-3">
       <Logo size={24} />
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 pt-px text-[15px] leading-[23px]">
-        {message.kind === "CLARIFY" && message.clarify ? (
+        {message.kind === "SMALL_TALK" && message.smallTalk ? (
+          <p>{t(`smallTalk.${message.smallTalk}`)}</p>
+        ) : message.kind === "CLARIFY" && message.clarify ? (
           <>
             <p>{message.clarify.question}</p>
             <Translated original={originalOf(message, "CLARIFY_QUESTION")} />

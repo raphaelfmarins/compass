@@ -1,5 +1,7 @@
-import { screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
+import ptBR from "../../../messages/pt-BR.json";
 import { rateMessage, reportMessage } from "@/app/[locale]/(manager)/actions";
 import type { AssistantMessage } from "@/lib/api/types";
 import { answer, clarify } from "@/test/manager-fixtures";
@@ -114,6 +116,26 @@ describe("AssistantReply", () => {
 
     expect(screen.getByText(message)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "How Compass got here" })).not.toBeInTheDocument();
+  });
+
+  it("renders small talk as the web's own line in the manager's language, without answer sections, and copies it", async () => {
+    const user = userEvent.setup();
+    const thanks = { id: "t1", role: "ASSISTANT", kind: "SMALL_TALK", smallTalk: "ACKNOWLEDGEMENT", createdAt: answer.createdAt } as const;
+    const { unmount } = renderWithIntl(<AssistantReply message={thanks} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getByText("You're welcome! If anything new comes up, just tell me.")).toBeInTheDocument();
+    expect(screen.queryByText("Next steps")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "How Compass got here" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(await navigator.clipboard.readText()).toBe("You're welcome! If anything new comes up, just tell me.");
+    unmount();
+
+    render(
+      <NextIntlClientProvider locale="pt-BR" timeZone="UTC" messages={ptBR}>
+        <AssistantReply message={thanks} sourceHref={sourceHref} actions="copy-only" />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText("Por nada! Se surgir algo novo, é só me contar.")).toBeInTheDocument();
   });
 
   it("expands How Compass got here with the trace, and the pencil edits the context", async () => {

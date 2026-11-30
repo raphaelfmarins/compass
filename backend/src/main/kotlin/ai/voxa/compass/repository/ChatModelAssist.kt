@@ -17,6 +17,10 @@ import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.ai.converter.BeanOutputConverter
 import org.springframework.ai.model.tool.StructuredOutputChatOptions
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.KotlinFeature
+import tools.jackson.module.kotlin.KotlinModule
 
 /**
  * One prompt registry entry sent to the chat model (Claude Haiku on Bedrock), with `{name}` placeholders filled in
@@ -37,10 +41,16 @@ class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVer
 
     private companion object {
         val PLACEHOLDER = Regex("\\{(\\w+)}")
+
+        /** As Spring AI's default, and a null the model writes for a field with a default (e.g. "sensitive": null) reads as that default. */
+        val MODEL_JSON: JsonMapper = JsonMapper.builder()
+            .addModule(KotlinModule.Builder().enable(KotlinFeature.NullIsSameAsDefault).build())
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .build()
     }
 
     fun <T : Any> json(values: Map<String, String>, type: Class<T>): T {
-        val converter = BeanOutputConverter(type)
+        val converter = BeanOutputConverter(type, MODEL_JSON)
         val schema = converter.jsonSchema.takeIf { prompt.structuredOutput }
         return checkNotNull(converter.convert(text(values, converter.format, schema))) { "The model returned no ${type.simpleName}" }
     }

@@ -13,6 +13,8 @@ import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.domain.situation.Original
+import ai.voxa.compass.domain.situation.Reply
+import ai.voxa.compass.domain.situation.SmallTalk
 import ai.voxa.compass.domain.situation.ReplyField
 import ai.voxa.compass.domain.situation.ReplyKind
 import ai.voxa.compass.domain.situation.Route
@@ -120,6 +122,31 @@ class AssistServiceTest {
         assertEquals(listOf("BR", "FR"), result.reply.clarify!!.options.map { it.value })
         assertEquals(SituationContext(person = "Léa"), result.context)
         verify(exactly = 0) { composer.compose(any()) }
+    }
+
+    @Test
+    fun `small talk is acknowledged without retrieval, answer or translation, keeping what was known`() {
+        every { reader.read(any(), any(), any()) } returns Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT, person = "Marcos", country = "FR")
+        val known = SituationContext(person = "Juliana", country = "BR", location = "BR-SP")
+
+        val result = service.reply(request(known = known, text = "Obrigado")) { steps += it }
+
+        assertEquals(Reply.smallTalk(SmallTalk.ACKNOWLEDGEMENT), result.reply)
+        assertEquals(known, result.context)
+        assertEquals(listOf(AssistStep.CONTEXT), steps)
+        verify(exactly = 0) { embeddings.query(any()) }
+        verify(exactly = 0) { composer.compose(any()) }
+        verify(exactly = 0) { translator.translate(any(), any()) }
+    }
+
+    @Test
+    fun `thanks with a new question is answered from the policy`() {
+        every { reader.read(any(), any(), any()) } returns Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT, person = "Marcos")
+
+        val result = service.reply(request(text = "Obrigado! E se forem 20 dias?"))
+
+        assertEquals(ReplyKind.ANSWER, result.reply.kind)
+        verify(exactly = 1) { composer.compose(any()) }
     }
 
     @Test

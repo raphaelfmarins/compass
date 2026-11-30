@@ -1043,8 +1043,9 @@ export interface components {
         };
         /**
          * @description Either an ANSWER (verdict, why with sources, next steps, optional wellbeing line, HR contact and message on
-         *     HR routes) or a CLARIFY question with chips, asked only when contract or location changes the answer.
-         *     Policy quotes stay in their original language; everything else is in the manager's language.
+         *     HR routes) or a CLARIFY question with chips, asked only when contract or location changes the answer, or
+         *     SMALL_TALK for a message that is not a situation (only `smallTalk`; the web writes the line in the manager's
+         *     language). Policy quotes stay in their original language; everything else is in the manager's language.
          */
         AssistantMessage: {
             /** Format: uuid */
@@ -1055,7 +1056,14 @@ export interface components {
              */
             role: "ASSISTANT";
             /** @enum {string} */
-            kind: "ANSWER" | "CLARIFY";
+            kind: "ANSWER" | "CLARIFY" | "SMALL_TALK";
+            /**
+             * @description SMALL_TALK only. ACKNOWLEDGEMENT: thanks, an acknowledgement or a goodbye. INTRODUCTION: a greeting or a
+             *     question about what Compass does. OFF_TOPIC: a question unrelated to people situations. Nothing is
+             *     retrieved, and the situation's route, status, context and answers stay as they were.
+             * @enum {string}
+             */
+            smallTalk?: "ACKNOWLEDGEMENT" | "INTRODUCTION" | "OFF_TOPIC";
             /** Format: date-time */
             createdAt: string;
             route?: components["schemas"]["Route"];

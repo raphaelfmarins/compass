@@ -19,6 +19,7 @@ import ai.voxa.compass.domain.situation.SituationOutcome
 import ai.voxa.compass.domain.situation.SituationContext
 import ai.voxa.compass.domain.situation.SituationSummary
 import ai.voxa.compass.domain.situation.SituationUpdate
+import ai.voxa.compass.domain.situation.SmallTalk
 import ai.voxa.compass.repository.ManagerSituationRepository
 import ai.voxa.compass.repository.PolicyRepository
 import ai.voxa.compass.repository.SituationRepository
@@ -207,6 +208,13 @@ class SituationService(
     companion object {
         private const val MAX_CONTRACT_LENGTH = 60
 
+        /** What a small-talk reply said, for the models (the web writes it in the manager's language). */
+        private val SMALL_TALK_TEXT = mapOf(
+            SmallTalk.ACKNOWLEDGEMENT to "You're welcome! If anything new comes up, just tell me.",
+            SmallTalk.INTRODUCTION to "I help you handle people situations on your team under your company's HR policies.",
+            SmallTalk.OFF_TOPIC to "I can only help with people situations on your team under your company's HR policies.",
+        )
+
         /** How a stored message reads to the models in later turns. */
         fun turn(message: Message): Turn = when (message) {
             is ManagerMessage -> Turn(Speaker.MANAGER, message.text)
@@ -215,6 +223,7 @@ class SituationService(
 
         fun Reply.asText(): String = when (kind) {
             ReplyKind.CLARIFY -> clarify!!.question
+            ReplyKind.SMALL_TALK -> SMALL_TALK_TEXT.getValue(smallTalk!!)
             ReplyKind.ANSWER -> listOfNotNull(
                 verdict,
                 why?.let { "Why: $it" },
