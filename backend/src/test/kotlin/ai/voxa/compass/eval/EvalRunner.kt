@@ -152,12 +152,13 @@ object EvalRunner {
         fun answerAll(cases: List<Case>) = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
         val first = answerAll(cases)
         // A new critical failure runs once more and counts only if it fails again, so model variance does not hold a deploy.
-        val suspects = EvalGate.regressions(first.map(::outcome), baseline).toSet()
+        val suspects = EvalGate.toRerun(first.map(::outcome), baseline).toSet()
         if (suspects.isNotEmpty()) println("Re-running new critical failures once: ${suspects.sorted()}")
-        val reruns = answerAll(cases.filter { it.id in suspects }).associateBy { it.id }
+        val reruns = answerAll(cases.filter { it.id in suspects })
         pool.shutdown()
-        val results = first.map { reruns[it.id] ?: it }
-        val verdict = EvalGate.verdict(results.map(::outcome), baseline, rerunPassed = reruns.values.filter { it.passed }.map { it.id })
+        val verdict = EvalGate.verdict(first.map(::outcome), reruns.map(::outcome), baseline)
+        val rerunById = reruns.associateBy { it.id }
+        val results = first.map { rerunById[it.id] ?: it }
 
         val out = File(root, "backend/build/eval").apply { mkdirs() }
         File(out, "results.json").writeText(json.writeValueAsString(results))
@@ -168,14 +169,14 @@ object EvalRunner {
 
     private fun outcome(result: Result) = EvalGate.Outcome(result.id, result.severity == "critical", result.passed)
 
-    /** The critical cases known to fail (evals/baseline.json); an id that matches no case stops the run. */
+    /** The critical cases known to fail (evals/baseline.json); an id that is not a critical case stops the run. */
     private fun baseline(): Set<String> {
         val file = File(root, "evals/baseline.json")
         val ids = json.readValue(file, object : TypeReference<Map<String, Any?>>() {})["critical_failures"] as? List<*>
             ?: error("$file has no critical_failures list")
         val baseline = ids.map { it.toString() }.toSet()
-        val unknown = EvalGate.unknown(baseline, cases(null, null).map { it.id }.toSet())
-        check(unknown.isEmpty()) { "$file lists cases that do not exist: $unknown" }
+        val invalid = EvalGate.invalid(baseline, cases(null, null).filter { it.severity == "critical" }.map { it.id }.toSet())
+        check(invalid.isEmpty()) { "$file lists ids that are not critical cases: $invalid" }
         return baseline
     }
 

@@ -142,9 +142,9 @@ The `evals` job of `ci.yml` runs the full set (about 130 Bedrock calls, a few ce
 
 - **Regression**: a critical case not in the baseline fails. It is re-run once and counts only if it fails again (model variance); one that passes the re-run is reported as flaky. Any regression exits 1.
 - **Still failing**: a baseline case fails. It does not fail the run.
-- **Fixed**: a baseline case passes. Remove it from the baseline.
+- **Fixed**: a baseline case passes. Baseline cases are not re-run, so confirm it with a second run (`./gradlew eval -Pcases=<id>`) before removing it from the baseline.
 
-The runner prints the four lists; a baseline id that matches no case stops the run (exit 2). Update the baseline in the pull request that changes the outcome: remove fixed cases. The list only shrinks: adding a case (accepting a new known failure) needs the user's approval in that pull request.
+The runner prints the four lists; a baseline id that is not a critical case stops the run (exit 2). Update the baseline in the pull request that changes the outcome by removing fixed cases. Adding a case (accepting a new known failure) needs the user's approval in that pull request.
 
 Pull requests never run it (no cloud credentials): run it locally before asking for merge approval of prompt, model or retrieval changes.
 
