@@ -32,8 +32,8 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 - `workers` is the api image with `SPRING_PROFILES_ACTIVE=worker`; no inbound traffic.
 - `embeddings` (voyage-4-nano, `embeddings/`) has no public path: api and workers reach it at `http://embeddings:8090` (`EMBEDDINGS_URL`) through Service Connect; only their security groups may connect. No secrets, no Bedrock access.
 - Tasks run in private subnets and reach the internet (Cognito, Temporal Cloud, Bedrock, ECR) through the NAT instance; S3 goes through the gateway endpoint.
-- Tokens: Cognito access tokens carry `custom:company_id` and `name` (pre-token Lambda, event V2_0) and `cognito:groups` (`ADMIN`/`MANAGER`), as the api expects.
-- Directory: `DIRECTORY_PROVIDER=configured` (the demo groups) until the Google Directory service account key is stored in `compass/google-directory-credentials`.
+- Tokens: Cognito access tokens carry `custom:company_id`, `name` and `email` (pre-token Lambda, event V2_0); the demo users also carry `cognito:groups` (`ADMIN`/`MANAGER`). Federated users get their roles from their company's directory in the api.
+- Customers (`customers.tf`): Terraform reads `config/customers/*.yml` for the pre-token Lambda's domain → company mapping and the auth service's `AUTH_FEDERATED_DOMAINS` (Google sign-in domains), and creates an empty Secrets Manager secret per customer with a Google directory (its `credentialsSecret`), readable only by the api and workers task roles. The customer's key is stored by hand (`docs/customer-onboarding.md`); it never reaches state. The old placeholder `compass/google-directory-credentials` is dropped from state but kept in AWS (delete it by hand).
 - Logs: CloudWatch (`/ecs/compass/<service>`, 14 days). The self-hosted LGTM stack (Grafana, Prometheus, Loki, Tempo, Alloy) is a later step; until then CloudWatch alarms publish to SNS (`alerts.tf`); email delivery is off until an address is set (`docs/deploy.md`).
 
 ## Scaling

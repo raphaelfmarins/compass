@@ -41,14 +41,14 @@ jobs:
         id: component
         run: |
           case "$COMPONENT" in
-            backend) repository=api services="api workers" context=backend smoke='' ;;
+            backend) repository=api services="api workers" context=backend smoke='' build_contexts=customers=config/customers ;;
             web) repository=web services=web context=frontend smoke=https://compass.vox-a.ai/health ;;
             auth) repository=auth services=auth context=auth smoke=https://auth.vox-a.ai/sign-in ;;
             embeddings) repository=embeddings services=embeddings context=embeddings smoke='' ;;
             *) echo "::error::Unknown component $COMPONENT"; exit 1 ;;
           esac
           echo "REPOSITORY=compass/$repository" >> "$GITHUB_ENV"
-          { echo "repository=$repository"; echo "services=$services"; echo "context=$context"; echo "smoke-url=$smoke"; } >> "$GITHUB_OUTPUT"
+          { echo "repository=$repository"; echo "services=$services"; echo "context=$context"; echo "smoke-url=$smoke"; echo "build-contexts=${build_contexts:-}"; } >> "$GITHUB_OUTPUT"
 
       - name: Resolve version
         id: version
@@ -108,6 +108,8 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           context: ${{ steps.component.outputs.context }}
+          # The backend image packages config/customers (backend/Dockerfile).
+          build-contexts: ${{ steps.component.outputs.build-contexts }}
           platforms: linux/arm64
           push: true
           provenance: false

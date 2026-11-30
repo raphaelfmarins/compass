@@ -129,7 +129,11 @@ services:
   # REST API (backend/). No healthcheck: distroless has no shell or curl; probe GET /actuator/health from outside.
   api:
     image: compass/api:local
-    build: ./backend
+    build:
+      context: ./backend
+      # The image packages the customer files (backend/Dockerfile).
+      additional_contexts:
+        customers: ./config/customers
     environment: &backend-env
       DATABASE_URL: jdbc:postgresql://postgres:5432/compass
       POSTGRES_USER: ${POSTGRES_USER:-compass}

@@ -64,15 +64,3 @@ variable "dns_firewall_threat_list_id" {
   type    = string
   default = "rslvr-fdl-15f4860b1ad54ead"
 }
-
-variable "federated_domains" {
-  description = "AUTH_FEDERATED_DOMAINS for the auth service: email domain = Cognito IdP name, comma-separated."
-  type        = string
-  default     = ""
-}
-
-variable "federated_companies" {
-  description = "Email domain = company id for federated users, comma-separated (read by the pre-token Lambda)."
-  type        = string
-  default     = ""
-}

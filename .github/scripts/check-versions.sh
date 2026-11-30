@@ -24,7 +24,9 @@ version_of() { # <ref-or-worktree> <component>
 }
 
 for component in backend frontend auth embeddings; do
-  changed="$(git diff --name-only "$base...HEAD" -- "$component" \
+  paths=("$component")
+  [ "$component" = backend ] && paths+=(config/customers) # packaged into the backend image
+  changed="$(git diff --name-only "$base...HEAD" -- "${paths[@]}" \
     | grep -v -E "$RELEASE_EXEMPT" || true)"
   [ -z "$changed" ] && continue
 

@@ -183,7 +183,7 @@ resource "aws_lambda_function" "pre_token" {
   memory_size      = 128
 
   environment {
-    variables = { FEDERATED_COMPANIES = var.federated_companies }
+    variables = { FEDERATED_COMPANIES = local.federated_companies } # customers.tf
   }
 
   depends_on = [aws_cloudwatch_log_group.pre_token]

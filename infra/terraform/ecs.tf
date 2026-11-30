@@ -14,7 +14,6 @@ locals {
     TEMPORAL_NAMESPACE  = temporalcloud_namespace.compass.id
     JWT_ISSUER_URI      = local.cognito_issuer
     JWT_JWK_SET_URI     = "${local.cognito_issuer}/.well-known/jwks.json"
-    DIRECTORY_PROVIDER  = "configured"
     EMBEDDINGS_URL      = "http://embeddings:8090"
     HISTORY_KMS_KEY_ARN = aws_kms_key.history.arn
     # Model for rule extraction and answers; the prompt files hold the preferred one.
@@ -67,7 +66,7 @@ locals {
         AUTH_COGNITO_ID             = aws_cognito_user_pool_client.auth.id
         AUTH_COGNITO_ISSUER         = local.cognito_issuer
         AUTH_COGNITO_DOMAIN         = "https://${aws_cognito_user_pool_domain.main.domain}.auth.${var.region}.amazoncognito.com"
-        AUTH_FEDERATED_DOMAINS      = var.federated_domains
+        AUTH_FEDERATED_DOMAINS      = local.federated_domains # customers.tf
       }
       secrets = {
         AUTH_SECRET         = aws_secretsmanager_secret.auth_secret.arn

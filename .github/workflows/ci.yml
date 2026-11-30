@@ -231,6 +231,7 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           context: backend
+          build-contexts: customers=config/customers
           platforms: linux/arm64
           tags: compass/api:local
           load: true

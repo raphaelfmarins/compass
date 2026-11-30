@@ -30,12 +30,15 @@ tests=()
 deploys=()
 for pair in backend:backend frontend:web auth:auth embeddings:embeddings; do
   dir="${pair%%:*}" component="${pair#*:}"
-  if touches "^$dir/" "$files" || pipeline; then tests+=("$dir"); fi
-  if touches "^$dir/" "$released"; then deploys+=("$component"); fi
+  paths="^$dir/"
+  [[ "$dir" == backend ]] && paths="^(backend|config/customers)/" # the image packages the customer files
+  if touches "$paths" "$files" || pipeline; then tests+=("$dir"); fi
+  if touches "$paths" "$released"; then deploys+=("$component"); fi
 done
 if [[ ${#tests[@]} -gt 0 ]] || touches '^(docker-compose\.yml|\.env\.example)$' "$files"; then tests+=(stack); fi
-if touches '^infra/terraform/' "$files" || pipeline; then tests+=(infra); fi
-if touches '^infra/terraform/' "$files"; then deploys+=(infra); fi
+# Terraform reads the customer files (customers.tf).
+if touches '^(infra/terraform|config/customers)/' "$files" || pipeline; then tests+=(infra); fi
+if touches '^(infra/terraform|config/customers)/' "$files"; then deploys+=(infra); fi
 answer_pipeline='/(assist|situation|policy)/|/(Assist[^/]*|ChatModel[^/]*|HttpEmbeddings|RuleIndex[^/]*|ReplyTranslator|ModelSteps|SituationService)\.kt$'
 evals=false
 if touches "^backend/src/main/resources/prompts/|^backend/src/main/kotlin/.*($answer_pipeline)|^backend/src/test/kotlin/.*/eval/|^evals/" "$files"; then
