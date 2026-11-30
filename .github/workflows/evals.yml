@@ -1,20 +1,18 @@
 name: Run evals
 
-# The eval golden cases (evals/README.md) against Claude Haiku 4.5 on Bedrock and the embeddings service.
-# Called by ci.yml on main when the prompts, the assist code or the evals change: a critical failure blocks deploy-backend.
-# Run by hand from main (Actions → Run evals → Run workflow) with the branch to evaluate as `ref`; the production
-# environment only accepts main, so a run started from another branch is refused. Pull requests never run it.
-# The evaluated code runs in a production job, so approving a manual run trusts that branch like a merge (docs/deploy.md).
+# The eval golden cases (evals/README.md) against the app's Bedrock inference profile and the embeddings service.
+# Called by ci.yml on main when the prompts, the answer pipeline or the evals change: a failure holds deploy-backend.
+# Run by hand on any branch (Actions → Run evals → Run workflow). Pull requests never run it.
+# Environment evals (required reviewers) is the only one the evals role trusts, and it reaches no production role.
 
 on:
   workflow_call:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag or commit to evaluate
+        description: Tag or commit to evaluate instead of the selected branch (optional)
         type: string
-        required: true
-        default: main
+        default: ''
 
 permissions:
   contents: read
@@ -23,7 +21,7 @@ permissions:
 jobs:
   evals:
     runs-on: ubuntu-24.04-arm
-    environment: production
+    environment: evals
     timeout-minutes: 30
     env:
       AWS_REGION: us-east-1

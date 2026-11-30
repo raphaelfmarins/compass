@@ -2,14 +2,16 @@
 # - deploy: the deploy jobs of ci.yml and rollback.yml push images and roll ECS services onto them.
 # - infra:  the infra-apply job of ci.yml plans and applies Terraform.
 # - evals:  evals.yml calls the Bedrock inference profile to run the eval golden cases (evals/README.md).
-# All trust only jobs in environment production, which only main can use; no pull request job can assume them
-# (see docs/deploy.md).
+# Deploy and infra trust only jobs in environment production, which only main can use. Evals trusts only environment
+# evals (any branch, after a reviewer approves), so code under evaluation can never assume the production roles.
+# No pull request job can assume any of them (see docs/deploy.md).
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
-data "aws_iam_policy_document" "github_production" {
+data "aws_iam_policy_document" "github_environment" {
+  for_each = toset(["production", "evals"])
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
     principals {
@@ -24,14 +26,14 @@ data "aws_iam_policy_document" "github_production" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${var.github_oidc_subject_prefix}:environment:production"]
+      values   = ["${var.github_oidc_subject_prefix}:environment:${each.key}"]
     }
   }
 }
 
 resource "aws_iam_role" "github_deploy" {
   name               = "${local.name}-github-deploy"
-  assume_role_policy = data.aws_iam_policy_document.github_production.json
+  assume_role_policy = data.aws_iam_policy_document.github_environment["production"].json
 }
 
 resource "aws_iam_role_policy" "github_deploy" {
@@ -74,7 +76,7 @@ resource "aws_iam_role_policy" "github_deploy" {
 
 resource "aws_iam_role" "github_evals" {
   name               = "${local.name}-github-evals"
-  assume_role_policy = data.aws_iam_policy_document.github_production.json
+  assume_role_policy = data.aws_iam_policy_document.github_environment["evals"].json
 }
 
 resource "aws_iam_role_policy" "github_evals" {
@@ -86,7 +88,7 @@ resource "aws_iam_role_policy" "github_evals" {
 # Infra: applies any plan, so it needs broad rights: PowerUserAccess plus IAM for the compass roles.
 resource "aws_iam_role" "github_infra" {
   name               = "${local.name}-github-infra"
-  assume_role_policy = data.aws_iam_policy_document.github_production.json
+  assume_role_policy = data.aws_iam_policy_document.github_environment["production"].json
 }
 
 resource "aws_iam_role_policy_attachment" "github_infra" {

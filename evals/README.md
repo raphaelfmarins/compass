@@ -130,10 +130,12 @@ The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses t
 
 ### In CI
 
-`.github/workflows/evals.yml` runs the full set (about 130 Bedrock calls, a few cents) in the `production` environment, with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals` (the app's inference profile only, Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to the job summary.
+`.github/workflows/evals.yml` runs the full set (about 130 Bedrock calls, a few cents) in the `evals` environment (required reviewers, all branches; only `compass-github-evals` trusts it), with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals` (the app's inference profile only, Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to the job summary.
 
 - **On `main`:** a push that changes the prompts, the answer pipeline code, the runner, `evals/` or the model runs it (paths in `.github/scripts/changes.sh`); a critical failure (exit 1) blocks `deploy-backend` of that run (`docs/deploy.md`).
-- **By hand:** Actions → Run evals → Run workflow, from `main`, with the branch to evaluate as `ref` (write access; the `production` approval once the environment has reviewers).
+- **By hand:** Actions → Run evals → Run workflow on the branch to evaluate (write access; waits for a reviewer to approve `evals`).
+
+Setup: create the `evals` environment (GitHub → Settings → Environments) with required reviewers (the maintainer) and deployment branches "All branches", and add required reviewers to `production` (`docs/deploy.md`).
 
 Pull requests never run it (no cloud credentials): before merging prompt, model or retrieval changes, run it locally or by hand on the branch.
 
