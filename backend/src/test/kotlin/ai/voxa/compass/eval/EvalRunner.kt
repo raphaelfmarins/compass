@@ -531,8 +531,10 @@ object EvalRunner {
      * Cases (and documents, when extracting rules) at a time. Evals share the account's Bedrock quota with production,
      * so CI sets EVAL_CONCURRENCY low (ci.yml).
      */
-    private val concurrency = System.getenv("EVAL_CONCURRENCY")?.takeIf(String::isNotBlank)?.toInt()?.also { require(it > 0) { "EVAL_CONCURRENCY must be positive" } }
-        ?: DEFAULT_CONCURRENCY
+    private val concurrency by lazy {
+        val value = System.getenv("EVAL_CONCURRENCY")?.takeIf(String::isNotBlank) ?: return@lazy DEFAULT_CONCURRENCY
+        value.toIntOrNull()?.takeIf { it > 0 } ?: error("EVAL_CONCURRENCY must be a positive integer, was '$value'")
+    }
     private const val DEFAULT_CONCURRENCY = 3
 
     /** As the app default (compass.assist.translation-parallelism). */
