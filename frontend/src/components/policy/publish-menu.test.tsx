@@ -61,6 +61,23 @@ describe("PublishMenu", () => {
     expect(await screen.findByRole("button", { name: "Publish" })).toBeEnabled();
   });
 
+  it("stays disabled as Publishing… while the draft is being published", () => {
+    renderWithIntl(<PublishMenu countries={["BR"]} canPublish publishing />);
+    const publish = screen.getByRole("button", { name: "Publishing…" });
+    expect(publish).toBeDisabled();
+    expect(publish).toHaveAttribute("title", "Publishing…");
+  });
+
+  it("explains a publish already running", async () => {
+    vi.mocked(publishDraft).mockResolvedValueOnce({ error: "PUBLISH_IN_PROGRESS" });
+    const user = userEvent.setup();
+    renderWithIntl(<PublishMenu countries={["BR"]} canPublish />);
+
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Publish policy" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This policy is already being published. It goes live when it finishes.");
+  });
+
   it("offers Discard in the dropdown", async () => {
     const user = userEvent.setup();
     renderWithIntl(<PublishMenu countries={["BR"]} canPublish />);

@@ -11,6 +11,8 @@ import ai.voxa.compass.repository.FileSecurityFindingJpaRepository
 import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.NotFoundException
 import ai.voxa.compass.service.PolicyProcessingService
+import ai.voxa.compass.service.PolicyPublishService
+import org.springframework.jdbc.core.simple.JdbcClient
 import com.jayway.jsonpath.JsonPath
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.contains
@@ -47,6 +49,15 @@ class PolicyAdminApiTest : IntegrationTest() {
 
     @Autowired
     private lateinit var findings: FileSecurityFindingJpaRepository
+
+    @Autowired
+    private lateinit var publisher: PolicyPublishService
+
+    @Autowired
+    private lateinit var jdbc: JdbcClient
+
+    private fun missingEmbeddings(): Long = jdbc.sql("SELECT count(*) FROM policy_rule WHERE company_id = :c AND embedding IS NULL")
+        .param("c", companyId).query(Long::class.java).single()
 
     private val nextWeek = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS)
 
@@ -167,7 +178,7 @@ class PolicyAdminApiTest : IntegrationTest() {
         @Test
         fun `uploads are blocked while a rollout is pending`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
-            publish("BR" to nextWeek).andExpect(status().isNoContent)
+            publish("BR" to nextWeek).andExpect(status().isAccepted)
 
             upload("benefits.txt")
                 .andExpect(status().isConflict)
@@ -395,7 +406,7 @@ class PolicyAdminApiTest : IntegrationTest() {
         @Test
         fun `changes compare the draft with the version live in the country`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule("parking", "BR", "free"))
-            publish("BR" to null).andExpect(status().isNoContent)
+            publish("BR" to null).andExpect(status().isAccepted)
             uploadProcessed("handbook.txt", rule("vacation", "BR", "20 days"), rule("remote work", "BR", "2 days"))
 
             mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/changes").param("country", "BR").asAdmin())
@@ -452,7 +463,7 @@ class PolicyAdminApiTest : IntegrationTest() {
         fun `publishing now makes the draft live in every country`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule("vacation", "US", "15 days"))
 
-            publish("BR" to null).andExpect(status().isNoContent)
+            publish("BR" to null).andExpect(status().isAccepted)
 
             overview()
                 .andExpect(jsonPath("$.versions[0].status").value("LIVE"))
@@ -464,10 +475,75 @@ class PolicyAdminApiTest : IntegrationTest() {
         }
 
         @Test
+        fun `publishing answers at once and the draft shows its progress until it is live`() {
+            publishing.completes = false
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            val draftId = versionId(0)
+
+            publish("BR" to null)
+                .andExpect(status().isAccepted)
+                .andExpect(jsonPath("$.versionId").value(draftId))
+                .andExpect(jsonPath("$.progress").value(0))
+
+            overview()
+                .andExpect(jsonPath("$.versions[0].status").value("DRAFT"))
+                .andExpect(jsonPath("$.versions[0].publishProgress").value(0))
+
+            publisher.indexMissingRules(companyId, UUID.fromString(draftId))
+            overview().andExpect(jsonPath("$.versions[0].publishProgress").value(99))
+            assertEquals(0, missingEmbeddings())
+
+            publisher.complete(companyId, UUID.fromString(draftId))
+            overview()
+                .andExpect(jsonPath("$.versions[0].status").value("LIVE"))
+                .andExpect(jsonPath("$.versions[0].publishedBy").value("Helena Costa"))
+                .andExpect(jsonPath("$.versions[0].publishProgress").doesNotExist())
+        }
+
+        @Test
+        fun `a second publish while one runs conflicts, and the draft cannot change meanwhile`() {
+            publishing.completes = false
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            publish("BR" to null).andExpect(status().isAccepted)
+
+            publish("BR" to null).andExpect(status().isConflict).andExpect(jsonPath("$.code").value("PUBLISH_IN_PROGRESS"))
+            upload("benefits.txt").andExpect(status().isConflict).andExpect(jsonPath("$.code").value("PUBLISH_IN_PROGRESS"))
+            mvc.perform(delete("/api/admin/policy/draft").asAdmin())
+                .andExpect(status().isConflict).andExpect(jsonPath("$.code").value("PUBLISH_IN_PROGRESS"))
+        }
+
+        @Test
+        fun `a publish that cannot start leaves the draft as it was, so it can be published again`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            publishing.failure = IllegalStateException("Temporal unreachable")
+
+            publish("BR" to null)
+                .andExpect(status().isServiceUnavailable)
+                .andExpect(jsonPath("$.code").value("PUBLISH_UNAVAILABLE"))
+            overview()
+                .andExpect(jsonPath("$.versions[0].status").value("DRAFT"))
+                .andExpect(jsonPath("$.versions[0].publishProgress").doesNotExist())
+
+            publishing.failure = null
+            publish("BR" to null).andExpect(status().isAccepted)
+            overview().andExpect(jsonPath("$.versions[0].status").value("LIVE"))
+        }
+
+        @Test
+        fun `a workflow step for a version no longer being published is not found, so a second run does nothing`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            val draftId = UUID.fromString(versionId(0))
+            publish("BR" to null).andExpect(status().isAccepted)
+
+            assertThrows<NotFoundException> { publisher.indexMissingRules(companyId, draftId) }
+            assertThrows<NotFoundException> { publisher.complete(companyId, draftId) }
+        }
+
+        @Test
         fun `a scheduled country keeps the version rolling out until its date`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule("vacation", "FR", "25 jours"))
 
-            publish("FR" to nextWeek).andExpect(status().isNoContent)
+            publish("FR" to nextWeek).andExpect(status().isAccepted)
 
             overview()
                 .andExpect(jsonPath("$.rolloutPending").value(true))
@@ -564,7 +640,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             filesOf(0)
                 .andExpect(jsonPath("$[1].status").value("PROCESSED"))
                 .andExpect(jsonPath("$[1].ruleCount").value(0))
-            publish("BR" to null).andExpect(status().isNoContent)
+            publish("BR" to null).andExpect(status().isAccepted)
         }
 
         @Test
@@ -581,6 +657,23 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$[1].failureReason").value("NO_TEXT"))
                 .andExpect(jsonPath("$[1].blockReason").doesNotExist())
             overview().andExpect(jsonPath("$.versions[0].progress").value(20))
+        }
+
+        @Test
+        fun `a file whose rules are being indexed stays processing and its rules show once it is processed`() {
+            val handbook = UUID.fromString(uploadIds("handbook.txt").single())
+            val rules = { mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/rules").asAdmin()) }
+
+            workers.storeToIndex(handbook, listOf(rule("vacation", "BR", "30 days")))
+
+            filesOf(0).andExpect(jsonPath("$[0].status").value("PROCESSING")).andExpect(jsonPath("$[0].progress").value(99))
+            rules().andExpect(jsonPath("$", hasSize<Any>(0)))
+            publish("BR" to null).andExpect(status().isConflict).andExpect(jsonPath("$.code").value("FILES_NOT_PROCESSED"))
+
+            workers.markIndexed(handbook)
+
+            filesOf(0).andExpect(jsonPath("$[0].status").value("PROCESSED")).andExpect(jsonPath("$[0].progress").value(100))
+            rules().andExpect(jsonPath("$[*].text").value(contains("30 days")))
         }
 
         @Test
@@ -718,7 +811,7 @@ class PolicyAdminApiTest : IntegrationTest() {
         fun `setting the contact here publishes it as an Admin rule without a source`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
 
-            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": "#people-care"}""").andExpect(status().isNoContent)
+            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": "#people-care"}""").andExpect(status().isAccepted)
 
             mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", "CONDUCT").asAdmin())
                 .andExpect(jsonPath("$[0].text").value("#people-care"))
@@ -735,10 +828,10 @@ class PolicyAdminApiTest : IntegrationTest() {
                 listOf(rule("vacation", "BR", "30 days"), rule(hrContact, "BR", ptContact, "§1")),
                 listOf(emptyMap(), mapOf(Language.EN_US to "Sensitive cases go to #people-care.", Language.FR_FR to "Les cas sensibles vont à #people-care.")),
             )
-            publish("BR" to null).andExpect(status().isNoContent)
+            publish("BR" to null).andExpect(status().isAccepted)
             uploadProcessed("handbook.txt", rule("vacation", "BR", "35 days"))
 
-            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isNoContent)
+            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isAccepted)
 
             fun kept(language: String) = mvc.perform(
                 get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", "CONDUCT")
@@ -755,11 +848,11 @@ class PolicyAdminApiTest : IntegrationTest() {
         @Test
         fun `keeping the previous version shows the rule as kept in changes vs live`() {
             val contacts = uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule(hrContact, "BR", contact, "§1"))
-            publish("BR" to null).andExpect(status().isNoContent)
+            publish("BR" to null).andExpect(status().isAccepted)
             uploadProcessed("handbook.txt", rule("vacation", "BR", "35 days"))
             overview().andExpect(jsonPath("$.versions[0].coverageGap.previousContact").value(contact))
 
-            publish("BR" to nextWeek, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isNoContent)
+            publish("BR" to nextWeek, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isAccepted)
 
             mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/changes").param("country", "BR").asAdmin())
                 .andExpect(jsonPath("$.counts.changed").value(1))

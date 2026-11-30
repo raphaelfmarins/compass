@@ -73,6 +73,37 @@ temporal workflow start \
 
 The fixed workflow id keeps a second start from running while one is in progress. Cost: about one Haiku call per missing translation (2 per rule). The Admin Rules list shows the new translations once its BFF cache entry expires.
 
+## Rule embeddings backfill
+
+Rule embeddings are computed while a file is processed (the file reaches 100% only once they are stored) and, for anything still missing, by the publish workflow. Rules whose indexing failed before indexing retried until done (for example the bulk re-upload of 2026-11-30) have no embedding: answers still find them, ranked last. `RuleIndexBackfillWorkflow` embeds every rule of every company that misses an embedding; rules that already have one are skipped, so it is safe to run again. It runs only when started by hand; its activity runs on the `compass-embeddings` task queue, one at a time, so managers' questions stay fast while it runs:
+
+```sh
+temporal workflow start \
+  --address "$TEMPORAL_ADDRESS" --namespace "$TEMPORAL_NAMESPACE" --api-key "$TEMPORAL_API_KEY" \
+  --task-queue compass --type RuleIndexBackfillWorkflow --workflow-id rule-index-backfill
+```
+
+The fixed workflow id keeps a second start from running while one is in progress. To check what is missing first (read-only):
+
+```sql
+SELECT company_id, count(*) FROM policy_rule WHERE embedding IS NULL GROUP BY company_id
+UNION ALL SELECT company_id, count(*) FROM policy_version_rule WHERE embedding IS NULL GROUP BY company_id;
+```
+
+## Operational alerts
+
+Errors the Admin cannot fix retry until they succeed and log at ERROR with a stable `event` and only ids (never rule text or personal data), so an alert can fire on them:
+
+| Event | Logged by | Meaning |
+|---|---|---|
+| `rule_indexing_stuck` | workers | A file's rule indexing has kept failing for about 5 minutes (it keeps retrying; the file stays processing) |
+| `policy_publish_stuck` | workers | A publish step (indexing or the switch) has kept failing for about 5 minutes (it keeps retrying; the draft shows Publishing) |
+| `rule_index_backfill_stuck` | workers | The embeddings backfill has kept failing for about 5 minutes |
+| `policy_file_processing_failed` | workers | A file failed for a reason the Admin cannot fix (`PROCESSING_FAILED`) |
+| `policy_publish_start_failed` | api | Publishing could not start (Temporal unreachable); the Admin sees `PUBLISH_UNAVAILABLE` and can retry |
+
+Earlier attempts log `<event>_retry` at WARN. The logs reach CloudWatch (`/ecs/compass/<service>`); no alarm or notification channel exists yet.
+
 ## Rollback
 
 Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` (backend, web, auth, embeddings) and a `version` already in ECR. It deploys that image to that component only through `deploy-app.yml`; nothing is built or tagged. To release the manifest version again, re-run the failed deploy job of the `main` run.

@@ -38,7 +38,14 @@ data class PolicyVersionDto(
     val progress: Int?,
     val coverageGap: CoverageGapDto?,
     val countries: List<CountryRolloutDto>,
+    /** Draft only, while it is being published: how far, in percent. */
+    val publishProgress: Int? = null,
 )
+
+/** A publish that was accepted and runs in the background. */
+data class PublishStateDto(val versionId: UUID, val progress: Int)
+
+fun PolicyVersion.toPublishStateDto() = PublishStateDto(id, publishRequest?.progress ?: 0)
 
 data class ChangeCountsDto(val country: String, val added: Int, val changed: Int, val removed: Int)
 
@@ -136,6 +143,7 @@ fun Policy.toOverviewDto() = PolicyOverviewDto(
             coverageGap = coverageGap()?.takeIf { state == VersionState.DRAFT }
                 ?.let { CoverageGapDto(it.missingCountries.sorted(), it.previousContact) },
             countries = rolloutOf(version).map { CountryRolloutDto(it.country, it.state, it.activatesAt) },
+            publishProgress = version.publishRequest?.progress,
         )
     },
     rolloutPending = hasPendingRollout(),

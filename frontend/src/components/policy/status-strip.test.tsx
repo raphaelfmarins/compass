@@ -30,6 +30,14 @@ describe("StatusStrip", () => {
     expect(strip()).toHaveTextContent("Ready to publish · 1 file");
   });
 
+  it("shows the publishing progress while the draft is being published", () => {
+    renderWithIntl(<StatusStrip files={[file(), file({ id: "f-2" })]} publishProgress={60} />);
+    expect(strip()).toHaveTextContent("Publishing policy");
+    expect(strip()).not.toHaveTextContent("Ready to publish");
+    expect(screen.getByRole("progressbar", { name: "Publishing policy" })).toHaveAttribute("aria-valuenow", "60");
+    expect(strip()).toHaveTextContent("60%");
+  });
+
   it("shows blocked files in the error tone without a percentage", () => {
     renderWithIntl(<StatusStrip files={[file(), file({ id: "f-2", status: "BLOCKED", progress: 40 })]} />);
     expect(strip()).toHaveTextContent("Ready · 1 of 2 files · 1 blocked");

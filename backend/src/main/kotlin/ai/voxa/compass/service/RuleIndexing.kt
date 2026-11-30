@@ -1,35 +1,30 @@
 package ai.voxa.compass.service
 
 import ai.voxa.compass.domain.policy.Rule
-import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
 /**
- * Indexes rule texts for retrieval when rules are stored (file processing) or published, so answering only embeds
- * the manager's question. Rules that already have an embedding are skipped.
+ * Indexes rule texts for retrieval while a file is processed and when a draft is published, so answering only embeds
+ * the manager's question. Rules that already have an embedding are skipped, so a retry resumes where it stopped.
  */
 @Service
 class RuleIndexing(private val embeddings: Embeddings, private val index: RuleIndex) {
-    private val log = LoggerFactory.getLogger(javaClass)
-
-    /** Embeds the rules without an embedding; returns how many were indexed. */
-    fun index(rules: List<Rule>): Int {
-        val missing = index.missing(rules.map { it.id })
-        val pending = rules.filter { it.id in missing }.distinctBy { it.id }
+    /**
+     * Embeds the rules without an embedding, one batch at a time; after each batch, [afterBatch] gets how many of the
+     * rules have an embedding and how many rules there are. Returns how many were indexed.
+     */
+    fun index(rules: List<Rule>, afterBatch: (indexed: Int, total: Int) -> Unit = { _, _ -> }): Int {
+        val distinct = rules.distinctBy { it.id }
+        val missing = index.missing(distinct.map { it.id })
+        val pending = distinct.filter { it.id in missing }
+        var indexed = distinct.size - pending.size
         pending.chunked(BATCH).forEach { batch ->
             val vectors = embeddings.documents(batch.map(Companion::document))
             index.store(batch.map { it.id }.zip(vectors).toMap())
+            indexed += batch.size
+            afterBatch(indexed, distinct.size)
         }
         return pending.size
-    }
-
-    /** Like [index], but a failure is only logged: retrieval still works, ranking those rules last. */
-    fun indexQuietly(rules: List<Rule>) {
-        try {
-            index(rules)
-        } catch (e: RuntimeException) {
-            log.warn("Could not index {} rules: {}", rules.size, e.javaClass.simpleName)
-        }
     }
 
     companion object {

@@ -9,6 +9,7 @@ import ai.voxa.compass.service.ScanStatus
 import ai.voxa.compass.service.UnprocessableFileException
 import io.temporal.activity.Activity
 import io.temporal.failure.ApplicationFailure
+import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Component
 @Component
 @Profile(WORKER_PROFILE)
 class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : PolicyFileActivities {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     override fun malwareScanStatus(file: PolicyFileRef): ScanStatus = translated {
         pipeline.malwareScanStatus(file.companyId, file.fileId)
     }
@@ -55,17 +58,33 @@ class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : Polic
         pipeline.storeRules(file.fileId, rulesKey, translationsKey)
     }
 
+    override fun storeRulesToIndex(file: PolicyFileRef, rulesKey: String, translationsKey: String?) = translated {
+        pipeline.storeRulesToIndex(file.fileId, rulesKey, translationsKey)
+    }
+
     override fun indexRules(file: PolicyFileRef) {
-        translated { pipeline.indexRules(file.fileId) }
+        val context = Activity.getExecutionContext()
+        alertingWhenStuck(RULE_INDEXING_EVENT, file.fileId) {
+            translated { pipeline.indexRules(file.fileId) { context.heartbeat(null) } }
+        }
+    }
+
+    override fun markIndexed(file: PolicyFileRef) = translated {
+        pipeline.markIndexed(file.fileId)
     }
 
     override fun blockFile(file: PolicyFileRef, reason: BlockReason) = translated {
         pipeline.block(file.companyId, file.fileId, reason)
     }
 
-    /** Executions started before failure codes pass English text: those fail as [FailureReason.PROCESSING_FAILED]. */
+    /**
+     * Executions started before failure codes pass English text: those fail as [FailureReason.PROCESSING_FAILED],
+     * which the Admin cannot fix by editing the file, so it alerts the tech team.
+     */
     override fun failFile(file: PolicyFileRef, reason: String) = translated {
-        pipeline.fail(file.fileId, FailureReason.fromCode(reason))
+        val failure = FailureReason.fromCode(reason)
+        if (failure == FailureReason.PROCESSING_FAILED) log.error("event=policy_file_processing_failed id={}", file.fileId)
+        pipeline.fail(file.fileId, failure)
     }
 
     override fun discardResults(file: PolicyFileRef) = pipeline.discardResults(file.companyId, file.fileId)
@@ -76,5 +95,9 @@ class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : Polic
         throw ApplicationFailure.newNonRetryableFailure(e.message, Failures.FILE_LEFT_DRAFT)
     } catch (e: UnprocessableFileException) {
         throw ApplicationFailure.newNonRetryableFailure(e.message, Failures.UNPROCESSABLE)
+    }
+
+    private companion object {
+        const val RULE_INDEXING_EVENT = "rule_indexing"
     }
 }

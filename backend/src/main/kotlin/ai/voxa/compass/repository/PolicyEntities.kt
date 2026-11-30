@@ -7,6 +7,7 @@ import jakarta.persistence.Embeddable
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
+import jakarta.persistence.MapKeyColumn
 import jakarta.persistence.OrderColumn
 import jakarta.persistence.Table
 import org.hibernate.annotations.JdbcTypeCode
@@ -33,6 +34,14 @@ class PolicyVersionEntity(
     @CollectionTable(name = "policy_version_rule", joinColumns = [JoinColumn(name = "version_id")])
     @OrderColumn(name = "position")
     var rules: MutableList<VersionRuleEmbeddable> = mutableListOf(),
+    var publishRequestedAt: Instant? = null,
+    var publishRequestedBy: String? = null,
+    var publishProgress: Int? = null,
+    @ElementCollection
+    @CollectionTable(name = "policy_version_publish_activation", joinColumns = [JoinColumn(name = "version_id")])
+    @MapKeyColumn(name = "country")
+    @Column(name = "activates_at")
+    var publishActivations: MutableMap<String, Instant> = mutableMapOf(),
 )
 
 @Embeddable

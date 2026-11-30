@@ -44,6 +44,24 @@ class PolicyFileProcessingReplayTest {
     }
 
     @Test
+    fun `an execution started before indexing came first replays with indexing after the processed status`() {
+        WorkflowReplayer.replayWorkflowExecutionFromResource(
+            "workflow-histories/policy-file-processing-before-index-before-processed.json",
+            env,
+            PolicyFileProcessingWorkflowImpl::class.java,
+        )
+    }
+
+    @Test
+    fun `an execution whose indexing failed before it retried until done replays and completes`() {
+        WorkflowReplayer.replayWorkflowExecutionFromResource(
+            "workflow-histories/policy-file-processing-before-index-before-processed-indexing-failed.json",
+            env,
+            PolicyFileProcessingWorkflowImpl::class.java,
+        )
+    }
+
+    @Test
     fun `an execution of the current version replays`() {
         val activities = mockk<PolicyFileActivities>(relaxed = true)
         val file = PolicyFileRef("company-1", UUID.randomUUID())
@@ -57,6 +75,7 @@ class PolicyFileProcessingReplayTest {
             registerWorkflowImplementationTypes(PolicyFileProcessingWorkflowImpl::class.java)
             registerActivitiesImplementations(activities)
         }
+        env.newWorker(EMBEDDINGS_TASK_QUEUE).registerActivitiesImplementations(activities)
         env.start()
         val id = PolicyFileProcessingWorkflow.workflowId(file.fileId)
         env.workflowClient.newWorkflowStub(

@@ -33,13 +33,28 @@ class RuleIndexingTest {
     }
 
     @Test
-    fun `quiet indexing only logs failures`() {
+    fun `reports after each batch how many rules have an embedding, counting those indexed before`() {
+        every { index.missing(any()) } returns rules.drop(5).map { it.id }.toSet()
+        every { embeddings.documents(any()) } answers { firstArg<List<String>>().map { FloatArray(1024) } }
+        val reports = mutableListOf<Pair<Int, Int>>()
+
+        indexing.index(rules) { indexed, total -> reports += indexed to total }
+
+        assertEquals(listOf(37 to 40, 40 to 40), reports)
+    }
+
+    @Test
+    fun `a failed batch keeps the batches stored before it`() {
         every { index.missing(any()) } returns rules.map { it.id }.toSet()
-        every { embeddings.documents(any()) } throws IllegalStateException("down")
+        var calls = 0
+        every { embeddings.documents(any()) } answers {
+            check(++calls == 1) { "down" }
+            firstArg<List<String>>().map { FloatArray(1024) }
+        }
 
-        indexing.indexQuietly(rules)
+        runCatching { indexing.index(rules) }
 
-        verify(exactly = 0) { index.store(any()) }
+        verify(exactly = 1) { index.store(any()) }
     }
 
     @Test

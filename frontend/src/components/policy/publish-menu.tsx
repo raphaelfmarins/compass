@@ -28,11 +28,13 @@ type Props = {
   gap?: CoverageGap;
   /** Draft files, refreshed while processing, so a file uploaded from the dialog shows its progress. */
   files?: PolicyFile[];
+  /** The draft is being published in the background; the page stays usable meanwhile. */
+  publishing?: boolean;
 };
 type DialogName = "publish" | "discard";
 
 /** Publish split button: Publish opens the rollout confirmation, ▾ holds Discard. Dialogs load on first use. */
-export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, gap, files = [] }: Props) {
+export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, gap, files = [], publishing = false }: Props) {
   const t = useTranslations("policy");
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [opened, setOpened] = useState<DialogName[]>([]);
@@ -80,14 +82,14 @@ export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, 
       <div className="flex">
         <Button
           className="h-10 rounded-l-[10px] rounded-r-none"
-          disabled={!canPublish || blockedFiles > 0 || publish.running}
-          title={hint}
+          disabled={!canPublish || blockedFiles > 0 || publish.running || publishing}
+          title={publishing ? t("publish.publishing") : hint}
           onPointerEnter={preload}
           onFocus={preload}
           onClick={() => open("publish")}
         >
           <Check aria-hidden />
-          {publish.running ? t("publish.publishing") : t("publish.action")}
+          {publish.running || publishing ? t("publish.publishing") : t("publish.action")}
         </Button>
         <DropdownMenu onOpenChange={(next) => next && loadDiscardDialog()}>
           <DropdownMenuTrigger asChild>

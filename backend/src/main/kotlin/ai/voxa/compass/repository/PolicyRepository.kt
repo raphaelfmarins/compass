@@ -9,6 +9,7 @@ import ai.voxa.compass.domain.policy.FileStatus
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.PolicyVersion
+import ai.voxa.compass.domain.policy.PublishRequest
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.domain.policy.VersionStatus
@@ -43,6 +44,9 @@ class PolicyRepository(
                     publishedAt = version.publishedAt,
                     publishedBy = version.publishedBy,
                     versionRules = version.rules.map { it.toDomain() },
+                    publishRequest = version.publishRequestedAt?.let { requestedAt ->
+                        PublishRequest(requestedAt, version.publishRequestedBy, version.publishActivations.toMap(), version.publishProgress ?: 0)
+                    },
                 )
             },
             activations = activations.findByCompanyIdOrderByPosition(companyId)
@@ -111,6 +115,15 @@ class PolicyRepository(
             entity.current = version.number == currentNumber
             entity.publishedAt = version.publishedAt
             entity.publishedBy = version.publishedBy
+            val request = version.publishRequest
+            entity.publishRequestedAt = request?.requestedAt
+            entity.publishRequestedBy = request?.requestedBy
+            entity.publishProgress = request?.progress
+            val activations = request?.scheduled.orEmpty()
+            if (entity.publishActivations != activations) {
+                entity.publishActivations.clear()
+                entity.publishActivations.putAll(activations)
+            }
             val refs = version.files.map { VersionFileRef(companyId, it.id) }
             if (entity.files != refs) {
                 entity.files.clear()

@@ -11,5 +11,8 @@ class FileRejectedException(val reason: RejectionReason) : RuntimeException("The
 /** The file cannot be processed however often it is retried. */
 class UnprocessableFileException(val reason: FailureReason, cause: Throwable? = null) : RuntimeException(reason.name, cause)
 
+/** The publish workflow could not be started (Temporal unreachable); the draft is left as it was, so publishing can be retried. */
+class PublishUnavailableException(cause: Throwable) : RuntimeException("The publish could not start", cause)
+
 /** The caller is signed in but may not use this part of the product (e.g. not a manager of the company). */
 class ForbiddenException(message: String) : RuntimeException(message)

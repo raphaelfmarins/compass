@@ -67,13 +67,28 @@ class PolicyProcessingService(private val repository: PolicyRepository, private 
     /** Marks the file processed with its rules; [translations] (in rule order, when there are any) are stored with them. */
     @Transactional
     fun complete(fileId: UUID, rules: List<ExtractedRule>, translations: List<Map<Language, String>> = emptyList()) =
-        updateDraftFile(fileId) { policy, name ->
-            val stored = rules.map { it.toRule(name) }
-            policy.markProcessed(name, stored)
-            stored.zip(translations).forEach { (rule, byLanguage) ->
-                byLanguage.forEach { (language, text) -> translationStore.save(rule.id, language, text) }
-            }
+        store(fileId, rules, translations, Policy::markProcessed)
+
+    /** Like [complete], but the file stays processing until [markIndexed], so it reaches 100% only once its rules are indexed. */
+    @Transactional
+    fun storeToIndex(fileId: UUID, rules: List<ExtractedRule>, translations: List<Map<Language, String>> = emptyList()) =
+        store(fileId, rules, translations, Policy::storeRulesToIndex)
+
+    @Transactional
+    fun markIndexed(fileId: UUID) = updateDraftFile(fileId) { policy, name -> policy.markIndexed(name) }
+
+    private fun store(
+        fileId: UUID,
+        rules: List<ExtractedRule>,
+        translations: List<Map<Language, String>>,
+        save: (Policy, String, List<Rule>) -> Unit,
+    ) = updateDraftFile(fileId) { policy, name ->
+        val stored = rules.map { it.toRule(name) }
+        save(policy, name, stored)
+        stored.zip(translations).forEach { (rule, byLanguage) ->
+            byLanguage.forEach { (language, text) -> translationStore.save(rule.id, language, text) }
         }
+    }
 
     /** The companies with a policy, for the rule translation backfill. */
     @Transactional(readOnly = true)

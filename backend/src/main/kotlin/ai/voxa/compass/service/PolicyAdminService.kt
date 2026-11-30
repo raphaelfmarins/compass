@@ -8,6 +8,7 @@ import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.RejectionReason
 import ai.voxa.compass.repository.PolicyRepository
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
 import java.net.URI
@@ -31,9 +32,11 @@ class PolicyAdminService(
     private val findings: SecurityFindings,
     private val transaction: TransactionTemplate,
     private val clock: Clock,
-    private val indexing: RuleIndexing,
+    private val publishing: PolicyPublishing,
     private val translations: RuleTranslationService,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     fun policy(companyId: String): Policy = read { repository.load(companyId) }
 
     fun version(companyId: String, versionId: UUID): PolicyVersion =
@@ -85,15 +88,26 @@ class PolicyAdminService(
         policy.discardDraft()
     }
 
-    /** Publishes, then indexes rules not indexed yet: rules kept or set at publish, and files processed before indexing. */
-    fun publish(companyId: String, activations: Map<String, Instant?>, publishedBy: String?, gapFix: GapFix? = null) {
+    /**
+     * Checks and records the publish, then starts the publish workflow, which indexes the rules still missing an
+     * embedding (rules kept or set at publish, files processed before indexing) and activates the draft. Returns the
+     * publishing draft. When the workflow cannot start, the request is dropped so the Admin can try again.
+     */
+    fun publish(companyId: String, activations: Map<String, Instant?>, publishedBy: String?, gapFix: GapFix? = null): PolicyVersion {
+        lateinit var draft: PolicyVersion
         change(companyId) { policy ->
-            val draft = policy.draft ?: throw NotFoundException("No draft")
-            val before = draft.versionRules.map { it.id }.toSet()
-            policy.publish(scheduled(activations), publishedBy, gapFix)
+            val before = (policy.draft ?: throw NotFoundException("No draft")).versionRules.map { it.id }.toSet()
+            draft = policy.requestPublish(scheduled(activations), publishedBy, gapFix)
             translations.copyToCopies(draft.versionRules.filter { it.id !in before }, policy.allRules())
         }
-        policy(companyId).publishedVersions.maxByOrNull { it.number }?.let { indexing.indexQuietly(it.rules.active) }
+        try {
+            publishing.start(companyId, draft.id)
+        } catch (e: RuntimeException) {
+            log.error("event=policy_publish_start_failed version={} error={}", draft.id, e.javaClass.simpleName)
+            change(companyId, Policy::cancelPublish)
+            throw PublishUnavailableException(e)
+        }
+        return draft
     }
 
     fun restore(companyId: String, versionId: UUID, activations: Map<String, Instant?>) = change(companyId) { policy ->

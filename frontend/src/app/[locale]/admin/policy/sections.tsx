@@ -54,13 +54,14 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
   };
   const fileCounts = Object.fromEntries(countries.map((c) => [c, filesIn(files, c).length]));
   const blockedFiles = isDraft ? draftProgress(draftFiles).blocked : 0;
+  const publishProgress = timeline.draft?.publishProgress;
   const addFiles = (isDraft || !timeline.draft) && <AddFilesButton files={draftFiles} blocked={overview.rolloutPending} />;
 
   return (
     <>
-      <DraftPoller files={draftFiles} />
+      <DraftPoller files={draftFiles} publishing={publishProgress !== undefined} />
       <VersionTimeline timeline={timeline} selectedId={version.id} draftFiles={draftFiles} />
-      {isDraft && <StatusStrip files={draftFiles} />}
+      {isDraft && <StatusStrip files={draftFiles} publishProgress={publishProgress} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b">
         <ViewTabs views={views} current={view} counts={counts} params={params} blockedFiles={blockedFiles} />
@@ -73,6 +74,7 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
               changes={draftChanges?.counts}
               gap={version.coverageGap}
               files={draftFiles}
+              publishing={publishProgress !== undefined}
             />
           )}
           {version.status === "PREVIOUS" && (
