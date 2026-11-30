@@ -1,17 +1,16 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { toActionResult } from "@/lib/action-result";
-import { managerTag } from "@/lib/api/client";
 import * as api from "@/lib/api/manager";
 import type { Language, Preferences, Rating, Route } from "@/lib/api/types";
 import { LOCALE_COOKIE } from "@/lib/locale";
+import { revalidateScreens } from "@/lib/revalidate";
 import type { SituationAction } from "@/lib/situations";
 
 const YEAR_SECONDS = 365 * 24 * 3600;
 
-/** Runs a mutation, then expires the manager's cached data (profile, lists, conversations). */
+/** Runs a mutation, then re-renders with the manager's fresh data (profile, lists, conversations). */
 async function mutate(run: () => Promise<unknown>) {
   const result = await toActionResult(run);
   await refreshManager();
@@ -20,7 +19,7 @@ async function mutate(run: () => Promise<unknown>) {
 
 /** Re-reads the manager's data, e.g. after a streamed reply was saved by the API. */
 export async function refreshManager() {
-  updateTag(await managerTag());
+  revalidateScreens();
 }
 
 /** The language cookie picks the locale shell for every later request (see proxy.ts). */

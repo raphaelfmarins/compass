@@ -1,5 +1,3 @@
-const UNKNOWN = "unknown";
-
 /** Unverified JWT payload; the API verifies tokens. Undefined when the token is not a JWT. */
 function payloadOf(token: string): Record<string, unknown> | undefined {
   try {
@@ -13,19 +11,6 @@ function payloadOf(token: string): Record<string, unknown> | undefined {
 function textClaim(token: string, claim: string): string | undefined {
   const value = payloadOf(token)?.[claim];
   return typeof value === "string" && value ? value : undefined;
-}
-
-/**
- * Company id from the access token, used only to scope cache tags. Cached responses are keyed by the token itself,
- * never by this value.
- */
-export function companyOf(token: string): string {
-  return textClaim(token, "custom:company_id") ?? UNKNOWN;
-}
-
-/** User id from the access token, used only to scope a manager's cache tags (cache keys are the token itself). */
-export function subjectOf(token: string): string {
-  return textClaim(token, "sub") ?? UNKNOWN;
 }
 
 export type Account = { name?: string; email?: string };
