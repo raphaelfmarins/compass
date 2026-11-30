@@ -6,6 +6,7 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 - Director's brief (case Part 2): [docs/directors-brief.md](docs/directors-brief.md)
 - Architecture decisions and what we keep about people: [docs/architecture-decisions.md](docs/architecture-decisions.md)
 - Deploy and release: [docs/deploy.md](docs/deploy.md)
+- Build story: [docs/build-story.md](docs/build-story.md)
 - Case brief: provided by the hiring team (kept locally, not versioned)
 
 ## Links
