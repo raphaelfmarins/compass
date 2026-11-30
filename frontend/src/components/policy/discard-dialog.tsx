@@ -5,9 +5,11 @@ import { useState, useTransition } from "react";
 import { discardDraft } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { useErrorMessage } from "@/hooks/use-error-message";
 
 export function DiscardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("policy.discard");
+  const errorMessage = useErrorMessage();
   const tc = useTranslations("common");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -15,7 +17,7 @@ export function DiscardDialog({ open, onOpenChange }: { open: boolean; onOpenCha
   const discard = () =>
     startTransition(async () => {
       const result = await discardDraft();
-      if (result.error) setError(tc("error"));
+      if (result.error) setError(errorMessage(result.error));
       else onOpenChange(false);
     });
 

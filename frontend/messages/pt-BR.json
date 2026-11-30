@@ -18,6 +18,20 @@
     "cancel": "Cancelar",
     "error": "Algo deu errado. Tente de novo."
   },
+  "errors": {
+    "ROLLOUT_IN_PROGRESS": "Há uma implantação em andamento. Tente de novo quando ela terminar.",
+    "NO_DRAFT": "O rascunho não existe mais. Atualize a página.",
+    "BLOCKED_FILES": "Remova ou substitua os arquivos bloqueados para publicar.",
+    "FILES_NOT_PROCESSED": "Espere todos os arquivos serem processados e publique.",
+    "GAP_FIX_REQUIRED": "Escolha como os gestores falam com o RH em casos sensíveis e publique.",
+    "NO_PREVIOUS_CONTACT": "A versão anterior não tem um contato do RH para manter. Defina um aqui.",
+    "SITUATION_DONE": "Esta situação já foi concluída.",
+    "SITUATION_OPEN": "Esta situação já está aberta.",
+    "SETUP_REQUIRED": "Defina primeiro seu idioma e sua localização.",
+    "NOT_FOUND": "Isto não está mais disponível. Atualize a página.",
+    "FORBIDDEN": "Você não tem acesso a isto.",
+    "ANSWER_UNAVAILABLE": "O Compass não conseguiu responder agora. Tente de novo."
+  },
   "manager": {
     "nav": {
       "label": "Principal",

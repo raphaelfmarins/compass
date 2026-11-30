@@ -1,5 +1,7 @@
 package ai.voxa.compass.domain.policy
 
+import ai.voxa.compass.domain.StateConflict
+import ai.voxa.compass.domain.checkState
 import java.util.UUID
 
 /**
@@ -15,7 +17,7 @@ data class CoverageGap(val missingCountries: Set<String>, val previousRules: Lis
     /** Rules that close the gap with [fix]; [sourceFileId] finds the id of a kept rule's file. */
     fun rulesFor(fix: GapFix, sourceFileId: (Rule) -> UUID?): List<Rule> = when (fix) {
         GapFix.KeepPrevious -> {
-            check(canKeepPrevious) { "The previous version has no HR contact for sensitive cases to keep" }
+            checkState(canKeepPrevious, StateConflict.Code.NO_PREVIOUS_CONTACT) { "The previous version has no HR contact for sensitive cases to keep" }
             previousRules.map {
                 it.copy(id = UUID.randomUUID(), origin = RuleOrigin.PREVIOUS_VERSION, sourceFileId = it.sourceFileId ?: sourceFileId(it))
             }
