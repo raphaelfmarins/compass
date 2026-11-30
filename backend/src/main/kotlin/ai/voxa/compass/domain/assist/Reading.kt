@@ -68,7 +68,7 @@ sealed interface LocationResolution {
 /**
  * Resolves the situation's country: what the manager said, else what the conversation already established, else the
  * manager's home location. Asks only when the person works somewhere else, unnamed, and more than one country has a
- * policy (otherwise the answer cannot change).
+ * policy (otherwise the answer cannot change; with no policy at all, the home location is kept for Insights).
  */
 object SituationLocation {
     fun resolve(
@@ -84,7 +84,7 @@ object SituationLocation {
         val single = policyCountries.singleOrNull()
         return when {
             single != null -> LocationResolution.Known(single, home?.code?.takeIf { it.startsWith("$single-") })
-            !reading.elsewhere && home != null -> LocationResolution.Known(home.country, home.code)
+            (!reading.elsewhere || policyCountries.isEmpty()) && home != null -> LocationResolution.Known(home.country, home.code)
             else -> LocationResolution.Ask(question(policyCountries.ifEmpty { COUNTRY_NAMES.keys }, language))
         }
     }

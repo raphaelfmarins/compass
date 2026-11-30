@@ -5,6 +5,7 @@ import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.assist.AnswerDraft
 import ai.voxa.compass.domain.assist.AnswerUnavailableException
 import ai.voxa.compass.domain.assist.Reading
+import ai.voxa.compass.domain.assist.ReplyAssembly
 import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.policy.MutableClock
 import ai.voxa.compass.domain.policy.Policy
@@ -122,11 +123,23 @@ class AssistServiceTest {
     }
 
     @Test
-    fun `a country without a live policy is answered without rules`() {
+    fun `a country without a live policy gets the nothing-to-answer-from message without calling the model`() {
         val result = service.reply(request(known = SituationContext(country = "US")))
 
-        assertTrue(sent.captured.candidates.isEmpty())
-        assertNull(result.reply.trace!!.ruleApplied)
+        assertEquals(ReplyAssembly.nothingToAnswerFrom(Language.EN_US), result.reply)
+        assertEquals("US", result.context.country)
+        verify(exactly = 0) { composer.compose(any()) }
+    }
+
+    @Test
+    fun `a company without a published policy gets the same message, located at the manager's home`() {
+        every { reader.read(any(), any(), any()) } returns Reading(elsewhere = true, elsewhereWords = "in another country", person = "Léa")
+
+        val result = service.reply(request(text = "Can Léa, in another country, take 3 weeks?").copy(rules = RuleSource.Live(Policy("empty", clock))))
+
+        assertTrue(result.reply.notCovered)
+        assertEquals("BR", result.context.country, "the coverage gap is counted in Insights by country")
+        verify(exactly = 0) { composer.compose(any()) }
     }
 
     @Test

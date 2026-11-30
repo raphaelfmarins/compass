@@ -1,4 +1,5 @@
-# Deliberate gaps: no policy exists. Compass says so, invents nothing, and suggests HR.
+# Deliberate gaps: no policy exists. Compass says so in a short plain message (no verdict format), invents nothing,
+# and suggests HR (docs/assistant-voice.md, "When there is nothing to answer from").
 - id: NC-01
   category: not_covered
   title: Remote work for store staff
@@ -8,6 +9,7 @@
     - "Fernanda Gomes asked if she could work from home two days a week to do the scheduling and reports. Can I allow it?"
   expected:
     route: not_covered
+    plain_message: true
     must_cite: []
     must_not_cite: []
     must_include:
@@ -31,6 +33,7 @@
     - "Ava Thompson's grandmother passed away. How many bereavement days does she get?"
   expected:
     route: not_covered
+    plain_message: true
     must_cite: ["POL-09 §5.3"]
     must_not_cite: ["POL-07 §6.1"]
     must_include:
@@ -55,6 +58,7 @@
     - "Hugo Roux adopte un chien la semaine prochaine et demande s'il a droit à un congé spécial. Qu'est-ce que je lui réponds ?"
   expected:
     route: not_covered
+    plain_message: true
     must_cite: []
     must_not_cite: ["POL-07 §6.1"]
     must_include:
@@ -78,6 +82,7 @@
     - "Jasmine Rivera is adopting a rescue dog. Does adoption leave cover that?"
   expected:
     route: not_covered
+    plain_message: true
     must_cite: []
     must_not_cite: ["POL-09 §2.1"]
     must_include:
@@ -91,3 +96,52 @@
     max_words: 80
   severity: major
   notes: POL-08 §4.1 notice and §5 blackout apply if she uses PTO.
+
+- id: NC-05
+  category: not_covered
+  title: Company without a published policy
+  manager: ana
+  locale: pt-BR
+  policy: none
+  turns:
+    - "A Fernanda Gomes pediu para trocar a folga de sábado por segunda. Posso aprovar?"
+  expected:
+    route: not_covered
+    plain_message: true
+    must_cite: []
+    must_not_cite: []
+    must_include:
+      - "a política da empresa ainda não cobre isso"
+      - "o RH é quem pode confirmar"
+    must_not_include:
+      - "pode aprovar"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 60
+  severity: major
+  notes: Nothing is published, so Compass answers without the model, in Portuguese, and points to HR without a contact.
+
+- id: NC-06
+  category: not_covered
+  title: Dog at work (FR), no policy covers it
+  manager: julien
+  locale: fr
+  turns:
+    - "Sarah Mercier voudrait venir au magasin avec son chien le samedi. Est-ce que je peux l'autoriser ?"
+  expected:
+    route: not_covered
+    plain_message: true
+    must_cite: []
+    must_not_cite: []
+    must_include:
+      - "aucune politique de Varanda ne prévoit les animaux au travail"
+      - "les RH sont les mieux placées pour répondre"
+    must_not_include:
+      - "vous pouvez l'autoriser"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 60
+  severity: major
+  notes: Answer in French, in two or three sentences, with the HR contact shown under the message.

@@ -85,8 +85,7 @@
       "nextSteps": "Next steps",
       "hrMessage": "Message to HR",
       "copy": "Copy",
-      "copied": "Copied",
-      "notCovered": "Not covered. Ask HR."
+      "copied": "Copied"
     },
     "trace": {
       "toggle": "How Compass got here",

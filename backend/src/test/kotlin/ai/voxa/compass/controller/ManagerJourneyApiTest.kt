@@ -159,6 +159,28 @@ class ManagerJourneyApiTest : IntegrationTest() {
         fun `asking needs Welcome first`() {
             create().andExpect(status().isConflict).andExpect(jsonPath("$.code").value("SETUP_REQUIRED"))
         }
+
+        @Test
+        fun `without a published policy the reply is the plain not-covered message, counted as not known in Insights`() {
+            preferences(ana).andExpect(status().isOk)
+
+            val body = create()
+                .andExpect(status().isCreated)
+                .andExpect(jsonPath("$.route").value("HR_ESCALATION"))
+                .andExpect(jsonPath("$.messages[1].kind").value("ANSWER"))
+                .andExpect(jsonPath("$.messages[1].notCovered").value(true))
+                .andExpect(jsonPath("$.messages[1].verdict").value(containsString("HR is the best place to check")))
+                .andExpect(jsonPath("$.messages[1].why").doesNotExist())
+                .andExpect(jsonPath("$.messages[1].nextSteps", hasSize<Any>(0)))
+                .andExpect(jsonPath("$.messages[1].trace").doesNotExist())
+                .andReturn().response.contentAsString
+
+            assertTrue(models.answerRequests.isEmpty(), "no answer model call")
+            val id = UUID.fromString(JsonPath.read(body, "$.id"))
+            val insight = jdbc.sql("SELECT country, outcome FROM situation WHERE id = :id").param("id", id)
+                .query { rs, _ -> listOf(rs.getString(1), rs.getString(2)) }.single()
+            assertEquals(listOf("BR", "NOT_KNOWN"), insight)
+        }
     }
 
     @Nested

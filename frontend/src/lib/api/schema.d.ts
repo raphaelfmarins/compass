@@ -1037,7 +1037,12 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             route?: components["schemas"]["Route"];
-            /** @description No policy covers the question; the answer says so and routes to HR ("Not covered. Ask HR.") */
+            /**
+             * @description No policy covers the question (or none is published yet). The reply is then a plain message: `verdict`
+             *     holds the whole two-to-three-sentence message, routed HR_ESCALATION, with `sources` and `hrContact` when
+             *     known; `why`, `nextSteps`, `wellbeing` and `hrMessage` are absent, and so is `trace` when no rule was
+             *     checked.
+             */
             notCovered?: boolean;
             /** @description ANSWER: one line, what the manager can do */
             verdict?: string;
