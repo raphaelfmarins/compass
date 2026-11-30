@@ -68,6 +68,16 @@ describe("PublishMenu", () => {
     expect(publish).toHaveAttribute("title", "Publishing…");
   });
 
+  it("disables Discard until publishing finishes", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<PublishMenu countries={["BR"]} canPublish publishing />);
+
+    const more = screen.getByRole("button", { name: "More publish options" });
+    expect(more).toBeDisabled();
+    await user.hover(more.parentElement!);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Available after publishing");
+  });
+
   it("explains a publish already running", async () => {
     vi.mocked(publishDraft).mockResolvedValueOnce({ error: "PUBLISH_IN_PROGRESS" });
     const user = userEvent.setup();

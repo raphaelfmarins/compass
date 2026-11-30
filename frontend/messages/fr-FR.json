@@ -360,6 +360,7 @@
       "description": "Elle servira immédiatement à répondre aux managers.",
       "confirm": "Publier la politique",
       "publishing": "Publication…",
+      "afterPublishing": "Disponible après la publication",
       "added": "+{count, plural, one {# ajoutée} other {# ajoutées}}",
       "changed": "{count, plural, one {# modifiée} other {# modifiées}}",
       "removed": "{count, plural, one {# supprimée} other {# supprimées}}",

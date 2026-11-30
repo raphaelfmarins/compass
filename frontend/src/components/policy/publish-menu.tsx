@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { publishDraft, uploadFiles } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOptimisticAction } from "@/hooks/use-optimistic-action";
 import type { Country, CoverageGap, PolicyFile } from "@/lib/api/types";
 import { canConfirmGap, gapFixFor, gapUploadState, type ChangeTotals, type GapChoice, type GapUpload } from "@/lib/policy";
@@ -32,6 +33,8 @@ type Props = {
   publishing?: boolean;
 };
 type DialogName = "publish" | "discard";
+
+const MORE_CLASS = "h-10 w-9 rounded-l-none rounded-r-[10px] border-l border-white/35";
 
 /** Publish split button: Publish opens the rollout confirmation, ▾ holds Discard. Dialogs load on first use. */
 export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, gap, files = [], publishing = false }: Props) {
@@ -91,19 +94,32 @@ export function PublishMenu({ countries, canPublish, blockedFiles = 0, changes, 
           <Check aria-hidden />
           {publish.running || publishing ? t("publish.publishing") : t("publish.action")}
         </Button>
-        <DropdownMenu onOpenChange={(next) => next && loadDiscardDialog()}>
-          <DropdownMenuTrigger asChild>
-            <Button className="h-10 w-9 rounded-l-none rounded-r-[10px] border-l border-white/35" aria-label={t("publish.more")}>
-              <ChevronDown aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-44">
-            <DropdownMenuItem className="text-removed-foreground" onSelect={() => open("discard")}>
-              <X aria-hidden className="text-removed-foreground" />
-              {t("discard.action")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {publishing ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span tabIndex={0} className="inline-flex">
+                <Button disabled className={MORE_CLASS} aria-label={t("publish.more")}>
+                  <ChevronDown aria-hidden />
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{t("publish.afterPublishing")}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <DropdownMenu onOpenChange={(next) => next && loadDiscardDialog()}>
+            <DropdownMenuTrigger asChild>
+              <Button className={MORE_CLASS} aria-label={t("publish.more")}>
+                <ChevronDown aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-44">
+              <DropdownMenuItem className="text-removed-foreground" onSelect={() => open("discard")}>
+                <X aria-hidden className="text-removed-foreground" />
+                {t("discard.action")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
       {publish.error && (
         <p role="alert" className="text-sm text-removed-foreground">

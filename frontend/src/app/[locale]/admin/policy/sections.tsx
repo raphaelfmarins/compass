@@ -55,11 +55,14 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
   const fileCounts = Object.fromEntries(countries.map((c) => [c, filesIn(files, c).length]));
   const blockedFiles = isDraft ? draftProgress(draftFiles).blocked : 0;
   const publishProgress = timeline.draft?.publishProgress;
-  const addFiles = (isDraft || !timeline.draft) && <AddFilesButton files={draftFiles} blocked={overview.rolloutPending} />;
+  const publishing = publishProgress !== undefined;
+  const addFiles = (isDraft || !timeline.draft) && (
+    <AddFilesButton files={draftFiles} blocked={overview.rolloutPending} publishing={publishing} />
+  );
 
   return (
     <>
-      <DraftPoller files={draftFiles} publishing={publishProgress !== undefined} />
+      <DraftPoller files={draftFiles} publishing={publishing} />
       <VersionTimeline timeline={timeline} selectedId={version.id} draftFiles={draftFiles} />
       {isDraft && <StatusStrip files={draftFiles} publishProgress={publishProgress} />}
 
@@ -74,7 +77,7 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
               changes={draftChanges?.counts}
               gap={version.coverageGap}
               files={draftFiles}
-              publishing={publishProgress !== undefined}
+              publishing={publishing}
             />
           )}
           {version.status === "PREVIOUS" && (
@@ -108,7 +111,15 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
   const { version, view, countryFilter, topic, type, params } = selection;
   if (view === "files") {
     const files = await listFiles(version.id);
-    return <FileTable files={filesIn(files, countryFilter)} versionId={version.id} editable={version.status === "DRAFT"} country={countryFilter} />;
+    return (
+      <FileTable
+        files={filesIn(files, countryFilter)}
+        versionId={version.id}
+        editable={version.status === "DRAFT"}
+        publishing={version.publishProgress !== undefined}
+        country={countryFilter}
+      />
+    );
   }
   if (view === "changes") {
     const changes = await listChanges(version.id, countryFilter);

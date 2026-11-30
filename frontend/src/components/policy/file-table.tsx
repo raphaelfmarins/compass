@@ -19,10 +19,17 @@ const GRID = "grid items-center gap-3 px-4";
 const COLUMNS = "grid-cols-[32px_minmax(0,1fr)_56px_150px_40px]";
 const COLUMNS_WITH_COUNTRY = "grid-cols-[32px_minmax(0,2.4fr)_1fr_56px_150px_40px]";
 
-type Props = { files: PolicyFile[]; versionId: string; editable: boolean; country?: Country };
+type Props = {
+  files: PolicyFile[];
+  versionId: string;
+  editable: boolean;
+  country?: Country;
+  /** The draft is being published: Replace and Remove wait until it finishes. */
+  publishing?: boolean;
+};
 
 /** Without a country filter, a Country column shows what each file covers. Removing hides the row at once (optimistic). */
-export function FileTable({ files, versionId, editable, country }: Props) {
+export function FileTable({ files, versionId, editable, country, publishing = false }: Props) {
   const t = useTranslations("policy.files");
   const errorMessage = useErrorMessage();
   const grid = cn(GRID, country ? COLUMNS : COLUMNS_WITH_COUNTRY);
@@ -73,6 +80,7 @@ export function FileTable({ files, versionId, editable, country }: Props) {
               file={file}
               versionId={versionId}
               editable={editable}
+              publishing={publishing}
               country={country}
               grid={grid}
               onRemove={() => remove(file.id)}
@@ -84,9 +92,17 @@ export function FileTable({ files, versionId, editable, country }: Props) {
   );
 }
 
-type RowProps = { file: PolicyFile; versionId: string; editable: boolean; country?: Country; grid: string; onRemove: () => void };
+type RowProps = {
+  file: PolicyFile;
+  versionId: string;
+  editable: boolean;
+  publishing: boolean;
+  country?: Country;
+  grid: string;
+  onRemove: () => void;
+};
 
-function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProps) {
+function FileRow({ file, versionId, editable, publishing, country, grid, onRemove }: RowProps) {
   const t = useTranslations("policy.files");
   const tp = useTranslations("policy");
   const locale = useLocale();
@@ -162,16 +178,17 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
                 </a>
               </DropdownMenuItem>
               {editable && (
-                <>
-                  <DropdownMenuItem onSelect={() => replaceInput.current?.click()}>
+                // Disabled items ignore the pointer, so the wrapper carries the hint.
+                <div title={publishing ? tp("publish.afterPublishing") : undefined}>
+                  <DropdownMenuItem disabled={publishing} onSelect={() => replaceInput.current?.click()}>
                     <Upload aria-hidden />
                     {t("replace")}
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-removed-foreground" onSelect={onRemove}>
+                  <DropdownMenuItem disabled={publishing} className="text-removed-foreground" onSelect={onRemove}>
                     <Trash2 aria-hidden className="text-removed-foreground" />
                     {t("remove")}
                   </DropdownMenuItem>
-                </>
+                </div>
               )}
             </DropdownMenuContent>
           </DropdownMenu>

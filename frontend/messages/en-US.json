@@ -360,6 +360,7 @@
       "description": "Managers will get answers from it right away.",
       "confirm": "Publish policy",
       "publishing": "Publishing…",
+      "afterPublishing": "Available after publishing",
       "added": "+{count} added",
       "changed": "{count} changed",
       "removed": "{count} removed",

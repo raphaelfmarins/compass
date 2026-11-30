@@ -360,6 +360,7 @@
       "description": "As respostas aos gestores passam a usar esta política na hora.",
       "confirm": "Publicar política",
       "publishing": "Publicando…",
+      "afterPublishing": "Disponível após a publicação",
       "added": "{count, plural, one {+# adicionada} other {+# adicionadas}}",
       "changed": "{count, plural, one {# alterada} other {# alteradas}}",
       "removed": "{count, plural, one {# removida} other {# removidas}}",
