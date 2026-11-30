@@ -483,6 +483,17 @@ class PolicyAdminApiTest : IntegrationTest() {
     @Nested
     inner class Processing {
         @Test
+        fun `a processed file without rules has a rule count of 0 and does not stop publishing`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule(hrContact, "BR", "Email hr@varanda.example"))
+            uploadProcessed("menu.txt")
+
+            filesOf(0)
+                .andExpect(jsonPath("$[1].status").value("PROCESSED"))
+                .andExpect(jsonPath("$[1].ruleCount").value(0))
+            publish("BR" to null).andExpect(status().isNoContent)
+        }
+
+        @Test
         fun `workers report progress and failures on draft files`() {
             val (handbook, benefits) = uploadIds("handbook.txt", "benefits.txt").map(UUID::fromString)
 

@@ -264,6 +264,8 @@
       "label": "Status da política",
       "processing": "Processando política · {ready} de {total} arquivos",
       "ready": "Pronta · {ready} de {total} arquivos",
+      "readyToPublish": "Pronto para publicar · {total, plural, one {# arquivo} other {# arquivos}}",
+      "noRules": "{count} sem regras",
       "blocked": "{count, plural, one {# bloqueado} other {# bloqueados}}",
       "blockedBar": "{ready} de {total} arquivos prontos, {blocked} bloqueados"
     },
@@ -293,6 +295,7 @@
       "failed": "Não foi possível ler este arquivo",
       "showRules": "Mostrar regras de {name}",
       "noRules": "As regras extraídas deste arquivo aparecem aqui.",
+      "noPolicyRules": "Nenhuma regra de política encontrada. Verifique se este é um arquivo de política ou remova-o.",
       "edit": "Editar arquivo",
       "download": "Baixar",
       "replace": "Substituir",

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Download, Pencil, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { ChevronRight, Download, Info, Pencil, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { listFileRules, removeFile, replaceFile } from "@/app/[locale]/admin/policy/actions";
@@ -10,7 +10,7 @@ import { useErrorMessage } from "@/hooks/use-error-message";
 import { useFileIssue } from "@/hooks/use-file-issue";
 import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";
 import { countriesLabel, ruleScope } from "@/lib/format";
-import { ACCEPTED_FILES } from "@/lib/policy";
+import { ACCEPTED_FILES, hasNoRules } from "@/lib/policy";
 import { cn } from "@/lib/utils";
 import { FileProgress } from "./progress";
 import { downloadHref } from "./source-link";
@@ -100,10 +100,11 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
   const errorMessage = useErrorMessage();
   const issue = useFileIssue();
   const blocked = file.status === "BLOCKED";
+  const noRules = hasNoRules(file);
 
   const toggle = () => {
     setExpanded(!expanded);
-    if (!rules && !blocked) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
+    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
   };
 
   const replace = (list: FileList | null) => {
@@ -140,7 +141,7 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
             {countriesLabel(covered, COUNTRIES, locale, tp("allCountries"))}
           </span>
         )}
-        <span role="cell" className="text-right tabular-nums">
+        <span role="cell" className={cn("text-right tabular-nums", noRules && "font-bold text-draft-foreground")}>
           {blocked ? "—" : (file.ruleCount ?? "—")}
         </span>
         <span role="cell">
@@ -198,6 +199,13 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
             <p className="flex items-center gap-2 py-3 text-sm leading-5 text-removed-foreground">
               <ShieldAlert className="size-4 shrink-0" aria-hidden />
               {issue(file)}
+            </p>
+          </div>
+        ) : noRules ? (
+          <div className="bg-[#FAFBFA] pr-4 pb-3.5 pl-[60px]">
+            <p role="status" className="flex items-center gap-2 py-3 text-sm leading-5">
+              <Info className="size-4 shrink-0 text-draft" aria-hidden />
+              {t("noPolicyRules")}
             </p>
           </div>
         ) : (
