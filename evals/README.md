@@ -101,7 +101,7 @@ A case passes only if **all deterministic checks pass** and the **judge mean ≥
 
 The run also prints the subject and topic + subject agreement, since topic + subject decide which rule a newer file replaces and how Changes vs live pairs rules. The second run is cached like the first (`-run2`), so a re-run costs nothing until the fixtures or the prompt change. Rules of the first run are in `backend/build/eval/rule-topics.json`.
 
-Last run (2026-11-30, rule-extraction v5 on Claude Haiku 4.5, Bedrock): 13/13; topic agreement 1.00, subject agreement 0.98, no per-country copies; 28 calls, about US$0.30 per pair of runs. Without temperature 0 (the first v5 draft) topics agreed 0.92 but subjects only 0.44.
+Last run (2026-11-30, rule-extraction v5 on Claude Haiku 4.5, Bedrock): 13/13; topic agreement 1.00, subject agreement 0.98, no per-country copies; 28 calls, about US$0.33 per pair of runs (at the `us.` profile rate, US$1.10 / 5.50 per 1M tokens). Without temperature 0 (the first v5 draft) topics agreed 0.92 but subjects only 0.44.
 
 ## Results in Grafana
 
