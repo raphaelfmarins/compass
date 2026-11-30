@@ -20,6 +20,7 @@ import java.time.Clock
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -123,6 +124,51 @@ class ReplyAssemblyTest {
         assertTrue(reply.nextSteps.isEmpty())
         assertNull(reply.wellbeing)
         assertNull(reply.hrMessage)
+    }
+
+    @Test
+    fun `an HR answer with only a message is marked not covered, so the flag and the plain shape agree`() {
+        val message = "Compass can't help with someone else's requests. HR is the best place to check."
+
+        listOf(Route.HR_ESCALATION, Route.HR_ALIGNMENT, null).forEach { route ->
+            val reply = assemble(draft.copy(route = route, verdict = message, why = " ", nextSteps = listOf(" "), hrMessage = null, citedRefs = emptyList()))
+
+            assertTrue(reply.notCovered, "$route")
+            assertEquals(Route.HR_ESCALATION, reply.route)
+        }
+        assertTrue(assemble(draft.copy(why = null, nextSteps = emptyList(), hrMessage = " "), sensitive = true).notCovered, "sensitive")
+    }
+
+    @Test
+    fun `an answer with a why, next steps or an HR draft keeps its flag`() {
+        val hr = draft.copy(route = Route.HR_ESCALATION)
+        assertFalse(assemble(hr.copy(nextSteps = emptyList(), hrMessage = null)).notCovered, "has a why")
+        assertFalse(assemble(hr.copy(why = null, hrMessage = null)).notCovered, "has next steps")
+        val withDraft = assemble(hr.copy(why = null, nextSteps = emptyList()), sensitive = true)
+        assertFalse(withDraft.notCovered, "has an HR draft")
+        assertEquals("Hi team", withDraft.hrMessage)
+        assertFalse(assemble(draft.copy(why = null, nextSteps = emptyList(), hrMessage = null)).notCovered, "a self-service answer is never a plain HR message")
+    }
+
+    @Test
+    fun `the HR contact is the general one, never a clause for a case the answer does not cite`() {
+        val harassment = "12-harassment-reporting.md"
+        val ethicsLine = Candidate("R1", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "If the report involves the manager's own manager, use the Ethics Line instead.", harassment, "3.3"), null)
+        val pto = Candidate("R2", Rule("pto", Scope("US"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
+        val viaApp = Candidate("R3", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "Escalate to HR through the HR app or the HRBP.", harassment, "3.1"), null)
+        val matrix = Candidate("R4", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "Escalate reports to HR within 24 hours.", "01-authority-matrix.md", "5.6"), null)
+        val reporting = Candidate("R5", Rule("reporting", Scope("US"), "Reports are confidential.", harassment, "2.1"), null)
+        val ranked = listOf(ethicsLine, pto, viaApp, matrix, reporting)
+        fun contactFor(cited: List<String>, rules: List<Candidate> = ranked) =
+            ReplyAssembly.assemble(draft.copy(notCovered = true, citedRefs = cited, appliedRef = null), rules, known, false, links, version).hrContact!!.text
+
+        assertEquals(matrix.rule.text, contactFor(listOf("R2")), "a PTO question gets the first contact by policy and section")
+        assertEquals(viaApp.rule.text, contactFor(listOf("R5")), "a harassment answer gets its policy's general contact")
+        assertEquals(ethicsLine.rule.text, contactFor(listOf("R5", "R1")), "the answer cites the Ethics Line: a report about the manager's own manager")
+        val admin = Candidate("R6", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("US"), "hr-us@varanda.example", null, origin = RuleOrigin.ADMIN), null)
+        assertEquals(admin.rule.text, contactFor(listOf("R2"), ranked + admin), "the contact set by an Admin is the general one")
+        val section10 = Candidate("R7", matrix.rule.copy(text = "Section 10 contact.", section = "10.1"), null)
+        assertEquals(matrix.rule.text, contactFor(listOf("R2"), listOf(section10, matrix)), "sections compare by number")
     }
 
     @Test

@@ -30,6 +30,34 @@ How gpt-oss behaves on Converse:
 
 **Answer prompt v4** (objective and kind voice, the plain "nothing to answer from" message; PR #30), Haiku 4.5 / Haiku 4.5, same setup and cached rules, 64 cases (NC-05 no published policy, NC-06 a question no policy covers, and a "plain message" check on every `not_covered` case). Final v4 text, one full run: **42/64 (66%), 40/62 on the baseline's 62 cases** (v3: 42/62). 135 calls, 430,467 input and 34,974 output tokens, about US$0.61, p50 / p95 4.4 s / 6.9 s. `not_covered` passes 6/6 (NC-05 and NC-06 included). Against v3 it fixes PR-01, SS-07, WB-02 and WB-05 and breaks AC-04 (a conditional verdict instead of the contract question), AD-03 (a privacy refusal written as a plain message but not flagged as not covered), CF-06 (citation and HR draft), CL-02 and VR-02 (HR alignment instead of self-service) and VR-01 (a version comparison treated as not covered). Developing v4 cost another US$0.85 (a full run on a first draft, 42/64, and targeted re-runs).
 
+**Answer prompt v4, rewritten as a minimal diff over v3** (PR #30). v3's routing, contract, citation and conflict text is kept. What changes: the voice paragraph (the objective and kind rules, with no contract instruction); notCovered only when no given rule mentions the subject, or for a closed list of privacy refusals (someone else's data, health, identity or whereabouts), written as the 2–3 sentence plain message; and "a 'no' the manager can give alone is self-service; mentioning HR does not change the route". Two code changes go with it in `ReplyAssembly`: an HR answer with no why, next steps or HR draft is marked not covered, so flag and shape agree; and the HR contact is the one the answer cites, else the first contact of a cited policy, else the general one (set by an Admin, or first by policy and section), never picked by retrieval rank (the Ethics Line clause was shown on PTO questions).
+
+Setup: Haiku 4.5 / Haiku 4.5 on Bedrock, the same freshly extracted rules for every run (rule-extraction v4 on Haiku 4.5, 449 rules, cached in this worktree), embeddings via Docker Compose, all 64 cases, two full runs per prompt. These rules differ from the earlier cache, which is why v3 scores below its earlier 42/62 here, and the `plain_message` check added in this PR fails v3 on NC-01 to NC-03. Compare the rows below with each other, not with the earlier runs.
+
+| Prompt | Run | Baseline 62 | All 64 | Calls | Input tokens | Output tokens | Cost | p50 / p95 per answer |
+|---|---|---|---|---|---|---|---|---|
+| v3 | A | 34/62 | 36/64 | 145 | 430,923 | 37,109 | US$0.62 | 4.5 s / 102.8 s (throttled) |
+| v3 | B | 35/62 | 37/64 | 145 | 438,397 | 37,545 | US$0.63 | 4.4 s / 6.2 s |
+| v4, interim text | A | 32/62 | 34/64 | 133 | 418,624 | 33,042 | US$0.58 | 4.0 s / 6.9 s |
+| **v4, final text** | B | **35/62** | **37/64** | 131 | 418,280 | 34,337 | US$0.59 | 4.1 s / 6.5 s |
+
+The interim v4 text had dropped the line keeping the full answer format for sensitive cases. Because of that, SE-05, SE-06 and AD-06 came back as plain messages with no HR draft. It also answered CF-04 and CL-02 in English. The final text restores the line, keeps v3's language sentence and drops the English example phrases from the kindness rule; targeted re-runs of those cases passed. The budget allowed only one full run of the final text.
+
+Case-level differences, final v4 against both v3 runs (v3 itself changed only CF-03 between its two runs):
+
+- **Fixed by v4:**
+  - VR-01: the version comparison is answered.
+  - NC-01, NC-02, NC-03: the plain message.
+  - AD-02.
+- **Broken by v4:**
+  - WB-05: the Pass is offered to a CDD employee who is not yet eligible. This failed in both v4 runs.
+  - AD-08 and SS-07: HR alignment instead of self-service.
+  - CF-01: self-service instead of HR alignment.
+  - The last three failed only in the final-text run.
+- **Fail on both prompts:** AC-04 and CF-06, so they no longer regress with these rules. CF-03 is mixed in v3 and fails both v4 runs.
+
+The not-covered answers now show the harassment policy's general HR contact (§3.1), not the Ethics Line (§3.3). The claim checks and the judge rubric (tone, concision) are still not built (`evals/README.md`), so tone was not scored. This round cost about US$2.6 in answering (four full runs and targeted re-runs), plus the one-off rule extraction. Extraction is not counted by the runner; it is estimated at US$0.2–0.4.
+
 | Setup (reading / answer) | Pass (no ref check) | Pass (all checks) | Calls | Input tokens | Output tokens | Cost per suite | p50 / p95 per answer |
 |---|---|---|---|---|---|---|---|
 | Haiku 4.5 / Haiku 4.5 (baseline) | 42/62 (68%) | 16/62 | 138 | 410,584 | 37,434 | US$0.60 | 4.6 s / 7.5 s |

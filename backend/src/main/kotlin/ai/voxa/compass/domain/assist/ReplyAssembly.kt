@@ -85,6 +85,7 @@ class AnswerUnavailableException(message: String) : RuntimeException(message)
  *
  * An uncovered answer is a plain message (docs/assistant-voice.md, "When there is nothing to answer from"): the
  * verdict holds the whole message, with its sources and the HR contact, and no why, next steps, wellbeing or HR draft.
+ * An HR answer the model writes in that shape is marked uncovered, so the flag and the shape always agree.
  */
 object ReplyAssembly {
     fun assemble(
@@ -97,12 +98,12 @@ object ReplyAssembly {
     ): Reply {
         val byRef = candidates.associateBy { it.ref }
         val cited = draft.citedRefs.mapNotNull(byRef::get).distinct()
-        if (!sensitive && !draft.notCovered) contractQuestion(draft, candidates, cited, context)?.let { return Reply.clarifying(it) }
+        val notCovered = draft.notCovered || draft.isPlainHrMessage(sensitive)
+        if (!sensitive && !notCovered) contractQuestion(draft, candidates, cited, context)?.let { return Reply.clarifying(it) }
         val clean = { text: String -> InternalRefs.strip(links.clean(text)) }
         val verdict = draft.verdict?.let(clean)?.takeIf { it.isNotBlank() } ?: throw AnswerUnavailableException("The model returned no verdict")
         val applied = draft.appliedRef?.let(byRef::get) ?: cited.firstOrNull()
         val overridden = draft.overriddenRefs.mapNotNull(byRef::get).toSet() - cited.toSet()
-        val notCovered = draft.notCovered
         val route = when {
             sensitive || notCovered -> Route.HR_ESCALATION
             else -> draft.route ?: Route.HR_ALIGNMENT
@@ -118,7 +119,7 @@ object ReplyAssembly {
             sources = cited.map { it.source },
             nextSteps = if (sections) draft.nextSteps.map(clean).filter { it.isNotBlank() } else emptyList(),
             wellbeing = draft.wellbeing?.takeIf { sections }?.let(clean)?.takeIf { it.isNotBlank() },
-            hrContact = if (toHr) hrContact(candidates, links) else null,
+            hrContact = if (toHr) hrContact(candidates, cited, links) else null,
             hrMessage = draft.hrMessage?.takeIf { toHr && sections }?.let(clean)?.takeIf { it.isNotBlank() },
             trace = Trace(
                 appliesTo = context,
@@ -156,8 +157,20 @@ object ReplyAssembly {
         return Clarify(ClarifyField.CONTRACT, question, contracts.map { ClarifyOption(it, it) })
     }
 
-    private fun hrContact(candidates: List<Candidate>, links: LinkSafety): HrContact? {
-        val contact = candidates.firstOrNull { it.rule.topic == CoverageGap.HR_CONTACT_TOPIC } ?: return null
+    /** An HR answer with only a message (no why, next steps or HR draft) is the plain not-covered shape, whatever the flag says. */
+    private fun AnswerDraft.isPlainHrMessage(sensitive: Boolean): Boolean =
+        (sensitive || route != Route.SELF_SERVICE) && why.isNullOrBlank() && nextSteps.all { it.isBlank() } && hrMessage.isNullOrBlank()
+
+    /**
+     * The HR contact for the situation: one the answer cites (e.g. the Ethics Line for a report about the manager's
+     * own manager); else the first contact of a cited policy; else the general one: set by an Admin, or the first by
+     * policy and section. Retrieval rank is ignored, so a clause for a specific case is never picked by similarity.
+     */
+    private fun hrContact(candidates: List<Candidate>, cited: List<Candidate>, links: LinkSafety): HrContact? {
+        val contacts = candidates.filter { it.rule.topic == CoverageGap.HR_CONTACT_TOPIC }
+            .sortedWith(compareBy<Candidate> { it.rule.origin == RuleOrigin.FILE }.thenBy { it.policy }.thenBy(SECTION_ORDER) { it.rule.section.orEmpty() })
+        val citedPolicies = cited.map { it.policy }.toSet()
+        val contact = cited.firstOrNull { it in contacts } ?: contacts.firstOrNull { it.policy in citedPolicies } ?: contacts.firstOrNull() ?: return null
         val text = links.clean(contact.rule.text)
         return HrContact(
             text = text,
@@ -191,6 +204,13 @@ object ReplyAssembly {
         Language.FR_FR to "Les politiques de votre entreprise dans Compass ne couvrent pas encore ce sujet, je préfère donc ne pas deviner. " +
             "Les RH sont les mieux placés pour vous répondre. Je reste disponible pour toute autre question.",
     )
+
+    /** Section numbers compared part by part (5.6 before 10.1); a section without a number sorts last. */
+    private val SECTION_ORDER = Comparator<String> { a, b ->
+        val numbers = { s: String -> Regex("\\d+").findAll(s).map { it.value.toInt() }.toList().ifEmpty { listOf(Int.MAX_VALUE) } }
+        val (x, y) = numbers(a) to numbers(b)
+        x.zip(y).map { (i, j) -> i.compareTo(j) }.firstOrNull { it != 0 } ?: x.size.compareTo(y.size)
+    }
 
     private val EMAIL = Regex("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")
 
