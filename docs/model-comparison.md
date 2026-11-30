@@ -56,6 +56,16 @@ Case-level differences, final v4 against both v3 runs (v3 itself changed only CF
   - The last three failed only in the final-text run.
 - **Fail on both prompts:** AC-04 and CF-06, so they no longer regress with these rules. CF-03 is mixed in v3 and fails both v4 runs.
 
+**WB-05 follow-up.** The cause sits in the first turn: v4 does not ask for Hugo's contract, so the CDD chip is never tapped and the model answers "CDI or CDD (after 30 days)" and offers the Pass. Targeted runs on the same cached rules showed the following:
+
+- **Changes that make it pass, but are out of bounds:** putting back v3's voice paragraph or v3's routing line.
+- **Changes that leave the miss in place:** removing one voice bullet at a time ("only what applies", "every sentence earns its place", "kindness").
+- **Changes that move the miss elsewhere:** adding "never offering help or a benefit the rules do not give this person now" to the kindness rule.
+  - WB-05 then asks for the contract and gets the eligibility right, but answers in English after the chip turn. That is the `{language}` system-prompt issue below.
+  - WB-04 then offers the Pass to a temporary worker who is not eligible.
+
+None of these improved the pass count, so the final v4 text was kept as measured. Fixing the language is the next lever: fill `{language}` in system prompts in `PromptCall`. That is a code change and is not done here. These runs cost about US$0.29.
+
 The not-covered answers now show the harassment policy's general HR contact (§3.1), not the Ethics Line (§3.3). The claim checks and the judge rubric (tone, concision) are still not built (`evals/README.md`), so tone was not scored. This round cost about US$2.6 in answering (four full runs and targeted re-runs), plus the one-off rule extraction. Extraction is not counted by the runner; it is estimated at US$0.2–0.4.
 
 | Setup (reading / answer) | Pass (no ref check) | Pass (all checks) | Calls | Input tokens | Output tokens | Cost per suite | p50 / p95 per answer |
