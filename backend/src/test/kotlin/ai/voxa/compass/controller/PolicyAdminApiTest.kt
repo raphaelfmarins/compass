@@ -170,7 +170,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             upload("benefits.txt")
                 .andExpect(status().isConflict)
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.detail").value("A rollout is in progress"))
+                .andExpect(jsonPath("$.code").value("ROLLOUT_IN_PROGRESS"))
         }
 
         @Test
@@ -417,11 +417,12 @@ class PolicyAdminApiTest : IntegrationTest() {
             publish("BR" to null)
                 .andExpect(status().isConflict)
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("FILES_NOT_PROCESSED"))
         }
 
         @Test
         fun `publishing without a draft is not found`() {
-            publish("BR" to null).andExpect(status().isNotFound)
+            publish("BR" to null).andExpect(status().isNotFound).andExpect(jsonPath("$.code").value("NOT_FOUND"))
         }
 
         @Test
@@ -481,6 +482,17 @@ class PolicyAdminApiTest : IntegrationTest() {
 
     @Nested
     inner class Processing {
+        @Test
+        fun `a processed file without rules has a rule count of 0 and does not stop publishing`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule(hrContact, "BR", "Email hr@varanda.example"))
+            uploadProcessed("menu.txt")
+
+            filesOf(0)
+                .andExpect(jsonPath("$[1].status").value("PROCESSED"))
+                .andExpect(jsonPath("$[1].ruleCount").value(0))
+            publish("BR" to null).andExpect(status().isNoContent)
+        }
+
         @Test
         fun `workers report progress and failures on draft files`() {
             val (handbook, benefits) = uploadIds("handbook.txt", "benefits.txt").map(UUID::fromString)
@@ -553,8 +565,9 @@ class PolicyAdminApiTest : IntegrationTest() {
                 multipart(HttpMethod.PUT, "/api/admin/policy/draft/files/$handbook")
                     .file(MockMultipartFile("file", "handbook.pdf", null, "not a pdf".toByteArray())).asAdmin(),
             )
-                .andExpect(status().isUnprocessableContent)
+                .andExpect(status().isUnsupportedMediaType)
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("FILE_REJECTED"))
                 .andExpect(jsonPath("$.reason").value("UNSUPPORTED_TYPE"))
 
             filesOf(0).andExpect(jsonPath("$[*].id").value(contains(handbook)))
@@ -574,7 +587,7 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$[1].ruleCount").doesNotExist())
             publish("BR" to null)
                 .andExpect(status().isConflict)
-                .andExpect(jsonPath("$.detail").value("Remove or replace blocked files to publish"))
+                .andExpect(jsonPath("$.code").value("BLOCKED_FILES"))
         }
 
         @Test
@@ -618,9 +631,13 @@ class PolicyAdminApiTest : IntegrationTest() {
         fun `publishing with a gap needs a fix`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
 
-            publish("BR" to null, gapFix = null).andExpect(status().isConflict)
-            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": " "}""").andExpect(status().isBadRequest)
-            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isConflict)
+            publish("BR" to null, gapFix = null).andExpect(status().isConflict).andExpect(jsonPath("$.code").value("GAP_FIX_REQUIRED"))
+            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": " "}""")
+                .andExpect(status().isBadRequest)
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""")
+                .andExpect(status().isConflict)
+                .andExpect(jsonPath("$.code").value("NO_PREVIOUS_CONTACT"))
         }
 
         @Test
