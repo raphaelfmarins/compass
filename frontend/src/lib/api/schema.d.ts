@@ -154,7 +154,7 @@ export interface paths {
          *     embedded executables or OLE objects, zip bombs). Rejected files are not stored and come back
          *     with a reason; accepted files join the draft and are processed asynchronously, one by one.
          *     The draft is created only when at least one file is accepted. Rejected with 409 while a
-         *     rollout has pending dates.
+         *     rollout has pending dates (ROLLOUT_IN_PROGRESS) or the draft is being published (PUBLISH_IN_PROGRESS).
          */
         post: operations["uploadFiles"];
         delete?: never;
@@ -215,8 +215,12 @@ export interface paths {
         put?: never;
         /**
          * Publish the draft with per-country activation dates (default now)
-         * @description When the draft has a coverage gap (PolicyVersion.coverageGap), `gapFix` is required: it is
-         *     applied and the draft published in one step.
+         * @description Checks the draft and starts publishing in the background, then answers at once: a durable workflow
+         *     indexes the rules still missing an embedding and then makes the draft live with the requested dates
+         *     (a date that passed meanwhile activates when it finishes). Until then the draft shows
+         *     `publishProgress` in the overview, and the draft (files, discard) and the rollout (restore) cannot
+         *     change. When the draft has a coverage gap (PolicyVersion.coverageGap), `gapFix` is required: it is
+         *     applied in the same step.
          */
         post: operations["publishDraft"];
         delete?: never;
@@ -678,9 +682,14 @@ export interface components {
                 changed: number;
                 removed: number;
             }[];
-            /** @description Draft only; average file progress. */
+            /** @description Draft only; average file progress. A file reaches 100% once its rules are indexed. */
             progress?: number;
             coverageGap?: components["schemas"]["CoverageGap"];
+            /**
+             * @description Draft only, while it is being published: the share of its rules indexed so far. Absent once the
+             *     draft is live (it then shows as LIVE or ROLLING_OUT).
+             */
+            publishProgress?: number;
             countries: {
                 country: components["schemas"]["Country"];
                 /** @enum {string} */
@@ -809,6 +818,14 @@ export interface components {
             /** @description Required for SET_HERE; a link, email or channel. */
             contact?: string;
         };
+        PublishState: {
+            /**
+             * Format: uuid
+             * @description The draft being published
+             */
+            versionId: string;
+            progress: number;
+        };
         PublishRequest: components["schemas"]["RolloutRequest"] & {
             gapFix?: components["schemas"]["GapFix"];
         };
@@ -919,9 +936,9 @@ export interface components {
             /**
              * @description Stable, machine-readable error code; clients branch and pick copy on it. The status name (BAD_REQUEST,
              *     UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONTENT_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, INTERNAL_SERVER_ERROR…) unless
-             *     the case has its own: 409 ROLLOUT_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES, FILES_NOT_PROCESSED,
-             *     GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN, SETUP_REQUIRED;
-             *     413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE.
+             *     the case has its own: 409 ROLLOUT_IN_PROGRESS, PUBLISH_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES,
+             *     FILES_NOT_PROCESSED, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN,
+             *     SETUP_REQUIRED; 413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE, PUBLISH_UNAVAILABLE.
              * @example ROLLOUT_IN_PROGRESS
              */
             code: string;
@@ -1512,20 +1529,32 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Rollout created */
-            204: {
+            /** @description Publishing started */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublishState"];
+                };
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             /**
              * @description A state rule: FILES_NOT_PROCESSED, BLOCKED_FILES, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT (KEEP_PREVIOUS
-             *     without a previous contact) or ROLLOUT_IN_PROGRESS.
+             *     without a previous contact), ROLLOUT_IN_PROGRESS or PUBLISH_IN_PROGRESS (a publish of the draft is
+             *     already running).
              */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description PUBLISH_UNAVAILABLE, publishing could not start; the draft is unchanged and the Admin can retry. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

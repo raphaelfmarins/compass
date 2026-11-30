@@ -48,6 +48,7 @@ class Policy(val companyId: String, private val clock: Clock) {
     fun addFiles(files: List<PolicyFile>) {
         require(files.isNotEmpty()) { "No files to add" }
         checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
+        checkNotPublishing()
         val draft = draft ?: createDraft()
         files.forEach(draft::upload)
     }
@@ -55,16 +56,25 @@ class Policy(val companyId: String, private val clock: Clock) {
     /** Replaces a draft file with a new upload, which becomes the newest file. */
     fun replaceFile(name: String, file: PolicyFile) {
         checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
+        checkNotPublishing()
         val draft = requireDraft()
         draft.remove(name)
         draft.upload(file)
     }
 
-    fun removeFile(name: String) = requireDraft().remove(name)
+    fun removeFile(name: String) {
+        checkNotPublishing()
+        requireDraft().remove(name)
+    }
 
     fun startProcessing(name: String, progress: Int) = requireDraft().updateFile(name) { it.processing(progress) }
 
     fun markProcessed(name: String, rules: List<Rule>) = requireDraft().updateFile(name) { it.processed(rules) }
+
+    /** Stores a file's rules while they are indexed; [markIndexed] then marks the file processed. */
+    fun storeRulesToIndex(name: String, rules: List<Rule>) = requireDraft().updateFile(name) { it.indexing(rules) }
+
+    fun markIndexed(name: String) = requireDraft().updateFile(name) { it.processed(it.rules) }
 
     fun markFailed(name: String, reason: FailureReason) = requireDraft().updateFile(name) { it.failed(reason) }
 
@@ -82,6 +92,7 @@ class Policy(val companyId: String, private val clock: Clock) {
     }
 
     fun discardDraft() {
+        checkNotPublishing()
         versions.remove(requireDraft())
     }
 
@@ -92,12 +103,21 @@ class Policy(val companyId: String, private val clock: Clock) {
         return PolicyChanges.between(liveRules, versionRules)
     }
 
-    /**
-     * Activates the draft now in every country it covers, unless a later date is given for that country.
-     * A coverage gap needs [gapFix], which is applied in the same step.
-     */
+    /** Requests and completes a publish in one step, for callers with nothing to index (see [requestPublish]). */
     fun publish(scheduled: Map<String, Instant> = emptyMap(), publishedBy: String? = null, gapFix: GapFix? = null) {
+        requestPublish(scheduled, publishedBy, gapFix)
+        completePublish()
+    }
+
+    /**
+     * Checks that the draft can be published and records the request; [completePublish] activates it once its rules
+     * are indexed. It activates now in every country it covers, unless a later date is given for that country.
+     * A coverage gap needs [gapFix], which is applied in the same step, so its rule is indexed with the others.
+     * The draft and the rollout cannot change until the publish completes or is cancelled.
+     */
+    fun requestPublish(scheduled: Map<String, Instant>, publishedBy: String?, gapFix: GapFix? = null): PolicyVersion {
         val draft = requireDraft()
+        checkNotPublishing()
         checkState(!draft.hasBlockedFiles, StateConflict.Code.BLOCKED_FILES) { "Remove or replace blocked files to publish" }
         checkState(draft.isReadyToPublish, StateConflict.Code.FILES_NOT_PROCESSED) { "Every file must be processed before publishing" }
         checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
@@ -107,8 +127,27 @@ class Policy(val companyId: String, private val clock: Clock) {
             val fix = gapFix ?: throw StateConflict(StateConflict.Code.GAP_FIX_REQUIRED, "Choose how managers reach HR for sensitive cases before publishing")
             draft.addVersionRules(gap.rulesFor(fix, ::fileIdOf))
         }
-        rollOut(draft, scheduled)
-        draft.markPublished(clock.instant(), publishedBy)
+        draft.requestPublish(PublishRequest(clock.instant(), publishedBy, scheduled))
+        return draft
+    }
+
+    fun reportPublishProgress(percent: Int) {
+        val draft = requirePublishing()
+        draft.requestPublish(draft.publishRequest!!.copy(progress = percent))
+    }
+
+    /** Activates the requested publish; a date that passed while the rules were indexed activates now. */
+    fun completePublish() {
+        val draft = requirePublishing()
+        val request = draft.publishRequest!!
+        val now = clock.instant()
+        rollOut(draft, request.scheduled.mapValues { (_, at) -> maxOf(at, now) })
+        draft.markPublished(now, request.requestedBy)
+    }
+
+    /** Drops the request (e.g. the publish could not start); a gap fix it applied stays in the draft. */
+    fun cancelPublish() {
+        requirePublishing().requestPublish(null)
     }
 
     /** The id of the file a previous version's rule was extracted from. */
@@ -117,6 +156,7 @@ class Policy(val companyId: String, private val clock: Clock) {
 
     /** Rolls out a published version again, cancelling pending activations of the current rollout. */
     fun restore(versionNumber: Int, scheduled: Map<String, Instant> = emptyMap()) {
+        checkNotPublishing()
         val version = requireNotNull(publishedVersions.firstOrNull { it.number == versionNumber }) {
             "Version $versionNumber is not published"
         }
@@ -185,6 +225,11 @@ class Policy(val companyId: String, private val clock: Clock) {
     }
 
     private fun requireDraft(): PolicyVersion = draft ?: throw StateConflict(StateConflict.Code.NO_DRAFT, "No draft")
+
+    private fun requirePublishing(): PolicyVersion = checkNotNull(draft?.takeIf { it.isPublishing }) { "No publish in progress" }
+
+    private fun checkNotPublishing() =
+        checkState(draft?.isPublishing != true, StateConflict.Code.PUBLISH_IN_PROGRESS) { "The draft is being published" }
 
     companion object {
         /** Rebuilds a stored policy. */

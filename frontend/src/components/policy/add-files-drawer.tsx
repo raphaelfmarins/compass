@@ -19,13 +19,16 @@ const AddFilesSheet = dynamic(() => loadDrawer().then((m) => m.AddFilesSheet));
 type Props = {
   files: PolicyFile[];
   blocked: boolean;
+  /** The draft is being published: files can change only after it finishes. */
+  publishing?: boolean;
   /** Files dropped outside the drawer: it opens and uploads them. */
   dropped?: File[];
 };
 
 /** The drawer state lives in the URL so it stays open when the first upload creates the draft and the page re-renders. */
-export function AddFilesButton({ files, blocked, dropped }: Props) {
+export function AddFilesButton({ files, blocked, publishing = false, dropped }: Props) {
   const t = useTranslations("policy.upload");
+  const tp = useTranslations("policy.publish");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -47,7 +50,7 @@ export function AddFilesButton({ files, blocked, dropped }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dropped]);
 
-  if (blocked) {
+  if (blocked || publishing) {
     return (
       <Tooltip>
         <TooltipTrigger asChild>
@@ -58,7 +61,7 @@ export function AddFilesButton({ files, blocked, dropped }: Props) {
             </Button>
           </span>
         </TooltipTrigger>
-        <TooltipContent>{t("blocked")}</TooltipContent>
+        <TooltipContent>{publishing ? tp("afterPublishing") : t("blocked")}</TooltipContent>
       </Tooltip>
     );
   }

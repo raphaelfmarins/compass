@@ -70,9 +70,14 @@ data class PolicyFile(
 
     fun processing(progress: Int) = copy(status = FileStatus.PROCESSING, progress = progress, failureReason = null)
 
-    fun processed(rules: List<Rule>): PolicyFile {
+    fun processed(rules: List<Rule>): PolicyFile = withRules(rules).copy(status = FileStatus.PROCESSED, progress = 100)
+
+    /** The rules are stored but not indexed yet: the file stays processing and its rules do not count until then. */
+    fun indexing(rules: List<Rule>): PolicyFile = withRules(rules).copy(status = FileStatus.PROCESSING, progress = INDEXING_PROGRESS)
+
+    private fun withRules(rules: List<Rule>): PolicyFile {
         require(rules.all { it.sourceFile == name && it.origin == RuleOrigin.FILE }) { "Rules must come from $name" }
-        return copy(status = FileStatus.PROCESSED, progress = 100, rules = rules, failureReason = null)
+        return copy(rules = rules, failureReason = null)
     }
 
     fun failed(reason: FailureReason) = copy(status = FileStatus.FAILED, failureReason = reason)
@@ -81,4 +86,9 @@ data class PolicyFile(
         copy(status = FileStatus.BLOCKED, progress = 100, rules = emptyList(), failureReason = null, blockReason = reason)
 
     fun withUnsafeLinks(links: List<String>) = copy(unsafeLinks = links.distinct())
+
+    companion object {
+        /** A file whose rules are being indexed; it reaches 100% once they are. */
+        const val INDEXING_PROGRESS = 99
+    }
 }

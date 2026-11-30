@@ -102,7 +102,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
         mvc.perform(
             post("/api/admin/policy/draft/publish").asAdmin().contentType(MediaType.APPLICATION_JSON)
                 .content("""{"activations": [{"country": "BR"}, {"country": "FR"}]}"""),
-        ).andExpect(status().isNoContent)
+        ).andExpect(status().isAccepted)
         return fileId
     }
 

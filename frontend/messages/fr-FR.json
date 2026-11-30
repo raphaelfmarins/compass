@@ -20,6 +20,8 @@
   },
   "errors": {
     "ROLLOUT_IN_PROGRESS": "Un déploiement est en cours. Réessayez une fois qu’il est terminé.",
+    "PUBLISH_IN_PROGRESS": "Cette politique est déjà en cours de publication. Elle entre en vigueur dès la fin de la publication.",
+    "PUBLISH_UNAVAILABLE": "La publication n’a pas pu démarrer. Réessayez dans un instant.",
     "NO_DRAFT": "Le brouillon n’existe plus. Actualisez la page.",
     "BLOCKED_FILES": "Retirez ou remplacez les fichiers bloqués pour publier.",
     "FILES_NOT_PROCESSED": "Attendez que tous les fichiers soient traités, puis publiez.",
@@ -235,6 +237,8 @@
       "processing": "Traitement en cours",
       "ready": "Prête",
       "processingTip": "{percent} % traité · {ready} sur {total} fichiers prêts. Publication possible à 100 %.",
+      "publishing": "Publication",
+      "publishingTip": "Publication · {percent} %. Vous pouvez continuer à travailler ; la politique en vigueur change dès la fin de la publication.",
       "rollingOut": "déploiement {live}/{total}",
       "countryLive": "{country} · en vigueur",
       "countryScheduled": "{country} · {date}"
@@ -275,7 +279,8 @@
       "readyToPublish": "Prêt à publier · {total, plural, one {# fichier} other {# fichiers}}",
       "noRules": "{count} sans règles",
       "blocked": "{count, plural, one {# bloqué} other {# bloqués}}",
-      "blockedBar": "{ready} sur {total} fichiers prêts, {blocked, plural, one {# bloqué} other {# bloqués}}"
+      "blockedBar": "{ready} sur {total} fichiers prêts, {blocked, plural, one {# bloqué} other {# bloqués}}",
+      "publishing": "Publication de la politique"
     },
     "rules": {
       "appliesTo": "S’applique à · {scope}",
@@ -355,6 +360,7 @@
       "description": "Elle servira immédiatement à répondre aux managers.",
       "confirm": "Publier la politique",
       "publishing": "Publication…",
+      "afterPublishing": "Disponible après la publication",
       "added": "+{count, plural, one {# ajoutée} other {# ajoutées}}",
       "changed": "{count, plural, one {# modifiée} other {# modifiées}}",
       "removed": "{count, plural, one {# supprimée} other {# supprimées}}",

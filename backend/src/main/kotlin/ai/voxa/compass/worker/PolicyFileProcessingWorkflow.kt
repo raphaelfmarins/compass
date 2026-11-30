@@ -57,8 +57,14 @@ interface PolicyFileActivities {
     /** Stores the rules with their translations; marks the file processed. */
     fun storeTranslatedRules(file: PolicyFileRef, rulesKey: String, translationsKey: String)
 
-    /** Embeds the stored rules for retrieval (embeddings service). */
+    /** Stores the rules, with their translations when [translationsKey] is set; the file stays processing until [markIndexed]. */
+    fun storeRulesToIndex(file: PolicyFileRef, rulesKey: String, translationsKey: String?)
+
+    /** Embeds the stored rules for retrieval (embeddings service); heartbeats after every batch. */
     fun indexRules(file: PolicyFileRef)
+
+    /** Marks the file processed once its rules are indexed. */
+    fun markIndexed(file: PolicyFileRef)
 
     fun blockFile(file: PolicyFileRef, reason: BlockReason)
 
@@ -69,8 +75,8 @@ interface PolicyFileActivities {
 }
 
 /**
- * One run per uploaded file: malware scan, text, screening, sections, rules, rule translations, the processed status,
- * then rule embeddings.
+ * One run per uploaded file: malware scan, text, screening, sections, rules, rule translations, rule embeddings, then
+ * the processed status.
  */
 @WorkflowInterface
 interface PolicyFileProcessingWorkflow {
@@ -109,12 +115,29 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
             .build(),
     )
 
-    /** The embeddings service runs on CPU: a large file takes a while; a few retries cover a restart. */
+    /**
+     * Executions started before [INDEX_BEFORE_PROCESSED_CHANGE] index after the file is processed, with a few retries;
+     * a failure leaves the rules for the next publish.
+     */
     private val indexActivities = Workflow.newActivityStub(
         PolicyFileActivities::class.java,
         ActivityOptions.newBuilder()
             .setStartToCloseTimeout(Duration.ofMinutes(15))
             .setRetryOptions(RetryOptions.newBuilder().setInitialInterval(Duration.ofSeconds(5)).setMaximumAttempts(3).build())
+            .build(),
+    )
+
+    /**
+     * The embeddings service runs on CPU and is shared with managers' questions: indexing waits its turn on its own
+     * task queue and retries until it succeeds, so the file reaches 100% only with its rules indexed.
+     */
+    private val untilIndexed = Workflow.newActivityStub(
+        PolicyFileActivities::class.java,
+        ActivityOptions.newBuilder()
+            .setTaskQueue(EMBEDDINGS_TASK_QUEUE)
+            .setStartToCloseTimeout(Duration.ofMinutes(30))
+            .setHeartbeatTimeout(Duration.ofMinutes(3))
+            .setRetryOptions(UntilDone.RETRY)
             .build(),
     )
 
@@ -131,13 +154,20 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
                 screenedSections(file) ?: return
             }
             val rulesKey = modelActivities.extractRules(file, sectionsKey)
-            if (Workflow.getVersion(RULE_TRANSLATION_CHANGE, Workflow.DEFAULT_VERSION, RULE_TRANSLATION_VERSION) == Workflow.DEFAULT_VERSION) {
-                activities.storeRules(file, rulesKey)
-            } else {
-                storeTranslatedRules(file, rulesKey)
-            }
-            if (Workflow.getVersion(RULE_EMBEDDINGS_CHANGE, Workflow.DEFAULT_VERSION, RULE_EMBEDDINGS_VERSION) != Workflow.DEFAULT_VERSION) {
-                indexRules(file)
+            when {
+                Workflow.getVersion(RULE_TRANSLATION_CHANGE, Workflow.DEFAULT_VERSION, RULE_TRANSLATION_VERSION) == Workflow.DEFAULT_VERSION -> {
+                    activities.storeRules(file, rulesKey)
+                    indexAfterProcessed(file)
+                }
+                Workflow.getVersion(INDEX_BEFORE_PROCESSED_CHANGE, Workflow.DEFAULT_VERSION, INDEX_BEFORE_PROCESSED_VERSION) == Workflow.DEFAULT_VERSION -> {
+                    storeTranslatedRules(file, rulesKey)
+                    indexAfterProcessed(file)
+                }
+                else -> {
+                    activities.storeRulesToIndex(file, rulesKey, translate(file, rulesKey))
+                    untilIndexed.indexRules(file)
+                    activities.markIndexed(file)
+                }
             }
         } catch (e: ActivityFailure) {
             val cause = e.cause as? ApplicationFailure
@@ -193,13 +223,7 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
      * original language until the file is processed again or the backfill runs (docs/deploy.md).
      */
     private fun storeTranslatedRules(file: PolicyFileRef, rulesKey: String) {
-        val translationsKey = try {
-            modelActivities.translateRules(file, rulesKey)
-        } catch (e: ActivityFailure) {
-            if ((e.cause as? ApplicationFailure)?.type == Failures.FILE_LEFT_DRAFT) throw e
-            Workflow.getLogger(javaClass).warn("Could not translate the rules of policy file {}", file.fileId)
-            null
-        }
+        val translationsKey = translate(file, rulesKey)
         if (translationsKey == null) {
             activities.storeRules(file, rulesKey)
         } else {
@@ -207,8 +231,18 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         }
     }
 
-    /** The file stays processed when indexing fails; publishing indexes what is still missing. */
-    private fun indexRules(file: PolicyFileRef) {
+    /** Returns the translations key, or null when translation kept failing. */
+    private fun translate(file: PolicyFileRef, rulesKey: String): String? = try {
+        modelActivities.translateRules(file, rulesKey)
+    } catch (e: ActivityFailure) {
+        if ((e.cause as? ApplicationFailure)?.type == Failures.FILE_LEFT_DRAFT) throw e
+        Workflow.getLogger(javaClass).warn("Could not translate the rules of policy file {}", file.fileId)
+        null
+    }
+
+    /** Old paths: the file stays processed when indexing fails; publishing indexes what is still missing. */
+    private fun indexAfterProcessed(file: PolicyFileRef) {
+        if (Workflow.getVersion(RULE_EMBEDDINGS_CHANGE, Workflow.DEFAULT_VERSION, RULE_EMBEDDINGS_VERSION) == Workflow.DEFAULT_VERSION) return
         try {
             indexActivities.indexRules(file)
         } catch (e: ActivityFailure) {
@@ -228,6 +262,10 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         /** Rule translations into the other UI languages before the file is marked processed. */
         const val RULE_TRANSLATION_CHANGE = "rule-translation"
         const val RULE_TRANSLATION_VERSION = 1
+
+        /** Rule embeddings before the file is marked processed, retried until they succeed, on [EMBEDDINGS_TASK_QUEUE]. */
+        const val INDEX_BEFORE_PROCESSED_CHANGE = "index-before-processed"
+        const val INDEX_BEFORE_PROCESSED_VERSION = 1
     }
 
     private fun failFile(file: PolicyFileRef, reason: FailureReason) = failFile(file, reason.name)

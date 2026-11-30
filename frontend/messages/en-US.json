@@ -20,6 +20,8 @@
   },
   "errors": {
     "ROLLOUT_IN_PROGRESS": "A rollout is in progress. Try again once it finishes.",
+    "PUBLISH_IN_PROGRESS": "This policy is already being published. It goes live when it finishes.",
+    "PUBLISH_UNAVAILABLE": "Publishing couldn't start. Try again in a moment.",
     "NO_DRAFT": "There's no draft anymore. Refresh the page.",
     "BLOCKED_FILES": "Remove or replace blocked files to publish.",
     "FILES_NOT_PROCESSED": "Wait until every file is processed, then publish.",
@@ -235,6 +237,8 @@
       "processing": "Processing",
       "ready": "Ready",
       "processingTip": "{percent}% processed · {ready} of {total} files ready. You can publish at 100%.",
+      "publishing": "Publishing",
+      "publishingTip": "Publishing · {percent}%. You can keep working; the live policy switches when it finishes.",
       "rollingOut": "rolling out {live}/{total}",
       "countryLive": "{country} · live",
       "countryScheduled": "{country} · {date}"
@@ -275,7 +279,8 @@
       "readyToPublish": "Ready to publish · {total, plural, one {# file} other {# files}}",
       "noRules": "{count} with no rules",
       "blocked": "{count} blocked",
-      "blockedBar": "{ready} of {total} files ready, {blocked} blocked"
+      "blockedBar": "{ready} of {total} files ready, {blocked} blocked",
+      "publishing": "Publishing policy"
     },
     "rules": {
       "appliesTo": "Applies to · {scope}",
@@ -355,6 +360,7 @@
       "description": "Managers will get answers from it right away.",
       "confirm": "Publish policy",
       "publishing": "Publishing…",
+      "afterPublishing": "Available after publishing",
       "added": "+{count} added",
       "changed": "{count} changed",
       "removed": "{count} removed",

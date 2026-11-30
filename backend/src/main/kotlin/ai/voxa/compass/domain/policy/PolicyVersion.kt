@@ -5,6 +5,16 @@ import java.util.UUID
 
 enum class VersionStatus { DRAFT, PUBLISHED }
 
+/**
+ * A publish of the draft that is waiting for its rules to be indexed: [scheduled] activation dates per country (now
+ * when absent), the Admin who asked and how far indexing got, in percent.
+ */
+data class PublishRequest(val requestedAt: Instant, val requestedBy: String?, val scheduled: Map<String, Instant>, val progress: Int = 0) {
+    init {
+        require(progress in 0..100) { "Progress must be between 0 and 100" }
+    }
+}
+
 class PolicyVersion internal constructor(
     val id: UUID,
     val number: Int,
@@ -14,6 +24,7 @@ class PolicyVersion internal constructor(
     publishedAt: Instant? = null,
     publishedBy: String? = null,
     versionRules: List<Rule> = emptyList(),
+    publishRequest: PublishRequest? = null,
 ) {
     var status = status
         private set
@@ -23,6 +34,11 @@ class PolicyVersion internal constructor(
     /** Display name of the Admin who published the version. */
     var publishedBy = publishedBy
         private set
+
+    var publishRequest = publishRequest
+        private set
+
+    val isPublishing: Boolean get() = publishRequest != null
 
     private val uploads = files.toMutableList()
     private val ownRules = versionRules.toMutableList()
@@ -42,7 +58,8 @@ class PolicyVersion internal constructor(
 
     val hasBlockedFiles: Boolean get() = uploads.any { it.status == FileStatus.BLOCKED }
 
-    val rules: RuleSet get() = RuleSet.from(uploads, ownRules)
+    /** Only processed files count: a file's rules wait until they are indexed. */
+    val rules: RuleSet get() = RuleSet.from(uploads.filter { it.status == FileStatus.PROCESSED }, ownRules)
 
     val countries: Set<String> get() = rules.active.flatMap { it.scope.countries }.toSet()
 
@@ -67,9 +84,14 @@ class PolicyVersion internal constructor(
         ownRules.addAll(rules)
     }
 
+    internal fun requestPublish(request: PublishRequest?) {
+        publishRequest = request
+    }
+
     internal fun markPublished(at: Instant, by: String?) {
         status = VersionStatus.PUBLISHED
         publishedAt = at
         publishedBy = by
+        publishRequest = null
     }
 }

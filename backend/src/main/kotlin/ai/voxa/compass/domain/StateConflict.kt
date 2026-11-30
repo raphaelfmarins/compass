@@ -4,6 +4,7 @@ package ai.voxa.compass.domain
 class StateConflict(val code: Code, message: String) : IllegalStateException(message) {
     enum class Code {
         ROLLOUT_IN_PROGRESS,
+        PUBLISH_IN_PROGRESS,
         NO_DRAFT,
         BLOCKED_FILES,
         FILES_NOT_PROCESSED,

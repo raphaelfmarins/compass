@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Compass API — Manager journey, Admin policy, insights and settings
-  version: 0.4.0
+  version: 0.5.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant), the
@@ -144,7 +144,7 @@ paths:
         embedded executables or OLE objects, zip bombs). Rejected files are not stored and come back
         with a reason; accepted files join the draft and are processed asynchronously, one by one.
         The draft is created only when at least one file is accepted. Rejected with 409 while a
-        rollout has pending dates.
+        rollout has pending dates (ROLLOUT_IN_PROGRESS) or the draft is being published (PUBLISH_IN_PROGRESS).
       operationId: uploadFiles
       requestBody:
         required: true
@@ -224,8 +224,12 @@ paths:
     post:
       summary: Publish the draft with per-country activation dates (default now)
       description: |
-        When the draft has a coverage gap (PolicyVersion.coverageGap), `gapFix` is required: it is
-        applied and the draft published in one step.
+        Checks the draft and starts publishing in the background, then answers at once: a durable workflow
+        indexes the rules still missing an embedding and then makes the draft live with the requested dates
+        (a date that passed meanwhile activates when it finishes). Until then the draft shows
+        `publishProgress` in the overview, and the draft (files, discard) and the rollout (restore) cannot
+        change. When the draft has a coverage gap (PolicyVersion.coverageGap), `gapFix` is required: it is
+        applied in the same step.
       operationId: publishDraft
       requestBody:
         required: true
@@ -233,13 +237,23 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/PublishRequest' }
       responses:
-        '204': { description: Rollout created }
+        '202':
+          description: Publishing started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublishState' }
         '400': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409':
           description: |
             A state rule: FILES_NOT_PROCESSED, BLOCKED_FILES, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT (KEEP_PREVIOUS
-            without a previous contact) or ROLLOUT_IN_PROGRESS.
+            without a previous contact), ROLLOUT_IN_PROGRESS or PUBLISH_IN_PROGRESS (a publish of the draft is
+            already running).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '503':
+          description: PUBLISH_UNAVAILABLE, publishing could not start; the draft is unchanged and the Admin can retry.
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -845,8 +859,15 @@ components:
           type: integer
           minimum: 0
           maximum: 100
-          description: Draft only; average file progress.
+          description: Draft only; average file progress. A file reaches 100% once its rules are indexed.
         coverageGap: { $ref: '#/components/schemas/CoverageGap' }
+        publishProgress:
+          type: integer
+          minimum: 0
+          maximum: 99
+          description: |
+            Draft only, while it is being published: the share of its rules indexed so far. Absent once the
+            draft is live (it then shows as LIVE or ROLLING_OUT).
         countries:
           type: array
           items:
@@ -1029,6 +1050,13 @@ components:
           maxLength: 500
           description: Required for SET_HERE; a link, email or channel.
 
+    PublishState:
+      type: object
+      required: [versionId, progress]
+      properties:
+        versionId: { type: string, format: uuid, description: The draft being published }
+        progress: { type: integer, minimum: 0, maximum: 99 }
+
     PublishRequest:
       allOf:
         - $ref: '#/components/schemas/RolloutRequest'
@@ -1189,9 +1217,9 @@ components:
           description: |
             Stable, machine-readable error code; clients branch and pick copy on it. The status name (BAD_REQUEST,
             UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONTENT_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, INTERNAL_SERVER_ERROR…) unless
-            the case has its own: 409 ROLLOUT_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES, FILES_NOT_PROCESSED,
-            GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN, SETUP_REQUIRED;
-            413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE.
+            the case has its own: 409 ROLLOUT_IN_PROGRESS, PUBLISH_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES,
+            FILES_NOT_PROCESSED, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN,
+            SETUP_REQUIRED; 413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE, PUBLISH_UNAVAILABLE.
           example: ROLLOUT_IN_PROGRESS
 
     Language:

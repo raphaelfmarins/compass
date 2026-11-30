@@ -73,6 +73,23 @@ temporal workflow start \
 
 The fixed workflow id keeps a second start from running while one is in progress. Cost: about one Haiku call per missing translation (2 per rule). The Admin Rules list shows the new translations once its BFF cache entry expires.
 
+## Rule embeddings backfill
+
+Rule embeddings are computed while a file is processed (the file reaches 100% only once they are stored) and, for anything still missing, by the publish workflow. Rules whose indexing failed before indexing retried until done (for example the bulk re-upload of 2026-11-30) have no embedding: answers still find them, ranked last. `RuleIndexBackfillWorkflow` embeds every rule of every company that misses an embedding; rules that already have one are skipped, so it is safe to run again. It runs only when started by hand; its activity runs on the `compass-embeddings` task queue, one at a time, so managers' questions stay fast while it runs:
+
+```sh
+temporal workflow start \
+  --address "$TEMPORAL_ADDRESS" --namespace "$TEMPORAL_NAMESPACE" --api-key "$TEMPORAL_API_KEY" \
+  --task-queue compass --type RuleIndexBackfillWorkflow --workflow-id rule-index-backfill
+```
+
+The fixed workflow id keeps a second start from running while one is in progress. To check what is missing first (read-only):
+
+```sql
+SELECT company_id, count(*) FROM policy_rule WHERE embedding IS NULL GROUP BY company_id
+UNION ALL SELECT company_id, count(*) FROM policy_version_rule WHERE embedding IS NULL GROUP BY company_id;
+```
+
 ## Alerts
 
 CloudWatch alarms (`infra/terraform/alerts.tf`) publish to the SNS topic `compass-alerts`: a service at its maximum task count for 15 minutes, embeddings CPU above 90% for 10 minutes, 5xx on the ALB, ERROR log lines in api or workers. Each alarm notifies when it fires and when it clears.
@@ -84,6 +101,20 @@ CloudWatch alarms (`infra/terraform/alerts.tf`) publish to the SNS topic `compas
 3. Apply (a merge that touches `infra/terraform/`, or a manual CI run on `main`), then confirm the subscription from the email AWS sends; nothing is delivered until then.
 
 To change the address, update both, apply, and confirm the new subscription (Terraform replaces the old one). Emptying both turns delivery off again.
+
+## Operational alerts
+
+Errors the Admin cannot fix retry until they succeed and log at ERROR with a stable `event` and only ids (never rule text or personal data), so an alert can fire on them:
+
+| Event | Logged by | Meaning |
+|---|---|---|
+| `rule_indexing_stuck` | workers | A file's rule indexing has kept failing for about 5 minutes (it keeps retrying; the file stays processing) |
+| `policy_publish_stuck` | workers | A publish step (indexing or the switch) has kept failing for about 5 minutes (it keeps retrying; the draft shows Publishing) |
+| `rule_index_backfill_stuck` | workers | The embeddings backfill has kept failing for about 5 minutes |
+| `policy_file_processing_failed` | workers | A file failed for a reason the Admin cannot fix (`PROCESSING_FAILED`) |
+| `policy_publish_start_failed` | api | Publishing could not start (Temporal unreachable); the Admin sees `PUBLISH_UNAVAILABLE` and can retry |
+
+Earlier attempts log `<event>_retry` at WARN. The logs reach CloudWatch (`/ecs/compass/<service>`), where any ERROR line of api or workers fires the `compass-<service>-error-logs` alarm to the alerts SNS topic (`infra/terraform/alerts.tf`); search the log group for the event to see which one fired.
 
 ## Rollback
 

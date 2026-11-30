@@ -22,6 +22,7 @@ class PolicyFileProcessingWorkflowTest {
             registerWorkflowImplementationTypes(PolicyFileProcessingWorkflowImpl::class.java)
             registerActivitiesImplementations(activities)
         }
+        env.newWorker(EMBEDDINGS_TASK_QUEUE).registerActivitiesImplementations(activities)
         env.start()
         every { activities.malwareScanStatus(file) } returns ScanStatus.CLEAN
         every { activities.extractText(file) } returns "text-key"
@@ -52,10 +53,12 @@ class PolicyFileProcessingWorkflowTest {
             activities.splitSections(file, "text-key")
             activities.extractRules(file, "sections-key")
             activities.translateRules(file, "rules-key")
-            activities.storeTranslatedRules(file, "rules-key", "translations-key")
+            activities.storeRulesToIndex(file, "rules-key", "translations-key")
             activities.indexRules(file)
+            activities.markIndexed(file)
             activities.discardResults(file)
         }
+        verify(exactly = 0) { activities.storeTranslatedRules(any(), any(), any()) }
         verify(exactly = 0) { activities.failFile(any(), any()) }
         verify(exactly = 0) { activities.blockFile(any(), any()) }
     }
@@ -67,8 +70,8 @@ class PolicyFileProcessingWorkflowTest {
         process()
 
         verify(exactly = 5) { activities.translateRules(file, "rules-key") }
-        verify { activities.storeRules(file, "rules-key") }
-        verify(exactly = 0) { activities.storeTranslatedRules(any(), any(), any()) }
+        verify { activities.storeRulesToIndex(file, "rules-key", null) }
+        verify { activities.markIndexed(file) }
         verify(exactly = 0) { activities.failFile(any(), any()) }
     }
 
@@ -79,18 +82,38 @@ class PolicyFileProcessingWorkflowTest {
 
         process()
 
-        verify(exactly = 0) { activities.storeRules(any(), any()) }
+        verify(exactly = 0) { activities.storeRulesToIndex(any(), any(), any()) }
         verify(exactly = 0) { activities.failFile(any(), any()) }
         verify { activities.discardResults(file) }
     }
 
     @Test
-    fun `an indexing failure keeps the file processed`() {
-        every { activities.indexRules(file) } throws IllegalStateException("embeddings unavailable")
+    fun `indexing retries until the embeddings service is back, and only then is the file processed`() {
+        every { activities.indexRules(file) } throws IllegalStateException("embeddings unavailable") andThenThrows
+            IllegalStateException("embeddings unavailable") andThenThrows IllegalStateException("embeddings unavailable") andThenThrows
+            IllegalStateException("embeddings unavailable") andThenThrows IllegalStateException("embeddings unavailable") andThenThrows
+            IllegalStateException("embeddings unavailable") andThen Unit
 
         process()
 
-        verify(exactly = 3) { activities.indexRules(file) }
+        verify(exactly = 7) { activities.indexRules(file) }
+        verifyOrder {
+            activities.storeRulesToIndex(file, "rules-key", "translations-key")
+            activities.indexRules(file)
+            activities.markIndexed(file)
+        }
+        verify(exactly = 0) { activities.failFile(any(), any()) }
+    }
+
+    @Test
+    fun `a file that left the draft while its rules were indexed stops`() {
+        every { activities.indexRules(file) } throws
+            ApplicationFailure.newNonRetryableFailure("File not found in the draft", Failures.FILE_LEFT_DRAFT)
+
+        process()
+
+        verify(exactly = 1) { activities.indexRules(file) }
+        verify(exactly = 0) { activities.markIndexed(any()) }
         verify(exactly = 0) { activities.failFile(any(), any()) }
         verify { activities.discardResults(file) }
     }
@@ -102,7 +125,7 @@ class PolicyFileProcessingWorkflowTest {
         process()
 
         verify(exactly = 3) { activities.malwareScanStatus(file) }
-        verify { activities.storeTranslatedRules(file, "rules-key", "translations-key") }
+        verify { activities.storeRulesToIndex(file, "rules-key", "translations-key") }
     }
 
     @Test
@@ -170,8 +193,7 @@ class PolicyFileProcessingWorkflowTest {
         process()
 
         verify(exactly = 0) { activities.failFile(any(), any()) }
-        verify(exactly = 0) { activities.storeRules(any(), any()) }
-        verify(exactly = 0) { activities.storeTranslatedRules(any(), any(), any()) }
+        verify(exactly = 0) { activities.storeRulesToIndex(any(), any(), any()) }
     }
 
     @Test
@@ -190,7 +212,7 @@ class PolicyFileProcessingWorkflowTest {
 
         process()
 
-        verify { activities.storeTranslatedRules(file, "rules-key", "translations-key") }
+        verify { activities.markIndexed(file) }
         verify(exactly = 0) { activities.failFile(any(), any()) }
     }
 
