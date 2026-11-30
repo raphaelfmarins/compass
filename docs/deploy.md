@@ -4,7 +4,7 @@ Production deploys and releases come only from `main`, run by GitHub Actions. `m
 
 ## Pipeline
 
-One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `changes` (`.github/scripts/changes.sh`), lists the components a run touches (`backend/`, `frontend/`, `auth/`, `embeddings/`, `infra/terraform/`); a change to `.github/workflows/` or `.github/scripts/` tests every component but deploys none.
+One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `changes` (`.github/scripts/changes.sh`), lists the components a run touches (`backend/`, `frontend/`, `auth/`, `embeddings/`, `infra/terraform/`; `config/customers/` counts as both `backend/` and `infra/terraform/`, `docs/customer-onboarding.md`); a change to `.github/workflows/` or `.github/scripts/` tests every component but deploys none.
 
 ```text
 changes ──► backend · frontend · auth · embeddings · compose · images · performance (PR) · terraform (PR) · infra-apply (main)
@@ -58,7 +58,7 @@ The security review runs `anthropics/claude-code-security-review` (pinned to a c
 ## Versions and releases
 
 - The version lives in the component manifest: `version` in `backend/build.gradle.kts`, `frontend/package.json`, `auth/package.json`, `embeddings/pyproject.toml`. Bump it in the pull request.
-- CI (`versions` job) fails a pull request that changes `backend/`, `frontend/`, `auth/` or `embeddings/` without bumping that manifest's version against the base branch. Changes only to Markdown or tests are exempt.
+- CI (`versions` job) fails a pull request that changes `backend/` (or `config/customers/`, packaged into the backend image), `frontend/`, `auth/` or `embeddings/` without bumping that manifest's version against the base branch. Changes only to Markdown or tests are exempt.
 - After a successful deploy the pipeline creates the tag `<component>/v<version>` (`backend`, `web`, `auth`, `embeddings`) and a GitHub Release with generated notes. It fails before building if that tag already exists. Infrastructure has no version.
 
 ## First deploy of a new component

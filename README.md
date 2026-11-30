@@ -5,6 +5,7 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 - Product strategy: [docs/Product Strategy.md](docs/Product%20Strategy.md)
 - Architecture decisions and what we keep about people: [docs/architecture-decisions.md](docs/architecture-decisions.md)
 - Deploy and release: [docs/deploy.md](docs/deploy.md)
+- Adding a customer (config file, Google sign-in, directory roles): [docs/customer-onboarding.md](docs/customer-onboarding.md)
 - Case brief: provided by the hiring team (kept locally, not versioned)
 
 ## Links
