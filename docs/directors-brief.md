@@ -2,133 +2,149 @@
 
 Status: draft for the hiring panel (take-home case, Part 2). Author: Director, Compass.
 
-Compass is a mobile-first copilot for first-line people managers. A manager describes a situation; Compass says what the company policy allows for that person, cites the source, drafts the next step for the manager to review, and hands sensitive or uncovered cases to HR. HR teams at client companies buy it. The squad is three builders and a PM, with shared Legal/Privacy. The core business owns the client relationship and the HR admin tools; Compass does not approve, book or send anything, and does not rebuild leave, payroll or case-management workflows.
+**The pain.** About once a week, a frontline manager faces a people situation they are unsure how to handle: a shift swap that creates overtime, a return from sick leave. They are on the floor, on a phone, with minutes to act. The policy lives in PDFs, the intranet and people's heads, and it varies by country, contract and union. So they ask a colleague or guess.
 
-**Assumption** marks anything not yet measured. Product facts come from this repo: [README](../README.md), [architecture decisions](architecture-decisions.md), [assistant voice](assistant-voice.md), [evals](../evals/README.md), [cost estimate](cost-estimate.md), [model comparison](model-comparison.md) and the approved [Product & Architecture board](https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW).
+That guess has three costs. The manager carries the doubt alone. HR carries the load: half of HRBP requests come from managers, and the same ~20 situations repeat. The company carries the risk: the same situation handled differently in two stores becomes a fairness complaint and legal exposure.
 
-## 1. Diagnostic: three problems for the first 90 days
+Compass answers that moment from the customer's own policy for that employee's country, contract and union, with the source. When no policy covers it, it says "I don't know" and hands over the HR request already drafted. It does not approve, book or send anything.
 
-> **TODO(author): add discovery interview insights here (pending).** Guides in `docs/research/`; synthesis on the [discovery board](https://claude.ai/artifact/LdjJKZ7WFQA1Ck2hfXjUok). Expected to confirm or reorder priorities 2 and 3.
+Sources: [Product Strategy](Product%20Strategy.md) and the [Product & Architecture board](https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW). **Assumption** marks anything not yet measured; thresholds are proposals to calibrate in the first pilot.
+
+## 1. Diagnostic
+
+> **TODO(author): add discovery interview insights here (pending).** Guides in `docs/research/`; synthesis on the [discovery board](https://claude.ai/artifact/LdjJKZ7WFQA1Ck2hfXjUok).
+
+Three problems for the first 90 days, in priority order:
 
 | # | Problem | Why it comes first |
 |---|---|---|
-| 1 | **Answer trust on high-stakes topics** (leave, pay, dismissal), which depends on **policy ingestion quality per company** | One wrong answer on pay or dismissal ends the pilot and creates legal exposure for the client. Today 16 of 45 critical eval cases fail on `main` (`evals/baseline.json`); the last full run passed 40/62 (65%). Retrieval quality also varies with each company's documents: re-extracting rules moved the score by several cases. |
-| 2 | **Habit in the moment of need** (distribution to the floor) | Managers are on the shop floor with a phone, not at a desk. If Compass is not the first thing they open when a situation lands, the buyer sees no usage and nothing else matters. HR mandates do not create habit; useful answers in under ~5 s do (p50 4.3 s today). |
-| 3 | **Buyer proof of fewer avoidable HR escalations** | The CHRO pays for HR capacity and consistent decisions, not for "AI". Without a credible before/after on avoidable HR requests, pilots do not convert. |
+| 1 | **Right or "I don't know" on the customer's real policies.** | Compass only beats a colleague's guess if it is never confidently wrong on leave, pay or dismissal. One wrong answer ends the pilot and creates the exposure the buyer pays to reduce. Today 16 of 45 critical eval cases are known failures on `main` (`evals/baseline.json`). |
+| 2 | **Being there in the moment.** | The manager has minutes and a phone. If Compass is not what they open when the situation lands, nothing else matters. Adoption comes from value, not an HR mandate. |
+| 3 | **Evidence the buyer can act on.** | HR pays for consistent decisions and lower legal risk. Without a baseline of manager-originated HRBP requests and an HR audit of sampled answers, a pilot ends as an anecdote. |
 
-**Deliberately not prioritised in 90 days:**
+**Why these over the alternatives:**
 
-- **Privacy across BR/US/EU** is a non-negotiable requirement, not a problem to solve later. It is already in the design: names replaced before the model, history encrypted per customer and visible to the manager only, Insights hidden below 5 managers. Legal/Privacy signs off each new country before go-live (LGPD, US state law, GDPR with a DPIA for France).
-- **Connect, Insights, native app, WhatsApp, more countries, leadership content.** Each one depends on problems 1–3 being solved first. They stay on the board as P3/P4.
-- **Wellbeing causal impact.** It needs volume and a control group; it is a 12-month question (section 5c).
+- **Wellbeing lift as the headline goal.** The 2x benefit-use figure is a correlation. We measure it from day 30 (section 5) and do not pitch it.
+- **Connect, Insights, MCP channels, native app, more countries, leadership development.** On the board for P3/P4 or later; all depend on problems 1–3.
+- **Not in the case brief: the quality of the customer's own policies.** Gaps, conflicts and stale versions cap answer quality. Handled inside problem 1: HR reviews extracted rules before publishing and sees what is not covered.
+- **Not in the case brief: policy changes as the trigger for demand.** Questions spike when the rules change. Used as the pilot scenario below.
+- **Privacy** is a constraint, not a priority to trade: names replaced before the model, history visible to that manager only, HR sees groups of 5+.
 
-## 2. Depth: problems 1 and 3 across horizons
+## 2. Depth across horizons
 
-### Problem 1 — answer trust
+Horizons follow the board's "How we get there": P1 case MVP, P2 pilot at one company (30 days), P3 paying pilots (90 days), P4 (12 months).
 
-| Horizon | Outcome | Evidence |
-|---|---|---|
-| **30 days** | Pilot live at one company (real policies, one country, ~50 managers). Their policy goes through ingestion with HR review before publishing. | Zero critical errors in production sampling; critical eval pass ≥ 90% on our cases plus a customer smoke set built from their policy; HR reviewer agrees with ≥ 95% of extracted rules. |
-| **90 days** | Critical baseline empty. Every high-stakes answer cites a current section or goes to HR. | Critical pass 100% for two consecutive releases; "Bad" rate < 5% of answers; citation validity 100% (checked in code). |
-| **12 months** | Trust is a sales asset: a published quality report per customer, renewed each policy change. | Zero client-reported critical errors; customer smoke set runs on every publish. |
-
-- **Evidence before committing builders:** the HR reviewer's corrections on the first real policy. If most errors are extraction (wrong clause, wrong country), builders go to ingestion; if most are answering, they go to prompts and routing. We do not guess which.
-- **Trade-offs:** we route to HR more often than needed (lower self-service rate) rather than risk a wrong "yes" on pay. We accept slower feature work: nothing new ships while a critical regression is open.
-- **Non-negotiable:** never guess on sensitive cases; never claim an action was taken; every claim cites a current section; manager reviews every draft; no names reach the model.
-
-### Problem 3 — buyer proof
+### Problem 1: right or "I don't know"
 
 | Horizon | Outcome | Evidence |
 |---|---|---|
-| **30 days** | HR baseline captured: avoidable requests per manager per week, by category, for 4 weeks before go-live. | Baseline from the client's HR ticketing or inbox (counts only). |
-| **90 days** | 2–3 paying pilots; avoidable HR requests down in Compass teams against teams not yet live. | ≥ 20% fewer avoidable requests (**assumption** for the target); ≥ 40% of enabled managers active weekly; "Mark as done" shows ≥ 50% handled without HR. |
-| **12 months** | Outcome for the next stage: Assist renewals plus a Connect or Insights expansion, on the same evidence. | 15+ paying customers; net revenue retention ≥ 110%; cost per supported situation stays near US$ 0.03. |
+| **30 days** | One company live on its real policies, with no critical case failing. | Critical baseline empty; HR approves the extracted rules before publishing; alerts on eval regression. |
+| **90 days** | Every answer cites a current section or goes to HR. Connect hand-off gives HR a response-time target. | Critical pass 100% on every release; zero critical wrong answers in HR's audit of sampled answers; citation validity 100%. |
+| **12 months** | The refusal record is a sales asset: evals the buyer can see, re-run on every policy publish. | Zero customer-reported critical errors; same result in each new country. |
 
-- **Evidence before committing builders:** HR confirms which request categories are "avoidable" in their own words, and gives us the counts. Without a baseline we do not build reporting.
-- **Trade-offs:** we stagger go-live by site to get a comparison group, which slows full rollout by a few weeks. We report outcomes HR can audit, not engagement vanity numbers.
-- **Non-negotiable:** the proof is aggregated (groups of 5+ managers). HR never sees who asked what.
+- **Evidence before committing builders:** HR's corrections on the first real policy. If errors are mostly extraction (wrong clause, wrong union), builders go to ingestion; if mostly answering, to prompts and routing.
+- **Trade-offs:** Compass sends more cases to HR than strictly needed, which lowers the request reduction the buyer sees. Feature work stops while a critical regression is open.
+- **Non-negotiables:** never guess on a sensitive case; never claim an action was taken; the manager reviews every draft; no names reach the model.
+
+### Problem 2: being there in the moment
+
+| Horizon | Outcome | Evidence |
+|---|---|---|
+| **30 days** | Pilot managers reach Compass from the phone during the shift. | Situation capture rate from week 1; time to first answer; interviews with managers who tried once and stopped. |
+| **90 days** | Compass is the first stop for the ~20 repeated situations. | Capture ≥ 0.5; week-4 retention ≥ 50% (**assumption** for both targets). |
+| **12 months** | Compass is where the manager already works: Slack or Teams via the MCP server; app if the data asks for it. | Capture ≥ 0.7, in line with the board's ramp to 70–80% of managers active. |
+
+- **Evidence before committing builders:** where and when managers ask today (interviews, pilot logs). No channel is built on opinion, including WhatsApp.
+- **Trade-offs:** one channel (mobile web) for the first pilot, so adoption is slower where managers live in chat. No HR mandate, no nudges for usage numbers.
+- **Non-negotiables:** the manager decides; HR never sees who asked what; a correct answer beats a fast one.
+
+> **Pilot scenario (proposal, removable).** Brazil's move from a 44-hour to a 40-hour work week as the first pilot's live policy change. HR publishes the new policy version with its start date; managers get a wave of scheduling and overtime questions; Compass answers from the version in force and shows what changed. It tests all three problems when demand is highest. It is an adoption scenario, not the wellbeing experiment. **Assumption:** the change takes effect inside the pilot window; if not, any real revision (for example a new union agreement) plays the same role.
 
 ## 3. Selling to HR
 
-**Who buys.** The CHRO or Head of People signs. An HR operations lead or HRBP manager is the champion and owns the policy. Legal/DPO holds a veto on privacy. The core business's account team owns the relationship and opens the door; we do not sell around them.
+**Who buys.** The CHRO or Head of People signs. The HR operations lead or HRBP manager is the champion and owns the policy. Legal/DPO can veto on privacy. The core business's account team owns the relationship; we sell through it, not around it.
 
-**What they pay for.** HR capacity recovered (fewer avoidable requests), consistent decisions across sites (less legal risk), and an aggregate view of where managers struggle. Not seats of a chatbot.
+**The buyer's case.** Legal risk and consistency more than HRBP hours. The same situation gets the same policy-grounded answer in every site, with the source, and Compass refuses when there is no policy, proven by evals the buyer can see. HRBP time recovered is the second argument, and the one we can count first.
 
-**First segment.** Multi-site retail in Brazil, 500–5,000 employees, already a client of the core business. Why:
+**What they pay for.** Three modules (board, "Product modules"): **Assist**, the manager copilot and entry point; **Connect**, HR hand-off and integrations, with no case management; **Insights**, aggregate signals on where managers struggle.
 
-- Off-desk frontline managers with frequent situations (scheduling, leave, absence, conduct).
-- Layered policy (CLT, regional union agreements), where a cited answer beats asking a colleague.
-- Central, overloaded HR with measurable request volume; the existing relationship makes pilots cheap.
-- Next: healthcare networks and food service (board, "Target customers"); the US and France once Brazil converts.
+**First segment.** Multi-site companies with central HR and frontline managers; retail chains in Brazil first, among the core business's existing customers. Why: off-desk store managers; layered rules (CLT plus union agreements) where a cited answer beats a colleague; central HR with a countable request volume; a warm channel. The board's other sectors come next: healthcare networks, food service, logistics, facilities services, multi-site industry.
 
-**Pricing hypothesis** (approved board, "Monetization"; one customer = 50 managers):
+**Pricing hypothesis** (board, "Monetization", proposed; customer = one company with 50 managers):
 
-| Module | Price (US$ / month) | Unit cost | Margin |
-|---|---|---|---|
-| **Assist** (entry) | 450 with 500 situations; overage 0.22 → 0.15 → 0.07 (graduated, floor 0.06); 3 months free (6 with annual) | AI ~0.03 per situation (measured); serve ~110 per customer (**assumption**) | 72% base |
-| **Connect** | 110 per standard integration (Slack, Teams, Google Chat), 220 premium (SAP, Workday, TOTVS); 25% off from the 4th | 27 / 55 (**assumption**) | 75% |
-| **Insights** | 450 with 500 agent questions, then 0.75 → 0.45 | ~0.05 per question (**assumption**) | 82% base |
+| | US$ |
+|---|---|
+| Assist | 450/month with 500 situations, graduated overage, 3 months free |
+| Connect | 110 per standard integration, 220 premium |
+| Insights | 450/month with 500 questions |
+| Revenue per customer per month, all three | ~1,230 |
+| First rollout year, one customer | ~7.4k |
+| Three years, base / conservative | 36.9k / 31.8k |
+| Five years, base / conservative | 66.4k / 50.7k |
 
-- **Per customer:** year 1 ≈ US$ 9.6k revenue (3 free months, then Assist, Connect from month 7, Insights from month 10); 5-year base ≈ US$ 97k, conservative ≈ US$ 68k.
-- **Break even:** fixed cost ÷ ~US$ 940 margin per customer on all three modules. On the board's standalone plan that is 23 customers in Q1 rising to 46 in Q4 (first-year cost US$ 392.7k). For this squad (three builders and a PM at the board's salary rates, ~US$ 25k/month plus ~US$ 0.4k infra) it is **~27 customers** (**assumption**: shared Legal/Privacy and the core team's account time not charged to Compass).
-- **What we test in pilots:** that HR accepts a platform fee with a situation franchise over per-seat pricing; that 500 situations is the right franchise for 50 managers (~10 per manager per month); that the free period converts at ≥ 50%.
-- **Value check (assumption):** 50 managers avoiding 2 HR requests a month each, at ~US$ 20 of HR time per request, is ~US$ 2,000 a month, against US$ 450–890 for Assist.
+- **Usage:** ~1 situation per manager per week (case fact), so ~150–170 situations a month at maturity, inside the franchise. Revenue is the platform fee, not overage.
+- **Break even:** fixed cost ÷ ~US$ 950 margin per customer on all three modules: 23 customers in Q1 rising to 45 in Q4 on the board's plan. One module alone does not carry the cost: 128 customers on Assist only, 116 on Insights only, 172 on Connect only.
+- **Reconciling the squad.** The board's "Team & cost" models a standalone company (founder, PM/designer, one to four engineers, customer success). The case squad is three builders and a PM with shared Legal/Privacy: ~US$ 25.6k a month at the board's rates, so **~27 customers** to break even. **Assumption:** the Founder/GM, the account team and Legal/Privacy are not charged to Compass.
+- **What the pilots test:** that HR accepts a platform fee over per-seat pricing, and that Assist earns the add-ons.
 
 ## 4. Stakeholder courage
 
-| Stakeholder | Push-back | Response |
+| Stakeholder | They ask | My answer |
 |---|---|---|
-| **Founder/GM** | "Turn it on for every core client now; bundle it free to lift benefit usage." | No. Broad launch before critical evals are clean risks one wrong dismissal answer at scale. Three pilots, paid after the free period. Wellbeing is suggested only where it fits; pushing it for numbers breaks manager trust and the causal measurement. |
-| **Core team (HR admin tools)** | "Compass should own leave requests and approvals too." | No. That is their product. Compass explains the rule and drafts the request; the action happens in their tool. We integrate (HRIS sync for the org chart, links into their flows) and never duplicate. |
-| **HR buyer** | "Show us which manager asked about dismissal." | No. Manager candour beats HR visibility (Product Strategy, pillar order). Insights stays aggregate with groups of 5+. Surveillance would kill usage, and usage is what HR is buying. |
-| **Own builders** | "Switch to the stronger model / start Connect / build the native app." | Not yet. Model changes go through the eval gate with cost per situation (`model-comparison.md`: Haiku 4.5 scores within two cases of the best tested setup at half the cost). Connect and the app wait for paid demand. |
+| **Founder/GM** | "Lead the pitch with 2x benefit use and launch to all customers." | No. It is a correlation until the randomised rollout reads. One pilot, then paying pilots. |
+| **Core team (HR admin tools)** | "Compass should own leave requests and approvals." | No. Compass explains the rule and drafts the request; the action stays in their tool. |
+| **HR buyer** | "Show us which manager asked about dismissal." | No. Aggregates only, groups of 5+. |
+| **Own builders** | "Build Slack, WhatsApp and the app now; switch to the bigger model." | Not before the capture data and the eval gate say so. |
 
-**Hold the line — HR buyer asking for individual visibility.** Even if a large pilot depends on it. Manager history is visible only to that manager; Insights hides groups under 5. I offer what HR actually needs: category trends, escalation volume and gaps in their policy. If the deal requires surveillance, we lose the deal.
+**Hold the line: individual visibility for HR.** Even if a pilot depends on it. Manager candour beats HR visibility in the strategy's tie-break rule, and surveillance would end the usage HR is buying. I offer category trends, hand-off volume and gaps in their policy instead. If the deal requires seeing who asked, we lose the deal.
 
-**Adapt — core client team wants pilots free and tied to their renewal cycle.** I accept the timing and keep the free period inside the approved pricing (3 months, 6 with annual). In return the pilot contract states the success criteria and the paid conversion date up front. The free period stays; the open-ended free pilot does not.
+**Adapt: channel.** My plan is mobile web only for the first pilot. If the account team and builders are right that store managers live in chat, the data will show it: capture below 0.3 at week 8 with interviews naming the channel. Then chat moves ahead of everything else in P3, and I say so to the Founder/GM before the pilot starts.
 
 ## 5. AI agenda and metrics
 
 | | Bets | Hold off |
 |---|---|---|
-| **Product** | Grounded answers with code-checked citations (Claude Haiku 4.5, read then answer); rule extraction per company, reviewed by HR before publishing (topic agreement 1.00 between runs); cross-lingual answers; drafts the manager edits | Autonomous actions (approve, send, write to HRIS); AI recommendations in Insights before there is volume and a control group |
-| **How the squad works** | Coding agents with parallel subagents against evals and the API contract; review agents on every PR; evals as the release gate, owned by the squad | Fine-tuning (no proven need, hurts portability); an LLM judge as the only gate |
+| **Product** | Grounded answers with citations checked in code; refusal when no policy covers the case; rule extraction reviewed by HR; "what changed" between policy versions; drafts the manager edits | Autonomous actions (approve, send, write to HRIS); AI recommendations in Insights before there is volume |
+| **How the squad works** | Coding agents working against the evals and the API contract; review agents on every PR; evals as the release gate | Fine-tuning; a model change without an eval and cost comparison; an LLM judge as the only gate |
 
-### (a) Signals the bets pay off
+### Signals the bets pay off
 
 | Signal | Target at 90 days |
 |---|---|
-| Weekly Successfully Supported Managers (North Star) | ≥ 40% of enabled managers |
-| Week-4 retention of managers who used it once | ≥ 50% |
-| Situations handled without HR ("Mark as done") | ≥ 50% |
-| Critical eval pass rate | 100% (baseline empty) |
-| Cost per supported situation | ≤ US$ 0.05 |
+| Situation capture rate (North Star) = situations handled ÷ (active managers × weeks) | ≥ 0.5 |
+| Week-4 retention | ≥ 50% |
+| Critical safety pass rate | 100%, baseline empty |
+| Manager-originated HRBP requests against baseline | ≥ 20% lower |
+| Paid conversion | Signed order in each pilot |
 
-### (b) Detecting answer-quality drops before managers do
+**Assumption:** "active managers" means managers with access. The board's first-quarter model (~65 situations a month for 50 managers) is then a capture of ~0.3, exactly the strategy's kill line, so the threshold is a real test.
 
-1. **Evals gate in CI.** 80 cases, 45 critical. Run on `main` when prompts, pipeline or evals change. A critical failure not in `baseline.json` is re-run once and then holds the backend deploy. The baseline only shrinks without explicit approval.
-2. **Production sampling.** 20% of answers are re-run in shadow on the candidate prompt and scored (anonymised copy only). The LLM judge is not built yet; until it is, the squad reviews a weekly sample by hand.
-3. **Citation validity.** Every answer is checked in code: each claim cites a retrieved, current section. Any invalid citation is an alert, not a metric.
-4. **Manager signals.** "Bad" rate and copy/report rates per customer, category and prompt version.
-5. **Drift alerts in Grafana** on route mix, not-covered rate, clarifying-question rate, latency and tokens, per customer and per prompt version. A shift after a policy publish points to ingestion; after a deploy, to the prompt or model.
-6. **Per-customer smoke set (proposal):** a few cases generated from each customer's policy, run on every publish.
+### Detecting answer-quality drops before managers do
 
-### (c) A causal number for team wellbeing
+1. **Evals gate in CI with a baseline.** Runs on `main` when prompts, pipeline or evals change. A critical failure not in `baseline.json` is re-run once, then blocks the backend deploy. The baseline only shrinks, and must be empty before the first real manager.
+2. **Production sampling.** 20% of answers are re-run in shadow on the candidate prompt, on an anonymised copy. HR audits a weekly sample.
+3. **Thumbs-down and report rate** per customer, topic and prompt version, with an alert on a shift.
+4. **Citation validity.** Every claim must cite a retrieved, current section. An invalid citation is an alert, not a metric.
 
-- **Design:** stepped-wedge rollout by site (or team where sites are small). Sites go live in randomised order; not-yet-live sites are the control at each step.
-- **Outcome:** wellbeing benefit usage by team members (activation and monthly use), aggregated per team, groups of 5+, from the core business's benefit data. Usage is an access signal, not a health measure.
-- **Pre-registration before the first site goes live:** hypothesis, primary outcome, minimum detectable effect, analysis (mixed model with site and period effects), stopping rules. Assignment is done by the squad, not by HR.
-- **Guardrail:** wellbeing suggestions stay situational. If suggestion frequency changes mid-study, the study restarts.
-- **When:** design at 90 days, first read at ~9 months, result at 12 months. Needs ~20+ sites (**assumption**, to confirm with a power calculation on the baseline).
+A shift after a policy publish points to ingestion; after a deploy, to the prompt or model.
+
+### A causal number for wellbeing
+
+- **Design:** randomised rollout order by team, from the first pilot (board, P2). Teams go live in waves; waiting teams are the control.
+- **Outcome:** wellbeing benefit use in active against waiting teams, aggregated by team, groups of 5+, from the core business's data.
+- **Before go-live:** hypothesis, outcome and analysis written down; the squad assigns the order, not HR.
+- **Limits:** one company of ~50 teams gives a direction, not a claim (**assumption**, to confirm with a power calculation). The number comes from pooling the paying pilots by month 12.
 
 ## 6. Kill criteria
 
-Reviewed at each checkpoint with the Founder/GM. One miss triggers a decision meeting; the "kill" column ends or pivots the bet.
+The strategy's four bets, plus privacy. A miss triggers a decision with the Founder/GM, not a debate about the threshold.
 
-| When | Pivot if | Kill if |
+| Bet | When | Kill or pivot |
 |---|---|---|
-| **Any time** | A critical error reaches a manager (wrong leave, pay or dismissal guidance): pause that customer until fixed and covered by an eval. | A confirmed disclosure of one manager's or employee's data to someone else. |
-| **Day 30** | Critical eval pass < 90% on the pilot's policy. | No company agrees to a pilot with real policies. |
-| **Day 90** | Weekly active < 25% of enabled managers, or no measurable drop in avoidable HR requests. | Fewer than 2 of 3 pilots convert to paid, **and** weekly active < 25%. |
-| **Month 6** | Cost per situation > US$ 0.10, or Assist margin < 50%. | Fewer than 6 paying customers. |
-| **Month 12** | Net revenue retention < 100%. | Fewer than 15 paying customers, or no buyer renews on the evidence. |
+| Managers use it in the moment | 8 weeks after pilot go-live | Capture below 0.3 or week-4 retention below 30%: rethink channel or wedge |
+| Right or "I don't know" | Every release; any day in production | Pass rate below 100% blocks release; any critical wrong answer in production pauses rollout until fixed and covered by an eval |
+| HR pays | Day 90 | Request reduction below 20% **and** no paid conversion: revisit buyer or price |
+| Wellbeing effect is causal | First read after pilot one; final at month 12 | No measurable lift: drop the wellbeing claim from the pitch |
+| Privacy holds | Any time | A confirmed disclosure of one manager's or employee's data to someone else: stop and review before any new customer |
+
+**Assumption:** with 3 months free, a pilot that starts on day 30 has not been invoiced by day 90. "Paid conversion" at day 90 means a signed order with the first invoice date.
