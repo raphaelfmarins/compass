@@ -2,8 +2,7 @@
 # Decides which CI jobs run (docs/deploy.md). Prints for $GITHUB_OUTPUT:
 # - tests:   components to test; a change to the pipeline itself tests everything.
 # - deploys: components to release (not on pull requests); Markdown- or test-only changes do not release.
-# - evals:   true when a push changes the prompts, the answer pipeline code, the eval runner or cases, the model
-#            (infra/terraform/variables.tf).
+# - evals:   true when a push changes the prompts, the answer pipeline code or the eval runner or cases.
 # Env: EVENT (github.event_name), BASE_REF (pull requests), BEFORE (pushes).
 set -euo pipefail
 source "$(dirname "$0")/release-exempt.sh"
@@ -37,9 +36,9 @@ done
 if [[ ${#tests[@]} -gt 0 ]] || touches '^(docker-compose\.yml|\.env\.example)$' "$files"; then tests+=(stack); fi
 if touches '^infra/terraform/' "$files" || pipeline; then tests+=(infra); fi
 if touches '^infra/terraform/' "$files"; then deploys+=(infra); fi
-answer_pipeline='/(assist|situation)/|/(Assist[^/]*|ChatModel[^/]*|HttpEmbeddings|RuleIndex[^/]*|ReplyTranslator)\.kt$'
+answer_pipeline='/(assist|situation|policy)/|/(Assist[^/]*|ChatModel[^/]*|HttpEmbeddings|RuleIndex[^/]*|ReplyTranslator|ModelSteps|SituationService)\.kt$'
 evals=false
-if touches "^backend/src/main/resources/prompts/|^backend/src/main/kotlin/.*($answer_pipeline)|^backend/src/test/kotlin/.*/eval/|^evals/|^infra/terraform/variables\.tf$" "$files"; then
+if touches "^backend/src/main/resources/prompts/|^backend/src/main/kotlin/.*($answer_pipeline)|^backend/src/test/kotlin/.*/eval/|^evals/" "$files"; then
   evals=true
 fi
 [[ "$EVENT" == pull_request ]] && deploys=() evals=false

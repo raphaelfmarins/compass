@@ -416,7 +416,7 @@ jobs:
     needs: [changes, infra-apply]
     if: >-
       ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && needs.changes.outputs.evals == 'true'
-      && needs.infra-apply.result != 'failure' }}
+      && (needs.infra-apply.result == 'success' || needs.infra-apply.result == 'skipped') }}
     runs-on: ubuntu-24.04-arm
     environment: evals
     timeout-minutes: 30
@@ -496,13 +496,14 @@ jobs:
 
   # Main only: each changed component deploys after its tests and the stack test pass, and after any infra apply
   # of the same merge (so a new component's repository and service exist). deploy-app.yml serialises per component.
-  # A backend whose evals ran must pass them (no critical failure); skipped evals do not hold it.
+  # A backend whose evals ran must pass them (no critical failure; a cancelled or timed-out run holds it too);
+  # skipped evals do not hold it.
   deploy-backend:
     needs: [changes, backend, images, infra-apply, evals]
     if: >-
       ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'backend')
       && needs.backend.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure'
-      && needs.evals.result != 'failure' }}
+      && (needs.evals.result == 'success' || needs.evals.result == 'skipped') }}
     permissions:
       contents: write
       id-token: write

@@ -134,7 +134,7 @@ The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses t
 
 ### In CI
 
-The `evals` job of `ci.yml` runs the full set (about 130 Bedrock calls, a few cents) only on `main` after merge, when a push changes the prompts, the answer pipeline code, the runner, `evals/` or the model (paths in `.github/scripts/changes.sh`). It runs in the `evals` environment (deployments from `main` only), with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals`, which trusts only that environment and can only invoke the app's inference profile (Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to the job summary. A critical failure (exit 1) holds `deploy-backend` of that run (`docs/deploy.md`).
+The `evals` job of `ci.yml` runs the full set (about 130 Bedrock calls, a few cents) only on `main` after merge, when a push changes the prompts, the answer pipeline code, the runner or `evals/` (paths in `.github/scripts/changes.sh`). It runs in the `evals` environment (deployments from `main` only), with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals`, which trusts only that environment and can only invoke the app's inference profile (Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to the job summary. A critical failure (exit 1) holds `deploy-backend` of that run (`docs/deploy.md`).
 
 Pull requests never run it (no cloud credentials): run it locally before asking for merge approval of prompt, model or retrieval changes.
 

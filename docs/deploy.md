@@ -23,7 +23,7 @@ summary ◄── every check
 | `security-review` | Pull request | Advisory AI security review (below) |
 | `terraform` | Pull request, `infra/terraform/` (or the pipeline) changed | `terraform fmt -check` and `terraform validate` (`init -backend=false`); no credentials, no plan |
 | `infra-apply` | `main`, `infra/terraform/` changed; or a manual run | `terraform plan -out`, stateful-delete guard, `terraform apply` of that saved plan |
-| `evals` | `main`, prompts, answer pipeline code, eval runner, `evals/` or the model changed | Eval golden cases on Bedrock (below) |
+| `evals` | `main`, prompts, answer pipeline code, eval runner or `evals/` changed | Eval golden cases on Bedrock (below) |
 | `deploy-backend` | `main`, `backend/` released files changed, after `backend` and `images` pass, and `evals` when it ran | One arm64 image to the ECS services `api` and `workers` |
 | `deploy-web` | `main`, `frontend/`, after `frontend` and `images` | `web`, smoke test `https://compass.vox-a.ai/health` |
 | `deploy-auth` | `main`, `auth/`, after `auth` and `images` | `auth`, smoke test `https://auth.vox-a.ai/sign-in` |
@@ -41,9 +41,9 @@ No pull request job has `id-token: write` (so none can assume an AWS role) or re
 
 ## Evals
 
-The `evals` job of `ci.yml` runs the eval golden cases (`evals/README.md`) only on `main` after merge, when a push changes the prompts, the answer pipeline code (`assist/`, `situation/`, `Assist*`, `ChatModel*`, `HttpEmbeddings`, `RuleIndex*`, `ReplyTranslator`), the eval runner, `evals/` or `infra/terraform/variables.tf`, after any `infra-apply` of the same merge. It runs in the `evals` environment, builds the embeddings image in the job (reusing the `images` cache), assumes `compass-github-evals` (Bedrock `InvokeModel*` on the app's inference profile, `bedrock_inference_profile` in `infra/terraform/variables.tf`, and its models, nothing else), runs every model step on that profile and runs `./gradlew eval`. It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to its own job summary (not the quality table).
+The `evals` job of `ci.yml` runs the eval golden cases (`evals/README.md`) only on `main` after merge, when a push changes the prompts, the answer pipeline code (`assist/`, `situation/`, `policy/`, `Assist*`, `ChatModel*`, `HttpEmbeddings`, `RuleIndex*`, `ReplyTranslator`, `ModelSteps`, `SituationService`), the eval runner or `evals/`, after any `infra-apply` of the same merge. It runs in the `evals` environment, builds the embeddings image in the job (reusing the `images` cache), assumes `compass-github-evals` (Bedrock `InvokeModel*` on the app's inference profile, `bedrock_inference_profile` in `infra/terraform/variables.tf`, and its models, nothing else), runs every model step on that profile and runs `./gradlew eval`. It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to its own job summary (not the quality table).
 
-A critical failure (the eval command exits 1; 2 if the run itself fails) fails the job and holds `deploy-backend` of that run; when `evals` is skipped, `deploy-backend` runs as before. The gate is per run: a later merge that skips evals deploys whatever `main` holds, so fix or revert a failing change before merging more backend work.
+A critical failure (the eval command exits 1; 2 if the run itself fails), or a cancelled or timed-out run, holds `deploy-backend` of that run; when `evals` is skipped, `deploy-backend` runs as before. A model change (`bedrock_inference_profile`) goes live through `infra-apply` and is not evaluated in CI; evaluate it locally first. The gate is per run: a later merge that skips evals deploys whatever `main` holds, so fix or revert a failing change before merging more backend work.
 
 Pull requests never run evals and get no path to their credentials. Before asking for merge approval of a prompt, model or retrieval change, run the evals locally (`evals/README.md`, "Running").
 
