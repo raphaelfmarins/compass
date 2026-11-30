@@ -10,10 +10,12 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `versions.tf` | Terraform, providers (pinned) and the S3 backend with native lockfile |
 | `network.tf` | VPC `10.60.0.0/16` in 2 AZs, public + private subnets, NAT instance (t4g.nano), S3 gateway endpoint |
 | `ecr.tf` | Repositories `compass/{api,web,auth,embeddings}` (immutable tags, scan on push); image digests read from SSM `/compass/images/<repo>`, or the placeholder tag `pending-first-deploy` until a new repository's first pipeline run |
-| `ecs.tf` | Fargate ARM cluster, services `web`, `auth`, `api`, `workers`, `embeddings` (one task each), security groups, execution and task roles (Bedrock invoke for api and workers), CloudWatch logs |
+| `ecs.tf` | Fargate ARM cluster, services `web`, `auth`, `api`, `workers`, `embeddings` (`max_tasks` per service), security groups, execution and task roles (Bedrock invoke for api and workers), CloudWatch logs |
 | `history.tf` | Customer managed KMS key `alias/compass-history` that wraps each company's situation-history data key (encryption context `company_id`); api and workers may use it only with that context |
 | `alb.tf` | ALB (ingress from Cloudflare only), ACM certificate, Cloudflare DNS and zone SSL mode |
-| `database.tf` | RDS PostgreSQL 18, db.t4g.small, single-AZ, gp3, encrypted |
+| `autoscaling.tf` | Application Auto Scaling for every ECS service: target tracking on 60% average CPU, min 1 task, max `max_tasks` (web 4, api 4, auth 2, workers 3, embeddings 3) |
+| `alerts.tf` | SNS topic `compass-alerts`, email subscription only when `alert_email` is set (off for now, `docs/deploy.md`), CloudWatch alarms: service at max tasks for 15 min, embeddings CPU > 90% for 10 min, ALB 5xx, ERROR log lines in api and workers |
+| `database.tf` | RDS PostgreSQL 18, db.t4g.small, single-AZ, gp3 with storage autoscaling (20 → 100 GB), encrypted |
 | `storage.tf` | Policy files bucket: private, SSE-KMS with a customer managed key, versioned, one prefix per company (`{companyId}/...`) |
 | `file-security.tf` | GuardDuty Malware Protection for S3 on the policy files bucket (tags each object), Bedrock guardrail with the prompt-attack filter, Route 53 Resolver DNS Firewall on the VPC (AWS managed aggregate threat list → CNAME `blocked.compass.invalid`); the workers' env turns the checks on |
 | `cognito.tf` | User pool (Essentials), Google IdP, app client for the auth service, groups, demo users, pre-token Lambda (`lambda/pre-token`) |
@@ -32,7 +34,15 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 - Tasks run in private subnets and reach the internet (Cognito, Temporal Cloud, Bedrock, ECR) through the NAT instance; S3 goes through the gateway endpoint.
 - Tokens: Cognito access tokens carry `custom:company_id` and `name` (pre-token Lambda, event V2_0) and `cognito:groups` (`ADMIN`/`MANAGER`), as the api expects.
 - Directory: `DIRECTORY_PROVIDER=configured` (the demo groups) until the Google Directory service account key is stored in `compass/google-directory-credentials`.
-- Logs: CloudWatch (`/ecs/compass/<service>`, 14 days). The self-hosted LGTM stack (Grafana, Prometheus, Loki, Tempo, Alloy) is a later step.
+- Logs: CloudWatch (`/ecs/compass/<service>`, 14 days). The self-hosted LGTM stack (Grafana, Prometheus, Loki, Tempo, Alloy) is a later step; until then CloudWatch alarms publish to SNS (`alerts.tf`); email delivery is off until an address is set (`docs/deploy.md`).
+
+## Scaling
+
+- Every service tracks 60% average CPU between 1 task and its `max_tasks` (ECS adds a task after ~3 minutes above target, removes one after ~15 minutes below). Scale-out waits 60 s between steps, scale-in 300 s; embeddings waits 300 s and 900 s, because a new task first pulls a multi-GB image (the model loads in seconds once it starts). Memory is not a signal: the JVM heap and the loaded model stay allocated when idle.
+- workers scale on CPU, not on the Temporal task-queue backlog: Temporal Cloud exposes the backlog only through its metrics endpoint, which would need a collector publishing to CloudWatch. Revisit with the Alloy collector of the LGTM stack.
+- Terraform sets `desired_count` only when it creates a service and ignores it afterwards, so an apply never undoes a scale-out. `running = false` sets min and max to 0, which scales every service in.
+- Several tasks per service are safe: api, workers, auth and embeddings keep no per-task state (the api's per-company data key cache is read-only and identical in every task; Temporal schedules tolerate concurrent creation). Service Connect balances each request, so a streamed reply stays on one api task. No session affinity: `web` keeps no server-side cache of data that changes.
+- RDS grows its storage automatically up to 100 GB (when free space drops below 10%; at most once every 6 hours).
 
 ## Secrets
 
@@ -53,7 +63,7 @@ The Cloudflare token and the Temporal Cloud owner key are read from `.env` by `s
 
 ## First deployment
 
-Requires Terraform 1.17.2, AWS CLI with credentials for the account, Docker (arm64 builds), `jq`, and the repo-root `.env`.
+Requires Terraform 1.17.2, AWS CLI with credentials for the account, Docker (arm64 builds), `jq`, and the repo-root `.env` (optionally `ALERT_EMAIL`, the tech team's alert address).
 
 ```sh
 cd infra/terraform
@@ -87,7 +97,7 @@ scripts/pause.sh stop    # services to 0 tasks, NAT instance stopped, RDS stoppe
 scripts/pause.sh start   # RDS started, then services and NAT back
 ```
 
-`stop` is `scripts/tf.sh apply -var running=false` plus `aws rds stop-db-instance`. RDS starts again by itself after 7 days. The ALB, storage, public IPv4 of the ALB and secrets keep billing (about US$ 30/month while stopped).
+`stop` is `scripts/tf.sh apply -var running=false` (autoscaling min and max 0) plus `aws rds stop-db-instance`. RDS starts again by itself after 7 days. The ALB, storage, public IPv4 of the ALB and secrets keep billing (about US$ 30/month while stopped).
 
 ## Verify
 
@@ -102,13 +112,16 @@ aws ecs execute-command --cluster compass --task <web task> --container web --in
 
 | Item | US$ |
 |---|---|
-| Fargate ARM: web 0.5 vCPU/1 GB, api 1/2, auth 0.25/0.5, workers 0.5/1, embeddings 1/3 | ~95 |
+| Fargate ARM: web 0.5 vCPU/1 GB, api 1/2, auth 0.25/0.5, workers 0.5/1, embeddings 1/3 (one task each when idle) | ~95 |
 | ALB (incl. 2 public IPv4) | ~25 |
 | RDS db.t4g.small + 20 GB gp3 + backups | ~26 |
 | NAT instance t4g.nano + public IPv4 + 8 GB gp3 | ~8 |
 | Secrets Manager (8), ECR, CloudWatch Logs, Cloud Map, S3 | ~7 |
+| CloudWatch alarms (~20 incl. target tracking), 2 log metrics, SNS email | ~3 |
 | Cognito Essentials (free tier up to 10k MAU), Cloudflare free | 0 |
-| **AWS fixed** | **~162** |
+| **AWS fixed** | **~165** |
 | Temporal Cloud (usage) and Bedrock Claude Haiku (usage) | ~30 + ~40 at pilot volume |
+
+Autoscaling leaves the idle cost unchanged (min 1 task). Each extra task bills only while it runs, per hour (per month if it ran all month): web US$ 0.020 (~14), api 0.040 (~29), auth 0.010 (~7), workers 0.020 (~14), embeddings 0.043 (~31). Every service pinned at its maximum all month would add about US$ 230. RDS storage beyond 20 GB: ~US$ 0.115 per GB-month, only once it grows.
 
 Not deployed yet (later phases, see `docs/cost-estimate.md`): embeddings service, observability stack, evals runner.

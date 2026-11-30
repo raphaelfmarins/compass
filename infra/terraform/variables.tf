@@ -9,6 +9,18 @@ variable "running" {
   default     = true
 }
 
+variable "alert_email" {
+  description = "Tech team address subscribed to the alerts topic (ALERT_EMAIL in .env; secret ALERT_EMAIL in CI). Empty: no alert is delivered."
+  type        = string
+  default     = ""
+  sensitive   = true
+
+  validation {
+    condition     = var.alert_email == "" || can(regex("^[^@\\s]+@[^@\\s]+$", var.alert_email))
+    error_message = "alert_email (ALERT_EMAIL) must be an email address, or empty to deliver no alerts."
+  }
+}
+
 variable "zone_name" {
   type    = string
   default = "vox-a.ai"
