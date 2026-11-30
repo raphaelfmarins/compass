@@ -1130,14 +1130,18 @@
           }
         },
         {
-          "name": "Draft files (status, BLOCKED findings, hidden links)",
+          "name": "Draft files (status, FAILED and BLOCKED reasons, hidden links)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.response.json().filter(f => f.status === 'BLOCKED').forEach(f => console.log(f.name, 'blocked:', f.error));"
+                  "pm.test('reasons are codes, not text', () => pm.response.json().forEach(f => {",
+                  "  pm.expect(f).to.not.have.property('error');",
+                  "  if (f.status === 'FAILED') pm.expect(['UNREADABLE', 'NO_TEXT', 'UNSCANNABLE', 'SCAN_TIMEOUT', 'PROCESSING_FAILED']).to.include(f.failureReason);",
+                  "  if (f.status === 'BLOCKED') pm.expect(['MALWARE', 'HIDDEN_INSTRUCTIONS']).to.include(f.blockReason);",
+                  "}));"
                 ]
               }
             }

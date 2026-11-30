@@ -175,8 +175,8 @@ describe("PublishMenu", () => {
       it("shows the finding of a blocked file", async () => {
         const { dialog, rerender } = await uploadInDialog();
 
-        rerender(menu([...draftFiles, file({ id: "f-new", status: "BLOCKED", error: "Hidden instructions found on page 2" })], true));
-        expect(await within(dialog).findByText("Hidden instructions found on page 2. This file can't be used.")).toBeInTheDocument();
+        rerender(menu([...draftFiles, file({ id: "f-new", status: "BLOCKED", blockReason: "HIDDEN_INSTRUCTIONS", blockPage: 2 })], true));
+        expect(await within(dialog).findByText("Page 2 has instructions aimed at an AI. For safety, this file can't be used.")).toBeInTheDocument();
         expect(within(dialog).getByRole("radio", { name: /Set it here/ })).toBeEnabled();
       });
 

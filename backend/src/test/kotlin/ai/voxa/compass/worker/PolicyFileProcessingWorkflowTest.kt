@@ -96,7 +96,7 @@ class PolicyFileProcessingWorkflowTest {
 
         process()
 
-        verify { activities.failFile(file, Failures.UNSCANNABLE_MESSAGE) }
+        verify { activities.failFile(file, "UNSCANNABLE") }
         verify(exactly = 0) { activities.extractText(any()) }
     }
 
@@ -106,7 +106,7 @@ class PolicyFileProcessingWorkflowTest {
 
         process()
 
-        verify { activities.failFile(file, Failures.SCAN_TIMEOUT_MESSAGE) }
+        verify { activities.failFile(file, "SCAN_TIMEOUT") }
         verify(exactly = 0) { activities.extractText(any()) }
     }
 
@@ -124,14 +124,14 @@ class PolicyFileProcessingWorkflowTest {
     }
 
     @Test
-    fun `an unprocessable file fails with its short error`() {
+    fun `an unprocessable file fails with its reason`() {
         every { activities.extractText(file) } throws
-            ApplicationFailure.newNonRetryableFailure("Could not read text from this file", Failures.UNPROCESSABLE)
+            ApplicationFailure.newNonRetryableFailure("UNREADABLE", Failures.UNPROCESSABLE)
 
         process()
 
         verify(exactly = 1) { activities.extractText(file) }
-        verify { activities.failFile(file, "Could not read text from this file") }
+        verify { activities.failFile(file, "UNREADABLE") }
         verify(exactly = 0) { activities.extractRules(any(), any()) }
         verify { activities.discardResults(file) }
     }
@@ -154,7 +154,7 @@ class PolicyFileProcessingWorkflowTest {
         process()
 
         verify(exactly = 5) { activities.extractText(file) }
-        verify { activities.failFile(file, Failures.RETRIES_EXHAUSTED_MESSAGE) }
+        verify { activities.failFile(file, "PROCESSING_FAILED") }
     }
 
     @Test
@@ -170,7 +170,7 @@ class PolicyFileProcessingWorkflowTest {
     @Test
     fun `the workflow completes even when marking the file failed is not possible`() {
         every { activities.extractText(file) } throws
-            ApplicationFailure.newNonRetryableFailure("The file has no readable text", Failures.UNPROCESSABLE)
+            ApplicationFailure.newNonRetryableFailure("NO_TEXT", Failures.UNPROCESSABLE)
         every { activities.failFile(any(), any()) } throws
             ApplicationFailure.newNonRetryableFailure("File not found in the draft", Failures.FILE_LEFT_DRAFT)
 

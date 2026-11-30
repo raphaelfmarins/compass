@@ -1,6 +1,7 @@
 package ai.voxa.compass.service
 
 import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
@@ -42,8 +43,8 @@ class PolicyProcessingService(private val repository: PolicyRepository) {
     }
 
     @Transactional
-    fun fail(fileId: UUID, error: String) = updateDraftFile(fileId) { policy, name ->
-        policy.markFailed(name, error)
+    fun fail(fileId: UUID, reason: FailureReason) = updateDraftFile(fileId) { policy, name ->
+        policy.markFailed(name, reason)
     }
 
     @Transactional

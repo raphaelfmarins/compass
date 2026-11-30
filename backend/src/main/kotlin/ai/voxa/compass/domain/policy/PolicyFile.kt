@@ -5,6 +5,30 @@ import java.util.UUID
 
 enum class FileStatus { QUEUED, PROCESSING, PROCESSED, FAILED, BLOCKED }
 
+/** Why a file could not be processed; replacing the file tries again. */
+enum class FailureReason {
+    /** The file is corrupt or its format cannot be read. */
+    UNREADABLE,
+
+    /** The file has no text, e.g. a scanned image. */
+    NO_TEXT,
+
+    /** The malware scanner could not scan the file. */
+    UNSCANNABLE,
+
+    /** The malware scan did not finish in time. */
+    SCAN_TIMEOUT,
+
+    /** Processing could not start or kept failing. */
+    PROCESSING_FAILED,
+    ;
+
+    companion object {
+        /** Text stored or sent before failure codes existed reads as [PROCESSING_FAILED]. */
+        fun fromCode(code: String): FailureReason = entries.find { it.name == code } ?: PROCESSING_FAILED
+    }
+}
+
 /** A security finding that makes a file unusable; it blocks publishing until the file is removed or replaced. */
 data class BlockReason(val kind: Kind, val page: Int? = null) {
     enum class Kind { MALWARE, HIDDEN_INSTRUCTIONS }
@@ -12,12 +36,6 @@ data class BlockReason(val kind: Kind, val page: Int? = null) {
     init {
         require(page == null || page > 0) { "Pages start at 1" }
     }
-
-    val message: String
-        get() = when (kind) {
-            Kind.MALWARE -> "Malware detected"
-            Kind.HIDDEN_INSTRUCTIONS -> page?.let { "Hidden instructions found on page $it" } ?: "Hidden instructions found"
-        }
 
     /** The original is deleted when it carries malware. */
     val deletesOriginal: Boolean get() = kind == Kind.MALWARE
@@ -39,7 +57,7 @@ data class PolicyFile(
     val status: FileStatus = FileStatus.QUEUED,
     val progress: Int = 0,
     val rules: List<Rule> = emptyList(),
-    val error: String? = null,
+    val failureReason: FailureReason? = null,
     val blockReason: BlockReason? = null,
     val unsafeLinks: List<String> = emptyList(),
 ) {
@@ -50,17 +68,17 @@ data class PolicyFile(
     /** Neither waiting for nor in processing. */
     val isSettled: Boolean get() = status != FileStatus.QUEUED && status != FileStatus.PROCESSING
 
-    fun processing(progress: Int) = copy(status = FileStatus.PROCESSING, progress = progress, error = null)
+    fun processing(progress: Int) = copy(status = FileStatus.PROCESSING, progress = progress, failureReason = null)
 
     fun processed(rules: List<Rule>): PolicyFile {
         require(rules.all { it.sourceFile == name && it.origin == RuleOrigin.FILE }) { "Rules must come from $name" }
-        return copy(status = FileStatus.PROCESSED, progress = 100, rules = rules, error = null)
+        return copy(status = FileStatus.PROCESSED, progress = 100, rules = rules, failureReason = null)
     }
 
-    fun failed(error: String) = copy(status = FileStatus.FAILED, error = error)
+    fun failed(reason: FailureReason) = copy(status = FileStatus.FAILED, failureReason = reason)
 
     fun blocked(reason: BlockReason) =
-        copy(status = FileStatus.BLOCKED, progress = 100, rules = emptyList(), error = null, blockReason = reason)
+        copy(status = FileStatus.BLOCKED, progress = 100, rules = emptyList(), failureReason = null, blockReason = reason)
 
     fun withUnsafeLinks(links: List<String>) = copy(unsafeLinks = links.distinct())
 }

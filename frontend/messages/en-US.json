@@ -299,7 +299,18 @@
       "remove": "Remove",
       "empty": "No files yet.",
       "blocked": "Blocked",
-      "finding": "{finding}. This file can't be used.",
+      "blockReasons": {
+        "MALWARE": "We found malware in this file and deleted it.",
+        "HIDDEN_INSTRUCTIONS": "This file has instructions aimed at an AI. For safety, it can't be used.",
+        "HIDDEN_INSTRUCTIONS_ON_PAGE": "Page {page} has instructions aimed at an AI. For safety, this file can't be used."
+      },
+      "failureReasons": {
+        "UNREADABLE": "We can't read this file. Check that it opens, then replace it.",
+        "NO_TEXT": "This file has no text we can read, like a scanned image. Replace it with a text version.",
+        "UNSCANNABLE": "We couldn't check this file for malware. Replace it to try again.",
+        "SCAN_TIMEOUT": "The malware check took too long. Replace the file to try again.",
+        "PROCESSING_FAILED": "Something went wrong while processing this file. Replace it to try again."
+      },
       "hiddenLinks": "{count, plural, one {# link won't} other {# links won't}} be shown to managers"
     },
     "upload": {

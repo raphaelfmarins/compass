@@ -740,14 +740,26 @@ export interface components {
             ruleCount?: number;
             /** @description Countries covered by the file's rules */
             countries?: components["schemas"]["Country"][];
-            /**
-             * @description Present when FAILED (why it could not be processed) or BLOCKED (the finding, e.g.
-             *     "Malware detected" or "Hidden instructions found on page 3").
-             */
-            error?: string;
+            failureReason?: components["schemas"]["FailureReason"];
+            blockReason?: components["schemas"]["BlockReason"];
+            /** @description Page where the hidden instructions were found; absent when unknown or not BLOCKED by them. */
+            blockPage?: number;
             /** @description Links in the file that failed the reputation check and won't be shown to managers; absent when none. */
             hiddenLinkCount?: number;
         };
+        /**
+         * @description Present only when FAILED. UNREADABLE: corrupt or unreadable format; NO_TEXT: no text, e.g. a scanned image;
+         *     UNSCANNABLE: the malware scanner could not scan it; SCAN_TIMEOUT: the scan did not finish in time;
+         *     PROCESSING_FAILED: processing could not start or kept failing. The web app owns the copy.
+         * @enum {string}
+         */
+        FailureReason: "UNREADABLE" | "NO_TEXT" | "UNSCANNABLE" | "SCAN_TIMEOUT" | "PROCESSING_FAILED";
+        /**
+         * @description Present only when BLOCKED. MALWARE: the original was deleted; HIDDEN_INSTRUCTIONS: text aimed at an AI was
+         *     found (see blockPage). The web app owns the copy.
+         * @enum {string}
+         */
+        BlockReason: "MALWARE" | "HIDDEN_INSTRUCTIONS";
         /**
          * @description Why an upload was not accepted; the web app shows it as a "Not accepted" reason.
          * @enum {string}

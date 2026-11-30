@@ -7,6 +7,7 @@ import { listFileRules, removeFile, replaceFile } from "@/app/[locale]/admin/pol
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useErrorMessage } from "@/hooks/use-error-message";
+import { useFileIssue } from "@/hooks/use-file-issue";
 import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";
 import { countriesLabel, ruleScope } from "@/lib/format";
 import { ACCEPTED_FILES } from "@/lib/policy";
@@ -97,6 +98,7 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
   const replaceInput = useRef<HTMLInputElement>(null);
   const tu = useTranslations("policy.upload");
   const errorMessage = useErrorMessage();
+  const issue = useFileIssue();
   const blocked = file.status === "BLOCKED";
 
   const toggle = () => {
@@ -195,7 +197,7 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
           <div className="bg-[#FAFBFA] pr-4 pb-3.5 pl-[60px]">
             <p className="flex items-center gap-2 py-3 text-sm leading-5 text-removed-foreground">
               <ShieldAlert className="size-4 shrink-0" aria-hidden />
-              {t("finding", { finding: file.error ?? t("blocked") })}
+              {issue(file)}
             </p>
           </div>
         ) : (

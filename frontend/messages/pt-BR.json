@@ -299,7 +299,18 @@
       "remove": "Remover",
       "empty": "Nenhum arquivo ainda.",
       "blocked": "Bloqueado",
-      "finding": "{finding}. Este arquivo não pode ser usado.",
+      "blockReasons": {
+        "MALWARE": "Encontramos malware neste arquivo e o excluímos.",
+        "HIDDEN_INSTRUCTIONS": "Este arquivo tem instruções direcionadas a uma IA. Por segurança, ele não pode ser usado.",
+        "HIDDEN_INSTRUCTIONS_ON_PAGE": "A página {page} tem instruções direcionadas a uma IA. Por segurança, este arquivo não pode ser usado."
+      },
+      "failureReasons": {
+        "UNREADABLE": "Não conseguimos ler este arquivo. Verifique se ele abre e substitua-o.",
+        "NO_TEXT": "Este arquivo não tem texto legível, como uma imagem digitalizada. Substitua-o por uma versão com texto.",
+        "UNSCANNABLE": "Não conseguimos verificar se este arquivo tem malware. Substitua-o para tentar de novo.",
+        "SCAN_TIMEOUT": "A verificação de malware demorou demais. Substitua o arquivo para tentar de novo.",
+        "PROCESSING_FAILED": "Algo deu errado ao processar este arquivo. Substitua-o para tentar de novo."
+      },
       "hiddenLinks": "{count, plural, one {# link não será mostrado} other {# links não serão mostrados}} aos gestores"
     },
     "upload": {
