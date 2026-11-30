@@ -28,6 +28,11 @@ class Policy(val companyId: String, private val clock: Clock) {
 
     val activations: List<Activation> get() = rollout.toList()
 
+    /** Every rule of every version, files' and the versions' own, each once. */
+    fun allRules(): List<Rule> = allVersions
+        .flatMap { version -> version.files.flatMap { it.rules } + version.versionRules }
+        .distinctBy { it.id }
+
     /** The version of the latest rollout; the next draft starts from its files. */
     val currentVersionNumber: Int? get() = currentVersion?.number
 

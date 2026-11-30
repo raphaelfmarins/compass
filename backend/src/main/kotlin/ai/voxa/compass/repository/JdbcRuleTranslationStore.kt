@@ -33,4 +33,20 @@ class JdbcRuleTranslationStore(private val jdbc: JdbcClient, private val clock: 
             .param("at", Timestamp.from(clock.instant()))
             .update()
     }
+
+    override fun copy(from: Collection<UUID>, to: UUID) {
+        if (from.isEmpty()) return
+        jdbc.sql(
+            """
+            INSERT INTO rule_translation (rule_id, language, text, created_at)
+            SELECT DISTINCT ON (language) :to, language, text, :at FROM rule_translation
+            WHERE rule_id IN (:from) ORDER BY language, created_at
+            ON CONFLICT (rule_id, language) DO NOTHING
+            """.trimIndent(),
+        )
+            .param("to", to)
+            .param("from", from.distinct())
+            .param("at", Timestamp.from(clock.instant()))
+            .update()
+    }
 }

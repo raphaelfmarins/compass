@@ -52,9 +52,7 @@ class PolicyProcessingService(private val repository: PolicyRepository, private 
 
     /** Every rule of every version of the company's policy, each once. */
     @Transactional(readOnly = true)
-    fun allRules(companyId: String): List<Rule> = repository.load(companyId).allVersions
-        .flatMap { version -> version.files.flatMap { it.rules } + version.versionRules }
-        .distinctBy { it.id }
+    fun allRules(companyId: String): List<Rule> = repository.load(companyId).allRules()
 
     @Transactional
     fun fail(fileId: UUID, reason: FailureReason) = updateDraftFile(fileId) { policy, name ->

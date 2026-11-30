@@ -16,6 +16,9 @@ interface RuleTranslationStore {
     fun find(ruleIds: Collection<UUID>, language: Language): Map<UUID, String>
 
     fun save(ruleId: UUID, language: Language, text: String)
+
+    /** Gives rule [to] the stored translations of the rules [from], for each language it has none in. */
+    fun copy(from: Collection<UUID>, to: UUID)
 }
 
 /** Not a single translation could be made: the model is likely unavailable, so the step is worth retrying. */
@@ -72,6 +75,17 @@ class RuleTranslationService(
         val translated = missing.zip(run(jobs) { _, _ -> afterCall() }).mapNotNull { (pair, text) -> text?.let { pair to it } }
         translated.forEach { (pair, text) -> store.save(pair.first.id, pair.second, text) }
         return translated.size
+    }
+
+    /**
+     * Gives each of [newRules] (made from other rules under new ids, e.g. kept at publish) the stored translations of
+     * the [existing] rules with the same text, hence the same source language; never calls the model.
+     */
+    fun copyToCopies(newRules: Collection<Rule>, existing: Collection<Rule>) {
+        newRules.forEach { rule ->
+            val sources = existing.filter { it.text == rule.text && it.id != rule.id }.map { it.id }.distinct()
+            if (sources.isNotEmpty()) store.copy(sources, rule.id)
+        }
     }
 
     private data class Job(val index: Int, val text: String, val language: Language)

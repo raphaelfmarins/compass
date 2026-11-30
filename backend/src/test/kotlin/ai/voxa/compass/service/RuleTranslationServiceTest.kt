@@ -144,4 +144,23 @@ class RuleTranslationServiceTest {
         assertEquals(0, service.fillMissing(listOf(vacation, english)))
         verify(exactly = 0) { translator.translate(any(), any()) }
     }
+
+    @Test
+    fun `a rule copied under a new id gets the stored translations of the rules with its text, without a model call`() {
+        val kept = vacation.copy(id = java.util.UUID.randomUUID())
+        val other = overtime.copy(id = java.util.UUID.randomUUID())
+
+        service.copyToCopies(listOf(kept, other), existing = listOf(vacation, overtime, english, kept))
+
+        verify { store.copy(listOf(vacation.id), kept.id) }
+        verify { store.copy(listOf(overtime.id), other.id) }
+        verify(exactly = 0) { translator.translate(any(), any()) }
+    }
+
+    @Test
+    fun `a new rule whose text no other rule has copies nothing`() {
+        service.copyToCopies(listOf(vacation), existing = listOf(vacation, english))
+
+        verify(exactly = 0) { store.copy(any(), any()) }
+    }
 }

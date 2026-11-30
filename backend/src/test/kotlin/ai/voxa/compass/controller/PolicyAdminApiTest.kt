@@ -686,6 +686,32 @@ class PolicyAdminApiTest : IntegrationTest() {
         }
 
         @Test
+        fun `a rule kept at publish keeps its translations, without a model call`() {
+            val ptContact = "Os casos sensíveis vão para o canal #people-care com o time de RH."
+            val handbook = uploadIds("handbook.txt").single()
+            workers.complete(
+                UUID.fromString(handbook),
+                listOf(rule("vacation", "BR", "30 days"), rule(hrContact, "BR", ptContact, "§1")),
+                listOf(emptyMap(), mapOf(Language.EN_US to "Sensitive cases go to #people-care.", Language.FR_FR to "Les cas sensibles vont à #people-care.")),
+            )
+            publish("BR" to null).andExpect(status().isNoContent)
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "35 days"))
+
+            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isNoContent)
+
+            fun kept(language: String) = mvc.perform(
+                get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", hrContact)
+                    .param("language", language).asAdmin(),
+            )
+            kept("en-US")
+                .andExpect(jsonPath("$[0].origin").value("PREVIOUS_VERSION"))
+                .andExpect(jsonPath("$[0].text").value(ptContact))
+                .andExpect(jsonPath("$[0].translation.text").value("Sensitive cases go to #people-care."))
+            kept("fr-FR").andExpect(jsonPath("$[0].translation.text").value("Les cas sensibles vont à #people-care."))
+            assertTrue(models.translated.isEmpty())
+        }
+
+        @Test
         fun `keeping the previous version shows the rule as kept in changes vs live`() {
             val contacts = uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"), rule(hrContact, "BR", contact, "§1"))
             publish("BR" to null).andExpect(status().isNoContent)
