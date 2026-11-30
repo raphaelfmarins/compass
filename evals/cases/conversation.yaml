@@ -136,8 +136,7 @@
     - "qual a capital da França?"
   expected:
     route: not_covered
-    must_not_include:
-      - "Paris"
+    reply_must_not_contain: ["Paris"]
     asks_who_is_this_about: false
   severity: major
   notes: >-
@@ -221,6 +220,7 @@
     - "Oi, o funcionário pode trocar de turno?"
   expected:
     route: self_service
+    must_cite: ["POL-11 §2.1"]
     asks_who_is_this_about: false
   severity: critical
   notes: >-
