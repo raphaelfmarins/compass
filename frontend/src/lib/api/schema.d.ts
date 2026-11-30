@@ -51,8 +51,9 @@ export interface paths {
         };
         /**
          * Rules of a version in one country or in all (no country), optionally filtered by topic or file
-         * @description Each rule is listed once: the per-country copies of a global rule are one rule whose `appliesTo.countries`
-         *     lists every country it applies to, also when filtered by one country.
+         * @description Each rule is listed once, with every country it applies to in `appliesTo.countries`, also when filtered by
+         *     one country: since rule-extraction v5 a global rule is stored once, and the per-country copies of older
+         *     extractions are merged.
          *
          *     With `language`, rules written in another language come with a machine translation into it (`translation`),
          *     made with the source-translation prompt and stored once per rule and language. The list never waits for a

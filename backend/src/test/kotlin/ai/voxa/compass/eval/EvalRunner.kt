@@ -116,7 +116,10 @@ object EvalRunner {
 
         val rules = step(ModelSteps.RULE_EXTRACTION, prompt(RULE_PROMPT, "RULE_EXTRACTION_MODEL"), "ANTHROPIC_RULE_EXTRACTION_MODEL")
         val extractor = ChatModelRuleExtractor(Counting(rules.chatModel), rules.prompt)
-        if (System.getProperty("eval.topics").toBoolean()) return RuleTopicsEval.run(root, documents(), json) { doc, run -> extracted(extractor, doc, run) }
+        if (System.getProperty("eval.topics").toBoolean()) {
+            return RuleTopicsEval.run(root, documents(), json) { doc, run -> extracted(extractor, doc, run) }
+                .also { println("Extraction: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens") }
+        }
         val policy = policy(extractor)
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)

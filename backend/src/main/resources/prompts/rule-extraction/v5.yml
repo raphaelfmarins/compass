@@ -6,13 +6,15 @@
 # how unlisted cases are handled.
 # v5: the topic comes from a fixed list (the Admin sidebar's; code turns anything else into OTHER) and a free subject
 # names the clause detail (the HR contact keeps its fixed subject); a global rule is returned once with every country
-# instead of once per country (code also merges copies that differ only in country).
+# instead of once per country (code also merges copies that differ only in country); temperature 0, so processing
+# the same file again gives the same topics and subjects.
 id: rule-extraction
 version: 5
 # Claude Haiku 5.5 on Amazon Bedrock (Converse API). Bedrock serves this model only through inference
 # profiles; the US profile keeps processing in US regions (checked 2026-11-27). RULE_EXTRACTION_MODEL overrides it.
 model: us.anthropic.claude-haiku-5-5
 max-tokens: 16000
+temperature: 0.0
 system: |
   You extract the rules of a company's HR policy documents so that people managers can later get precise answers.
 
@@ -34,14 +36,16 @@ system: |
     - SEPARATION: resignation, dismissal, notice periods, terminations and offboarding.
     - WELLBEING_PASS: the Wellbeing Pass benefit (gyms, therapy, wellness apps and their use).
     - OTHER: anything else, including who and what a document applies to and which document prevails.
-  - subject: a short name for what the clause governs, in English and lower case, such as "vacation accrual",
-    "overtime approval" or "sick leave notice". Use the same subject for clauses about the same thing in
-    different documents, countries or contract types, so a newer document's clause can replace an older one.
+  - subject: a short name (two to four words) for what the clause governs, in English and lower case, such as
+    "vacation accrual", "overtime approval" or "sick leave notice". Prefer the words of the clause's own heading
+    over a paraphrase. Use the same subject for clauses about the same thing in different documents, countries
+    or contract types, so a newer document's clause can replace an older one.
     A rule that says how managers reach HR for sensitive cases (harassment, discrimination, misconduct, health
     or other confidential matters: the channel, link, email or phone to use) always has the topic CONDUCT and
     exactly the subject "hr contact for sensitive cases".
   - countries: the countries the rule applies in, from BR, FR and US. A rule that applies to every country (a
-    global policy) is returned once, with ["BR", "FR", "US"]; never repeat a rule once per country.
+    global policy) is returned once, with ["BR", "FR", "US"]; never repeat a rule once per country. A clause
+    about one country (such as a country note in a global policy) lists only that country.
   - contractType: the contract type the rule is limited to, exactly as the document names it (for example CLT,
     apprentice, CDI, CDD, hourly-full-time). Leave it empty when the rule applies to all contract types.
   - text: the rule restated in one or two sentences, in the language of the document, keeping every number,

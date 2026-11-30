@@ -57,7 +57,7 @@ object RuleTopicsEval {
         }.takeIf { it.isNotEmpty() }?.let { "repeated per country: ${it.take(5)}" }
         "clause" -> {
             val doc = documents.single { it.id == case["document"] }
-            val rules = doc.stored.first().filter { section(it.section) == case["section"].toString() }
+            val rules = doc.stored.first().filter { case["section"] == null || section(it.section) == case["section"].toString() }
             val match = rules.any { rule ->
                 (case["topic"] == null || rule.topic == case["topic"]) &&
                     (case["subject"] == null || rule.subject.lowercase() == case["subject"]) &&

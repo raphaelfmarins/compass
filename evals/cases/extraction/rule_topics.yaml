@@ -1,6 +1,9 @@
 # Rule-topic cases: run with `./gradlew eval -Ptopics=true` (evals/README.md). Every current fixture document is
 # processed twice with the active rule-extraction prompt; topics come from the fixed list (TIME_OFF, SICK_LEAVE,
-# SCHEDULING, CONDUCT, SEPARATION, WELLBEING_PASS, OTHER).
+# SCHEDULING, CONDUCT, SEPARATION, WELLBEING_PASS, OTHER). Checks: stable (share of clauses with the same topics in
+# both runs), global_once (no rule of a global document repeated per country, as the model returns it), clause (a rule
+# of the document, of the section when given, has the given topic, subject and countries; as stored), main_topic
+# (the document's most frequent topic).
 - id: RT-01
   title: Processing the same files again gives the same topic per clause
   check: stable
@@ -26,10 +29,9 @@
   countries: [BR]
   severity: minor
 - id: RT-05
-  title: The HR contact for sensitive cases keeps its fixed subject, which the coverage gap check looks for
+  title: The harassment policy's HR contact for sensitive cases keeps its fixed subject, which the coverage gap check looks for
   check: clause
   document: POL-12
-  section: "3.1"
   topic: CONDUCT
   subject: hr contact for sensitive cases
   severity: critical

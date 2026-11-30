@@ -86,6 +86,19 @@ The judge sees the cited policy sections, the case and the answer. Judge scores 
 
 A case passes only if **all deterministic checks pass** and the **judge mean ≥ 4.0 with no criterion below 3**. Any failure on a `critical` case is flagged in the run summary and blocks release.
 
+## Rule topics
+
+`cases/extraction/rule_topics.yaml` checks rule extraction rather than answers (13 cases, `RT-*`). Every current fixture document is processed twice with the active rule-extraction prompt, as re-processing a file would, and the cases check:
+
+- `stable`: the share of clauses (document, section, contract type) found in both runs that get the same topics is at least `min_agreement`;
+- `global_once`: no rule of a global document comes back once per country (measured on the model's raw output, before the pipeline merges copies);
+- `clause`: a stored rule of the document (and of `section`, when given) has the given `topic`, `subject` and `countries`;
+- `main_topic`: the document's most frequent topic.
+
+The run also prints the subject and topic + subject agreement, since topic + subject decide which rule a newer file replaces and how Changes vs live pairs rules. The second run is cached like the first (`-run2`), so a re-run costs nothing until the fixtures or the prompt change. Rules of the first run are in `backend/build/eval/rule-topics.json`.
+
+Last run (2026-11-30, rule-extraction v5 on Claude Haiku 4.5, Bedrock): 13/13; topic agreement 1.00, subject agreement 0.98, no per-country copies; 28 calls, about US$0.30 per pair of runs. Without temperature 0 (the first v5 draft) topics agreed 0.92 but subjects only 0.44.
+
 ## Results in Grafana
 
 Each run writes one record per case (`run_id`, `timestamp`, `model`, `prompt_version`, `case_id`, `category`, `severity`, per-check results, judge scores, latency, tokens). Records are exported as Prometheus metrics labelled by `run_id`, `model`, `category` and `severity`, with case-level detail in Loki. Dashboards show pass rate by category, severity and model per run, critical failures, judge score trends and the run-over-run diff. No employee data leaves the fixtures; logs hold case ids, not answers with names.
@@ -97,6 +110,8 @@ docker compose up -d embeddings            # or any embeddings service on EMBEDD
 cd backend && ./gradlew eval               # AWS credentials with Bedrock access (Claude Haiku, US inference profile)
 ./gradlew eval -Pcases=SE-03,LC-01         # some cases
 ./gradlew eval -Pcategory=conflicts        # one category
+
+./gradlew eval -Ptopics=true             # the rule-topic cases instead (processes every document twice)
 
 # A step on the Anthropic API: the same provider flags and models as the app (backend/README.md)
 READING_PROVIDER=anthropic ANSWER_PROVIDER=anthropic ANTHROPIC_API_KEY=... \
