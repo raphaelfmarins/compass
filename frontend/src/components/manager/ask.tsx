@@ -3,7 +3,7 @@
 import { ArrowUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { refreshManager } from "@/app/[locale]/(manager)/actions";
 import { useReply } from "@/hooks/use-reply";
 import { dayPeriod, situationPath } from "@/lib/manager";
@@ -29,11 +29,23 @@ export function AskComposer() {
   const [sent, setSent] = useState<string>();
   const [, startTransition] = useTransition();
 
+  // Next keeps this route mounted but hidden after leaving it (Cache Components): leaving stops the reply and clears
+  // the composer, so coming back always starts a new situation.
+  useEffect(
+    () => () => {
+      reset();
+      setSent(undefined);
+      setText("");
+    },
+    [reset],
+  );
+
   const submit = async () => {
     const value = text.trim();
     if (!value || sent) return;
     setSent(value);
     const result = await send("/api/situations", { text: value });
+    if (result.aborted) return;
     // Once the situation exists it opens, even if the reply failed: the manager can send again from there.
     const id = result.situationId;
     if (id) {
