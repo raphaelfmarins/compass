@@ -6,7 +6,13 @@ import java.util.UUID
 /** The pipeline route; it gives the situation its colour and label. */
 enum class Route { SELF_SERVICE, HR_ALIGNMENT, HR_ESCALATION }
 
-enum class ReplyKind { ANSWER, CLARIFY }
+enum class ReplyKind { ANSWER, CLARIFY, SMALL_TALK }
+
+/**
+ * A manager message that is not a situation, answered with a short fixed line the web writes in the manager's language:
+ * thanks, an acknowledgement or a goodbye; a greeting or a question about what Compass does; or an unrelated question.
+ */
+enum class SmallTalk { ACKNOWLEDGEMENT, INTRODUCTION, OFF_TOPIC }
 
 /** Who and where a situation is about, as resolved from the conversation; null fields are not known yet. */
 data class SituationContext(
@@ -80,7 +86,10 @@ enum class ReplyField { VERDICT, WHY, NEXT_STEP, WELLBEING, HR_CONTACT, HR_MESSA
  */
 data class Original(val field: ReplyField, val from: String, val text: String, val index: Int? = null)
 
-/** An assistant reply: an answer (verdict, why with sources, next steps) or one clarifying question with chips. */
+/**
+ * An assistant reply: an answer (verdict, why with sources, next steps), one clarifying question with chips, or small
+ * talk (only its [smallTalk] code; no text, sources or route).
+ */
 data class Reply(
     val kind: ReplyKind,
     val route: Route? = null,
@@ -96,13 +105,17 @@ data class Reply(
     val trace: Trace? = null,
     /** The originals of the texts translated into the answer language. */
     val originals: List<Original> = emptyList(),
+    val smallTalk: SmallTalk? = null,
 ) {
     init {
         require(kind != ReplyKind.ANSWER || (route != null && verdict != null)) { "An answer needs a route and a verdict" }
         require(kind != ReplyKind.CLARIFY || clarify != null) { "A clarifying reply needs its question" }
+        require(kind != ReplyKind.SMALL_TALK || smallTalk != null) { "A small-talk reply needs its code" }
     }
 
     companion object {
         fun clarifying(clarify: Clarify) = Reply(ReplyKind.CLARIFY, clarify = clarify)
+
+        fun smallTalk(smallTalk: SmallTalk) = Reply(ReplyKind.SMALL_TALK, smallTalk = smallTalk)
     }
 }

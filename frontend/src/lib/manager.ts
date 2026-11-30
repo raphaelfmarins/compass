@@ -5,6 +5,7 @@ import type {
   Route,
   SituationContext,
   SituationDetail,
+  SmallTalk,
 } from "./api/types";
 import type { SseEvent } from "./sse";
 
@@ -43,10 +44,12 @@ export function dayPeriod(hour: number): DayPeriod {
   return "evening";
 }
 
-export type AnswerLabels = { why: string; nextSteps: string };
+/** `smallTalk`: the line the web shows for a small-talk code. */
+export type AnswerLabels = { why: string; nextSteps: string; smallTalk: (code: SmallTalk) => string };
 
 /** Plain text of an assistant reply for Copy: what the manager sees, without the trace. */
 export function messageText(message: AssistantMessage, labels: AnswerLabels): string {
+  if (message.kind === "SMALL_TALK") return message.smallTalk ? labels.smallTalk(message.smallTalk) : "";
   if (message.kind === "CLARIFY") return message.clarify?.question ?? "";
   const hr = message.hrContact;
   const contact = hr && [hr.text, ...(hr.emails ?? []), ...(hr.links ?? []), ...(hr.channels ?? [])].join(" ");

@@ -24,7 +24,13 @@ export function MessageActions({ message, mode }: { message: AssistantMessage; m
 
   const copy = () =>
     void navigator.clipboard
-      .writeText(messageText(message, { why: t("answer.why"), nextSteps: t("answer.nextSteps") }))
+      .writeText(
+        messageText(message, {
+          why: t("answer.why"),
+          nextSteps: t("answer.nextSteps"),
+          smallTalk: (code) => t(`smallTalk.${code}`),
+        }),
+      )
       .then(() => setNote("copied"));
 
   const rate = (next: Rating, situationId: string) => {

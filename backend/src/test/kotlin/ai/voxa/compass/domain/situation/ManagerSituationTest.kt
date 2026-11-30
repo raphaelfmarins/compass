@@ -55,6 +55,36 @@ class ManagerSituationTest {
     }
 
     @Test
+    fun `small talk keeps the route, status, context and category`() {
+        val situation = situation()
+        situation.exchange(answer(Route.HR_ALIGNMENT), update = SituationUpdate(SituationContext(person = "Marcos", country = "BR"), Category.TIME_OFF))
+        situation.markDone(SituationOutcome.ALIGNED_WITH_HR, T0)
+        val later = T0.plus(Duration.ofHours(1))
+
+        situation.exchange(Reply.smallTalk(SmallTalk.ACKNOWLEDGEMENT), later, SituationUpdate(SituationContext(person = "Ana", country = "FR"), Category.OTHER))
+
+        assertEquals(Route.HR_ALIGNMENT, situation.route)
+        assertEquals(SituationStatus.DONE, situation.status)
+        assertEquals(SituationOutcome.ALIGNED_WITH_HR, situation.outcome)
+        assertEquals(SituationContext(person = "Marcos", country = "BR"), situation.context)
+        assertEquals(Category.TIME_OFF, situation.category)
+        assertEquals(later, situation.lastActivityAt)
+        assertEquals(4, situation.messages.size)
+    }
+
+    @Test
+    fun `a situation that began with small talk takes the title of its first real exchange, and keeps it`() {
+        val situation = situation("Oi")
+        situation.exchange(Reply.smallTalk(SmallTalk.INTRODUCTION), update = SituationUpdate(title = "Saudação"))
+        assertEquals("Oi", situation.title)
+
+        situation.exchange(answer(), update = SituationUpdate(title = "Vacation in December"))
+        situation.exchange(answer(), update = SituationUpdate(title = "Twenty days"))
+
+        assertEquals("Vacation in December", situation.title)
+    }
+
+    @Test
     fun `rename keeps a trimmed title and rejects empty or long ones`() {
         val situation = situation()
         situation.rename("  Marcos vacation ")
@@ -138,6 +168,7 @@ class ManagerSituationTest {
         assertThrows<IllegalArgumentException> { Reply(ReplyKind.ANSWER, verdict = "x") }
         assertThrows<IllegalArgumentException> { Reply(ReplyKind.ANSWER, route = Route.SELF_SERVICE) }
         assertThrows<IllegalArgumentException> { Reply(ReplyKind.CLARIFY) }
+        assertThrows<IllegalArgumentException> { Reply(ReplyKind.SMALL_TALK) }
     }
 
     @Test

@@ -3,6 +3,7 @@
 A mobile-first AI copilot for people managers. A manager describes a situation in their own words; Compass explains what the company policy says for that specific team member, shows the source, prepares the next action for the manager to review, and brings in HR when a situation is sensitive or not covered.
 
 - Product strategy: [docs/Product Strategy.md](docs/Product%20Strategy.md)
+- Architecture decisions and what we keep about people: [docs/architecture-decisions.md](docs/architecture-decisions.md)
 - Deploy and release: [docs/deploy.md](docs/deploy.md)
 - Case brief: provided by the hiring team (kept locally, not versioned)
 
@@ -29,7 +30,7 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 - HR policy management: upload many files, review the combined draft with the source of every rule and the changes against the live policy, preview it as a manager, publish now or per country on a date, and restore a previous version.
 - HR insights: aggregated situation trends with no way to identify a manager or a team member.
 - Multi-company: a new company is onboarded through the product, without code changes.
-- Privacy by design: raw conversations are not stored; the manager history keeps redacted summaries only; HR analytics are aggregated with a minimum group size.
+- Privacy by design: the manager history keeps the conversation with names and contact details replaced by placeholders, encrypted per customer and visible only to that manager; HR analytics are aggregated with a minimum group size.
 - Evaluation suite (40+ cases) running against the production pipeline, with results in Grafana.
 
 **Out of scope (for now)**

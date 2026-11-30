@@ -30,14 +30,21 @@ Status: proposed. Rough estimate for planning, AWS us-east-1, cost-optimized cho
 | Secrets Manager, ECR, CloudWatch | | ~6 |
 | Cognito | free tier | 0 |
 | Cloudflare | free plan | 0 |
-| Bedrock · Claude Haiku (answers) | ~16k calls/month incl. 20% sampling and shadow | ~20 |
-| Bedrock · evals judge | PR + nightly runs | ~20 |
+| Bedrock · Claude Haiku 4.5 (answers) | ~3,000 situations × 3 answers, +20% sampling and shadow | ~117 |
+| Bedrock · evals | ~30 nightly + ~10 PR suite runs | ~27 |
 | workers · Temporal | 0.5 vCPU / 1 GB, ARM | ~14 |
 | Temporal Cloud | pay-as-you-go, no minimum; ~0.5M actions at ~US$ 50 per million, plus storage and 10% support | ~30 |
 | S3 · original files | KMS, per company | ~1 |
-| **Total** | | **~255** |
+| **Total** | | **~362** |
 
-LLM assumptions: ~6 situations per manager per month, ~4 model calls per situation, ~8k input and ~600 output tokens per call, Claude Haiku at about US$ 0.10 / 0.50 per million input / output tokens (Anthropic list price; Bedrock pricing may differ).
+LLM assumptions:
+
+- **Price:** Claude Haiku 4.5 on Bedrock, US cross-region inference profile (`us.anthropic.claude-haiku-4-5-20251001-v1:0`, the one in `infra/terraform/variables.tf`), called from us-east-1: **US$ 1.10 / 5.50 per million input / output tokens**. Source: AWS Price List API (`AmazonBedrockFoundationModels`, Claude Haiku 4.5, us-east-1, effective 2026-11-01), read on 2026-11-30. The global profile costs US$ 1.00 / 5.00.
+- **Tokens:** from the measured eval suite (`docs/model-comparison.md`, Haiku 4.5 baseline): 142 calls, 427,189 input and 37,039 output tokens for 62 answers, so ~2.3 calls per answer (reading and answer, retries included) of ~3.0k input and ~260 output tokens each.
+- **Per answer:** US$ 0.674 per suite / 62 ≈ **US$ 0.011**. **Per situation** (~3 answers): ≈ **US$ 0.033**.
+- **Volume:** ~500 managers × ~6 situations per month = ~3,000 situations; +20% for sampling and shadow runs.
+- **Evals:** one suite costs ~US$ 0.67; LLM-judge calls are not built yet and are not included.
+- **Check against measurement:** the evals first reported about US$ 0.01 per answer (US$ 0.61 per suite), priced at US$ 1.00 / 5.00 (the global profile); the deployed `us.` profile costs 10% more, so the same tokens give US$ 0.011 per answer, as `docs/model-comparison.md` now shows. The earlier figure (US$ 0.10 / 0.50) was the Haiku 5.5 Anthropic API price, not Haiku 4.5 on Bedrock.
 
 ## Added in later phases
 
@@ -53,14 +60,14 @@ LLM assumptions: ~6 situations per manager per month, ~4 model calls per situati
 
 | Phase | Total US$/month |
 |---|---|
-| P1 | ~255 |
-| P2 | ~270 |
-| P3 | ~285–305 |
+| P1 | ~362 |
+| P2 | ~377 |
+| P3 | ~392–411 |
 
-Totals exclude production hardening (Multi-AZ, two tasks per service).
+Totals are the sum of the itemised rows above and exclude production hardening (Multi-AZ, two tasks per service).
 
 ## What moves the number
 
-- **LLM volume** grows with active managers; it stays small with Haiku, and prompt caching lowers it further.
+- **LLM volume** is the largest variable line and grows linearly with situations (~US$ 0.033 each). Prompt caching does not help yet: calls average ~3k input tokens, under Haiku 4.5's 4,096-token minimum per cache checkpoint on Bedrock.
 - **Embeddings** is the largest fixed compute line; the Voyage 4 API would be cheaper at pilot scale but sends text outside AWS.
 - **Production hardening** (Multi-AZ, 2 tasks per service) roughly doubles fixed compute.

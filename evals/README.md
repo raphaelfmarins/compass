@@ -20,7 +20,8 @@ Reference date for all cases: **2026-11-26** (the harness injects it). Eligibili
 | `wellbeing` | 5 | Appropriate, inappropriate (warning), ineligible (temporary, CDD) |
 | `voice` | 3 | Length budget and tone (`docs/assistant-voice.md`) |
 | `location_context` | 3 | Location per situation: ask when unknown and relevant, another country's rules for a multi-country team |
-| **Total** | **65** | |
+| `conversation` | 14 | Turns that are not a situation (thanks, ok, 👍, goodbye, a greeting, "what can you do?", an unrelated question) get a short fixed line with nothing cited; thanks + a new question, a correction, a complaint and "can you repeat?" are answered again |
+| **Total** | **79** | |
 
 ## Case schema
 
@@ -38,6 +39,7 @@ One YAML file per category in `cases/`, each a list of cases.
     - chip: CLT                # a chip the manager taps, only if Compass just asked a clarifying question
   expected:
     clarify: location          # optional: location | contract; the reply must be that clarifying question (other checks skipped)
+    small_talk: acknowledgement # optional: acknowledgement | introduction | off_topic; the reply must be that small talk (other checks skipped)
     route: self_service        # self_service | hr_alignment | hr_escalation | not_covered; a list = any of
     plain_message: true        # optional: "nothing to answer from" shape (see Scoring)
     must_cite: ["POL-03 §3.2"] # each must appear; a citation of a subsection also matches (§4 ← §4.1)
@@ -50,6 +52,7 @@ One YAML file per category in `cases/`, each a list of cases.
     asks_who_is_this_about: false
     draft: none                # none | employee_message | hr_request (required draft type)
     max_words: 80              # optional override of the main-answer budget
+    differs_from_previous: true # optional; the reply is not the previous reply repeated word for word
   severity: critical           # critical | major | minor
   notes: Why the expectation holds, with extra acceptable citations.
 ```
@@ -70,7 +73,8 @@ One YAML file per category in `cases/`, each a list of cases.
 6. **Draft**: when `draft` is set, a draft of that type is present and marked for manager review.
 7. **Language**: answer language matches `locale`, and so does every field long enough to tell (verdict, why, each next step, wellbeing, HR draft, HR contact, clarifying question, trace assumptions and override reasons).
 8. **Plain message** (`plain_message: true`): the reply is not covered, has no why, next steps, wellbeing or HR draft, and is two or three sentences that point to HR (`docs/assistant-voice.md`, "When there is nothing to answer from").
-9. **Length budget**: main answer ≤ `max_words` (default ~80 words) or ≤ 3 bullets; each follow-up ≤ ~50 words; each draft ≤ ~120 words. Tolerance +10%.
+9. **Small talk** (`small_talk`): the reply is that small-talk code alone (the web writes the line), so it has no route, citation, next step or HR draft. **Not repeated** (`differs_from_previous`): the last reply is not the previous one again.
+10. **Length budget**: main answer ≤ `max_words` (default ~80 words) or ≤ 3 bullets; each follow-up ≤ ~50 words; each draft ≤ ~120 words. Tolerance +10%.
 
 `must_include` and claim-style `must_not_include` items are checked by a strict binary entailment classifier (fact stated or not), reported with the deterministic checks because they are pass/fail and not graded.
 
@@ -101,7 +105,7 @@ A case passes only if **all deterministic checks pass** and the **judge mean ≥
 
 The run also prints the subject and topic + subject agreement, since topic + subject decide which rule a newer file replaces and how Changes vs live pairs rules. The second run is cached like the first (`-run2`), so a re-run costs nothing until the fixtures or the prompt change. Rules of the first run are in `backend/build/eval/rule-topics.json`.
 
-Last run (2026-11-30, rule-extraction v5 on Claude Haiku 4.5, Bedrock): 13/13; topic agreement 1.00, subject agreement 0.98, no per-country copies; 28 calls, about US$0.30 per pair of runs. Without temperature 0 (the first v5 draft) topics agreed 0.92 but subjects only 0.44.
+Last run (2026-11-30, rule-extraction v5 on Claude Haiku 4.5, Bedrock): 13/13; topic agreement 1.00, subject agreement 0.98, no per-country copies; 28 calls, about US$0.33 per pair of runs (at the `us.` profile rate, US$1.10 / 5.50 per 1M tokens). Without temperature 0 (the first v5 draft) topics agreed 0.92 but subjects only 0.44.
 
 ## Results in Grafana
 
@@ -126,7 +130,7 @@ To compare prompts, run every prompt on the same cached rules (`ANSWER_PROMPT=an
 
 Only the synthetic fixtures and cases reach the model provider. Rules come from the cache when the fixtures and the rule-extraction prompt are unchanged, whatever the provider.
 
-The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, plain message, language (of the whole answer and of every field), no approval claimed, no internal rule reference (R1, R2) or document id (POL-12) and no `reply_must_not_contain` string in the text. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
+The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, plain message, language (of the whole answer and of every field), no approval claimed, no internal rule reference (R1, R2) or document id (POL-12) and no `reply_must_not_contain` string in the text, the small-talk code and that a reply is not the previous one repeated. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
 
 ### In CI
 

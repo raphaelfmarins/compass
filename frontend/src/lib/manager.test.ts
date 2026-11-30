@@ -75,7 +75,7 @@ describe("firstName and dayPeriod", () => {
 });
 
 describe("messageText", () => {
-  const labels = { why: "Why:", nextSteps: "Next steps" };
+  const labels = { why: "Why:", nextSteps: "Next steps", smallTalk: (code: string) => `small talk ${code}` };
 
   it("copies a full answer in reading order", () => {
     const text = messageText(
@@ -102,22 +102,28 @@ describe("messageText", () => {
     );
   });
 
-  it("copies only the verdict when that is all there is, and the question of a clarification", () => {
+  it("copies only the verdict when that is all there is, the question of a clarification, and the line of small talk", () => {
     expect(messageText(answer({ verdict: "Yes." }), labels)).toBe("Yes.");
     expect(messageText(answer({ kind: "CLARIFY", clarify: { field: "CONTRACT", question: "CLT?", options: [] } }), labels)).toBe("CLT?");
     expect(messageText(answer({ kind: "CLARIFY" }), labels)).toBe("");
+    expect(messageText(answer({ kind: "SMALL_TALK", smallTalk: "ACKNOWLEDGEMENT" }), labels)).toBe("small talk ACKNOWLEDGEMENT");
   });
 });
 
 describe("previewHistory", () => {
   it("sends earlier turns as text", () => {
     const turns = previewHistory(
-      [{ id: "u1", role: "MANAGER", text: "Can I?", createdAt: "" }, answer({ verdict: "Yes." })],
-      { why: "Why:", nextSteps: "Next steps" },
+      [
+        { id: "u1", role: "MANAGER", text: "Can I?", createdAt: "" },
+        answer({ verdict: "Yes." }),
+        answer({ kind: "SMALL_TALK", smallTalk: "ACKNOWLEDGEMENT" }),
+      ],
+      { why: "Why:", nextSteps: "Next steps", smallTalk: () => "You're welcome!" },
     );
     expect(turns).toEqual([
       { role: "MANAGER", text: "Can I?" },
       { role: "ASSISTANT", text: "Yes." },
+      { role: "ASSISTANT", text: "You're welcome!" },
     ]);
   });
 });

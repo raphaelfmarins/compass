@@ -194,10 +194,25 @@ class ReplyAssemblyTest {
         val next = Candidate("R2", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Reach the people team at hr-us@varanda.example.", "02-contacts.md", "1.1"), null)
         val pto = Candidate("R3", Rule("pto", Scope("US"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
         fun contactFor(rules: List<Candidate>) =
-            ReplyAssembly.assemble(draft.copy(citedRefs = listOf("R3"), route = Route.HR_ALIGNMENT), rules, known, false, links, version, Language.EN_US).hrContact!!
+            ReplyAssembly.assemble(draft.copy(citedRefs = listOf("R3"), route = Route.HR_ALIGNMENT, hrMessage = null), rules, known, false, links, version, Language.EN_US).hrContact!!
 
         assertEquals(next.source, contactFor(listOf(unsafe, next, pto)).source, "the next usable contact")
         assertEquals(HrContact("Contact HR"), contactFor(listOf(unsafe, pto)), "none left: the generic line")
+    }
+
+    @Test
+    fun `the generic HR line is left out when the reply has an HR message, a real contact never is`() {
+        val pto = Candidate("R1", Rule("pto", Scope("US"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
+        val file = Candidate("R2", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Reach the people team at hr-us@varanda.example.", "02-contacts.md", "1.1"), null)
+        val withDraft = draft.copy(citedRefs = listOf("R1"), route = Route.HR_ALIGNMENT, hrMessage = "Hi team, can we align on Maya's leave?")
+        fun reply(rules: List<Candidate>, answer: AnswerDraft = withDraft) =
+            ReplyAssembly.assemble(answer, rules, known, false, links, version, Language.EN_US)
+
+        val generic = reply(listOf(pto))
+        assertEquals(null, generic.hrContact, "the draft already tells the manager to contact HR")
+        assertEquals(withDraft.hrMessage, generic.hrMessage)
+        assertEquals(file.source, reply(listOf(pto, file)).hrContact!!.source)
+        assertEquals(HrContact("Contact HR"), reply(listOf(pto), withDraft.copy(hrMessage = " ")).hrContact, "no draft: the generic line")
     }
 
     @Test
@@ -206,7 +221,7 @@ class ReplyAssemblyTest {
         val pto = Candidate("R2", Rule("pto", Scope("BR"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
         val expected = mapOf(Language.EN_US to "Contact HR", Language.PT_BR to "Fale com o RH", Language.FR_FR to "Contactez les RH")
         expected.forEach { (language, line) ->
-            val reply = ReplyAssembly.assemble(draft.copy(citedRefs = listOf("R2"), route = Route.HR_ALIGNMENT), listOf(escalation, pto), known, false, links, version, language)
+            val reply = ReplyAssembly.assemble(draft.copy(citedRefs = listOf("R2"), route = Route.HR_ALIGNMENT, hrMessage = null), listOf(escalation, pto), known, false, links, version, language)
 
             assertEquals(HrContact(line), reply.hrContact, language.tag)
         }

@@ -1,70 +1,144 @@
 # Compass — Architecture Decision Log
 
-The architecture board shows only the decisions that are hard to reverse or affect later phases. This file keeps the full log.
+This file is the single source of the architecture decisions and of what Compass keeps about people. The architecture board shows the system; decisions are approved in the artifacts, then recorded here.
 
 - Board: https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW
 - Journeys: https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf
-- Status: **Decided** (approved by the user) or **Proposed** (on the board, awaiting approval). Decisions are approved in the artifacts first, then recorded here.
+- Status: **Decided** (approved by the user) or **Proposed** (awaiting approval).
+
+## Decisions
+
+### Web
 
 | Phase | Topic | Choice | Why | Status |
 |---|---|---|---|---|
-| P1 | AI orchestration | Plain Kotlin pipeline | Linear flow; LangGraph adds nothing yet | Decided |
-| P1 | Embeddings | voyage-4-nano, self-hosted (1024 dims); rule texts indexed into pgvector at processing and publish; only the manager's question is embedded at answer time | No per-call cost; upgrade to the Voyage 4 API without re-indexing | Decided |
-| P1 | Embeddings timing | Rule texts are indexed into pgvector while a file is processed, before it is marked processed: a file reaches 100% only once its rules are indexed (workflow step `index-before-processed`, retried until done). Indexing activities run on their own task queue (`compass-embeddings`), one at a time per worker, so bulk uploads and publishes queue instead of overloading the service and managers' questions stay fast. The publish workflow indexes anything still missing (kept or Admin-set rules, files processed before indexing); answering embeds only the question | No rule embedding while answering; a busy embeddings service delays files, never fails them | Decided |
-| P1 | Publishing | Publish checks the draft and starts a durable Temporal workflow (one per published version), answering at once (202): the workflow indexes the rules still missing an embedding in batches (heartbeats, retries until done), then switches the live version with the requested dates (a date that passed meanwhile activates at the switch). The draft shows "Publishing" with a percentage (share of its rules indexed) and the page stays usable; a second publish, the draft's files, discard and restore wait for it (409 `PUBLISH_IN_PROGRESS`) | A slow or busy embeddings service never blocks the Admin's request; a publish never ends half done | Decided |
-| P1 | Operational errors | Errors the customer can fix show on screen with the action to take (API codes, web copy); errors they cannot fix retry automatically and alert the tech team: they log at ERROR with a stable `event` and ids only, never rule text or personal data (`docs/deploy.md`, Operational alerts) | Admins only see what they can act on; the team hears about the rest first | Decided |
-| P1 | Rule translation | Rules translated into the other UI languages while the file is processed: a workflow step (`rule-translation`) after extraction translates each rule into every UI language but its own (source-translation prompt, bounded concurrency, 2 calls per rule) and the translations are stored with the rules, so a file reaches 100% only after translation; a rule copied under a new id (kept at publish) takes the stored translations of the rule with its text in the same transaction; rules show only when processed; viewing never triggers translation. A translation that still fails after retries does not block the file or publishing: the rule shows in its original language until the file is processed again or the one-off backfill runs (`docs/deploy.md`) | Instant rule lists; translation paid once per file | Decided |
-| P1 | Answer model | Claude Haiku on Bedrock | Fast and low cost; evals gate quality, Sonnet as fallback | Decided |
-| P1 | Embeddings service | `embeddings` container (Python, sentence-transformers, CPU, arm64; model MongoDB/voyage-4-nano, Apache-2.0, baked in at a pinned revision, runs offline), its own pipeline and version; ECS service reachable only from api and workers over Service Connect | Self-hosted as decided; no data leaves the VPC | Decided |
-| P1 | Answer pipeline | One synchronous request in the api: read the situation (Haiku), resolve country and location (ask only when unknown and it changes the answer), retrieve the live rules for that country (rollout-aware) ranked by similarity to the question and its policy-language summary (top 30 plus sibling clauses, plus the HR contact), route and compose (Haiku), then code checks (sensitive and uncovered go to HR, contract asked only when the rules differ by contract, only candidate rules cited, HR contact from the policy, unsafe links and internal rule refs such as R1 removed; uncovered answers are a short plain message, and with no rule to answer from the model is not called). Prompts versioned in `prompts/` | Two small model calls keep retrieval scoped to the right country; the rules the product must never break are code, not prompt | Decided |
-| P1 | Reply streaming | Replies as JSON, or server-sent events (`progress` per step, then `message` or `error`) when the BFF accepts `text/event-stream` | Perceived speed while the pipeline runs; same contract for both | Decided |
-| P1 | History encryption | Envelope encryption: one data key per company (`company_data_key`), generated and wrapped by the KMS key `alias/compass-history` with the company as encryption context; AES-256-GCM per field, bound to company and record | Per-customer key as decided; a leaked row decrypts nowhere else | Decided |
-| P1 | Name pseudonymisation | Names (from the reading step), the manager's name and contact details in the manager's text are replaced by placeholders before storing; the placeholder map is encrypted apart and names are restored server-side (api) for the owner only, at read time | Content columns never hold names; one place restores them, so every device shows the same history | Decided |
-| P1 | History retention | Situations deleted 12 months after their last activity by a daily Temporal schedule (`history-retention`); the anonymous Insights row is kept | Retention without manual work; Insights keep counts only | Decided |
-| P1 | Insights feed | Each answered situation writes its Insights row (country, category, outcome, opaque manager hash) with the same id; the outcome comes from Mark as done, else from the route | Admin Insights get real data; nothing of the conversation reaches Insights | Decided |
-| P1 | Knowledge store | Postgres + pgvector | One database; exact filters by country, contract and union | Decided |
-| P1 | Source files | HR uploads files (PDF, DOCX, TXT); Google Drive removed; originals kept in S3 | Matches the case's live onboarding; fewer moving parts | Decided |
-| P1 | Policy versions | One live policy + one draft; previous versions kept in the backend; "Restore previous" in the UI; publish only after every file is processed; the newest file always wins and replaced rules are shown, with no in-app conflict resolution (HR edits the file and uploads again) | HR approves the whole policy in force, not file by file; simple and transparent | Decided |
-| P1 | Try as manager | HR previews the draft in the manager experience with synthetic contexts (country/contract); preview chats not saved, excluded from Insights | Test before publishing without exposing real people | Decided |
-| P1 | Rollout by country | Publish now for all countries, or set one date per country; one rollout at a time; restore cancels pending dates; no timer: the live version per country is the latest one whose activation date has passed, computed on read | Countries adopt policies on different dates; keeps the version model simple | Decided |
-| P1 | Document processing | Asynchronous per file, starting on upload, with progress shown | Large documents; runs on Temporal | Decided |
-| P1 | Manager access | Google Workspace sign-in (Cognito federation). HR enables the Google groups that define managers; group members show as Invited and become Active after first access. Membership re-checked at sign-in and every 6h (`ACCESS_SYNC_INTERVAL`, Temporal schedule). Read-only Directory API scopes | No manual manager registration; access follows the company directory | Decided |
-| P1 | Manager profile | First access in chat: preferred language and home location (country + state from a valid ISO 3166-2 list). Only the manager changes it | Simple onboarding without HR work | Decided |
-| P1 | Situation location | Location is resolved per situation from the conversation (team members can be in other countries); the manager's home location is only a default; when unknown and relevant, Compass asks, never guesses. Same for contract type. No org chart file; full org chart comes with HRIS sync (P3) | Managers lead people in several countries; a wrong guess means a wrong policy | Decided |
-| P1 | HR settings | Settings holds only Managers: enabled Google groups and their members (name, email, location, status). No company setup fields; countries come from policies and manager locations | Nothing for HR to maintain beyond groups | Decided |
-| P1 | Admin role | The Admin role (HR team) is a Google group configured in each customer's setup; Admins manage policy and settings | Same directory-based model as managers; "Admin" fits customers where policy owners are not only HR | Decided |
-| P1 | Demo access | Two shared accounts, `admin` and `manager`, in the fictional customer only | Lets reviewers test without a Workspace account | Decided |
 | P1 | Channel | Mobile + web, same Next.js app, mobile first | No install | Decided |
 | P1 | Web | Next.js BFF, api internal; stateless: no server-side cache of data that changes, so any web task serves any request | api stays private; no auth code in the app; the web service autoscales without session affinity or a shared cache | Decided |
 | P1 | Localization | Web in en-US, pt-BR and fr-FR: the proxy serves each page from a hidden `[locale]` root segment chosen by the `compass_locale` cookie; URLs stay unchanged. Managers set it in Welcome/Preferences (saved on the profile), Admins in Admin Preferences (cookie only; an Admin who is also an onboarded Manager saves it on the manager profile too). Manager and Admin apps are fully translated; policy files stay in their original language. The Admin Rules list shows rules written in another language machine-translated into the Admin's (see Rule translation), original on demand | Every locale keeps its prerendered static shell; no locale in links | Decided |
 | P1 | Frontend performance | Budgets at p75 on a mid-range phone over 4G: LCP and in-app navigation target p75 < 500 ms, fail when p95 > 800 ms (20 runs per scenario in CI; production alert on p95 over 1 h with at least 100 sessions); INP < 100 ms (fail 200 ms); BFF TTFB < 200 ms (fail 400 ms). Render-as-you-fetch: Partial Prerendering (Cache Components) static shell + Suspense streaming, one parallel screen fetch per page in the BFF, prefetch, lazy only for secondary UI, optimistic updates, per-route JS budget. Playwright + bundle budgets in CI; Grafana Faro Web Vitals with alerts in production | Perceived fluidity is part of trust; budgets enforced, not hoped for | Decided |
-| P1 | LLM access | Spring AI + Bedrock | Data stays in the AWS account; model switch is configuration | Decided |
-| P1 | Identity | Cognito with Google Workspace federation per customer, plus demo users | One shared pool; tenant mapping in our database | Decided |
+| P4 | More channels | App (native or webview, to be decided), WhatsApp | After mobile web proves use | Proposed |
+
+### API
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | Privacy | Names pseudonymised before saving (reading step + contact patterns) and restored server-side for the owner only; manager history encrypted with a per-company data key wrapped by KMS; kept 12 months; anonymized copy for evals in a separate store | Keep history safely; verified by privacy evals; needs Legal review before the pilot | Decided |
+| P1 | Insights privacy | Hide any group from fewer than 5 distinct managers; when only one group is hidden, hide the next smallest too | No single manager can be singled out, even from totals | Decided |
+| P1 | Insights feed | Each answered situation writes its Insights row (country, category, outcome, opaque manager hash, creation time; shown per week) with the same id; the outcome comes from Mark as done, else from the route | Admin Insights get real data; nothing of the conversation reaches Insights | Decided |
+| P1 | Reply streaming | Replies as JSON, or server-sent events (`progress` per step, then `message` or `error`) when the BFF accepts `text/event-stream` | Perceived speed while the pipeline runs; same contract for both | Decided |
+| P1 | API errors and copy | The API returns codes and data, never user-facing text. Errors are RFC 9457 Problem Details with the matching HTTP status (400, 401, 403, 404, 409 for a state rule, 413, 415, 422, 503 when a dependency is down, 500 only for bugs) and a stable `code` member; `detail` is for developers. The web owns all copy and its translations (en-US, pt-BR, fr-FR), keyed by those codes and enums | One place for copy and languages; clients branch on stable codes, not text | Decided |
+| P1 | Operational errors | Errors the customer can fix show on screen with the action to take (API codes, web copy); errors they cannot fix retry automatically and alert the tech team: they log at ERROR with a stable `event` and ids only, never rule text or personal data (`docs/deploy.md`, Operational alerts) | Admins only see what they can act on; the team hears about the rest first | Decided |
+| P1 | History encryption | Envelope encryption: one data key per company (`company_data_key`), generated and wrapped by the KMS key `alias/compass-history` with the company as encryption context; AES-256-GCM per field, bound to company and record | Per-customer key as decided; a leaked row decrypts nowhere else | Decided |
+| P1 | Name pseudonymisation | Names (from the reading step), the manager's name and contact details in the manager's text are replaced by placeholders before storing; the placeholder map is encrypted apart and names are restored server-side (api) for the owner only, at read time | Content columns never hold names; one place restores them, so every device shows the same history | Decided |
+| P1 | History retention | Situations deleted 12 months after their last activity by a daily Temporal schedule (`history-retention`); the anonymous Insights row is kept | Retention without manual work; Insights keep counts only | Decided |
+| P1 | Manager history | Full history in All situations, paginated | Within retention, deletable by the manager | Decided |
+| P1 | Manager profile | First access in chat: preferred language and home location (country + state from a valid ISO 3166-2 list). Only the manager changes it | Simple onboarding without HR work | Decided |
+| P1 | Situation location | Location is resolved per situation from the conversation (team members can be in other countries); the manager's home location is only a default; when unknown and relevant, Compass asks, never guesses. Same for contract type. No org chart file; full org chart comes with HRIS sync (P3) | Managers lead people in several countries; a wrong guess means a wrong policy | Decided |
+| P1 | HR settings | Settings holds only Managers: enabled Google groups and their members (name, email, location, status). No company setup fields; countries come from policies and manager locations | Nothing for HR to maintain beyond groups | Decided |
+| P3 | API gateway | AWS API Gateway or Envoy, decided in P3 | For MCP and public API clients; AWS is cheaper below ~30M requests/month | Proposed |
+
+### Identity & Access
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
 | P1 | Login | Central auth service (auth.vox-a.ai) + Cognito; access-token cookie on `.vox-a.ai`, refresh cookie host-only on the auth host (`Path=/session`) | Custom UX, reusable by other products; one more service to run | Decided |
-| P1 | Edge | Both hosts proxied by Cloudflare (free Universal SSL `*.vox-a.ai`, Full strict TLS, Free Managed Ruleset); ALB ingress restricted to Cloudflare IP ranges | WAF and TLS at the edge for free; the origin is not reachable directly | Decided |
-| P1 | Container images | Distroless `nonroot` runtimes pinned by digest (java25-debian13 for api/workers, nodejs26-debian13 for web/auth with Next.js standalone), arm64, multi-stage builds; CI builds the production image on every PR and smoke-tests `/health`; the same digest is deployed (build once) | Smallest attack surface without native-image risk; tests the exact artifact | Decided |
-| P1 | Container platform | ECS Fargate | EKS only if it is the Wellhub platform standard | Decided |
-| P1 | Delivery | GitHub Flow; one GitHub Actions pipeline (`ci.yml`): pull requests test only the changed components (backend = api + workers, web, auth, embeddings, infra; Terraform only fmt and validate); PRs run with no cloud credentials; on `main` each changed component deploys after its tests pass, AWS via OIDC; image built once per version, version from the component manifest, tag `<component>/vX.Y.Z` + GitHub Release; manual rollback by version (`rollback.yml`); Terraform planned and applied after merge (the saved plan is applied as is), stops on deletes of stateful resources and keeps the image the deploys published | Small, traceable releases per component that never ship untested code; no drift between Terraform and app deploys (`docs/deploy.md`) | Decided |
-| P1 | Autoscaling | Every ECS service scales on load (target tracking, min 1); database storage grows automatically. Application Auto Scaling on 60% average CPU, max tasks web 4, api 4, auth 2, workers 3, embeddings 3 (longer cooldowns for embeddings, whose image is large); RDS storage autoscaling 20 → 100 GB; no session affinity (web keeps no server-side cache of data that changes); CloudWatch alarms (at max tasks, embeddings CPU, ALB 5xx, ERROR logs) to an SNS topic, email delivery off until an address is set | Bulk uploads and traffic peaks don't slow answers; pay for load only when it happens (idle cost unchanged at 1 task each, `infra/terraform/README.md`) | Decided |
-| P1 | Observability | Self-hosted LGTM (Grafana, Prometheus, Loki, Tempo, Alloy) on ECS | ~US$ 80/month; data stays in our AWS account | Decided |
-| P1 | Durable workflows | Temporal Cloud with a `workers` ECS service: one workflow per uploaded file, one per publish | Long documents, retries, visible progress and scheduled activation that survive restarts; the same platform serves Connect in P3, so nothing is rebuilt | Decided |
-| P1 | Original files | S3, private, KMS-encrypted (customer managed key), one prefix per company | HR needs Download / Replace of the original file | Decided |
+| P1 | Identity | Cognito with Google Workspace federation per customer, plus demo users | One shared pool; tenant mapping in our database | Decided |
+| P1 | Manager access | Google Workspace sign-in (Cognito federation). HR enables the Google groups that define managers; group members show as Invited and become Active after first access; each manager is stored with name, email, status, group memberships and, once set by the manager, language and home location. Membership re-checked at sign-in and every 6h (`ACCESS_SYNC_INTERVAL`, Temporal schedule). Read-only Directory API scopes | No manual manager registration; access follows the company directory | Decided |
+| P1 | Admin role | The Admin role (HR team) is a Google group configured in each customer's setup; Admins manage policy and settings | Same directory-based model as managers; "Admin" fits customers where policy owners are not only HR | Decided |
+| P1 | Demo access | Two shared accounts, `admin` and `manager`, in the fictional customer only | Lets reviewers test without a Workspace account | Decided |
+
+### AI Intelligence
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | AI orchestration | Plain Kotlin pipeline | Linear flow; LangGraph adds nothing yet | Decided |
+| P1 | LLM access | Spring AI + Bedrock | Data stays in the AWS account; model switch is configuration | Decided |
+| P1 | Answer model | Claude Haiku on Bedrock | Fast and low cost; evals gate quality, Sonnet as fallback | Decided |
+| P1 | Answer pipeline | One synchronous request in the api: read the situation (Haiku), resolve country and location (ask only when unknown and it changes the answer), retrieve the live rules for that country (rollout-aware) ranked by similarity to the question and its policy-language summary (top 30 plus sibling clauses, plus the HR contact), route and compose (Haiku), then code checks (sensitive and uncovered go to HR, contract asked only when the rules differ by contract, only candidate rules cited, HR contact from the policy, unsafe links and internal rule refs such as R1 removed; uncovered answers are a short plain message, and with no rule to answer from the model is not called). Prompts versioned in `prompts/` | Two small model calls keep retrieval scoped to the right country; the rules the product must never break are code, not prompt | Decided |
+| P1 | Evals | Golden set on every PR, pairwise A vs B for prompt/model changes, 20% production sampling and shadow mode (scores only) | Catch quality drops before managers do | Decided |
+| P1 | Evals in CI | Evals run in GitHub Actions in a dedicated `evals` environment with required reviewers (separate from production), never on PR jobs: automatically on `main` after merge when prompts, assist code or evals change (a critical failure blocks the backend deploy), and on demand via a manual "Run evals" dispatch only maintainers can start | Quality gate without exposing cloud access to PRs; a dedicated AWS role, trusted only by the `evals` environment, can only invoke the Compass model on Bedrock; a few cents per run | Decided |
+| P1 | Prompt registry | Prompt + model + retrieval settings, versioned in Git, active and candidate by config | Every change reviewed by PR and comparable in evals | Decided |
+| P1 | Experiments | OpenFeature flags in api and web (team-level assignment, prompt active/candidate); variant attached to every metric and trace via OpenTelemetry, so Grafana compares variants | Vendor-neutral flag API; one telemetry stack; no new service in P1 | Decided |
+| P2 | Experiments platform | GrowthBook self-hosted as the OpenFeature provider, stats computed from Postgres | Causal readout (wellbeing test) when there are several experiments; swap provider without code changes | Proposed |
+
+### Policy pipeline
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | Durable workflows | Temporal Cloud with a `workers` ECS service: one workflow per uploaded file, one per publish, plus schedules for access sync (every 6h) and history retention | Long documents, retries, visible progress and scheduled activation that survive restarts; the same platform serves Connect in P3, so nothing is rebuilt | Decided |
+| P1 | Document processing | Asynchronous per file, starting on upload, with progress shown | Large documents; runs on Temporal | Decided |
+| P1 | Source files | HR uploads files (PDF, DOCX, TXT); Google Drive removed; originals kept in S3 | Matches the case's live onboarding; fewer moving parts | Decided |
+| P1 | Policy versions | One live policy + one draft; previous versions kept in the backend; "Restore previous" in the UI; publish only after every file is processed; the newest file always wins and replaced rules are shown, with no in-app conflict resolution (HR edits the file and uploads again) | HR approves the whole policy in force, not file by file; simple and transparent | Decided |
+| P1 | Rollout by country | Publish now for all countries, or set one date per country; one rollout at a time; restore cancels pending dates; no timer: the live version per country is the latest one whose activation date has passed, computed on read | Countries adopt policies on different dates; keeps the version model simple | Decided |
 | P1 | File security | At upload (api, synchronous, pure domain check): real type by magic bytes (PDF, DOCX, TXT), 50 MB max, password protection, macros (docm, vbaProject), embedded executables or OLE objects, zip bombs; rejected files are not stored and come back with a per-file reason. During processing (workers): GuardDuty Malware Protection for S3 tags each object and the workflow waits for the tag (malware → file BLOCKED "Malware detected", every stored version deleted); hidden characters (zero-width, bidi controls, Unicode tags) stripped from extracted text, then Bedrock Guardrails prompt-attack filter via ApplyGuardrail (hit → BLOCKED "Hidden instructions found on page N"); links checked at domain level against Route 53 Resolver DNS Firewall (AWS managed aggregate threat list answers a sentinel CNAME; workers resolve only the domain, never fetch the URL; a timeout is unknown, not unsafe), unsafe links are stored as not recommendable and the file is not blocked. BLOCKED files block publishing until removed or replaced. Findings are audited without file content | Untrusted uploads feed a model that answers managers; every check runs in our AWS account, so no document data leaves AWS | Decided |
 | P1 | Coverage gap | After every file is processed, the draft must say how managers reach HR for sensitive cases in each country it covers (rule subject `hr contact for sensitive cases`, whatever its topic; rule-extraction prompt v2, a subject since v5). Publishing with a gap needs one fix, applied in the same step: keep the previous version's contact (recommended when it has one; shown "From previous version" in Changes vs live), upload a file (processed alone; publish after it), or set it here (link, email or channel). Kept or set rules carry over to later drafts until a file covers them | Managers must always know where to take sensitive cases; one gap keeps the check simple | Decided |
 | P1 | Rule topics | Extraction (rule-extraction prompt v5, temperature 0) picks each rule's topic from a fixed list: Time off, Sick leave & return, Scheduling & overtime, Conduct, Separation, Wellbeing Pass, Other (anything else becomes Other in code; the API returns codes, the web owns the labels). A free subject names the clause detail; one rule per clause; a global rule is stored once with every country it applies in, not once per country. Rules extracted before v5 file under Other until their file is uploaded again | Stable topics across files and re-processing; true counts; reliable 'changed vs live' | Decided |
+| P1 | Rule translation | Rules translated into the other UI languages while the file is processed: a workflow step (`rule-translation`) after extraction translates each rule into every UI language but its own (source-translation prompt, bounded concurrency, 2 calls per rule) and the translations are stored with the rules, so a file reaches 100% only after translation; a rule copied under a new id (kept at publish) takes the stored translations of the rule with its text in the same transaction; rules show only when processed; viewing never triggers translation. A translation that still fails after retries does not block the file or publishing: the rule shows in its original language until the file is processed again or the one-off backfill runs (`docs/deploy.md`) | Instant rule lists; translation paid once per file | Decided |
+| P1 | Publishing | Publish checks the draft and starts a durable Temporal workflow (one per published version), answering at once (202): the workflow indexes the rules still missing an embedding in batches (heartbeats, retries until done), then switches the live version with the requested dates (a date that passed meanwhile activates at the switch). The draft shows "Publishing" with a percentage (share of its rules indexed) and the page stays usable; a second publish, the draft's files, discard and restore wait for it (409 `PUBLISH_IN_PROGRESS`) | A slow or busy embeddings service never blocks the Admin's request; a publish never ends half done | Decided |
+| P1 | Try as manager | HR previews the draft in the manager experience with synthetic contexts (country/contract); preview chats not saved, excluded from Insights | Test before publishing without exposing real people | Decided |
+
+### Knowledge Base
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | Embeddings | voyage-4-nano, self-hosted (1024 dims); rule texts indexed into pgvector at processing and publish; only the manager's question is embedded at answer time | No vendor lock-in and no per-call cost; fast answers; upgrade to the Voyage 4 API without re-indexing | Decided |
+| P1 | Embeddings timing | Rule texts are indexed into pgvector while a file is processed, before it is marked processed: a file reaches 100% only once its rules are indexed (workflow step `index-before-processed`, retried until done). Indexing activities run on their own task queue (`compass-embeddings`), one at a time per worker, so bulk uploads and publishes queue instead of overloading the service and managers' questions stay fast. The publish workflow indexes anything still missing (kept or Admin-set rules, files processed before indexing); answering embeds only the question | No rule embedding while answering; a busy embeddings service delays files, never fails them | Decided |
+| P1 | Embeddings service | `embeddings` container (Python, sentence-transformers, CPU, arm64; model MongoDB/voyage-4-nano, Apache-2.0, baked in at a pinned revision, runs offline), its own pipeline and version; ECS service reachable only from api and workers over Service Connect | Self-hosted as decided; no data leaves the VPC | Decided |
+| P1 | Knowledge store | Postgres + pgvector | One database; exact filters by country, contract and union | Decided |
+
+### Observability
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | Observability | Self-hosted LGTM (Grafana, Prometheus, Loki, Tempo, Alloy) on ECS | ~US$ 80/month; data stays in our AWS account | Decided |
+
+### Platform
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | Container platform | ECS Fargate | EKS only if it is the Wellhub platform standard | Decided |
+| P1 | Container images | Distroless `nonroot` runtimes pinned by digest (java25-debian13 for api/workers, nodejs26-debian13 for web/auth with Next.js standalone), arm64, multi-stage builds; CI builds the production image on every PR and smoke-tests `/health`; the same digest is deployed (build once) | Smallest attack surface without native-image risk; tests the exact artifact | Decided |
+| P1 | Delivery | GitHub Flow; one GitHub Actions pipeline (`ci.yml`): pull requests test only the changed components (backend = api + workers, web, auth, embeddings, infra; Terraform only fmt and validate); PRs run with no cloud credentials; on `main` each changed component deploys after its tests pass, AWS via OIDC; image built once per version, version from the component manifest, tag `<component>/vX.Y.Z` + GitHub Release; manual rollback by version (`rollback.yml`); Terraform planned and applied after merge (the saved plan is applied as is), stops on deletes of stateful resources and keeps the image the deploys published | Small, traceable releases per component that never ship untested code; no drift between Terraform and app deploys (`docs/deploy.md`) | Decided |
+| P1 | Autoscaling | Every ECS service scales on load (target tracking, min 1); database storage grows automatically. Application Auto Scaling on 60% average CPU, max tasks web 4, api 4, auth 2, workers 3, embeddings 3 (longer cooldowns for embeddings, whose image is large); RDS storage autoscaling 20 → 100 GB; no session affinity (web keeps no server-side cache of data that changes); CloudWatch alarms (at max tasks, embeddings CPU, ALB 5xx, ERROR logs) to an SNS topic, email delivery off until an address is set | Bulk uploads and traffic peaks don't slow answers; pay for load only when it happens (idle cost unchanged at 1 task each, `infra/terraform/README.md`) | Decided |
 | P1 | Security review | Advisory AI review of every PR diff (anthropics/claude-code-security-review pinned to a commit, Claude Haiku via the Anthropic API, Compass-specific instructions), a job of the CI pipeline; comments on lines, never blocks the merge | Most code is written by agents; a focused second read on tenant isolation, personal data and prompt injection at low cost | Decided |
-| P1 | Evals | Golden set on every PR, pairwise A vs B for prompt/model changes, 20% production sampling and shadow mode (scores only) | Catch quality drops before managers do | Decided |
-| P1 | Privacy | Names pseudonymised before saving (reading step + contact patterns) and restored server-side for the owner only; manager history encrypted with a per-company data key wrapped by KMS; kept 12 months; anonymized copy for evals in a separate store | Keep history safely; verified by privacy evals; needs Legal review before the pilot | Decided |
-| P1 | Prompt registry | Prompt + model + retrieval settings, versioned in Git, active and candidate by config | Every change reviewed by PR and comparable in evals | Decided |
-| — | Canary by customer | Not planned yet | Only useful with 3+ paying customers | Proposed |
-| P1 | Manager history | Full history in All situations, paginated | Within retention, deletable by the manager | Decided |
-| P1 | Experiments | OpenFeature flags in api and web (team-level assignment, prompt active/candidate); variant attached to every metric and trace via OpenTelemetry, so Grafana compares variants | Vendor-neutral flag API; one telemetry stack; no new service in P1 | Decided |
-| P1 | API errors and copy | The API returns codes and data, never user-facing text. Errors are RFC 9457 Problem Details with the matching HTTP status (400, 401, 403, 404, 409 for a state rule, 413, 415, 422, 503 when a dependency is down, 500 only for bugs) and a stable `code` member; `detail` is for developers. The web owns all copy and its translations (en-US, pt-BR, fr-FR), keyed by those codes and enums | One place for copy and languages; clients branch on stable codes, not text | Decided |
-| P2 | Experiments platform | GrowthBook self-hosted as the OpenFeature provider, stats computed from Postgres | Causal readout (wellbeing test) when there are several experiments; swap provider without code changes | Proposed |
-| P3 | Channels API | MCP server over the REST contract | Opens Claude, ChatGPT, Slack, Teams | Proposed |
-| P3 | API gateway | AWS API Gateway or Envoy, decided in P3 | For MCP and public API clients; AWS is cheaper below ~30M requests/month | Proposed |
+
+### Cloudflare DNS
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | Edge | Both hosts proxied by Cloudflare (free Universal SSL `*.vox-a.ai`, Full strict TLS, Free Managed Ruleset); ALB ingress restricted to Cloudflare IP ranges | WAF and TLS at the edge for free; the origin is not reachable directly | Decided |
+
+### AWS
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| P1 | Original files | S3, private, KMS-encrypted (customer managed key), one prefix per company | HR needs Download / Replace of the original file | Decided |
+
+### External
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
 | P3 | Org sync | HRIS sync, the only source of the org chart | Org chart stays current without manual uploads | Proposed |
-| P4 | More channels | App (native or webview, to be decided), WhatsApp | After mobile web proves use | Proposed |
+| P3 | Channels API | MCP server over the REST contract | Opens Claude, ChatGPT, Slack, Teams | Proposed |
+
+### Other
+
+| Phase | Topic | Choice | Why | Status |
+|---|---|---|---|---|
+| — | Canary by customer | Not planned yet | Only useful with 3+ paying customers | Proposed |
+
+## What we keep about people
+
+| Phase | Data | Kept as | Who sees it | Status |
+|---|---|---|---|---|
+| P1 | Manager history | Conversation (title, context, messages) with names and contact details replaced by placeholders (see Name pseudonymisation), encrypted with the per-customer data key; owner kept as an opaque hash; 12 months by default, deletable | That manager only | Decided |
+| P1 | Names in text | Replaced before the model | Nobody | Decided |
+| P1 | Eval dataset | Anonymized copy (no names or ids, generalized dates and details); separate store; 12-month rolling | Squad only | Decided |
+| P1 | Decision trace | Stored with the history | That manager | Proposed |
+| P1 | Situation events | Insights row: country, category, outcome, opaque manager hash, creation time (shown per week); no conversation content | HR, groups of 5+ managers | Decided |
+| P1 | Manager access | Google group members: name, email, status (Invited → Active), enabled groups; preferred language and home location set by the manager | HR admins; the manager for their own profile | Decided |
+| P1 | Eval results | Every run | Squad | Decided |
+| P3 | Org chart sync | Contract attributes from HRIS | Compass only | Proposed |
 
 ## Product decisions (Manager and Admin journeys)
 

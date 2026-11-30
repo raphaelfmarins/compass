@@ -13,6 +13,8 @@ import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.domain.situation.Original
+import ai.voxa.compass.domain.situation.Reply
+import ai.voxa.compass.domain.situation.SmallTalk
 import ai.voxa.compass.domain.situation.ReplyField
 import ai.voxa.compass.domain.situation.ReplyKind
 import ai.voxa.compass.domain.situation.Route
@@ -123,6 +125,41 @@ class AssistServiceTest {
     }
 
     @Test
+    fun `small talk is acknowledged without retrieval, answer or translation, keeping what was known`() {
+        every { reader.read(any(), any(), any()) } returns Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT, person = "Marcos", country = "FR")
+        val known = SituationContext(person = "Juliana", country = "BR", location = "BR-SP")
+
+        val result = service.reply(request(known = known, text = "Obrigado")) { steps += it }
+
+        assertEquals(Reply.smallTalk(SmallTalk.ACKNOWLEDGEMENT), result.reply)
+        assertEquals(known, result.context)
+        assertEquals(listOf(AssistStep.CONTEXT), steps)
+        verify(exactly = 0) { embeddings.query(any()) }
+        verify(exactly = 0) { composer.compose(any()) }
+        verify(exactly = 0) { translator.translate(any(), any()) }
+    }
+
+    @Test
+    fun `a contract or location set by hand is answered, whatever the reading says`() {
+        every { reader.read(any(), any(), any()) } returns Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT)
+
+        val result = service.reply(request(text = "CLT · São Paulo, Brasil").copy(override = SituationContext(contractType = "CLT")))
+
+        assertEquals(ReplyKind.ANSWER, result.reply.kind)
+        assertEquals("CLT", result.context.contractType)
+    }
+
+    @Test
+    fun `thanks with a new question is answered from the policy`() {
+        every { reader.read(any(), any(), any()) } returns Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT, person = "Marcos")
+
+        val result = service.reply(request(text = "Obrigado! E se forem 20 dias?"))
+
+        assertEquals(ReplyKind.ANSWER, result.reply.kind)
+        verify(exactly = 1) { composer.compose(any()) }
+    }
+
+    @Test
     fun `without embeddings, rules are ranked without similarity`() {
         every { embeddings.query(any()) } throws IllegalStateException("down")
 
@@ -185,6 +222,27 @@ class AssistServiceTest {
         assertEquals(listOf("Notez les dates du congé dans le calendrier."), reply.nextSteps)
         assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", step, index = 0)), reply.originals)
         verify(exactly = 1) { translator.translate(verdict, Language.FR_FR) }
+    }
+
+    @Test
+    fun `an HR reply whose generic line the HR message replaces is logged as omitted`() {
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.HR_ALIGNMENT, verdict = "Align with HR.", citedRefs = listOf("R1"), hrMessage = "Hi team, can we align?")
+        val withoutContact = Policy("no-contact", clock).apply {
+            addFiles(listOf(PolicyFile(UUID.randomUUID(), "ferias.md", 1, clock.instant())))
+            markProcessed("ferias.md", listOf(vacation.copy(id = UUID.randomUUID())))
+        }
+        val logs = ListAppender<ILoggingEvent>().apply { start() }
+        val logger = LoggerFactory.getLogger(AssistService::class.java) as Logger
+        logger.addAppender(logs)
+
+        val reply = try {
+            service.reply(request().copy(rules = RuleSource.Fixed(withoutContact.draft!!))).reply
+        } finally {
+            logger.detachAppender(logs)
+        }
+
+        assertNull(reply.hrContact)
+        assertEquals(listOf("hr_contact situation=none country=BR outcome=omitted"), logs.list.map { it.formattedMessage }.filter { it.startsWith("hr_contact") })
     }
 
     @Test

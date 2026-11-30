@@ -60,7 +60,7 @@ compass:
     prompt: ${RULE_EXTRACTION_PROMPT:classpath:prompts/rule-extraction/v5.yml}
     model: ${RULE_EXTRACTION_MODEL:}
   assist:
-    reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v2.yml}
+    reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v3.yml}
     answer-prompt: ${ANSWER_PROMPT:classpath:prompts/answer/v4.yml}
     translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v2.yml}
     model: ${ASSIST_MODEL:}
