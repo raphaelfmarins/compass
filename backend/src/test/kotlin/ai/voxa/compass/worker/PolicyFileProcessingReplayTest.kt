@@ -35,6 +35,15 @@ class PolicyFileProcessingReplayTest {
     }
 
     @Test
+    fun `an execution started before rule translation replays without translating`() {
+        WorkflowReplayer.replayWorkflowExecutionFromResource(
+            "workflow-histories/policy-file-processing-before-rule-translation.json",
+            env,
+            PolicyFileProcessingWorkflowImpl::class.java,
+        )
+    }
+
+    @Test
     fun `an execution of the current version replays`() {
         val activities = mockk<PolicyFileActivities>(relaxed = true)
         val file = PolicyFileRef("company-1", UUID.randomUUID())
@@ -43,6 +52,7 @@ class PolicyFileProcessingReplayTest {
         every { activities.screenText(file, "text-key") } returns null
         every { activities.splitSections(file, "text-key") } returns "sections-key"
         every { activities.extractRules(file, "sections-key") } returns "rules-key"
+        every { activities.translateRules(file, "rules-key") } returns "translations-key"
         env.newWorker(TASK_QUEUE).apply {
             registerWorkflowImplementationTypes(PolicyFileProcessingWorkflowImpl::class.java)
             registerActivitiesImplementations(activities)

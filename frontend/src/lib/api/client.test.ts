@@ -16,9 +16,7 @@ vi.mock("@/lib/auth", () => ({
   requiredEnv: vi.fn(() => "http://api.test"),
 }));
 
-import { cacheLife } from "next/cache";
-import { BFF_CACHE_LIFE } from "@/lib/cache-life";
-import { ApiError, apiCachedJson, apiManagerCachedJson } from "./client";
+import { ApiError, apiManagerCachedJson } from "./client";
 
 const jwt = (groups: string[]) =>
   `x.${Buffer.from(JSON.stringify({ sub: "u1", "custom:company_id": "c1", "cognito:groups": groups })).toString("base64url")}.y`;
@@ -59,28 +57,5 @@ describe("apiManagerCachedJson", () => {
     respond(403, { title: "Forbidden" });
 
     await expect(apiManagerCachedJson("/me")).rejects.toThrow("REDIRECT /admin/policy");
-  });
-});
-
-describe("apiCachedJson", () => {
-  beforeEach(() => vi.unstubAllGlobals());
-  afterEach(() => vi.clearAllMocks());
-
-  it("keeps a list for seconds only while an item says work on it is pending", async () => {
-    token.value = jwt(["ADMIN"]);
-    respond(200, [{ id: "r1" }, { id: "r2", translationPending: true }]);
-
-    await apiCachedJson("/rules", "policy", undefined, "translationPending");
-
-    expect(cacheLife).toHaveBeenCalledWith("seconds");
-  });
-
-  it("keeps a settled list for the default lifetime", async () => {
-    token.value = jwt(["ADMIN"]);
-    respond(200, [{ id: "r1" }]);
-
-    await apiCachedJson("/rules", "policy", undefined, "translationPending");
-
-    expect(cacheLife).toHaveBeenCalledWith(BFF_CACHE_LIFE);
   });
 });

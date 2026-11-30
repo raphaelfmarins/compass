@@ -1,5 +1,6 @@
 package ai.voxa.compass.service
 
+import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.Policy
@@ -21,7 +22,7 @@ data class ExtractedRule(
 
 /** Entry points for the processing workers to report on a draft file. */
 @Service
-class PolicyProcessingService(private val repository: PolicyRepository) {
+class PolicyProcessingService(private val repository: PolicyRepository, private val translationStore: RuleTranslationStore) {
     /** Fails with [NotFoundException] when the file left the draft. */
     @Transactional(readOnly = true)
     fun draftFile(fileId: UUID): PolicyFile {
@@ -34,13 +35,26 @@ class PolicyProcessingService(private val repository: PolicyRepository) {
         policy.startProcessing(name, progress)
     }
 
+    /** Marks the file processed with its rules; [translations] (in rule order, when there are any) are stored with them. */
     @Transactional
-    fun complete(fileId: UUID, rules: List<ExtractedRule>) = updateDraftFile(fileId) { policy, name ->
-        policy.markProcessed(
-            name,
-            rules.map { Rule(it.topic, Scope(it.country, it.contractType), it.text, name, it.section) },
-        )
-    }
+    fun complete(fileId: UUID, rules: List<ExtractedRule>, translations: List<Map<Language, String>> = emptyList()) =
+        updateDraftFile(fileId) { policy, name ->
+            val stored = rules.map { Rule(it.topic, Scope(it.country, it.contractType), it.text, name, it.section) }
+            policy.markProcessed(name, stored)
+            stored.zip(translations).forEach { (rule, byLanguage) ->
+                byLanguage.forEach { (language, text) -> translationStore.save(rule.id, language, text) }
+            }
+        }
+
+    /** The companies with a policy, for the rule translation backfill. */
+    @Transactional(readOnly = true)
+    fun companyIds(): List<String> = repository.companyIds()
+
+    /** Every rule of every version of the company's policy, each once. */
+    @Transactional(readOnly = true)
+    fun allRules(companyId: String): List<Rule> = repository.load(companyId).allVersions
+        .flatMap { version -> version.files.flatMap { it.rules } + version.versionRules }
+        .distinctBy { it.id }
 
     @Transactional
     fun fail(fileId: UUID, reason: FailureReason) = updateDraftFile(fileId) { policy, name ->

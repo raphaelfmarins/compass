@@ -1179,8 +1179,7 @@
                   "pm.test(\"translations name their source language and keep the original text\", () => pm.response.json()",
                   "  .filter((rule) => rule.translation)",
                   "  .forEach((rule) => { pm.expect(rule.translation.from).to.be.oneOf([\"pt\", \"fr\"]); pm.expect(rule.text).to.be.a(\"string\"); }));",
-                  "pm.test(\"the list does not wait for translations\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
-                  "pm.test(\"a rule is either translated or pending\", () => pm.response.json().forEach((rule) => pm.expect(!!(rule.translation && rule.translationPending)).to.eql(false)));"
+                  "pm.test(\"listing never translates, so it is fast\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
                 ]
               }
             }

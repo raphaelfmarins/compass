@@ -42,8 +42,17 @@ class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : Polic
         pipeline.extractRules(file.companyId, file.fileId, sectionsKey) { context.heartbeat(null) }
     }
 
+    override fun translateRules(file: PolicyFileRef, rulesKey: String): String = translated {
+        val context = Activity.getExecutionContext()
+        pipeline.translateRules(file.companyId, file.fileId, rulesKey) { context.heartbeat(null) }
+    }
+
     override fun storeRules(file: PolicyFileRef, rulesKey: String) = translated {
         pipeline.storeRules(file.fileId, rulesKey)
+    }
+
+    override fun storeTranslatedRules(file: PolicyFileRef, rulesKey: String, translationsKey: String) = translated {
+        pipeline.storeRules(file.fileId, rulesKey, translationsKey)
     }
 
     override fun indexRules(file: PolicyFileRef) {
