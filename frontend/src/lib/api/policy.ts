@@ -34,27 +34,33 @@ async function cachedOverview(token: string, tag: string): Promise<PolicyOvervie
   return overview;
 }
 
-async function read<T>(path: string): Promise<T> {
-  return apiCachedJson<T>(path, "policy", nextActivation(await getPolicy()));
+async function read<T>(path: string, pendingFlag?: string): Promise<T> {
+  return apiCachedJson<T>(path, "policy", nextActivation(await getPolicy()), pendingFlag);
 }
 
-export const listTopics = cache((versionId: string, country: Country) =>
-  read<Topic[]>(`${BASE}/versions/${versionId}/topics?${new URLSearchParams({ country })}`),
+/** The query of a list in one country, or in every country (each rule once) when there is none. */
+function inCountry(country?: Country, params: Record<string, string | undefined> = {}): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries({ country, ...params })) if (value) query.set(key, value);
+  return query.size ? `?${query}` : "";
+}
+
+export const listTopics = cache((versionId: string, country?: Country) =>
+  read<Topic[]>(`${BASE}/versions/${versionId}/topics${inCountry(country)}`),
 );
 
-/** With `language`, rules written in another language come with a translation into it. */
-export const listRules = cache((versionId: string, country: Country, topic?: string, fileId?: string, language?: Language) => {
-  const query = new URLSearchParams({ country });
-  if (topic) query.set("topic", topic);
-  if (fileId) query.set("fileId", fileId);
-  if (language) query.set("language", language);
-  return read<Rule[]>(`${BASE}/versions/${versionId}/rules?${query}`);
-});
+/**
+ * With `language`, rules written in another language come with a translation into it. A list with translations
+ * still being produced is cached briefly, so a later load shows them.
+ */
+export const listRules = cache((versionId: string, country?: Country, topic?: string, fileId?: string, language?: Language) =>
+  read<Rule[]>(`${BASE}/versions/${versionId}/rules${inCountry(country, { topic, fileId, language })}`, "translationPending"),
+);
 
 export const listFiles = cache((versionId: string) => read<PolicyFile[]>(`${BASE}/versions/${versionId}/files`));
 
-export const listChanges = cache((versionId: string, country: Country) =>
-  read<ChangeList>(`${BASE}/versions/${versionId}/changes?${new URLSearchParams({ country })}`),
+export const listChanges = cache((versionId: string, country?: Country) =>
+  read<ChangeList>(`${BASE}/versions/${versionId}/changes${inCountry(country)}`),
 );
 
 export const listPreviewLocations = cache((versionId: string) =>

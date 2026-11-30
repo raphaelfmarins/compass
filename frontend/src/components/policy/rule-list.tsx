@@ -21,7 +21,7 @@ export async function RuleList({ rules }: { rules: Rule[] }) {
               <SourceLink source={rule.source} />
             </div>
             {rule.translation && <RuleTranslation translation={rule.translation} original={rule.text} />}
-            <span className="text-[13px] text-secondary-foreground">{t("appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}</span>
+            <span className="text-[13px] text-secondary-foreground">{t("appliesTo", { scope: ruleScope(rule.appliesTo, locale, t("everyCountry")) })}</span>
             {replaced && <span className="text-[13px] text-muted-foreground">{t("replaces", { text: replaced })}</span>}
           </li>
         );

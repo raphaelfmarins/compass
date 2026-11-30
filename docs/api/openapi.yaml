@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Compass API — Manager journey, Admin policy, insights and settings
-  version: 0.3.0
+  version: 0.3.1
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant), the
@@ -35,11 +35,12 @@ paths:
 
   /admin/policy/versions/{versionId}/topics:
     get:
-      summary: Topics of a version in one country, with rule counts
+      summary: Topics of a version with rule counts, in one country or in all (no country)
+      description: Each rule is counted once, so a global rule counts once on the all-countries list too.
       operationId: listTopics
       parameters:
         - $ref: '#/components/parameters/versionId'
-        - $ref: '#/components/parameters/country'
+        - $ref: '#/components/parameters/countryFilter'
       responses:
         '200':
           description: OK
@@ -51,15 +52,19 @@ paths:
 
   /admin/policy/versions/{versionId}/rules:
     get:
-      summary: Rules of a version in one country, optionally filtered by topic
+      summary: Rules of a version in one country or in all (no country), optionally filtered by topic or file
       description: |
+        Each rule is listed once: the per-country copies of a global rule are one rule whose `appliesTo.countries`
+        lists every country it applies to, also when filtered by one country.
+
         With `language`, rules written in another language come with a machine translation into it (`translation`),
-        made with the source-translation prompt and stored once per rule and language. A translation that fails or
-        takes too long is left out: the rule is listed in its original text.
+        made with the source-translation prompt and stored once per rule and language. The list never waits for a
+        translation: a rule without a stored one is listed in its original text with `translationPending: true`,
+        while it is translated in the background for a later request.
       operationId: listRules
       parameters:
         - $ref: '#/components/parameters/versionId'
-        - $ref: '#/components/parameters/country'
+        - $ref: '#/components/parameters/countryFilter'
         - name: topic
           in: query
           schema: { type: string }
@@ -196,11 +201,12 @@ paths:
 
   /admin/policy/versions/{versionId}/changes:
     get:
-      summary: Changes of a version against the version live in one country
+      summary: Changes of a version against the version live in one country, or in every country (no country)
+      description: The same change made in several countries (a global rule) is one item for all of them.
       operationId: listChanges
       parameters:
         - $ref: '#/components/parameters/versionId'
-        - $ref: '#/components/parameters/country'
+        - $ref: '#/components/parameters/countryFilter'
         - name: type
           in: query
           schema: { $ref: '#/components/schemas/ChangeType' }
@@ -772,10 +778,10 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
-    country:
+    countryFilter:
       name: country
       in: query
-      required: true
+      description: One country; absent means every country
       schema: { $ref: '#/components/schemas/Country' }
 
   responses:
@@ -868,9 +874,12 @@ components:
         origin: { $ref: '#/components/schemas/RuleOrigin' }
         appliesTo:
           type: object
-          required: [country]
+          required: [countries]
           properties:
-            country: { $ref: '#/components/schemas/Country' }
+            countries:
+              type: array
+              description: Every country the rule applies to; a rule of a global policy lists them all
+              items: { $ref: '#/components/schemas/Country' }
             contractType:
               type: string
               description: Optional, e.g. CLT, APPRENTICE, TEMPORARY, CDI, CDD, HOURLY
@@ -890,6 +899,9 @@ components:
             fileName: { type: string }
             translation: { $ref: '#/components/schemas/RuleTranslation' }
         translation: { $ref: '#/components/schemas/RuleTranslation' }
+        translationPending:
+          type: boolean
+          description: True while the translation of the rule or of the one it replaces is being produced; absent otherwise
 
     RuleTranslation:
       description: The text machine-translated into the asked language, for reference; `text` stays the original
@@ -924,7 +936,9 @@ components:
         progress: { type: integer, minimum: 0, maximum: 100 }
         uploadedAt: { type: string, format: date-time }
         sizeBytes: { type: integer }
-        ruleCount: { type: integer }
+        ruleCount:
+          type: integer
+          description: Rules of the file, each once (the per-country copies of a global rule count as one)
         countries:
           type: array
           description: Countries covered by the file's rules

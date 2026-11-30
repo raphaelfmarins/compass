@@ -270,6 +270,7 @@
     },
     "rules": {
       "appliesTo": "Applies to · {scope}",
+      "everyCountry": "All countries",
       "replaces": "Replaces · {text}",
       "empty": "No rules here.",
       "translatedFrom": "Translated from {from, select, en {English} pt {Portuguese} fr {French} other {another language}}",

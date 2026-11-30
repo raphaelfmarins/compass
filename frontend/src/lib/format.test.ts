@@ -35,8 +35,10 @@ describe("format", () => {
   });
 
   it("describes rule scope and source", () => {
-    expect(ruleScope({ country: "BR", contractType: "CLT" }, "en-US")).toBe("Brazil · CLT");
-    expect(ruleScope({ country: "US" }, "en-US")).toBe("United States");
+    expect(ruleScope({ countries: ["BR"], contractType: "CLT" }, "en-US", "All countries")).toBe("Brazil · CLT");
+    expect(ruleScope({ countries: ["US"] }, "en-US", "All countries")).toBe("United States");
+    expect(ruleScope({ countries: ["FR", "US"] }, "en-US", "All countries")).toBe("France, United States");
+    expect(ruleScope({ countries: ["BR", "FR", "US"] }, "en-US", "All countries")).toBe("All countries");
     expect(sourceLabel({ fileName: "03-brasil-ferias.pdf", section: "§3.2" })).toBe("03-brasil-ferias.pdf §3.2");
     expect(sourceLabel({ fileName: "17-us-pto.txt" })).toBe("17-us-pto.txt");
   });

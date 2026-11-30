@@ -10,12 +10,9 @@ import {
   gapUploadState,
   hasNoRules,
   isSettled,
-  mergeChanges,
-  mergeTopics,
   stripState,
   filesIn,
   filterChanges,
-  totalChangeCounts,
   pickTimeline,
   rolloutStatus,
   scheduledDate,
@@ -60,16 +57,6 @@ it("offers changes vs live on the draft and previous versions", () => {
   expect(viewsFor(live)).toEqual(["rules", "files"]);
 });
 
-it("sums change counts across countries", () => {
-  const counted = version({
-    changeCounts: [
-      { country: "BR", added: 2, changed: 1, removed: 0 },
-      { country: "FR", added: 1, changed: 1, removed: 1 },
-    ],
-  });
-  expect(totalChangeCounts(counted)).toEqual({ added: 3, changed: 2, removed: 1 });
-  expect(totalChangeCounts(live)).toBeUndefined();
-});
 
 it("filters files by covered country", () => {
   const files = [file({ id: "a", countries: ["BR"] }), file({ id: "b", countries: ["BR", "FR", "US"] }), file({ id: "c" })];
@@ -243,26 +230,3 @@ describe("file uploaded from the publish dialog", () => {
   });
 });
 
-it("merges the changes of several countries", () => {
-  const brazil = { counts: { added: 1, changed: 0, removed: 1 }, items: [change(), change({ type: "REMOVED" })] };
-  const france = { counts: { added: 0, changed: 2, removed: 0 }, items: [change({ type: "CHANGED" }), change({ type: "CHANGED" })] };
-
-  expect(mergeChanges([brazil, france])).toEqual({
-    counts: { added: 1, changed: 2, removed: 1 },
-    items: [...brazil.items, ...france.items],
-  });
-  expect(mergeChanges([])).toEqual({ counts: { added: 0, changed: 0, removed: 0 }, items: [] });
-});
-
-it("merges topics of several countries by name", () => {
-  expect(
-    mergeTopics([
-      [{ name: "pto", ruleCount: 2 }, { name: "sick", ruleCount: 1 }],
-      [{ name: "sick", ruleCount: 3 }, { name: "rtt", ruleCount: 4 }],
-    ]),
-  ).toEqual([
-    { name: "pto", ruleCount: 2 },
-    { name: "sick", ruleCount: 4 },
-    { name: "rtt", ruleCount: 4 },
-  ]);
-});

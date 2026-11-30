@@ -104,7 +104,7 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
 
   const toggle = () => {
     setExpanded(!expanded);
-    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
+    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country)));
   };
 
   const replace = (list: FileList | null) => {
@@ -228,7 +228,7 @@ function FileRules({ rules, hiddenLinks }: { rules?: Rule[]; hiddenLinks?: numbe
           <span className="w-14 shrink-0 text-xs font-semibold text-primary">{rule.source?.section}</span>
           <span className="flex min-w-0 flex-[1_1_360px] flex-col gap-0.5">
             <span className="text-sm leading-5">{rule.text}</span>
-            <span className="text-xs text-muted-foreground">{t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}</span>
+            <span className="text-xs text-muted-foreground">{t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale, t("rules.everyCountry")) })}</span>
           </span>
           <span className="text-xs text-secondary-foreground">{rule.topic}</span>
         </li>

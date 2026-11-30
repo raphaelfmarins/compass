@@ -82,6 +82,18 @@ class PolicyAdminApiTest : IntegrationTest() {
 
     private val hrContact = CoverageGap.HR_CONTACT_TOPIC
 
+    /** No rule of the list waits for its translation any more. */
+    private fun translated(rules: ResultActions): Boolean =
+        JsonPath.read<List<Any>>(rules.andReturn().response.contentAsString, "$[?(@.translationPending)]").isEmpty()
+
+    private fun awaitUntil(condition: () -> Boolean) {
+        val deadline = System.nanoTime() + 5_000_000_000
+        while (!condition()) {
+            check(System.nanoTime() < deadline) { "Condition not met in time" }
+            Thread.sleep(20)
+        }
+    }
+
     private fun filesOf(versionIndex: Int) = mvc.perform(get("/api/admin/policy/versions/${versionId(versionIndex)}/files").asAdmin())
 
     private fun uploadBytes(name: String, content: ByteArray): ResultActions = mvc.perform(
@@ -243,7 +255,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("country", "BR").param("topic", "vacation").asAdmin())
                 .andExpect(jsonPath("$", hasSize<Any>(1)))
                 .andExpect(jsonPath("$[0].text").value("20 days"))
-                .andExpect(jsonPath("$[0].appliesTo.country").value("BR"))
+                .andExpect(jsonPath("$[0].appliesTo.countries").value(contains("BR")))
                 .andExpect(jsonPath("$[0].source.fileId").value(addendum))
                 .andExpect(jsonPath("$[0].source.fileName").value("addendum.txt"))
                 .andExpect(jsonPath("$[0].source.section").value("§1"))
@@ -273,8 +285,14 @@ class PolicyAdminApiTest : IntegrationTest() {
                     .apply { language?.let { param("language", it) } }.asAdmin(),
             )
 
+            rules("en-US").andExpect(status().isOk)
+                .andExpect(jsonPath("$[?(@.topic == 'vacation')].text").value(contains(newer)))
+                .andExpect(jsonPath("$[?(@.topic == 'vacation')].translationPending").value(contains(true)))
+                .andExpect(jsonPath("$[?(@.topic == 'leave')].translationPending").doesNotExist())
+            awaitUntil { translated(rules("en-US")) }
             repeat(2) {
                 rules("en-US").andExpect(status().isOk)
+                    .andExpect(jsonPath("$[*].translationPending").doesNotExist())
                     .andExpect(jsonPath("$[?(@.topic == 'vacation')].text").value(contains(newer)))
                     .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.from").value(contains("pt")))
                     .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.text").value(contains("[en-US] $newer")))
@@ -283,9 +301,30 @@ class PolicyAdminApiTest : IntegrationTest() {
             }
             assertEquals(listOf(newer, older).sorted(), models.translated.sorted())
 
-            rules(null).andExpect(jsonPath("$[*].translation").doesNotExist())
+            rules(null).andExpect(jsonPath("$[*].translation").doesNotExist()).andExpect(jsonPath("$[*].translationPending").doesNotExist())
+            awaitUntil { translated(rules("pt-BR")) }
             rules("pt-BR").andExpect(jsonPath("$[?(@.translation)].translation.text").value(contains("[pt-BR] $english")))
             rules("de-DE").andExpect(status().isBadRequest)
+        }
+
+        @Test
+        fun `the rules list never waits on a translation`() {
+            val text = "As horas extras são limitadas a 2 horas por dia para o empregado."
+            uploadProcessed("jornada.txt", rule("overtime", "BR", text))
+            val draft = versionId(0)
+            val release = java.util.concurrent.CountDownLatch(1)
+            models.translation = { source, _ -> release.await(); "[slow] $source" }
+            try {
+                val started = System.nanoTime()
+                mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("language", "en-US").asAdmin())
+                    .andExpect(status().isOk)
+                    .andExpect(jsonPath("$[0].text").value(text))
+                    .andExpect(jsonPath("$[0].translationPending").value(true))
+                val elapsedMs = (System.nanoTime() - started) / 1_000_000
+                assertTrue(elapsedMs < 1_000, "took $elapsedMs ms")
+            } finally {
+                release.countDown()
+            }
         }
 
         @Test
@@ -297,9 +336,54 @@ class PolicyAdminApiTest : IntegrationTest() {
             models.translation = { _, _ -> error("throttled") }
 
             rules().andExpect(status().isOk).andExpect(jsonPath("$[0].text").value(text)).andExpect(jsonPath("$[0].translation").doesNotExist())
+            awaitUntil { models.translated.isNotEmpty() }
 
             models.reset()
+            awaitUntil { translated(rules()) }
             rules().andExpect(jsonPath("$[0].translation.text").value("[en-US] $text"))
+        }
+
+        @Test
+        fun `a global rule is one rule for every country, counted once on every view`() {
+            val global = "Managers approve time off requests within 3 days."
+            val globalFile = uploadProcessed(
+                "global.txt",
+                rule("time off approval", "BR", global, "1.1"),
+                rule("time off approval", "FR", global, "1.1"),
+                rule("time off approval", "US", global, "1.1"),
+            )
+            uploadProcessed("brasil.txt", rule("vacation", "BR", "30 days", "2.1"))
+            val draft = versionId(0)
+            fun rules(country: String?) =
+                mvc.perform(get("/api/admin/policy/versions/$draft/rules").apply { country?.let { param("country", it) } }.asAdmin())
+            fun topics(country: String?) =
+                mvc.perform(get("/api/admin/policy/versions/$draft/topics").apply { country?.let { param("country", it) } }.asAdmin())
+
+            rules(null).andExpect(status().isOk)
+                .andExpect(jsonPath("$", hasSize<Any>(2)))
+                .andExpect(jsonPath("$[0].text").value(global))
+                .andExpect(jsonPath("$[0].appliesTo.countries").value(contains("BR", "FR", "US")))
+                .andExpect(jsonPath("$[1].appliesTo.countries").value(contains("BR")))
+            rules("FR").andExpect(jsonPath("$", hasSize<Any>(1)))
+                .andExpect(jsonPath("$[0].appliesTo.countries").value(contains("BR", "FR", "US")))
+            rules("BR").andExpect(jsonPath("$", hasSize<Any>(2)))
+            topics(null)
+                .andExpect(jsonPath("$[?(@.name == 'time off approval')].ruleCount").value(contains(1)))
+                .andExpect(jsonPath("$[?(@.name == 'vacation')].ruleCount").value(contains(1)))
+            topics("US").andExpect(jsonPath("$[*].name").value(contains("time off approval")))
+            mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("fileId", globalFile).asAdmin())
+                .andExpect(jsonPath("$", hasSize<Any>(1)))
+            filesOf(0).andExpect(jsonPath("$[0].ruleCount").value(1)).andExpect(jsonPath("$[0].countries").value(contains("BR", "FR", "US")))
+
+            fun changes(country: String?) =
+                mvc.perform(get("/api/admin/policy/versions/$draft/changes").apply { country?.let { param("country", it) } }.asAdmin())
+            changes(null)
+                .andExpect(jsonPath("$.counts.added").value(2))
+                .andExpect(jsonPath("$.items", hasSize<Any>(2)))
+                .andExpect(jsonPath("$.items[0].after.appliesTo.countries").value(contains("BR", "FR", "US")))
+            changes("US").andExpect(jsonPath("$.counts.added").value(1)).andExpect(jsonPath("$.items", hasSize<Any>(1)))
+            // Per-country counts see the global rule in each country; the draft's total (Publish) is the list above.
+            overview().andExpect(jsonPath("$.versions[0].changeCounts[*].added").value(contains(2, 1, 1)))
         }
 
         @Test

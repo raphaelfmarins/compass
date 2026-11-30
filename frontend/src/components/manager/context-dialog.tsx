@@ -49,6 +49,7 @@ export function ContextDialog({ open, onOpenChange, context, locations, onSave }
           <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-secondary-foreground">
             {t("contract")}
             <input
+              autoComplete="off"
               value={contract}
               maxLength={60}
               onChange={(event) => setContract(event.target.value)}
