@@ -335,12 +335,9 @@ data "aws_bedrock_inference_profile" "answer" {
   inference_profile_id = var.bedrock_inference_profile
 }
 
-# Workers extract rules; the api composes manager answers.
-resource "aws_iam_role_policy" "bedrock" {
-  for_each = toset(["api", "workers"])
-  name     = "bedrock-invoke"
-  role     = aws_iam_role.task[each.key].id
-  policy = jsonencode({
+# Invoking the inference profile only: the profile and the models it routes to. Also used by the evals role (github.tf).
+locals {
+  bedrock_invoke_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
@@ -348,6 +345,14 @@ resource "aws_iam_role_policy" "bedrock" {
       Resource = concat([data.aws_bedrock_inference_profile.answer.inference_profile_arn], data.aws_bedrock_inference_profile.answer.models[*].model_arn)
     }]
   })
+}
+
+# Workers extract rules; the api composes manager answers.
+resource "aws_iam_role_policy" "bedrock" {
+  for_each = toset(["api", "workers"])
+  name     = "bedrock-invoke"
+  role     = aws_iam_role.task[each.key].id
+  policy   = local.bedrock_invoke_policy
 }
 
 moved {

@@ -9,7 +9,8 @@ One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `ch
 ```text
 changes ──► backend · frontend · auth · embeddings · compose · images · performance (PR) · terraform (PR) · infra-apply (main)
 versions (PR) · security-review (PR)
-deploy-<component> (main) ◄── changes + that component's tests + images + infra-apply
+evals (main) ◄── changes + infra-apply
+deploy-<component> (main) ◄── changes + that component's tests + images + infra-apply (+ evals for backend)
 summary ◄── every check
 ```
 
@@ -22,7 +23,8 @@ summary ◄── every check
 | `security-review` | Pull request | Advisory AI security review (below) |
 | `terraform` | Pull request, `infra/terraform/` (or the pipeline) changed | `terraform fmt -check` and `terraform validate` (`init -backend=false`); no credentials, no plan |
 | `infra-apply` | `main`, `infra/terraform/` changed; or a manual run | `terraform plan -out`, stateful-delete guard, `terraform apply` of that saved plan |
-| `deploy-backend` | `main`, `backend/` released files changed, after `backend` and `images` pass | One arm64 image to the ECS services `api` and `workers` |
+| `evals` | `main`, prompts, answer pipeline code, eval runner or `evals/` changed | Eval golden cases on Bedrock (below) |
+| `deploy-backend` | `main`, `backend/` released files changed, after `backend` and `images` pass, and `evals` when it ran | One arm64 image to the ECS services `api` and `workers` |
 | `deploy-web` | `main`, `frontend/`, after `frontend` and `images` | `web`, smoke test `https://compass.vox-a.ai/health` |
 | `deploy-auth` | `main`, `auth/`, after `auth` and `images` | `auth`, smoke test `https://auth.vox-a.ai/sign-in` |
 | `deploy-embeddings` | `main`, `embeddings/`, after `embeddings` and `images` | `embeddings` (internal; reached by api and workers over Service Connect) |
@@ -36,6 +38,16 @@ The deploy jobs call `deploy-app.yml`: build the image once per version (buildx,
 Terraform is planned and applied only after merge: pull request jobs never get cloud credentials. The plan is in the `infra-apply` job summary on `main`; to preview it before merging, run `scripts/tf.sh plan` locally.
 
 No pull request job has `id-token: write` (so none can assume an AWS role) or reads a secret, except the advisory security review's `ANTHROPIC_API_KEY`. GitHub withholds secrets from pull requests opened from forks, so on a fork pull request the review finds no key and skips its steps.
+
+## Evals
+
+The `evals` job of `ci.yml` runs the eval golden cases (`evals/README.md`) only on `main` after merge, when a push changes the prompts, the answer pipeline code (`assist/`, `situation/`, `policy/`, `Assist*`, `ChatModel*`, `HttpEmbeddings`, `RuleIndex*`, `ReplyTranslator`, `ModelSteps`, `SituationService`), the eval runner or `evals/`, after any `infra-apply` of the same merge. It runs in the `evals` environment, builds the embeddings image in the job (reusing the `images` cache), assumes `compass-github-evals` (Bedrock `InvokeModel*` on the app's inference profile, `bedrock_inference_profile` in `infra/terraform/variables.tf`, and its models, nothing else), runs every model step on that profile and runs `./gradlew eval`. It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to its own job summary (not the quality table).
+
+A critical failure (the eval command exits 1; 2 if the run itself fails), or a cancelled or timed-out run, holds `deploy-backend` of that run; when `evals` is skipped, `deploy-backend` runs as before. A model change (`bedrock_inference_profile`) goes live through `infra-apply` and is not evaluated in CI; evaluate it locally first. The gate is per run: a later merge that skips evals deploys whatever `main` holds, so fix or revert a failing change before merging more backend work.
+
+Pull requests never run evals and get no path to their credentials. Before asking for merge approval of a prompt, model or retrieval change, run the evals locally (`evals/README.md`, "Running").
+
+Setup (GitHub → Settings → Environments → `evals`): no required reviewers; deployment branches "Selected branches and tags" with only `main`. Create it before the first merge that runs evals, since GitHub creates a missing environment with no branch policy.
 
 ## Pull request checks
 
@@ -124,7 +136,9 @@ Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` 
 
 - AWS through GitHub OIDC only (no AWS keys in GitHub), roles in `infra/terraform/github.tf`, trust by the immutable subject `repo:raphaelfmarins@1062495/compass@1473056530:…`:
   - `compass-github-deploy` and `compass-github-infra` trust only `…:environment:production`. Deploy: ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles. Infra: PowerUserAccess plus IAM on the `compass-*` roles.
+  - `compass-github-evals` trusts only `…:environment:evals` (and no other role trusts it): Bedrock `InvokeModel*` on the app's inference profile and its models.
 - Environment `production`: no reviewer, deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`), and `ALERT_EMAIL` (below).
+- Environment `evals`: no reviewer, deployments from `main` only, no secrets (Evals, above).
 - Repository secret: `ANTHROPIC_API_KEY` (security review only).
 - Terraform state: S3 `compass-tfstate-696457893392` (versioned, SSE-KMS, native lockfile).
 
