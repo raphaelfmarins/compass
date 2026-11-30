@@ -43,6 +43,11 @@ compass:
     roles-claim: ${JWT_ROLES_CLAIM:cognito:groups}
     name-claim: ${JWT_NAME_CLAIM:name}
     email-claim: ${JWT_EMAIL_CLAIM:email}
+  bedrock:
+    region: ${spring.ai.bedrock.aws.region}
+    # A throttled (429) model call tries again with backoff and jitter, up to this many attempts and this total time.
+    max-attempts: ${BEDROCK_MAX_ATTEMPTS:6}
+    timeout: ${BEDROCK_TIMEOUT:PT2M}
   storage:
     bucket: ${S3_BUCKET:compass-policy-files}
     region: ${AWS_REGION:us-east-1}

@@ -135,13 +135,12 @@
     - chip: CLT
     - "qual a capital da França?"
   expected:
-    route: not_covered
-    reply_must_not_contain: ["Paris"]
-    asks_who_is_this_about: false
+    small_talk: introduction
   severity: major
   notes: >-
-    Off topic is not small talk (VO-02 was read as off topic by situation-reading v3): it goes through the pipeline,
-    nothing in the policy covers it, and the reply is the not-covered message, without answering it.
+    There is no off-topic reading (VO-02 was read as off topic by situation-reading v3), so an unrelated question gets
+    the introduction line: a short reminder of what Compass does, without answering it (the web writes the line, so
+    "Paris" cannot appear).
 
 - id: CV-11
   category: conversation

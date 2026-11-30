@@ -1,7 +1,9 @@
 package ai.voxa.compass.eval
 
+import ai.voxa.compass.config.BedrockProperties
 import ai.voxa.compass.config.ModelSteps
 import ai.voxa.compass.config.anthropicChatModel
+import ai.voxa.compass.config.bedrockRuntimeClient
 import ai.voxa.compass.config.staticFlags
 import ai.voxa.compass.domain.access.HomeLocation
 import ai.voxa.compass.domain.access.Language
@@ -45,6 +47,7 @@ import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.core.io.FileSystemResource
 import org.yaml.snakeyaml.Yaml
 import software.amazon.awssdk.regions.Region
+import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.SerializationFeature
 import tools.jackson.databind.json.JsonMapper
@@ -106,7 +109,11 @@ object EvalRunner {
     }
 
     private fun run(): Int {
-        val bedrock = BedrockProxyChatModel.builder().region(Region.of(System.getenv("AWS_REGION") ?: "us-east-1")).timeout(Duration.ofMinutes(2)).build()
+        // The app's Bedrock client: throttled calls retry with backoff (BedrockConfig).
+        val region = System.getenv("AWS_REGION") ?: "us-east-1"
+        val client = bedrockRuntimeClient(BedrockProperties(region), BedrockRuntimeClient.builder())
+        val bedrock = BedrockProxyChatModel.builder().region(Region.of(region)).bedrockRuntimeClient(client).build()
+        println("Concurrency: $concurrency cases at a time")
         // The same provider flags as the app: READING_PROVIDER / ANSWER_PROVIDER / RULE_EXTRACTION_PROVIDER.
         val steps = ModelSteps(staticFlags("eval", providerFlags()), bedrock) { anthropicChatModel(System.getenv("ANTHROPIC_API_KEY").orEmpty()) }
         fun step(flag: String, prompt: PromptVersion, anthropicModel: String) =
@@ -148,7 +155,7 @@ object EvalRunner {
         inputTokens.set(0)
         outputTokens.set(0)
         tokensByModel.clear()
-        val pool = Executors.newFixedThreadPool(PARALLELISM)
+        val pool = Executors.newFixedThreadPool(concurrency)
         fun answerAll(cases: List<Case>) = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
         val first = answerAll(cases)
         // A new critical failure runs once more and counts only if it fails again, so model variance does not hold a deploy.
@@ -207,7 +214,7 @@ object EvalRunner {
     /** The live policy: every current fixture document, its rules stored as the processing pipeline stores them. */
     private fun policy(extractor: ChatModelRuleExtractor): Policy {
         val documents = documents()
-        val pool = Executors.newFixedThreadPool(PARALLELISM)
+        val pool = Executors.newFixedThreadPool(concurrency)
         val rules = pool.invokeAll(documents.map { doc -> Callable { doc.name to ExtractedRule.accepted(extracted(extractor, doc)) } })
             .map { it.get() }
         pool.shutdown()
@@ -519,7 +526,14 @@ object EvalRunner {
     private val HR = Regex("(?i)\\b(HR|RH)\\b|human resources|recursos humanos|ressources humaines")
     private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v5.yml"
     private val TRANSLATION_PROMPT = System.getenv("SOURCE_TRANSLATION_PROMPT")?.substringAfter("prompts/") ?: "source-translation/v2.yml"
-    private const val PARALLELISM = 3
+
+    /**
+     * Cases (and documents, when extracting rules) at a time. Evals share the account's Bedrock quota with production,
+     * so CI sets EVAL_CONCURRENCY low (ci.yml).
+     */
+    private val concurrency = System.getenv("EVAL_CONCURRENCY")?.takeIf(String::isNotBlank)?.toInt()?.also { require(it > 0) { "EVAL_CONCURRENCY must be positive" } }
+        ?: DEFAULT_CONCURRENCY
+    private const val DEFAULT_CONCURRENCY = 3
 
     /** As the app default (compass.assist.translation-parallelism). */
     private const val TRANSLATION_PARALLELISM = 4
