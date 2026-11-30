@@ -94,8 +94,9 @@ groups (the account the service account acts as; it never signs in to Compass), 
 
 - `GET /api/me/roles` (Postman, "Me · roles", with the person's token) returns `ADMIN` and/or `MANAGER`.
 - Admin → Settings → Add group lists Mawe's groups (proves the key, delegation and admin subject).
-- CloudWatch logs of api and workers: no `event=directory_unavailable` or `event=directory_role_check_failed` for
-  `company=mawe`.
+- CloudWatch logs of api and workers: no `event=directory_unavailable`, `event=directory_role_check_failed`,
+  `event=directory_membership_rejected` (a group that does not exist, e.g. a typo in `adminGroups`) or
+  `event=access_sync_failed` for `company=mawe`.
 
 ## Troubleshooting
 
@@ -104,5 +105,5 @@ groups (the account the service account acts as; it never signs in to Compass), 
 | Sign-in fails with "no access" before reaching Google | `mawe.io` not in a customer file, or Terraform not applied yet |
 | Google says the app is not verified or blocks the user | Consent screen in Testing and the user is not a test user |
 | Signed in, but Compass shows no Admin or Manager app | Not in `adminGroups` nor in an enabled manager group, or the directory is unavailable (logs) |
-| Settings → Add group answers "unavailable" (503) | Secret empty or wrong, delegation scopes or Client ID wrong, Admin SDK API off, or `adminSubject` still the placeholder or not an admin |
+| First sign-in or Settings → Add group answers "unavailable" (503 `DIRECTORY_UNAVAILABLE`) | Secret empty or wrong, delegation scopes or Client ID wrong, Admin SDK API off, or `adminSubject` still the placeholder or not an admin |
 | A role change in Google is not visible yet | Roles refresh at the next sign-in or the next 6 h sync |

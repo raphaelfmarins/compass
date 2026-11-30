@@ -52,7 +52,8 @@ class JdbcDirectoryRoleStore(private val jdbc: JdbcClient) : DirectoryRoleStore 
     override fun replaceAdmins(companyId: String, emails: Set<String>) {
         jdbc.sql("DELETE FROM directory_admin WHERE company_id = :company").param("company", companyId).update()
         emails.map(::normalize).distinct().forEach { email ->
-            jdbc.sql("INSERT INTO directory_admin (company_id, email) VALUES (:company, :email)")
+            // A sign-in check may store the same admin meanwhile.
+            jdbc.sql("INSERT INTO directory_admin (company_id, email) VALUES (:company, :email) ON CONFLICT DO NOTHING")
                 .param("company", companyId).param("email", email).update()
         }
     }

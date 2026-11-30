@@ -14,10 +14,13 @@ locals {
   federated_domains = join(",", flatten([for customer in values(local.google_customers) : [for domain in customer.emailDomains : "${domain}=${aws_cognito_identity_provider.google.provider_name}"]]))
 }
 
-check "customer_files" {
-  assert {
-    condition     = alltrue([for id, customer in local.customers : customer.id == id])
-    error_message = "Each file in config/customers must be named <id>.yml after the id it holds."
+# Fails the plan (a check block would only warn): the backend refuses to start on such a file too.
+resource "terraform_data" "customer_files" {
+  lifecycle {
+    precondition {
+      condition     = alltrue([for id, customer in local.customers : customer.id == id])
+      error_message = "Each file in config/customers must be named <id>.yml after the id it holds."
+    }
   }
 }
 

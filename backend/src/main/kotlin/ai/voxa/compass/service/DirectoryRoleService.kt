@@ -76,14 +76,16 @@ class DirectoryRoleService(
             return
         }
         try {
+            // The directory is read outside any transaction, so a slow directory holds neither a connection nor a lock.
             val admin = customers.find(user.companyId)?.adminGroups.orEmpty().any { directory.isMember(user.companyId, it, user.email) }
-            managers.syncMember(user.companyId, Member(user.email, user.name ?: user.email))
+            val managerGroups = managers.enabledGroups(user.companyId).filter { directory.isMember(user.companyId, it, user.email) }.toSet()
+            managers.syncMember(user.companyId, Member(user.email, user.name ?: user.email), managerGroups)
             store.saveCheck(user.companyId, user.email, admin, now)
             failedAt.remove(key)
         } catch (e: DirectoryUnavailableException) {
             failedAt[key] = now
+            if (firstCheck) throw e // logged where the request fails
             log.error("event=directory_role_check_failed company={} cause={}", user.companyId, e.cause?.javaClass?.name)
-            if (firstCheck) throw e
         }
     }
 

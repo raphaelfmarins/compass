@@ -11,7 +11,7 @@ import mockwebserver3.RecordedRequest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.springframework.web.client.HttpClientErrorException
+import org.springframework.web.client.HttpServerErrorException
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinModule
 import java.security.KeyPairGenerator
@@ -60,6 +60,7 @@ class GoogleDirectoryGroupsTest {
                     """
                     path == "/admin/directory/v1/groups/admin@varanda.example/hasMember/helena@varanda.example" -> """{"isMember": true}"""
                     path == "/admin/directory/v1/groups/admin@varanda.example/hasMember/ana@varanda.example" -> """{"isMember": false}"""
+                    path.startsWith("/admin/directory/v1/groups/broken@varanda.example/") -> return MockResponse.Builder().code(500).body("{}").build()
                     else -> return MockResponse.Builder().code(404).body("{}").build()
                 }
                 return MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()
@@ -121,8 +122,9 @@ class GoogleDirectoryGroupsTest {
     }
 
     @Test
-    fun `a directory error fails the call`() {
-        assertThrows<HttpClientErrorException> { directory.isMember("company-1", "unknown@varanda.example", "ana@varanda.example") }
+    fun `a group Google rejects means no membership, but a directory failure fails the call`() {
+        assertFalse(directory.isMember("company-1", "unknown@varanda.example", "ana@varanda.example"))
+        assertThrows<HttpServerErrorException> { directory.isMember("company-1", "broken@varanda.example", "ana@varanda.example") }
     }
 
     private fun assertion(tokenRequest: String): String {

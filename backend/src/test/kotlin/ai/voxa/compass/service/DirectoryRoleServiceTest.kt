@@ -40,12 +40,15 @@ class DirectoryRoleServiceTest {
     fun `the first request after a sign-in reads the directory and stores the result`() {
         every { store.checkedAt("mawe", "ana@mawe.io") } returns now.minusSeconds(3600)
         every { directory.isMember("mawe", "admin@mawe.io", "ana@mawe.io") } returns true
+        every { managers.enabledGroups("mawe") } returns setOf("staff@mawe.io", "leads@mawe.io")
+        every { directory.isMember("mawe", "staff@mawe.io", "ana@mawe.io") } returns true
+        every { directory.isMember("mawe", "leads@mawe.io", "ana@mawe.io") } returns false
         every { store.isAdmin("mawe", "ana@mawe.io") } returns true
         every { managers.canSignIn("mawe", "ana@mawe.io") } returns true
 
         assertEquals(setOf(Role.ADMIN, Role.MANAGER), service.roles(user()))
 
-        verify { managers.syncMember("mawe", Member("ana@mawe.io", "Ana")) }
+        verify { managers.syncMember("mawe", Member("ana@mawe.io", "Ana"), setOf("staff@mawe.io")) }
         verify { store.saveCheck("mawe", "ana@mawe.io", true, now) }
     }
 
@@ -58,7 +61,7 @@ class DirectoryRoleServiceTest {
         assertEquals(setOf(Role.MANAGER), service.roles(user()))
 
         verify(exactly = 0) { directory.isMember(any(), any(), any()) }
-        verify(exactly = 0) { managers.syncMember(any(), any()) }
+        verify(exactly = 0) { managers.syncMember(any(), any(), any()) }
     }
 
     @Test
@@ -135,7 +138,7 @@ class DirectoryRoleServiceTest {
 
         service.roles(user().copy(name = null))
 
-        verify { managers.syncMember("mawe", Member("ana@mawe.io", "ana@mawe.io")) }
+        verify { managers.syncMember("mawe", Member("ana@mawe.io", "ana@mawe.io"), emptySet()) }
         verify { store.saveCheck("mawe", "ana@mawe.io", false, now) }
     }
 

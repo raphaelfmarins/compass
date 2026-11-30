@@ -7,8 +7,10 @@ import ai.voxa.compass.service.DirectoryGroups
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.auth.oauth2.ServiceAccountCredentials
+import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders
 import org.springframework.http.client.JdkClientHttpRequestFactory
+import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.RestClient
 import org.springframework.web.util.UriBuilder
 import tools.jackson.databind.json.JsonMapper
@@ -32,6 +34,8 @@ class GoogleDirectoryGroups(
         .createScoped(SCOPES)
         .createDelegated(settings.adminSubject)
     /** Bounded calls: a stalled directory fails the request instead of holding it (and the sign-in) open. */
+    private val log = LoggerFactory.getLogger(javaClass)
+
     private val rest = RestClient.builder()
         .baseUrl(apiUrl)
         .requestFactory(
@@ -53,13 +57,23 @@ class GoogleDirectoryGroups(
             .map { Member(it.email!!, it.email) }
             .toSet()
 
-    /** `hasMember` also follows nested groups. */
+    /**
+     * `hasMember` also follows nested groups. Google rejects a group that does not exist (404) or a member outside the
+     * group's domain (400): that person is not a member, and one bad group must not block everyone's sign-in, so it
+     * counts as no membership and is logged (group email and status only) for the customer's setup to be fixed.
+     */
     override fun isMember(companyId: String, groupEmail: String, email: String): Boolean {
-        val body = rest.get()
-            .uri("/admin/directory/v1/groups/{group}/hasMember/{member}", groupEmail, email.trim())
-            .headers(::authorize)
-            .retrieve()
-            .body(String::class.java)
+        val body = try {
+            rest.get()
+                .uri("/admin/directory/v1/groups/{group}/hasMember/{member}", groupEmail, email.trim())
+                .headers(::authorize)
+                .retrieve()
+                .body(String::class.java)
+        } catch (e: HttpClientErrorException) {
+            if (e.statusCode.value() !in REJECTED) throw e
+            log.warn("event=directory_membership_rejected company={} group={} status={}", companyId, groupEmail, e.statusCode.value())
+            return false
+        }
         return json.readValue(body, HasMember::class.java).isMember
     }
 
@@ -110,6 +124,7 @@ class GoogleDirectoryGroups(
     private companion object {
         const val USER = "USER"
         const val PAGE_SIZE = 200
+        val REJECTED = setOf(400, 404)
         val CONNECT_TIMEOUT: Duration = Duration.ofSeconds(5)
         val READ_TIMEOUT: Duration = Duration.ofSeconds(10)
         val SCOPES = listOf(
