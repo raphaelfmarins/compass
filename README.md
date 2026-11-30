@@ -3,11 +3,10 @@
 A mobile-first AI copilot for people managers. A manager describes a situation in their own words; Compass explains what the company policy says for that specific team member, shows the source, prepares the next action for the manager to review, and brings in HR when a situation is sensitive or not covered.
 
 - Product strategy: [docs/Product Strategy.md](docs/Product%20Strategy.md)
-- Director's brief (case Part 2): [docs/directors-brief.md](docs/directors-brief.md)
+- Strategy brief: [docs/directors-brief.md](docs/directors-brief.md)
 - Architecture decisions and what we keep about people: [docs/architecture-decisions.md](docs/architecture-decisions.md)
 - Deploy and release: [docs/deploy.md](docs/deploy.md)
 - Build story: [docs/build-story.md](docs/build-story.md)
-- Case brief: provided by the hiring team (kept locally, not versioned)
 
 ## Links
 
@@ -60,8 +59,8 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 | 0. Design & approval | Architecture, screens, API contract and data model | Architecture and prototype approved |
 | 1. Walking skeleton | End-to-end answer with source, live on the phone | compass.vox-a.ai answers a real question |
 | 2. Core product | Ingestion and retrieval, answer pipeline, action drafts, wellbeing, eval harness | Full manager flow, evals running in the pipeline |
-| 3. Trust, HR and multi-company | Privacy and history, HR insights, second company onboarding, 40+ evals | All case requirements covered |
-| 4. Narrative | Director's brief, build story, demo rehearsal | Submission ready |
+| 3. Trust, HR and multi-company | Privacy and history, HR insights, second company onboarding, 40+ evals | All P1 scope covered |
+| 4. Narrative | Strategy brief, build story, demo rehearsal | Brief, build story and demo ready |
 
 Phases 1–3 run with parallel subagents, each owning one area against the contract defined in Phase 0.
 

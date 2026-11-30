@@ -63,7 +63,7 @@ The first release came at the end of day two. PR #4 records Terraform "applied a
 
 ## What I cut and why
 
-- **Google Drive as a source.** HR uploads files: matches the case and removes a connector and its sync.
+- **Google Drive as a source.** HR uploads files: onboarding works in one session and there is no connector or sync to run.
 - **Org chart before Phase 3.** Country and contract come from the conversation; the org chart comes with HRIS sync.
 - **LLM judge.** Automated checks run; the claim and tone judge is not built yet.
 - **WhatsApp and a native app.** Mobile web first; other channels after it proves use.
