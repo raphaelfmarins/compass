@@ -7,6 +7,7 @@ import ai.voxa.compass.domain.insights.Category
 import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.domain.situation.Route
 import ai.voxa.compass.domain.situation.SmallTalk
+import ai.voxa.compass.repository.HistoryCipher
 import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.HistoryRetentionService
 import ai.voxa.compass.service.PolicyProcessingService
@@ -49,6 +50,9 @@ class ManagerJourneyApiTest : IntegrationTest() {
 
     @Autowired
     private lateinit var retention: HistoryRetentionService
+
+    @Autowired
+    private lateinit var cipher: HistoryCipher
 
     private val ana = "ana.ribeiro@varanda.example"
     private val julien = "julien.moreau@varanda.example"
@@ -339,6 +343,24 @@ class ManagerJourneyApiTest : IntegrationTest() {
             situation(id)
                 .andExpect(jsonPath("$.title").value("Vacation in December"))
                 .andExpect(jsonPath("$.route").value("SELF_SERVICE"))
+        }
+
+        @Test
+        fun `an off-topic reply stored before OFF_TOPIC was removed reads as an introduction`() {
+            models.reading = { Reading(title = "Saudação", smallTalk = SmallTalk.INTRODUCTION) }
+            val id = UUID.fromString(JsonPath.read<String>(create("Oi").andReturn().response.contentAsString, "$.id"))
+            val message = jdbc.sql("SELECT id FROM situation_message WHERE situation_id = :id AND role = 'ASSISTANT'")
+                .param("id", id).query(UUID::class.java).single()
+            val record = "situation:$id:message:$message"
+            val stored = jdbc.sql("SELECT content FROM situation_message WHERE id = :id").param("id", message).query(ByteArray::class.java).single()!!
+            val legacy = cipher.decrypt(companyId, record, stored).replace("\"INTRODUCTION\"", "\"OFF_TOPIC\"")
+            jdbc.sql("UPDATE situation_message SET content = :content WHERE id = :id")
+                .param("content", cipher.encrypt(companyId, record, legacy)).param("id", message).update()
+
+            situation(id.toString())
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.messages[1].kind").value("SMALL_TALK"))
+                .andExpect(jsonPath("$.messages[1].smallTalk").value("INTRODUCTION"))
         }
 
         @Test

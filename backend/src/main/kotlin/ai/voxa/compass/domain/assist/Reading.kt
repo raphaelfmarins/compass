@@ -28,7 +28,7 @@ data class Reading(
     val agreement: String? = null,
     val category: Category = Category.OTHER,
     val sensitive: Boolean = false,
-    /** Set when the latest message is not a situation (thanks, a greeting, an unrelated question); null otherwise. */
+    /** Set when the latest message is not a situation (thanks, a greeting); null otherwise. */
     val smallTalk: SmallTalk? = null,
 ) {
     /**

@@ -15,7 +15,6 @@ class ReadingSmallTalkTest {
     fun `small talk is what the reading says`() {
         assertEquals(SmallTalk.ACKNOWLEDGEMENT, Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT).smallTalkIn("Obrigado!"))
         assertEquals(SmallTalk.INTRODUCTION, Reading(smallTalk = SmallTalk.INTRODUCTION).smallTalkIn("O que você consegue fazer?"))
-        assertEquals(SmallTalk.OFF_TOPIC, Reading(smallTalk = SmallTalk.OFF_TOPIC).smallTalkIn("Qual a capital da França?"))
     }
 
     @Test
@@ -25,9 +24,8 @@ class ReadingSmallTalkTest {
     }
 
     @Test
-    fun `a greeting or other message read as sensitive is a situation, thanks in a sensitive conversation are not`() {
+    fun `a greeting read as sensitive is a situation, thanks in a sensitive conversation are not`() {
         assertNull(Reading(smallTalk = SmallTalk.INTRODUCTION, sensitive = true).smallTalkIn("Hi, Ana told me her manager harassed her"))
-        assertNull(Reading(smallTalk = SmallTalk.OFF_TOPIC, sensitive = true).smallTalkIn("Someone threatened me"))
         assertEquals(SmallTalk.ACKNOWLEDGEMENT, Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT, sensitive = true).smallTalkIn("Obrigado"))
     }
 }

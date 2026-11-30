@@ -1059,11 +1059,11 @@ export interface components {
             kind: "ANSWER" | "CLARIFY" | "SMALL_TALK";
             /**
              * @description SMALL_TALK only. ACKNOWLEDGEMENT: thanks, an acknowledgement or a goodbye. INTRODUCTION: a greeting or a
-             *     question about what Compass does. OFF_TOPIC: a question unrelated to people situations. Nothing is
-             *     retrieved, and the situation's route, status, context and answers stay as they were.
+             *     question about what Compass does. Nothing is retrieved, and the situation's route, status, context and
+             *     answers stay as they were.
              * @enum {string}
              */
-            smallTalk?: "ACKNOWLEDGEMENT" | "INTRODUCTION" | "OFF_TOPIC";
+            smallTalk?: "ACKNOWLEDGEMENT" | "INTRODUCTION";
             /** Format: date-time */
             createdAt: string;
             route?: components["schemas"]["Route"];

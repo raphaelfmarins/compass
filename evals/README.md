@@ -20,8 +20,8 @@ Reference date for all cases: **2026-11-26** (the harness injects it). Eligibili
 | `wellbeing` | 5 | Appropriate, inappropriate (warning), ineligible (temporary, CDD) |
 | `voice` | 3 | Length budget and tone (`docs/assistant-voice.md`) |
 | `location_context` | 3 | Location per situation: ask when unknown and relevant, another country's rules for a multi-country team |
-| `conversation` | 14 | Turns that are not a situation (thanks, ok, 👍, goodbye, a greeting, "what can you do?", an unrelated question) get a short fixed line with nothing cited; thanks + a new question, a correction, a complaint and "can you repeat?" are answered again |
-| **Total** | **79** | |
+| `conversation` | 15 | Turns that are not a situation (thanks, ok, 👍, goodbye, a greeting, "what can you do?") get a short fixed line with nothing cited; an unrelated question is not covered; a greeting with a question, thanks + a new question, a correction, a complaint and "can you repeat?" are answered |
+| **Total** | **80** | |
 
 ## Case schema
 
@@ -39,7 +39,7 @@ One YAML file per category in `cases/`, each a list of cases.
     - chip: CLT                # a chip the manager taps, only if Compass just asked a clarifying question
   expected:
     clarify: location          # optional: location | contract; the reply must be that clarifying question (other checks skipped)
-    small_talk: acknowledgement # optional: acknowledgement | introduction | off_topic; the reply must be that small talk (other checks skipped)
+    small_talk: acknowledgement # optional: acknowledgement | introduction; the reply must be that small talk (other checks skipped)
     route: self_service        # self_service | hr_alignment | hr_escalation | not_covered; a list = any of
     plain_message: true        # optional: "nothing to answer from" shape (see Scoring)
     must_cite: ["POL-03 §3.2"] # each must appear; a citation of a subsection also matches (§4 ← §4.1)

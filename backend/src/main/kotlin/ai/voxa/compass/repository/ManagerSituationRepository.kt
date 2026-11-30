@@ -184,7 +184,7 @@ class ManagerSituationRepository(
             MANAGER -> ManagerMessage(id, content, createdAt)
             else -> AssistantMessage(
                 id = id,
-                reply = json.readValue(content, Reply::class.java),
+                reply = json.readValue(content.replace(LEGACY_OFF_TOPIC, AS_INTRODUCTION), Reply::class.java),
                 createdAt = createdAt,
                 rating = rs.getString("rating")?.let(Rating::valueOf) ?: Rating.NONE,
                 reported = rs.getBoolean("reported"),
@@ -195,5 +195,9 @@ class ManagerSituationRepository(
     private companion object {
         const val MANAGER = "MANAGER"
         const val ASSISTANT = "ASSISTANT"
+
+        /** Small talk stored before OFF_TOPIC was removed reads as the closest line left, what Compass helps with. */
+        val LEGACY_OFF_TOPIC = Regex(""""smallTalk"\s*:\s*"OFF_TOPIC"""")
+        const val AS_INTRODUCTION = """"smallTalk":"INTRODUCTION""""
     }
 }
