@@ -1387,6 +1387,13 @@ components:
           description: HR routes only; a ready-to-copy message to HR for the manager to review and send
         clarify: { $ref: '#/components/schemas/Clarify' }
         trace: { $ref: '#/components/schemas/Trace' }
+        originals:
+          type: array
+          description: |
+            The texts above (the HR contact and the trace's assumptions and override notes included) that were in
+            another language and Compass translated into the manager's: each with its original text and language,
+            so the web can show "Translated from … · Show original". Policy quotes are never translated here.
+          items: { $ref: '#/components/schemas/Original' }
         feedback:
           type: object
           required: [rating, reported]
@@ -1403,11 +1410,33 @@ components:
         fileName: { type: string }
         section: { type: string }
 
+    Original:
+      type: object
+      required: [field, from, text]
+      properties:
+        field:
+          type: string
+          enum: [VERDICT, WHY, NEXT_STEP, WELLBEING, HR_CONTACT, HR_MESSAGE, CLARIFY_QUESTION, ASSUMPTION, OVERRIDDEN_BECAUSE]
+          description: |
+            The translated text: HR_CONTACT is `hrContact.text`, ASSUMPTION an item of `trace.assumptions`,
+            OVERRIDDEN_BECAUSE the `note` of an entry of `trace.policiesChecked`.
+        index:
+          type: integer
+          description: 'NEXT_STEP, ASSUMPTION and OVERRIDDEN_BECAUSE only: the position in nextSteps, trace.assumptions or trace.policiesChecked'
+        from: { type: string, enum: [en, pt, fr], description: The original's language }
+        text: { type: string, description: The text as written (by the model, or the policy's contact rule), internal ids removed }
+
     HrContact:
       type: object
       required: [text]
       properties:
-        text: { type: string, description: The policy's HR contact for sensitive cases in the situation's country }
+        text:
+          type: string
+          description: |
+            Every HR route has one. The policy's contact rule for the situation (one the answer cites, a contact
+            set by an Admin, or one that names an email, link or channel), translated into the manager's language
+            when needed and without internal ids; when the policy has none, a generic line in the manager's
+            language ("Fale com o RH") alone, without chips or `source`.
         emails:
           type: array
           items: { type: string, format: email }

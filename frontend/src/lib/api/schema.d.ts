@@ -1081,6 +1081,12 @@ export interface components {
             hrMessage?: string;
             clarify?: components["schemas"]["Clarify"];
             trace?: components["schemas"]["Trace"];
+            /**
+             * @description The texts above (the HR contact and the trace's assumptions and override notes included) that were in
+             *     another language and Compass translated into the manager's: each with its original text and language,
+             *     so the web can show "Translated from … · Show original". Policy quotes are never translated here.
+             */
+            originals?: components["schemas"]["Original"][];
             feedback?: {
                 rating: components["schemas"]["Rating"];
                 reported: boolean;
@@ -1097,8 +1103,30 @@ export interface components {
             fileName?: string;
             section?: string;
         };
+        Original: {
+            /**
+             * @description The translated text: HR_CONTACT is `hrContact.text`, ASSUMPTION an item of `trace.assumptions`,
+             *     OVERRIDDEN_BECAUSE the `note` of an entry of `trace.policiesChecked`.
+             * @enum {string}
+             */
+            field: "VERDICT" | "WHY" | "NEXT_STEP" | "WELLBEING" | "HR_CONTACT" | "HR_MESSAGE" | "CLARIFY_QUESTION" | "ASSUMPTION" | "OVERRIDDEN_BECAUSE";
+            /** @description NEXT_STEP, ASSUMPTION and OVERRIDDEN_BECAUSE only: the position in nextSteps, trace.assumptions or trace.policiesChecked */
+            index?: number;
+            /**
+             * @description The original's language
+             * @enum {string}
+             */
+            from: "en" | "pt" | "fr";
+            /** @description The text as written (by the model */
+            text: string;
+        };
         HrContact: {
-            /** @description The policy's HR contact for sensitive cases in the situation's country */
+            /**
+             * @description Every HR route has one. The policy's contact rule for the situation (one the answer cites, a contact
+             *     set by an Admin, or one that names an email, link or channel), translated into the manager's language
+             *     when needed and without internal ids; when the policy has none, a generic line in the manager's
+             *     language ("Fale com o RH") alone, without chips or `source`.
+             */
             text: string;
             emails?: string[];
             /** @description Only links that passed the reputation check */

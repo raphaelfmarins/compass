@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { rateMessage, reportMessage } from "@/app/[locale]/(manager)/actions";
+import type { AssistantMessage } from "@/lib/api/types";
 import { answer, clarify } from "@/test/manager-fixtures";
 import { renderWithIntl } from "@/test/render";
 import { AssistantReply, Progress } from "./thread";
@@ -40,6 +41,58 @@ describe("AssistantReply", () => {
     expect(screen.getByText("Message to HR")).toBeInTheDocument();
   });
 
+  it("marks each text Compass translated and reveals its original on demand", async () => {
+    const user = userEvent.setup();
+    const original = "Peça o atestado médico à colaboradora.";
+    const translated: AssistantMessage = {
+      ...answer,
+      nextSteps: ["Ask what she needs at work now.", "Ask her for the medical certificate."],
+      originals: [{ field: "NEXT_STEP", index: 1, from: "pt", text: original }],
+    };
+    renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    const step = screen.getByText("Ask her for the medical certificate.").closest("li")!;
+    expect(within(step).getByText("Translated from Portuguese")).toBeInTheDocument();
+    expect(screen.getAllByText(/Translated from/)).toHaveLength(1);
+    expect(screen.queryByText(original)).not.toBeInTheDocument();
+
+    await user.click(within(step).getByRole("button", { name: "Show original" }));
+    expect(screen.getByText(original)).toHaveAttribute("lang", "pt");
+  });
+
+  it("shows the generic HR contact line as the first next step when the policy names no way to reach HR", () => {
+    const generic: AssistantMessage = { ...answer, hrContact: { text: "Contact HR" } };
+    renderWithIntl(<AssistantReply message={generic} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    const steps = screen.getAllByRole("listitem");
+    expect(steps[0]).toHaveTextContent(/^Contact HR\s*$/);
+    expect(within(steps[0]).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { field: "VERDICT", text: answer.verdict!, index: null },
+    { field: "WHY", text: answer.why!, index: undefined },
+    { field: "WELLBEING", text: answer.wellbeing!, index: undefined },
+    { field: "HR_MESSAGE", text: answer.hrMessage!, index: undefined },
+  ] as const)("marks a translated $field, its original next to it", async ({ field, text, index }) => {
+    const user = userEvent.setup();
+    const original = `Original ${field} em português.`;
+    const translated: AssistantMessage = { ...answer, originals: [{ field, index: index as number | undefined, from: "pt", text: original }] };
+    renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getAllByText("Translated from Portuguese")).toHaveLength(1);
+    expect(screen.getByText(text, { exact: false })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show original" }));
+    expect(screen.getByText(original)).toHaveAttribute("lang", "pt");
+  });
+
+  it("marks a translated clarifying question", () => {
+    const translated: AssistantMessage = { ...clarify, originals: [{ field: "CLARIFY_QUESTION", from: "en", text: "Which contract is Marcos on?" }] };
+    renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getByText("Translated from English")).toBeInTheDocument();
+  });
+
   it("renders an uncovered reply as a plain message with its sources and HR's contact, without the answer sections", () => {
     const message = "Varanda's policies don't cover this yet, so I'd rather not guess. HR is the best place to check.";
     const uncovered = { ...answer, notCovered: true, verdict: message, why: undefined, nextSteps: [], wellbeing: undefined, hrMessage: undefined };
@@ -48,7 +101,7 @@ describe("AssistantReply", () => {
     expect(screen.getByText(message).tagName).toBe("P");
     expect(screen.getByRole("link", { name: "Temporary Staff, Brazil · §4" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "people.br@varanda.example" })).toHaveAttribute("href", "mailto:people.br@varanda.example");
-    expect(screen.queryByText(answer.hrContact!.text)).not.toBeInTheDocument();
+    expect(screen.getByText(answer.hrContact!.text, { exact: false })).toBeInTheDocument();
     expect(screen.queryByText("Why:")).not.toBeInTheDocument();
     expect(screen.queryByText("Next steps")).not.toBeInTheDocument();
     expect(screen.queryByText("Message to HR")).not.toBeInTheDocument();
@@ -82,6 +135,34 @@ describe("AssistantReply", () => {
 
     await user.click(screen.getByRole("button", { name: "Change contract or location for this situation" }));
     expect(onEditContext).toHaveBeenCalled();
+  });
+
+  it("marks the translated assumption and override reason in the trace", async () => {
+    const user = userEvent.setup();
+    const translated: AssistantMessage = {
+      ...answer,
+      originals: [
+        { field: "ASSUMPTION", index: 0, from: "pt", text: "Não vejo a folha de pagamento." },
+        { field: "OVERRIDDEN_BECAUSE", index: 1, from: "fr", text: "accord syndical" },
+      ],
+    };
+    renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    await user.click(screen.getByRole("button", { name: "How Compass got here" }));
+
+    expect(screen.getByText("Translated from Portuguese")).toBeInTheDocument();
+    expect(screen.getByText("Translated from French")).toBeInTheDocument();
+  });
+
+  it("marks a translated HR contact, in the answer and in an uncovered reply", () => {
+    const original = { field: "HR_CONTACT", from: "pt", text: "Fale com o time de pessoas Brasil." } as const;
+    const translated: AssistantMessage = { ...answer, originals: [original] };
+    const { unmount } = renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+    expect(within(screen.getAllByRole("listitem")[0]).getByText("Translated from Portuguese")).toBeInTheDocument();
+    unmount();
+
+    renderWithIntl(<AssistantReply message={{ ...translated, notCovered: true, nextSteps: [] }} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+    expect(screen.getByText("Translated from Portuguese")).toBeInTheDocument();
   });
 
   it("asks a clarifying question with chips and marks the chosen one", async () => {

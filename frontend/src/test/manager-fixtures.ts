@@ -23,7 +23,7 @@ export const answer: AssistantMessage = {
   why: "it involves health information, so HR decides.",
   sources: [{ label: "Temporary Staff, Brazil · §4", fileId: "f1", section: "4" }, { label: "Set by an admin" }],
   nextSteps: ["Ask what she needs at work now."],
-  hrContact: { text: "Send the message below to the People team Brazil:", emails: ["people.br@varanda.example"], links: ["https://chat.example/people-br"], channels: ["#people-br"] },
+  hrContact: { text: "People team Brazil:", emails: ["people.br@varanda.example"], links: ["https://chat.example/people-br"], channels: ["#people-br"] },
   wellbeing: "The Wellbeing Pass offers confidential therapy.",
   hrMessage: "Hi team, Carla returns on Monday.",
   trace: {

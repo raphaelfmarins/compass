@@ -7,6 +7,7 @@ import ai.voxa.compass.domain.assist.Candidate
 import ai.voxa.compass.domain.assist.LocationResolution
 import ai.voxa.compass.domain.assist.Reading
 import ai.voxa.compass.domain.assist.ReplyAssembly
+import ai.voxa.compass.domain.assist.ReplyLanguage
 import ai.voxa.compass.domain.assist.SituationLocation
 import ai.voxa.compass.domain.assist.VersionInForce
 import ai.voxa.compass.domain.policy.Policy
@@ -21,6 +22,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.UUID
 
 /** Pipeline steps, reported while a reply is being prepared. */
 enum class AssistStep { CONTEXT, RETRIEVAL, ROUTE, COMPOSE }
@@ -65,6 +67,8 @@ data class AssistRequest(
     val rules: RuleSource,
     /** What the manager set by hand (contract, location); it wins over what the conversation says. */
     val override: SituationContext = SituationContext(),
+    /** The situation replied to, for logs; null for a new situation or Admin preview. */
+    val situationId: UUID? = null,
 )
 
 /** The reply and what the pipeline learnt: who and where ([context]) and the reading (category, people). */
@@ -72,7 +76,7 @@ data class AssistResult(val reply: Reply, val reading: Reading, val context: Sit
 
 /**
  * The manager answer pipeline, one synchronous request: context, location, retrieval (live version for the country,
- * ranked by vector similarity), route and answer (Claude Haiku), then the pipeline's own checks (ReplyAssembly).
+ * ranked by vector similarity), route and answer (Claude Haiku), then the pipeline's own checks (ReplyAssembly) and the answer language (ReplyLanguage).
  * With no rule to answer from, it skips the answer model and replies that the policy does not cover it yet.
  */
 @Service
@@ -82,10 +86,24 @@ class AssistService(
     private val embeddings: Embeddings,
     private val index: RuleIndex,
     private val clock: Clock,
+    private val translator: ReplyTranslator,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
+    /**
+     * The reply, every manager-facing text in the request's language (ReplyLanguage). A reply that falls back to the
+     * generic HR contact line is logged (ids only) as `hr_contact outcome=generic`, to track policies without one.
+     */
     fun reply(request: AssistRequest, progress: (AssistStep) -> Unit = {}): AssistResult {
+        val result = answer(request, progress)
+        val reply = ReplyLanguage.inLanguage(result.reply, request.language) { texts -> translator.translate(texts, request.language, request.situationId) }
+        if (reply.hrContact?.source == null && reply.hrContact != null) {
+            log.info("hr_contact situation={} country={} outcome=generic", request.situationId ?: "none", result.context.country)
+        }
+        return result.copy(reply = reply)
+    }
+
+    private fun answer(request: AssistRequest, progress: (AssistStep) -> Unit): AssistResult {
         progress(AssistStep.CONTEXT)
         val conversation = request.history + Turn(Speaker.MANAGER, request.text)
         val managerText = conversation.filter { it.speaker == Speaker.MANAGER }.joinToString("\n") { it.text }
@@ -112,7 +130,7 @@ class AssistService(
         }
         val links = LinkSafety(version?.files?.flatMap { it.unsafeLinks }.orEmpty())
         val inForce = version?.let { VersionInForce(it.number, request.rules.effectiveAt(location.country)) }
-        val reply = ReplyAssembly.assemble(draft, candidates, context, reading.sensitive, links, inForce)
+        val reply = ReplyAssembly.assemble(draft, candidates, context, reading.sensitive, links, inForce, request.language)
         return AssistResult(reply, reading, context)
     }
 

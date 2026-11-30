@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Logo } from "@/components/logo";
+import { TranslationNote } from "@/components/translation-note";
 import type { AssistantMessage, PolicyCheck, Source, Trace } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import type { ProgressStep } from "@/lib/manager";
@@ -61,6 +62,7 @@ export function AssistantReply({ message, sourceHref, actions, chosen, onChoose,
         {message.kind === "CLARIFY" && message.clarify ? (
           <>
             <p>{message.clarify.question}</p>
+            <Translated original={originalOf(message, "CLARIFY_QUESTION")} />
             <div role="group" aria-label={t("situation.quickReplies")} className="flex flex-wrap gap-2">
               {message.clarify.options.map((option) => (
                 <button
@@ -88,14 +90,24 @@ export function AssistantReply({ message, sourceHref, actions, chosen, onChoose,
 function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "actions" | "chosen" | "onChoose">) {
   const t = useTranslations("manager.answer");
   const contact = message.hrContact;
-  const trace = message.trace && <TraceToggle trace={message.trace} sourceHref={sourceHref} onEditContext={onEditContext} />;
+  const trace = message.trace && (
+    <TraceToggle trace={message.trace} originalOf={(field, index) => originalOf(message, field, index)} sourceHref={sourceHref} onEditContext={onEditContext} />
+  );
   if (message.notCovered) {
     // Nothing to answer from: a plain message, its sources and HR's contact, without the answer sections.
     return (
       <>
         <p>{message.verdict}</p>
+        <Translated original={originalOf(message, "VERDICT")} />
         <Sources sources={message.sources} sourceHref={sourceHref} />
-        {contact && <ContactChips contact={contact} />}
+        {contact && (
+          <div>
+            <p>
+              {contact.text} <ContactChips contact={contact} />
+            </p>
+            <Translated original={originalOf(message, "HR_CONTACT")} />
+          </div>
+        )}
         {trace}
       </>
     );
@@ -106,11 +118,13 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
       <p>
         <strong>{message.verdict}</strong>
       </p>
+      <Translated original={originalOf(message, "VERDICT")} />
       {message.why && (
         <p>
           <strong>{t("why")}</strong> {message.why}
         </p>
       )}
+      <Translated original={originalOf(message, "WHY")} />
       <Sources sources={message.sources} sourceHref={sourceHref} />
       {hasSteps && (
         <>
@@ -119,9 +133,15 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
             {contact && (
               <li>
                 {contact.text} <ContactChips contact={contact} />
+                <Translated original={originalOf(message, "HR_CONTACT")} />
               </li>
             )}
-            {message.nextSteps?.map((step) => <li key={step}>{step}</li>)}
+            {message.nextSteps?.map((step, index) => (
+              <li key={step}>
+                {step}
+                <Translated original={originalOf(message, "NEXT_STEP", index)} />
+              </li>
+            ))}
           </ul>
         </>
       )}
@@ -131,10 +151,24 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
           {message.wellbeing}
         </p>
       )}
+      <Translated original={originalOf(message, "WELLBEING")} />
       {message.hrMessage && <HrMessage text={message.hrMessage} />}
+      <Translated original={originalOf(message, "HR_MESSAGE")} />
       {trace}
     </>
   );
+}
+
+type Original = NonNullable<AssistantMessage["originals"]>[number];
+type OriginalOf = (field: Original["field"], index?: number) => Original | undefined;
+
+/** The original of a reply text Compass translated into the manager's language; [index] for a text in a list. */
+function originalOf(message: AssistantMessage, field: Original["field"], index?: number): Original | undefined {
+  return message.originals?.find((original) => original.field === field && (original.index ?? undefined) === index);
+}
+
+function Translated({ original }: { original?: Original }) {
+  return original ? <TranslationNote from={original.from} original={original.text} /> : null;
 }
 
 function Sources({ sources, sourceHref }: { sources?: Source[]; sourceHref: SourceHref }) {
@@ -238,7 +272,17 @@ const STATUS_STYLE: Record<PolicyCheck["status"], string> = {
 };
 
 /** "How Compass got here": collapsed traceability under the answer. */
-function TraceToggle({ trace, sourceHref, onEditContext }: { trace: Trace; sourceHref: SourceHref; onEditContext?: () => void }) {
+function TraceToggle({
+  trace,
+  originalOf,
+  sourceHref,
+  onEditContext,
+}: {
+  trace: Trace;
+  originalOf: OriginalOf;
+  sourceHref: SourceHref;
+  onEditContext?: () => void;
+}) {
   const t = useTranslations("manager");
   const locale = useLocale();
   const contextLine = useContextLine();
@@ -275,13 +319,16 @@ function TraceToggle({ trace, sourceHref, onEditContext }: { trace: Trace; sourc
           )}
           <li className="flex flex-col gap-1.5">
             <span className={STEP_LABEL}>{t("trace.checked")}</span>
-            {trace.policiesChecked.map((check) => (
-              <div key={check.label} className="flex items-start justify-between gap-2.5 text-sm">
-                <SourceChip source={check.source ?? { label: check.label }} link={check.source && sourceHref(check.source)} />
-                <span className={cn("shrink-0 rounded-[10px] px-2 py-0.5 text-xs font-semibold", STATUS_STYLE[check.status])}>
-                  {t(`trace.status.${check.status}`)}
-                  {check.note && ` · ${check.note}`}
-                </span>
+            {trace.policiesChecked.map((check, index) => (
+              <div key={check.label} className="flex flex-col gap-1">
+                <div className="flex items-start justify-between gap-2.5 text-sm">
+                  <SourceChip source={check.source ?? { label: check.label }} link={check.source && sourceHref(check.source)} />
+                  <span className={cn("shrink-0 rounded-[10px] px-2 py-0.5 text-xs font-semibold", STATUS_STYLE[check.status])}>
+                    {t(`trace.status.${check.status}`)}
+                    {check.note && ` · ${check.note}`}
+                  </span>
+                </div>
+                <Translated original={originalOf("OVERRIDDEN_BECAUSE", index)} />
               </div>
             ))}
           </li>
@@ -300,10 +347,11 @@ function TraceToggle({ trace, sourceHref, onEditContext }: { trace: Trace; sourc
           {trace.assumptions.length > 0 && (
             <li className="flex flex-col gap-1">
               <span className={STEP_LABEL}>{t("trace.assumed")}</span>
-              {trace.assumptions.map((assumption) => (
-                <span key={assumption} className="text-sm">
-                  {assumption}
-                </span>
+              {trace.assumptions.map((assumption, index) => (
+                <div key={assumption} className="flex flex-col gap-1">
+                  <span className="text-sm">{assumption}</span>
+                  <Translated original={originalOf("ASSUMPTION", index)} />
+                </div>
               ))}
             </li>
           )}

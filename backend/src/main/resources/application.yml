@@ -62,11 +62,14 @@ compass:
   assist:
     reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v2.yml}
     answer-prompt: ${ANSWER_PROMPT:classpath:prompts/answer/v4.yml}
-    translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v1.yml}
+    translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v2.yml}
     model: ${ASSIST_MODEL:}
     # Per-step overrides of ASSIST_MODEL (e.g. a cheaper model for reading); empty uses ASSIST_MODEL.
     reading-model: ${READING_MODEL:}
     answer-model: ${ANSWER_MODEL:}
+    # Reply texts the model wrote in another language: translation calls at a time and how long a reply waits.
+    translation-parallelism: ${ASSIST_TRANSLATION_PARALLELISM:4}
+    translation-timeout: ${ASSIST_TRANSLATION_TIMEOUT:20s}
   # Used only by a step whose provider flag is anthropic (below); the key comes from Secrets Manager in AWS.
   anthropic:
     api-key: ${ANTHROPIC_API_KEY:}

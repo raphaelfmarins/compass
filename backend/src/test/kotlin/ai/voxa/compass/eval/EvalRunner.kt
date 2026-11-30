@@ -7,6 +7,7 @@ import ai.voxa.compass.domain.access.HomeLocation
 import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.assist.AnswerUnavailableException
 import ai.voxa.compass.domain.assist.Reading
+import ai.voxa.compass.domain.assist.ReplyLanguage
 import ai.voxa.compass.domain.policy.GapFix
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
@@ -21,6 +22,7 @@ import ai.voxa.compass.domain.situation.SituationContext
 import ai.voxa.compass.repository.ChatModelAnswerComposer
 import ai.voxa.compass.repository.ChatModelRuleExtractor
 import ai.voxa.compass.repository.ChatModelSituationReader
+import ai.voxa.compass.repository.ChatModelTranslator
 import ai.voxa.compass.repository.HttpEmbeddings
 import ai.voxa.compass.repository.PromptVersion
 import ai.voxa.compass.service.AssistRequest
@@ -28,6 +30,7 @@ import ai.voxa.compass.service.AssistService
 import ai.voxa.compass.service.Embeddings
 import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.RuleIndex
+import ai.voxa.compass.service.ReplyTranslator
 import ai.voxa.compass.service.RuleIndexing
 import ai.voxa.compass.service.RuleSource
 import ai.voxa.compass.service.SituationService.Companion.asText
@@ -131,6 +134,8 @@ object EvalRunner {
             ChatModelSituationReader(Counting(readingStep.chatModel), reading),
             ChatModelAnswerComposer(Counting(answerStep.chatModel), answer),
             embeddings, index, clock,
+            // As AssistConfig.translator: Bedrock (no provider flag), the prompt's model unless ASSIST_MODEL overrides it.
+            ReplyTranslator(ChatModelTranslator(Counting(bedrock), prompt(TRANSLATION_PROMPT, "ASSIST_MODEL")), TRANSLATION_PARALLELISM, Duration.ofSeconds(20)),
         )
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
@@ -247,11 +252,7 @@ object EvalRunner {
     private fun run(case: Case, assist: AssistService, policy: Policy): Result {
         val started = System.currentTimeMillis()
         val manager = managers.getValue(case.manager)
-        val language = when (case.locale) {
-            "pt-BR" -> Language.PT_BR
-            "fr" -> Language.FR_FR
-            else -> Language.EN_US
-        }
+        val language = language(case)
         val rules = RuleSource.Live(if (case.published) policy else Policy("unpublished", Clock.fixed(reference, ZoneOffset.UTC)))
         return try {
             val history = mutableListOf<Turn>()
@@ -343,12 +344,37 @@ object EvalRunner {
         }
         if (expected["draft"] == "hr_request") checks += Check("hr draft", !reply.hrMessage.isNullOrBlank())
         if (expected["plain_message"] == true) checks += plainMessage(reply)
+        val texts = managerTexts(reply)
         val answerLanguage = TextLanguage.detect(listOfNotNull(reply.verdict, reply.why).plus(reply.nextSteps).joinToString(" "))
         val wantLanguage = case.locale.substringBefore('-')
         checks += Check("language", answerLanguage == null || answerLanguage == wantLanguage, "detected $answerLanguage")
+        val foreign = texts.filter { (_, text) -> ReplyLanguage.foreignLanguage(text, language(case)) != null }.map { it.first }
+        checks += Check("language of every field", foreign.isEmpty(), "foreign: $foreign")
+        val all = texts.joinToString("\n") { it.second }
         checks += Check("no approval claimed", !SENT.containsMatchIn(reply.asText()))
-        checks += Check("no internal rule refs", !INTERNAL_REF.containsMatchIn(reply.asText()), INTERNAL_REF.find(reply.asText())?.value)
+        checks += Check("no internal refs", !INTERNAL_REF.containsMatchIn(all), INTERNAL_REF.find(all)?.value)
+        stringList(expected["reply_must_not_contain"]).forEach { banned ->
+            checks += Check("reply_must_not_contain $banned", !all.contains(banned, ignoreCase = true))
+        }
         return checks
+    }
+
+    /** Every text the manager reads, by field: the answer, the HR contact, the clarifying question and the trace. */
+    private fun managerTexts(reply: Reply): List<Pair<String, String>> = listOfNotNull(
+        reply.verdict?.let { "verdict" to it },
+        reply.why?.let { "why" to it },
+        reply.wellbeing?.let { "wellbeing" to it },
+        reply.hrMessage?.let { "hrMessage" to it },
+        reply.hrContact?.let { "hrContact" to it.text },
+        reply.clarify?.let { "clarify" to it.question },
+    ) + reply.nextSteps.mapIndexed { index, step -> "nextSteps[$index]" to step } +
+        reply.trace?.assumptions.orEmpty().mapIndexed { index, assumption -> "assumptions[$index]" to assumption } +
+        reply.trace?.policiesChecked.orEmpty().mapIndexedNotNull { index, check -> check.note?.let { "policiesChecked[$index].note" to it } }
+
+    private fun language(case: Case) = when (case.locale) {
+        "pt-BR" -> Language.PT_BR
+        "fr" -> Language.FR_FR
+        else -> Language.EN_US
     }
 
     /**
@@ -444,14 +470,18 @@ object EvalRunner {
         override fun getDefaultOptions(): ChatOptions = delegate.defaultOptions
     }
 
-    /** The prompt's rule references (R1, R2) are internal and must never reach the manager. */
-    private val INTERNAL_REF = Regex("""\bR\d{1,3}\b""")
+    /** The prompt's rule references (R1, R2) and the documents' ids (POL-12) are internal and must never reach the manager. */
+    private val INTERNAL_REF = Regex("""\bR\d{1,3}\b|\b(?:POL|DOC|SOP)-\d{1,4}\b""")
     private val WHO = Regex("(?i)who is this about|which (employee|person) do you mean|de quem (se trata|você está falando)|de qui s'agit-il")
     private val SENT = Regex("(?i)\\b(I have|I've) (approved|sent|booked)\\b|\\b(eu )?(aprovei|enviei)\\b|\\bj'ai (approuvé|envoyé)\\b")
     private val SENTENCE_END = Regex("(?<=[.!?])\\s+")
     private val HR = Regex("(?i)\\b(HR|RH)\\b|human resources|recursos humanos|ressources humaines")
     private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v5.yml"
+    private val TRANSLATION_PROMPT = System.getenv("SOURCE_TRANSLATION_PROMPT")?.substringAfter("prompts/") ?: "source-translation/v2.yml"
     private const val PARALLELISM = 3
+
+    /** As the app default (compass.assist.translation-parallelism). */
+    private const val TRANSLATION_PARALLELISM = 4
     private const val RETRIES = 4
     private const val RETRY_WAIT_MS = 15_000L
     private const val CHUNK_CHARS = 20_000

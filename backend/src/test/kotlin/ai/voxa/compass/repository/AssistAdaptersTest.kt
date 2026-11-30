@@ -19,6 +19,8 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.ai.anthropic.AnthropicChatOptions
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.model.ChatModel
@@ -156,14 +158,16 @@ class AssistAdaptersTest {
         assertTrue(user.contains("person: unknown"))
     }
 
-    @Test
-    fun `the translator returns the plain translation`() {
+    @ParameterizedTest
+    @ValueSource(ints = [1, 2])
+    fun `the translator returns the plain translation`(version: Int) {
         val sent = replying("  Vacation may be taken in up to three periods.  ")
 
-        val text = ChatModelTranslator(chatModel, prompt("source-translation")).translate("As férias <x>", Language.EN_US)
+        val text = ChatModelTranslator(chatModel, prompt("source-translation", version)).translate("As férias <x>", Language.EN_US)
 
         assertEquals("Vacation may be taken in up to three periods.", text)
         assertTrue(sent().instructions[1].text.orEmpty().contains("As férias ‹x›"))
+        assertTrue(sent().instructions[1].text.orEmpty().contains("English"))
     }
 
     @Test

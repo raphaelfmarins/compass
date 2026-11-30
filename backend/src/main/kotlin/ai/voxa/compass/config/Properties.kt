@@ -88,6 +88,9 @@ data class AssistProperties(
     val model: String? = null,
     val readingModel: String? = null,
     val answerModel: String? = null,
+    /** Reply texts in another language than the manager's: model calls at a time, and how long a reply waits for them. */
+    val translationParallelism: Int = 4,
+    val translationTimeout: Duration = Duration.ofSeconds(20),
 )
 
 /** Rule translation while a file is processed and in the backfill: at most [parallelism] model calls at a time (Bedrock quota). */

@@ -16,7 +16,10 @@
   },
   "common": {
     "cancel": "Cancel",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "translatedFrom": "Translated from {from, select, en {English} pt {Portuguese} fr {French} other {another language}}",
+    "showOriginal": "Show original",
+    "hideOriginal": "Hide original"
   },
   "errors": {
     "ROLLOUT_IN_PROGRESS": "A rollout is in progress. Try again once it finishes.",
@@ -286,10 +289,7 @@
       "appliesTo": "Applies to · {scope}",
       "everyCountry": "All countries",
       "replaces": "Replaces · {text}",
-      "empty": "No rules here.",
-      "translatedFrom": "Translated from {from, select, en {English} pt {Portuguese} fr {French} other {another language}}",
-      "showOriginal": "Show original",
-      "hideOriginal": "Hide original"
+      "empty": "No rules here."
     },
     "changes": {
       "live": "Old · live",

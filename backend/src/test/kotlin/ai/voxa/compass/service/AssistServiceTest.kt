@@ -12,15 +12,23 @@ import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
+import ai.voxa.compass.domain.situation.Original
+import ai.voxa.compass.domain.situation.ReplyField
 import ai.voxa.compass.domain.situation.ReplyKind
 import ai.voxa.compass.domain.situation.Route
 import ai.voxa.compass.domain.situation.SituationContext
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.slf4j.LoggerFactory
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -33,7 +41,8 @@ class AssistServiceTest {
     private val composer = mockk<AnswerComposer>()
     private val embeddings = mockk<Embeddings>()
     private val index = mockk<RuleIndex>()
-    private val service = AssistService(reader, composer, embeddings, index, clock)
+    private val translator = mockk<Translator>()
+    private val service = AssistService(reader, composer, embeddings, index, clock, ReplyTranslator(translator, 2, Duration.ofSeconds(5)))
 
     private val vacation = Rule("vacation", Scope("BR"), "30 days", "ferias.md", "2.1")
     private val overtime = Rule("overtime", Scope("BR"), "2 hours a day", "jornada.md", "1")
@@ -140,6 +149,76 @@ class AssistServiceTest {
         assertTrue(result.reply.notCovered)
         assertEquals("BR", result.context.country, "the coverage gap is counted in Insights by country")
         verify(exactly = 0) { composer.compose(any()) }
+    }
+
+    @Test
+    fun `a text the model wrote in another language is translated into the manager's, with its original`() {
+        val english = "Harassment, discrimination or misconduct reports are HR-led. The manager must escalate within 24 hours (see POL-12)."
+        every { composer.compose(any()) } returns AnswerDraft(
+            route = Route.HR_ALIGNMENT,
+            verdict = "Oriente o colaborador a entregar o atestado e alinhe o afastamento com o RH.",
+            why = "O atestado deve ser entregue em até 48 horas.",
+            citedRefs = listOf("R1"),
+            nextSteps = listOf(english, "Peça o atestado."),
+        )
+        val withoutIds = "Harassment, discrimination or misconduct reports are HR-led. The manager must escalate within 24 hours."
+        every { translator.translate(withoutIds, Language.PT_BR) } returns "Denúncias de assédio são conduzidas pelo RH."
+
+        val reply = service.reply(request().copy(language = Language.PT_BR)).reply
+
+        assertEquals(listOf("Denúncias de assédio são conduzidas pelo RH.", "Peça o atestado."), reply.nextSteps)
+        assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", withoutIds, index = 0)), reply.originals, "internal ids are stripped from the original too")
+        assertEquals("people.br@varanda.example", reply.hrContact!!.text, "the policy's contact rule")
+    }
+
+    @Test
+    fun `a text that cannot be translated is kept as written, the others are still translated`() {
+        val verdict = "Agree the dates with the employee and tell HR before the leave starts."
+        val step = "Write down the dates of the leave in the team calendar for the employee."
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.SELF_SERVICE, verdict = verdict, nextSteps = listOf(step), citedRefs = listOf("R1"))
+        every { translator.translate(verdict, any()) } throws RuntimeException("throttled")
+        every { translator.translate(step, Language.FR_FR) } returns "Notez les dates du congé dans le calendrier."
+
+        val reply = service.reply(request().copy(language = Language.FR_FR)).reply
+
+        assertEquals(verdict, reply.verdict)
+        assertEquals(listOf("Notez les dates du congé dans le calendrier."), reply.nextSteps)
+        assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", step, index = 0)), reply.originals)
+        verify(exactly = 1) { translator.translate(verdict, Language.FR_FR) }
+    }
+
+    @Test
+    fun `the situation id reaches the translation logs, and a generic HR contact is logged with ids only`() {
+        val situation = UUID.randomUUID()
+        val step = "Write down the dates of the leave in the team calendar for the employee."
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.HR_ALIGNMENT, verdict = "Oui.", nextSteps = listOf(step), citedRefs = listOf("R1"))
+        every { translator.translate(step, any()) } returns "Notez les dates."
+        val withoutContact = Policy("no-contact", clock).apply {
+            addFiles(listOf(PolicyFile(UUID.randomUUID(), "ferias.md", 1, clock.instant())))
+            markProcessed("ferias.md", listOf(vacation.copy(id = UUID.randomUUID())))
+        }
+        val logs = ListAppender<ILoggingEvent>().apply { start() }
+        val loggers = listOf(AssistService::class.java, ReplyTranslator::class.java).map { LoggerFactory.getLogger(it) as Logger }
+        loggers.forEach { it.addAppender(logs) }
+
+        val reply = try {
+            service.reply(request().copy(language = Language.FR_FR, situationId = situation, rules = RuleSource.Fixed(withoutContact.draft!!))).reply
+        } finally {
+            loggers.forEach { it.detachAppender(logs) }
+        }
+
+        assertEquals("Contactez les RH", reply.hrContact!!.text)
+        val lines = logs.list.map { it.level to it.formattedMessage }
+        assertTrue(Level.INFO to "hr_contact situation=$situation country=BR outcome=generic" in lines, "$lines")
+        assertTrue(Level.INFO to "reply_language situation=$situation outcome=complete translated=1 kept=0" in lines, "$lines")
+        assertTrue(lines.none { step in it.second })
+    }
+
+    @Test
+    fun `a reply in the manager's language calls no translation`() {
+        service.reply(request())
+
+        verify(exactly = 0) { translator.translate(any(), any()) }
     }
 
     @Test
