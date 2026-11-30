@@ -60,6 +60,15 @@ describe("AssistantReply", () => {
     expect(screen.getByText(original)).toHaveAttribute("lang", "pt");
   });
 
+  it("shows the generic HR contact line as the first next step when the policy names no way to reach HR", () => {
+    const generic: AssistantMessage = { ...answer, hrContact: { text: "Contact HR" } };
+    renderWithIntl(<AssistantReply message={generic} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    const steps = screen.getAllByRole("listitem");
+    expect(steps[0]).toHaveTextContent(/^Contact HR\s*$/);
+    expect(within(steps[0]).queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it("marks a translated clarifying question", () => {
     const translated: AssistantMessage = { ...clarify, originals: [{ field: "CLARIFY_QUESTION", from: "en", text: "Which contract is Marcos on?" }] };
     renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);

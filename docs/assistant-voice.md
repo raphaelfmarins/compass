@@ -33,7 +33,7 @@ Detail (assumptions, other policies checked, the exact rule quote) goes under "H
 
 ## HR routes
 
-- Name the HR contact for the situation's country, taken from the policy (or from the coverage gap fix). Give its email, link or chat channel.
+- Name the HR contact for the situation's country, taken from the policy (or from the coverage gap fix). Give its email, link or chat channel. The contact line is written in the manager's language ("Fale com o RH"), never the policy's text; when the policy names no email, link or channel, the line comes alone.
 - Give a short, factual message to HR that the manager can copy. The manager reviews and sends it; Compass never sends anything.
 
 ## Avoid

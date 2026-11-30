@@ -79,8 +79,8 @@ class AnswerUnavailableException(message: String) : RuntimeException(message)
 /**
  * Turns the model's draft into the reply the manager sees, enforcing the pipeline's rules: sensitive situations and
  * questions no policy covers go to HR; a contract question is asked only when the model says the answer depends on the
- * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; the HR contact's ways to reach HR come from the policy,
- * under a line in the answer [Language]; unsafe links are removed everywhere; internal refs (R1, POL-12) are removed
+ * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; HR routes always get a contact line in the answer
+ * [Language], with the policy's ways to reach HR when it names any; unsafe links are removed everywhere; internal refs (R1, POL-12) are removed
  * from every text the model writes.
  *
  * An uncovered answer is a plain message (docs/assistant-voice.md, "When there is nothing to answer from"): the
@@ -166,14 +166,15 @@ object ReplyAssembly {
      * The HR contact for the situation: one the answer cites (e.g. the Ethics Line for a report about the manager's
      * own manager); else the first contact of a cited policy; else the general one: set by an Admin, or the first by
      * policy and section. Retrieval rank is ignored, so a clause for a specific case is never picked by similarity.
+     * Only contacts naming an email, link or channel count; with none, the line alone, without a source.
      */
-    private fun hrContact(candidates: List<Candidate>, cited: List<Candidate>, links: LinkSafety, language: Language): HrContact? {
+    private fun hrContact(candidates: List<Candidate>, cited: List<Candidate>, links: LinkSafety, language: Language): HrContact {
         val reachable = candidates.filter { it.rule.isHrContact }.associateWith { contactOf(it, links, language) }.filterValues { it.isReachable }
         val contacts = reachable.keys
             .sortedWith(compareBy<Candidate> { it.rule.origin == RuleOrigin.FILE }.thenBy { it.policy }.thenBy(SECTION_ORDER) { it.rule.section.orEmpty() })
         val citedPolicies = cited.map { it.policy }.toSet()
-        val contact = cited.firstOrNull { it in reachable } ?: contacts.firstOrNull { it.policy in citedPolicies } ?: contacts.firstOrNull() ?: return null
-        return reachable.getValue(contact)
+        val contact = cited.firstOrNull { it in reachable } ?: contacts.firstOrNull { it.policy in citedPolicies } ?: contacts.firstOrNull()
+        return contact?.let(reachable::getValue) ?: HrContact(REACH_HR.getValue(language))
     }
 
     /**
@@ -218,9 +219,9 @@ object ReplyAssembly {
     )
 
     private val REACH_HR = mapOf(
-        Language.EN_US to "Contact HR:",
-        Language.PT_BR to "Fale com o RH:",
-        Language.FR_FR to "Contactez les RH :",
+        Language.EN_US to "Contact HR",
+        Language.PT_BR to "Fale com o RH",
+        Language.FR_FR to "Contactez les RH",
     )
 
     /** Section numbers compared part by part (5.6 before 10.1); a section without a number sorts last. */

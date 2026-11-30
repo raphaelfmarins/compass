@@ -335,7 +335,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.messages[1].originals[0].index").value(0))
                 .andExpect(jsonPath("$.messages[1].originals[0].from").value("en"))
                 .andExpect(jsonPath("$.messages[1].originals[0].text").value(english))
-                .andExpect(jsonPath("$.messages[1].hrContact.text").value("Fale com o RH:"))
+                .andExpect(jsonPath("$.messages[1].hrContact.text").value("Fale com o RH"))
         }
 
         @Test

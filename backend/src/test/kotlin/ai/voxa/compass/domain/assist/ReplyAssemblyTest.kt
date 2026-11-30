@@ -10,6 +10,7 @@ import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.domain.policy.TextLanguage
 import ai.voxa.compass.domain.situation.CheckStatus
 import ai.voxa.compass.domain.situation.ClarifyField
+import ai.voxa.compass.domain.situation.HrContact
 import ai.voxa.compass.domain.situation.LinkSafety
 import ai.voxa.compass.domain.situation.ReplyKind
 import ai.voxa.compass.domain.situation.Route
@@ -171,17 +172,19 @@ class ReplyAssemblyTest {
         assertEquals(matrix.source, contactFor(listOf("R2"), listOf(section10, matrix)), "sections compare by number")
         val noWayToReach = Candidate("R8", matrix.rule.copy(text = "Escalate reports to HR within 24 hours.", section = "1.1"), null)
         assertEquals(matrix.source, contactFor(listOf("R2"), listOf(noWayToReach, matrix)), "a clause with no email, link or channel is not a contact")
-        assertNull(contactFor(listOf("R2"), listOf(pto, noWayToReach)))
+        assertNull(contactFor(listOf("R2"), listOf(pto, noWayToReach)), "no contact rule to point to: the generic line has no source")
     }
 
     @Test
     fun `the HR contact line is in the answer language, never the rule's text`() {
-        val expected = mapOf(Language.EN_US to "Contact HR:", Language.PT_BR to "Fale com o RH:", Language.FR_FR to "Contactez les RH :")
+        val expected = mapOf(Language.EN_US to "Contact HR", Language.PT_BR to "Fale com o RH", Language.FR_FR to "Contactez les RH")
         expected.forEach { (language, line) ->
             val contact = ReplyAssembly.assemble(draft, candidates, known, true, links, version, language).hrContact!!
+            val generic = ReplyAssembly.assemble(draft, candidates.dropLast(1), known, true, links, version, language).hrContact!!
 
             assertEquals(line, contact.text)
             assertEquals(listOf("people.br@varanda.example"), contact.emails)
+            assertEquals(HrContact(line), generic, "no email, link or channel in the policy: the generic line alone")
         }
     }
 
@@ -275,7 +278,10 @@ class ReplyAssemblyTest {
 
         val reply = ReplyAssembly.assemble(answer, listOf(sickLeave, escalation), known, false, links, version, Language.PT_BR)
 
-        assertNull(reply.hrContact, "the escalation clause has no way to reach HR and is not about this situation")
+        val contact = reply.hrContact!!
+        assertEquals("Fale com o RH", contact.text, "the escalation clause has no way to reach HR: only the generic line, never its text")
+        assertTrue(contact.emails.isEmpty() && contact.links.isEmpty() && contact.channels.isEmpty())
+        assertNull(contact.source)
     }
 
     @Test

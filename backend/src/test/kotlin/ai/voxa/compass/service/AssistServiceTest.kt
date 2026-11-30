@@ -162,7 +162,7 @@ class AssistServiceTest {
 
         assertEquals(listOf("Denúncias de assédio são conduzidas pelo RH.", "Peça o atestado."), reply.nextSteps)
         assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", withoutIds, index = 0)), reply.originals, "internal ids are stripped from the original too")
-        assertEquals("Fale com o RH:", reply.hrContact!!.text)
+        assertEquals("Fale com o RH", reply.hrContact!!.text)
     }
 
     @Test

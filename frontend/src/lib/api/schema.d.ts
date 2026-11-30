@@ -1100,8 +1100,8 @@ export interface components {
         };
         HrContact: {
             /**
-             * @description A short line in the manager's language before the ways to reach HR (e.g. "Fale com o RH:"), never the
-             *     policy's text; the contact is given only when the policy names an email, link or channel.
+             * @description A short line in the manager's language (e.g. "Fale com o RH"), never the policy's text. Every HR route
+             *     has one; when the policy names no email, link or channel, the line comes alone, without `source`.
              */
             text: string;
             emails?: string[];
