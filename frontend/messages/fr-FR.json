@@ -239,6 +239,15 @@
     "goesLive": "En vigueur le {date}",
     "topics": "Thèmes",
     "allTopics": "Tous les thèmes",
+    "topic": {
+      "TIME_OFF": "Congés",
+      "SICK_LEAVE": "Arrêt maladie et reprise",
+      "SCHEDULING": "Horaires et heures supplémentaires",
+      "CONDUCT": "Conduite",
+      "SEPARATION": "Départ",
+      "WELLBEING_PASS": "Wellbeing Pass",
+      "OTHER": "Autres"
+    },
     "changeFilter": "Filtrer par modification",
     "changeType": {
       "ADDED": "Ajoutée",

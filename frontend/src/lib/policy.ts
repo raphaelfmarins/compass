@@ -8,6 +8,8 @@ import type {
   PolicyFile,
   PolicyVersion,
   RejectionReason,
+  RuleTopic,
+  Topic,
 } from "./api/types";
 import { COUNTRIES } from "./api/types";
 
@@ -149,15 +151,24 @@ export function scheduledDate(version: PolicyVersion | undefined, country: Count
   return entry?.state === "SCHEDULED" ? entry.activatesAt : undefined;
 }
 
-export function changeTopics(items: Change[]): string[] {
-  return [...new Set(items.map((c) => c.topic))];
+/** The fixed topics, in sidebar order. */
+export const RULE_TOPICS: RuleTopic[] = ["TIME_OFF", "SICK_LEAVE", "SCHEDULING", "CONDUCT", "SEPARATION", "WELLBEING_PASS", "OTHER"];
+
+/** The rules sidebar: every fixed topic, but Other only when it has rules or is selected (old rules file there). */
+export function sidebarTopics(topics: Topic[], current?: RuleTopic): Topic[] {
+  return topics.filter((topic) => topic.code !== "OTHER" || topic.ruleCount > 0 || topic.code === current);
 }
 
-export function filterChanges(items: Change[], topic?: string, type?: ChangeType): Change[] {
+/** The topics that have changes, in sidebar order. */
+export function changeTopics(items: Change[]): RuleTopic[] {
+  return RULE_TOPICS.filter((topic) => items.some((c) => c.topic === topic));
+}
+
+export function filterChanges(items: Change[], topic?: RuleTopic, type?: ChangeType): Change[] {
   return items.filter((c) => (!topic || c.topic === topic) && (!type || c.type === type));
 }
 
-export function countChanges(items: Change[], topic?: string): Record<FilterType, number> & { total: number } {
+export function countChanges(items: Change[], topic?: RuleTopic): Record<FilterType, number> & { total: number } {
   const inTopic = filterChanges(items, topic);
   const count = (type: FilterType) => inTopic.filter((c) => c.type === type).length;
   return { ADDED: count("ADDED"), CHANGED: count("CHANGED"), REMOVED: count("REMOVED"), total: inTopic.length };

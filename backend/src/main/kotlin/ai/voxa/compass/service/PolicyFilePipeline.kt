@@ -87,7 +87,7 @@ class PolicyFilePipeline(
         val rules = PolicySections.chunks(sections, MAX_CHUNK_CHARS).flatMap { chunk ->
             ruleExtractor.extract(chunk).also { afterChunk() }
         }
-        val key = results.putResult(companyId, fileId, RULES_RESULT, json.writeValueAsBytes(accepted(rules)))
+        val key = results.putResult(companyId, fileId, RULES_RESULT, json.writeValueAsBytes(ExtractedRule.accepted(rules)))
         processing.reportProgress(fileId, Progress.RULES)
         return key
     }
@@ -114,20 +114,6 @@ class PolicyFilePipeline(
 
     fun discardResults(companyId: String, fileId: UUID) = results.deleteResults(companyId, fileId)
 
-    /** Keeps rules for supported countries with a topic and text, normalising their fields. */
-    private fun accepted(rules: List<ExtractedRule>): List<ExtractedRule> = rules
-        .map {
-            it.copy(
-                topic = it.topic.trim(),
-                country = it.country.trim().uppercase(),
-                contractType = it.contractType?.trim()?.takeIf(String::isNotEmpty),
-                text = it.text.trim(),
-                section = it.section?.trim()?.takeIf(String::isNotEmpty),
-            )
-        }
-        .filter { it.country in COUNTRIES && it.topic.isNotEmpty() && it.text.isNotEmpty() }
-        .distinct()
-
     object Progress {
         const val READ = 10
         const val SCREENED = 25
@@ -136,7 +122,6 @@ class PolicyFilePipeline(
     }
 
     private companion object {
-        val COUNTRIES = setOf("BR", "FR", "US")
         const val MAX_CHUNK_CHARS = 20_000
 
         /** Below the ApplyGuardrail default of 25 text units (1,000 characters each) per second. */

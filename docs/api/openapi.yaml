@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Compass API — Manager journey, Admin policy, insights and settings
-  version: 0.3.1
+  version: 0.4.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant), the
@@ -30,8 +30,10 @@ paths:
 
   /admin/policy/versions/{versionId}/topics:
     get:
-      summary: Topics of a version with rule counts, in one country or in all (no country)
-      description: Each rule is counted once, so a global rule counts once on the all-countries list too.
+      summary: Every topic of the fixed list with its rule count, in one country or in all (no country)
+      description: |
+        Always the seven topics, in order, with a count of 0 when there is none. The web owns the labels. Each rule
+        is counted once, so a global rule counts once on the all-countries list too.
       operationId: listTopics
       parameters:
         - $ref: '#/components/parameters/versionId'
@@ -62,7 +64,7 @@ paths:
         - $ref: '#/components/parameters/countryFilter'
         - name: topic
           in: query
-          schema: { type: string }
+          schema: { $ref: '#/components/schemas/RuleTopic' }
         - name: fileId
           in: query
           schema: { type: string, format: uuid }
@@ -830,11 +832,18 @@ components:
                 enum: [LIVE, SCHEDULED, SUPERSEDED, NOT_PUBLISHED]
               activatesAt: { type: string, format: date-time }
 
+    RuleTopic:
+      type: string
+      description: |
+        The fixed topic a rule is filed under (rule-extraction prompt v5); the web owns the labels. Rules extracted
+        before v5 are OTHER until their file is processed again.
+      enum: [TIME_OFF, SICK_LEAVE, SCHEDULING, CONDUCT, SEPARATION, WELLBEING_PASS, OTHER]
+
     Topic:
       type: object
-      required: [name, ruleCount]
+      required: [code, ruleCount]
       properties:
-        name: { type: string }
+        code: { $ref: '#/components/schemas/RuleTopic' }
         ruleCount: { type: integer }
 
     Rule:
@@ -842,7 +851,7 @@ components:
       required: [id, topic, text, appliesTo, origin]
       properties:
         id: { type: string, format: uuid }
-        topic: { type: string }
+        topic: { $ref: '#/components/schemas/RuleTopic' }
         text: { type: string }
         origin: { $ref: '#/components/schemas/RuleOrigin' }
         appliesTo:
@@ -1026,7 +1035,7 @@ components:
             required: [type, topic]
             properties:
               type: { $ref: '#/components/schemas/ChangeType' }
-              topic: { type: string }
+              topic: { $ref: '#/components/schemas/RuleTopic' }
               before: { $ref: '#/components/schemas/Rule' }
               after: { $ref: '#/components/schemas/Rule' }
 

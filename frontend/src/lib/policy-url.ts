@@ -1,4 +1,4 @@
-import type { ChangeType, Country } from "./api/types";
+import type { ChangeType, Country, RuleTopic } from "./api/types";
 import type { PolicyView } from "./policy";
 
 export const POLICY_PATH = "/admin/policy";
@@ -10,7 +10,7 @@ export type PolicyParams = {
   v?: string;
   view?: PolicyView;
   country?: Country | typeof ALL_COUNTRIES;
-  topic?: string;
+  topic?: RuleTopic;
   type?: ChangeType;
 };
 

@@ -4,6 +4,7 @@ import ai.voxa.compass.domain.policy.Activation
 import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.RuleOrigin
+import ai.voxa.compass.domain.policy.RuleTopic
 import ai.voxa.compass.domain.policy.FileStatus
 import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
@@ -147,20 +148,23 @@ class PolicyRepository(
         uploadedAt = uploadedAt,
         status = FileStatus.valueOf(status),
         progress = progress,
-        rules = rules.map { Rule(it.topic, Scope(it.country, it.contractType), it.text, name, it.section, it.id) },
+        rules = rules.map {
+            Rule(it.subject, Scope(it.countries, it.contractType), it.text, name, it.section, it.id, topic = RuleTopic.fromCode(it.topic))
+        },
         failureReason = failureReason?.let(FailureReason::fromCode),
         blockReason = blockReason?.let { BlockReason(BlockReason.Kind.valueOf(it), blockPage) },
         unsafeLinks = unsafeLinks.toList(),
     )
 
     private fun Rule.toEmbeddable(companyId: String) =
-        RuleEmbeddable(id, companyId, topic, scope.country, scope.contractType, text, section)
+        RuleEmbeddable(id, companyId, topic.name, subject, scope.countries, scope.contractType, text, section)
 
     private fun VersionRuleEmbeddable.toDomain() = Rule(
-        topic, Scope(country, contractType), text, sourceFileName, section, id, RuleOrigin.valueOf(origin), sourceFileId,
+        subject, Scope(countries, contractType), text, sourceFileName, section, id, RuleOrigin.valueOf(origin), sourceFileId,
+        RuleTopic.fromCode(topic),
     )
 
     private fun Rule.toVersionEmbeddable(companyId: String) = VersionRuleEmbeddable(
-        id, companyId, topic, scope.country, scope.contractType, text, section, origin.name, sourceFileId, sourceFile,
+        id, companyId, topic.name, subject, scope.countries, scope.contractType, text, section, origin.name, sourceFileId, sourceFile,
     )
 }

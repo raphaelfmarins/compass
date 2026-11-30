@@ -43,7 +43,7 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `TEMPORAL_NAMESPACE` | `default` | Temporal namespace |
 | `TEMPORAL_API_KEY` | empty | Temporal Cloud API key (secret); when set, TLS and API key auth are used |
 | `ACCESS_SYNC_INTERVAL` | `PT6H` | Access sync schedule interval (ISO-8601) |
-| `RULE_EXTRACTION_PROMPT` | `classpath:prompts/rule-extraction/v4.yml` | Active prompt registry entry |
+| `RULE_EXTRACTION_PROMPT` | `classpath:prompts/rule-extraction/v5.yml` | Active prompt registry entry |
 | `RULE_EXTRACTION_MODEL` | from the prompt | Bedrock model or inference profile id override |
 | `SITUATION_READING_PROMPT` / `ANSWER_PROMPT` / `SOURCE_TRANSLATION_PROMPT` | `v2.yml` (reading), `v3.yml` (answer), `v1.yml` (translation) | Answer pipeline prompt registry entries |
 | `ASSIST_MODEL` | from the prompts | Model override for the answer pipeline |

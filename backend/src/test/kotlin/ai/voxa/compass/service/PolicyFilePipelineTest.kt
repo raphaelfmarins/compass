@@ -178,12 +178,11 @@ class PolicyFilePipelineTest {
     fun `extracts rules per chunk, keeping only well formed rules for supported countries`() {
         val sectionsKey = results.putResult(companyId, fileId, "sections.json", json.writeValueAsBytes(listOf(Section("2. Accrual", "text"))))
         every { ruleExtractor.extract(any()) } returns listOf(
-            ExtractedRule(" PTO accrual ", "us", " hourly-full-time ", " 1 hour per 20 hours worked. ", " 2. Accrual "),
-            ExtractedRule("PTO accrual", "US", "hourly-full-time", "1 hour per 20 hours worked.", "2. Accrual"),
-            ExtractedRule("pto carryover", "US", "", "Up to 40 hours carry over.", ""),
-            ExtractedRule("pto", "DE", null, "Not a supported country.", null),
-            ExtractedRule(" ", "US", null, "No topic.", null),
-            ExtractedRule("pto", "US", null, " ", null),
+            ExtractedRule(" time_off ", " PTO accrual ", listOf("us"), " hourly-full-time ", " 1 hour per 20 hours worked. ", " 2. Accrual "),
+            ExtractedRule("TIME_OFF", "PTO accrual", listOf("US"), "hourly-full-time", "1 hour per 20 hours worked.", "2. Accrual"),
+            ExtractedRule("PTO", "pto carryover", listOf("US", "DE"), "", "Up to 40 hours carry over.", ""),
+            ExtractedRule("TIME_OFF", "pto", listOf("DE"), null, "Not a supported country.", null),
+            ExtractedRule("TIME_OFF", "pto", listOf("US"), null, " ", null),
         )
         var chunks = 0
 
@@ -192,8 +191,8 @@ class PolicyFilePipelineTest {
         val rules = json.readValue(results.getResult(rulesKey), object : TypeReference<List<ExtractedRule>>() {})
         assertEquals(
             listOf(
-                ExtractedRule("PTO accrual", "US", "hourly-full-time", "1 hour per 20 hours worked.", "2. Accrual"),
-                ExtractedRule("pto carryover", "US", null, "Up to 40 hours carry over.", null),
+                ExtractedRule("TIME_OFF", "PTO accrual", listOf("US"), "hourly-full-time", "1 hour per 20 hours worked.", "2. Accrual"),
+                ExtractedRule("OTHER", "pto carryover", listOf("US"), null, "Up to 40 hours carry over.", null),
             ),
             rules,
         )
@@ -202,8 +201,21 @@ class PolicyFilePipelineTest {
     }
 
     @Test
+    fun `copies of a rule for each country are stored once for all of them`() {
+        val sectionsKey = results.putResult(companyId, fileId, "sections.json", json.writeValueAsBytes(listOf(Section("1", "text"))))
+        every { ruleExtractor.extract(any()) } returns listOf("US", "BR", "FR", "BR").map {
+            ExtractedRule("CONDUCT", "harassment reports", listOf(it), null, "Harassment reports go to HR.", "1.1")
+        }
+
+        val rulesKey = pipeline.extractRules(companyId, fileId, sectionsKey)
+
+        val rules = json.readValue(results.getResult(rulesKey), object : TypeReference<List<ExtractedRule>>() {})
+        assertEquals(listOf(listOf("BR", "FR", "US")), rules.map { it.countries })
+    }
+
+    @Test
     fun `stores the extracted rules on the draft file`() {
-        val rules = listOf(ExtractedRule("pto carryover", "US", null, "Up to 40 hours carry over.", "3. Carryover"))
+        val rules = listOf(ExtractedRule("TIME_OFF", "pto carryover", listOf("US"), null, "Up to 40 hours carry over.", "3. Carryover"))
         val rulesKey = results.putResult(companyId, fileId, "rules.json", json.writeValueAsBytes(rules))
         val stored = slot<List<ExtractedRule>>()
         every { processing.complete(fileId, capture(stored)) } returns Unit

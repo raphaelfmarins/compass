@@ -11,6 +11,7 @@ import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.RejectionReason
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.RuleOrigin
+import ai.voxa.compass.domain.policy.RuleTopic
 import ai.voxa.compass.domain.policy.SharedChange
 import ai.voxa.compass.domain.policy.SharedRule
 import ai.voxa.compass.domain.policy.VersionState
@@ -46,11 +47,11 @@ data class CountryRolloutDto(val country: String, val state: CountryState, val a
 
 data class CoverageGapDto(val missingCountries: List<String>, val previousContact: String?)
 
-data class TopicDto(val name: String, val ruleCount: Int)
+data class TopicDto(val code: RuleTopic, val ruleCount: Int)
 
 data class RuleDto(
     val id: UUID,
-    val topic: String,
+    val topic: RuleTopic,
     val text: String,
     val origin: RuleOrigin,
     val appliesTo: AppliesTo,
@@ -93,7 +94,7 @@ data class UploadResultDto(val accepted: List<PolicyFileDto>, val rejected: List
 data class ChangeListDto(val counts: Counts, val items: List<Item>) {
     data class Counts(val added: Int, val changed: Int, val removed: Int)
 
-    data class Item(val type: ChangeType, val topic: String, val before: RuleDto?, val after: RuleDto?)
+    data class Item(val type: ChangeType, val topic: RuleTopic, val before: RuleDto?, val after: RuleDto?)
 }
 
 data class RolloutRequest(val activations: List<Activation>) {
@@ -156,7 +157,7 @@ fun PolicyFile.toDto() = PolicyFileDto(
     uploadedAt = uploadedAt,
     sizeBytes = sizeBytes,
     ruleCount = SharedRule.of(rules).size.takeIf { status == FileStatus.PROCESSED },
-    countries = rules.map { it.scope.country }.distinct().sorted().takeIf { status == FileStatus.PROCESSED },
+    countries = rules.flatMap { it.scope.countries }.distinct().sorted().takeIf { status == FileStatus.PROCESSED },
     failureReason = failureReason,
     blockReason = blockReason?.kind,
     blockPage = blockReason?.page,

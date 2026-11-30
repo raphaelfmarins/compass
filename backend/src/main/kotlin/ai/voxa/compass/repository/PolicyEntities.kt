@@ -9,6 +9,8 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.OrderColumn
 import jakarta.persistence.Table
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import java.time.Instant
 import java.util.UUID
 
@@ -41,7 +43,8 @@ data class VersionRuleEmbeddable(
     val id: UUID,
     val companyId: String,
     val topic: String,
-    val country: String,
+    val subject: String,
+    @JdbcTypeCode(SqlTypes.ARRAY) val countries: List<String>,
     val contractType: String?,
     val text: String,
     val section: String?,
@@ -80,7 +83,8 @@ data class RuleEmbeddable(
     val id: UUID,
     val companyId: String,
     val topic: String,
-    val country: String,
+    val subject: String,
+    @JdbcTypeCode(SqlTypes.ARRAY) val countries: List<String>,
     val contractType: String?,
     val text: String,
     val section: String?,

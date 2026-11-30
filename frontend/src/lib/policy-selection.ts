@@ -1,5 +1,5 @@
-import type { ChangeType, Country, PolicyOverview, PolicyVersion } from "./api/types";
-import { CHANGE_TYPES, type FilterType, pickTimeline, selectVersion, versionCountries, viewsFor, type PolicyView, type Timeline } from "./policy";
+import type { ChangeType, Country, PolicyOverview, PolicyVersion, RuleTopic } from "./api/types";
+import { CHANGE_TYPES, type FilterType, pickTimeline, RULE_TOPICS, selectVersion, versionCountries, viewsFor, type PolicyView, type Timeline } from "./policy";
 import { ALL_COUNTRIES, type PolicyParams } from "./policy-url";
 
 export type PolicyQuery = Record<string, string | undefined>;
@@ -13,7 +13,7 @@ export type PolicySelection = {
   countries: Country[];
   /** The selected country tab, the same on every view; undefined means all countries. */
   countryFilter?: Country;
-  topic?: string;
+  topic?: RuleTopic;
   type?: ChangeType;
   params: PolicyParams;
 };
@@ -28,7 +28,7 @@ export function selectPolicy(overview: PolicyOverview, query: PolicyQuery): Poli
   const view = views.includes(query.view as PolicyView) ? (query.view as PolicyView) : "rules";
   const countries = versionCountries(version);
   const countryFilter = countries.includes(query.country as Country) ? (query.country as Country) : undefined;
-  const topic = query.topic || undefined;
+  const topic = RULE_TOPICS.includes(query.topic as RuleTopic) ? (query.topic as RuleTopic) : undefined;
   const type = CHANGE_TYPES.includes(query.type as FilterType) ? (query.type as FilterType) : undefined;
   // Rules and changes name their All tab in the URL; files have no country in it for all.
   const paramCountry = countryFilter ?? (view === "files" ? undefined : ALL_COUNTRIES);

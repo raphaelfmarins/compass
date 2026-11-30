@@ -29,8 +29,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Topics of a version with rule counts, in one country or in all (no country)
-         * @description Each rule is counted once, so a global rule counts once on the all-countries list too.
+         * Every topic of the fixed list with its rule count, in one country or in all (no country)
+         * @description Always the seven topics, in order, with a count of 0 when there is none. The web owns the labels. Each rule
+         *     is counted once, so a global rule counts once on the all-countries list too.
          */
         get: operations["listTopics"];
         put?: never;
@@ -688,14 +689,20 @@ export interface components {
                 activatesAt?: string;
             }[];
         };
+        /**
+         * @description The fixed topic a rule is filed under (rule-extraction prompt v5); the web owns the labels. Rules extracted
+         *     before v5 are OTHER until their file is processed again.
+         * @enum {string}
+         */
+        RuleTopic: "TIME_OFF" | "SICK_LEAVE" | "SCHEDULING" | "CONDUCT" | "SEPARATION" | "WELLBEING_PASS" | "OTHER";
         Topic: {
-            name: string;
+            code: components["schemas"]["RuleTopic"];
             ruleCount: number;
         };
         Rule: {
             /** Format: uuid */
             id: string;
-            topic: string;
+            topic: components["schemas"]["RuleTopic"];
             text: string;
             origin: components["schemas"]["RuleOrigin"];
             appliesTo: {
@@ -820,7 +827,7 @@ export interface components {
             };
             items: {
                 type: components["schemas"]["ChangeType"];
-                topic: string;
+                topic: components["schemas"]["RuleTopic"];
                 before?: components["schemas"]["Rule"];
                 after?: components["schemas"]["Rule"];
             }[];
@@ -1249,7 +1256,7 @@ export interface operations {
             query?: {
                 /** @description One country; absent means every country */
                 country?: components["parameters"]["countryFilter"];
-                topic?: string;
+                topic?: components["schemas"]["RuleTopic"];
                 fileId?: string;
                 /** @description The Admin's UI language, to translate rules written in another one */
                 language?: components["schemas"]["Language"];

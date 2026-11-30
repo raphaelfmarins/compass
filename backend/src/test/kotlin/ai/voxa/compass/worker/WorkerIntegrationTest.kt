@@ -218,10 +218,10 @@ class WorkerIntegrationTest : IntegrationTest() {
                         AssistantMessage(
                             """
                             {"rules": [
-                              {"topic": "pto accrual", "country": "US", "contractType": "hourly-full-time",
+                              {"topic": "TIME_OFF", "subject": "pto accrual", "countries": ["US"], "contractType": "hourly-full-time",
                                "text": "Hourly full-time employees accrue 1 hour of PTO for every 20 hours worked, up to 120 hours a year.",
                                "section": "2. Accrual"},
-                              {"topic": "pto carryover", "country": "US",
+                              {"topic": "TIME_OFF", "subject": "pto carryover", "countries": ["US"],
                                "text": "Up to 40 hours of unused PTO carry over to the next calendar year.", "section": "3. Carryover and payout"}
                             ]}
                             """.trimIndent(),

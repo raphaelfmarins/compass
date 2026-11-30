@@ -27,7 +27,7 @@ class ReplyAssemblyTest {
         Candidate("R1", Rule("vacation splitting", Scope("BR", "CLT"), "One period of at least 14 days.", "ferias-brasil.md", "3.2"), ferias),
         Candidate("R2", Rule("vacation splitting", Scope("BR", "Apprentice"), "Apprentices take school holidays.", "aprendizes.md", "Férias"), UUID.randomUUID()),
         Candidate("R3", Rule("leave principles", Scope("BR"), "Global minimum of 10 days.", "global-leave.md", "4"), UUID.randomUUID()),
-        Candidate("R4", Rule(CoverageGap.HR_CONTACT_TOPIC, Scope("BR"), "people.br@varanda.example, #people-br or https://evil.example/hr or https://hr.example/#top", null, origin = RuleOrigin.ADMIN), null),
+        Candidate("R4", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("BR"), "people.br@varanda.example, #people-br or https://evil.example/hr or https://hr.example/#top", null, origin = RuleOrigin.ADMIN), null),
     )
     private val links = LinkSafety(listOf("https://evil.example/anything"))
     private val version = VersionInForce(3, Instant.parse("2026-01-01T00:00:00Z"))

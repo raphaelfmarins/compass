@@ -1,6 +1,7 @@
 package ai.voxa.compass.controller
 
 import ai.voxa.compass.domain.access.Language
+import ai.voxa.compass.domain.policy.RuleTopic
 import ai.voxa.compass.service.PolicyAdminService
 import ai.voxa.compass.service.RuleTranslationService
 import ai.voxa.compass.service.Upload
@@ -25,12 +26,12 @@ import java.util.UUID
 class PolicyAdminController(private val service: PolicyAdminService, private val translations: RuleTranslationService) {
     @GetMapping
     fun overview(@CompanyId companyId: String) = service.policy(companyId).toOverviewDto()
-    /** Topics with their rule counts; without a country, of every country, each rule counted once. */
+    /** Every topic, in order, with its rule count; without a country, of every country, each rule counted once. */
     @GetMapping("/versions/{versionId}/topics")
-    fun topics(@CompanyId companyId: String, @PathVariable versionId: UUID, @RequestParam(required = false) country: Country?) =
-        service.version(companyId, versionId).sharedRulesIn(country?.name)
-            .groupingBy { it.rule.topic }.eachCount()
-            .map { (name, count) -> TopicDto(name, count) }
+    fun topics(@CompanyId companyId: String, @PathVariable versionId: UUID, @RequestParam(required = false) country: Country?): List<TopicDto> {
+        val counts = service.version(companyId, versionId).sharedRulesIn(country?.name).groupingBy { it.rule.topic }.eachCount()
+        return RuleTopic.entries.map { TopicDto(it, counts[it] ?: 0) }
+    }
 
     /** Without a country, the rules of every country, each once; translations never hold the list up. */
     @GetMapping("/versions/{versionId}/rules")
@@ -38,7 +39,7 @@ class PolicyAdminController(private val service: PolicyAdminService, private val
         @CompanyId companyId: String,
         @PathVariable versionId: UUID,
         @RequestParam(required = false) country: Country?,
-        @RequestParam(required = false) topic: String?,
+        @RequestParam(required = false) topic: RuleTopic?,
         @RequestParam(required = false) fileId: UUID?,
         @RequestParam(required = false) language: String?,
     ): List<RuleDto> {

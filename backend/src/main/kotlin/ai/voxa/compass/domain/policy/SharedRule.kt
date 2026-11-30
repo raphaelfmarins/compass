@@ -3,8 +3,8 @@ package ai.voxa.compass.domain.policy
 import java.util.UUID
 
 /**
- * A rule as the Admin reads it. Extraction returns a rule of a global policy once per country, so per-country
- * [copies] with the same origin, source, section, topic, contract type and text are one rule for [countries].
+ * A rule as the Admin reads it. Extraction before prompt v5 returned a rule of a global policy once per country, so
+ * [copies] with the same origin, source, section, topic, subject, contract type and text are one rule for [countries].
  */
 data class SharedRule(val copies: List<Rule>) {
     init {
@@ -13,7 +13,7 @@ data class SharedRule(val copies: List<Rule>) {
 
     val rule: Rule get() = copies.first()
 
-    val countries: List<String> get() = copies.map { it.scope.country }.distinct().sorted()
+    val countries: List<String> get() = copies.flatMap { it.scope.countries }.distinct().sorted()
 
     /** No country means any country. */
     fun appliesIn(country: String?): Boolean = country == null || country in countries
@@ -28,7 +28,7 @@ data class SharedRule(val copies: List<Rule>) {
 data class SharedChange(val kind: Kind, val before: Rule?, val after: Rule?, val countries: List<String>) {
     enum class Kind { ADDED, CHANGED, REMOVED, KEPT }
 
-    val topic: String get() = (after ?: before!!).topic
+    val topic: RuleTopic get() = (after ?: before!!).topic
 
     companion object {
         /**
@@ -58,9 +58,10 @@ private data class SharedKey(
     val sourceFile: String?,
     val sourceFileId: UUID?,
     val section: String?,
-    val topic: String,
+    val topic: RuleTopic,
+    val subject: String,
     val contractType: String?,
     val text: String,
 )
 
-private val Rule.sharedKey get() = SharedKey(origin, sourceFile, sourceFileId, section, topic, scope.contractType, text)
+private val Rule.sharedKey get() = SharedKey(origin, sourceFile, sourceFileId, section, topic, subject, scope.contractType, text)

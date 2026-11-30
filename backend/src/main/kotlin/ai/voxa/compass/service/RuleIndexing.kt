@@ -35,7 +35,7 @@ class RuleIndexing(private val embeddings: Embeddings, private val index: RuleIn
     companion object {
         private const val BATCH = 32
 
-        /** The text embedded for a rule: topic, contract and section give the short rule text its context. */
-        fun document(rule: Rule) = listOfNotNull(rule.topic, rule.scope.contractType, rule.section, rule.text).joinToString("\n")
+        /** The text embedded for a rule: subject, contract and section give the short rule text its context. */
+        fun document(rule: Rule) = listOfNotNull(rule.subject, rule.scope.contractType, rule.section, rule.text).joinToString("\n")
     }
 }

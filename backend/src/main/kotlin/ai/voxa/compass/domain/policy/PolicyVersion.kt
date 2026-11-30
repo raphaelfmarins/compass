@@ -44,7 +44,7 @@ class PolicyVersion internal constructor(
 
     val rules: RuleSet get() = RuleSet.from(uploads, ownRules)
 
-    val countries: Set<String> get() = rules.active.map { it.scope.country }.toSet()
+    val countries: Set<String> get() = rules.active.flatMap { it.scope.countries }.toSet()
 
     fun file(id: UUID): PolicyFile? = uploads.firstOrNull { it.id == id }
 

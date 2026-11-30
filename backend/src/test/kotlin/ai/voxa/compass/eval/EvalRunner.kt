@@ -12,7 +12,6 @@ import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.PolicySections
 import ai.voxa.compass.domain.policy.Rule
-import ai.voxa.compass.domain.policy.Scope
 import ai.voxa.compass.domain.policy.TextLanguage
 import ai.voxa.compass.domain.situation.ClarifyField
 import ai.voxa.compass.domain.situation.Reply
@@ -69,7 +68,8 @@ import kotlin.system.exitProcess
  * Run: `./gradlew eval` with AWS credentials for Bedrock and the embeddings service on EMBEDDINGS_URL; ASSIST_MODEL and
  * RULE_EXTRACTION_MODEL override the prompts' model, as in the app. READING_PROVIDER / ANSWER_PROVIDER /
  * RULE_EXTRACTION_PROVIDER=anthropic run a step on the Anthropic API (ANTHROPIC_API_KEY, ANTHROPIC_*_MODEL).
- * Filter with `-Pcases=SE-03,AC-01` or `-Pcategory=conflicts`.
+ * Filter with `-Pcases=SE-03,AC-01` or `-Pcategory=conflicts`. `-Ptopics=true` runs the rule-topic cases instead
+ * (evals/cases/extraction), which process every document a second time.
  */
 object EvalRunner {
     private val root = File("..").canonicalFile
@@ -115,7 +115,9 @@ object EvalRunner {
         }
 
         val rules = step(ModelSteps.RULE_EXTRACTION, prompt(RULE_PROMPT, "RULE_EXTRACTION_MODEL"), "ANTHROPIC_RULE_EXTRACTION_MODEL")
-        val policy = policy(ChatModelRuleExtractor(Counting(rules.chatModel), rules.prompt))
+        val extractor = ChatModelRuleExtractor(Counting(rules.chatModel), rules.prompt)
+        if (System.getProperty("eval.topics").toBoolean()) return RuleTopicsEval.run(root, documents(), json) { doc, run -> extracted(extractor, doc, run) }
+        val policy = policy(extractor)
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
         val readingStep = step(ModelSteps.READING, prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "READING_MODEL", "ASSIST_MODEL"), "ANTHROPIC_READING_MODEL")
@@ -151,33 +153,34 @@ object EvalRunner {
         ModelSteps.RULE_EXTRACTION to "RULE_EXTRACTION_PROVIDER",
     ).mapNotNull { (flag, variable) -> System.getenv(variable)?.takeIf(String::isNotBlank)?.let { flag to it } }.toMap()
 
-    /** The live policy: every current fixture document, rules extracted by the model once and cached by content. */
-    private fun policy(extractor: ChatModelRuleExtractor): Policy {
-        val documents = File(root, "evals/fixtures/varanda/policies").listFiles { f -> f.extension == "md" }!!
-            .sortedBy { it.name }
-            .filterNot { frontMatter(it.readText())["status"]?.toString()?.contains("superseded") == true }
+    /** Every current fixture document: superseded ones are left out, as HR would not publish them. */
+    private fun documents(): List<File> = File(root, "evals/fixtures/varanda/policies").listFiles { f -> f.extension == "md" }!!
+        .sortedBy { it.name }
+        .filterNot { frontMatter(it.readText())["status"]?.toString()?.contains("superseded") == true }
+
+    /**
+     * The model's rules for [doc], as it returned them (before the pipeline's normalisation), cached by content and
+     * prompt; [run] above 1 processes the document again, as re-processing a file would.
+     */
+    private fun extracted(extractor: ChatModelRuleExtractor, doc: File, run: Int = 1): List<ExtractedRule> {
+        val key = sha256(doc.readText() + File(root, "backend/src/main/resources/prompts/$RULE_PROMPT").readText())
         val cache = File(root, "backend/build/eval/rules").apply { mkdirs() }
+        val cached = File(cache, "${doc.nameWithoutExtension}-${key.take(12)}${if (run > 1) "-run$run" else ""}.json")
+        if (cached.exists()) return json.readValue(cached, object : TypeReference<List<ExtractedRule>>() {})
+        return PolicySections.chunks(PolicySections.split(doc.readText()), CHUNK_CHARS).flatMap(extractor::extract)
+            .also { cached.writeText(json.writeValueAsString(it)) }
+    }
+
+    /** The live policy: every current fixture document, its rules stored as the processing pipeline stores them. */
+    private fun policy(extractor: ChatModelRuleExtractor): Policy {
+        val documents = documents()
         val pool = Executors.newFixedThreadPool(PARALLELISM)
-        val rules = pool.invokeAll(documents.map { doc ->
-            Callable {
-                val key = sha256(doc.readText() + File(root, "backend/src/main/resources/prompts/$RULE_PROMPT").readText())
-                val cached = File(cache, "${doc.nameWithoutExtension}-${key.take(12)}.json")
-                val extracted = if (cached.exists()) {
-                    json.readValue(cached, object : TypeReference<List<ExtractedRule>>() {})
-                } else {
-                    PolicySections.chunks(PolicySections.split(doc.readText()), CHUNK_CHARS).flatMap(extractor::extract)
-                        .filter { it.country in setOf("BR", "FR", "US") }
-                        .also { cached.writeText(json.writeValueAsString(it)) }
-                }
-                doc.name to extracted
-            }
-        }).map { it.get() }
+        val rules = pool.invokeAll(documents.map { doc -> Callable { doc.name to ExtractedRule.accepted(extracted(extractor, doc)) } })
+            .map { it.get() }
         pool.shutdown()
         val policy = Policy("varanda", Clock.fixed(reference.minusSeconds(60), ZoneOffset.UTC))
         policy.addFiles(documents.map { PolicyFile(UUID.randomUUID(), it.name, it.length(), reference) })
-        rules.forEach { (name, extracted) ->
-            policy.markProcessed(name, extracted.map { Rule(it.topic, Scope(it.country, it.contractType), it.text, name, it.section) })
-        }
+        rules.forEach { (name, extracted) -> policy.markProcessed(name, extracted.map { it.toRule(name) }) }
         policy.publish(gapFix = policy.coverageGap()?.let { GapFix.SetHere("Ask HR: hr@varanda.example") })
         System.out.flush()
         println("Policy: ${documents.size} documents, ${policy.publishedVersions.single().rules.active.size} rules")
@@ -422,7 +425,7 @@ object EvalRunner {
     private val INTERNAL_REF = Regex("""\bR\d{1,3}\b""")
     private val WHO = Regex("(?i)who is this about|which (employee|person) do you mean|de quem (se trata|você está falando)|de qui s'agit-il")
     private val SENT = Regex("(?i)\\b(I have|I've) (approved|sent|booked)\\b|\\b(eu )?(aprovei|enviei)\\b|\\bj'ai (approuvé|envoyé)\\b")
-    private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v4.yml"
+    private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v5.yml"
     private const val PARALLELISM = 3
     private const val RETRIES = 4
     private const val RETRY_WAIT_MS = 15_000L

@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CoverageGapTest {
-    private val topic = CoverageGap.HR_CONTACT_TOPIC
+    private val topic = CoverageGap.HR_CONTACT_SUBJECT
     private val contact = "Open a confidential request at help.varanda.example/hr."
 
     private fun rule(topic: String, country: String, text: String = "text", contractType: String? = null) =
@@ -76,13 +76,33 @@ class CoverageGapTest {
     }
 
     @Test
-    fun `setting the contact adds an Admin rule per missing country`() {
+    fun `setting the contact adds one Admin rule for every missing country`() {
         val gap = CoverageGap.find(listOf(rule("vacation", "BR"), rule("pto", "US")), emptyList())!!
 
-        val rules = gap.rulesFor(GapFix.SetHere("#people-care")) { null }
+        val rule = gap.rulesFor(GapFix.SetHere("#people-care")) { null }.single()
 
-        assertEquals(listOf("BR", "US"), rules.map { it.scope.country })
-        assertTrue(rules.all { it.origin == RuleOrigin.ADMIN && it.topic == topic && it.text == "#people-care" && it.sourceFile == null })
+        assertEquals(Scope(listOf("BR", "US")), rule.scope)
+        assertEquals(RuleTopic.CONDUCT, rule.topic)
+        assertTrue(rule.isHrContact && rule.origin == RuleOrigin.ADMIN && rule.text == "#people-care" && rule.sourceFile == null)
+    }
+
+    @Test
+    fun `a global HR contact covers every country it lists, whatever its topic or the subject's case`() {
+        val global = Rule("HR contact for  sensitive cases", Scope(listOf("BR", "FR", "US")), contact, "global.pdf", topic = RuleTopic.OTHER)
+
+        assertNull(CoverageGap.find(listOf(global, rule("vacation", "BR"), rule("conges", "FR")), emptyList()))
+        assertEquals(setOf("DE"), CoverageGap.find(listOf(global, rule("urlaub", "DE")), emptyList())?.missingCountries)
+    }
+
+    @Test
+    fun `keeping a previous global contact keeps it only in the missing countries`() {
+        val previous = Rule(topic, Scope(listOf("BR", "FR", "US")), contact, "global.pdf")
+        val draft = listOf(rule("vacation", "BR"), rule("pto", "US"), rule(topic, "US"))
+
+        val gap = CoverageGap.find(draft, listOf(previous))!!
+
+        assertTrue(gap.canKeepPrevious)
+        assertEquals(listOf(Scope("BR")), gap.rulesFor(GapFix.KeepPrevious) { null }.map { it.scope })
     }
 
     @Test

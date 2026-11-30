@@ -239,6 +239,15 @@
     "goesLive": "Entra em vigor em {date}",
     "topics": "Temas",
     "allTopics": "Todos os temas",
+    "topic": {
+      "TIME_OFF": "Férias e folgas",
+      "SICK_LEAVE": "Afastamento e retorno",
+      "SCHEDULING": "Jornada e horas extras",
+      "CONDUCT": "Conduta",
+      "SEPARATION": "Desligamento",
+      "WELLBEING_PASS": "Wellbeing Pass",
+      "OTHER": "Outros"
+    },
     "changeFilter": "Filtrar por mudança",
     "changeType": {
       "ADDED": "Adicionada",

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import type { Change, ChangeType } from "@/lib/api/types";
+import type { Change, ChangeType, RuleTopic } from "@/lib/api/types";
 import { CHANGE_TYPES, changeTopics, countChanges, type FilterType } from "@/lib/policy";
 import { policyHref, type PolicyParams } from "@/lib/policy-url";
 import { cn } from "@/lib/utils";
@@ -7,12 +7,12 @@ import { Sidebar, SidebarLink } from "./sidebar-link";
 
 export const CHANGE_DOT: Record<FilterType, string> = { ADDED: "bg-added", CHANGED: "bg-draft", REMOVED: "bg-removed" };
 
-type Props = { items: Change[]; topic?: string; type?: ChangeType; params: PolicyParams };
+type Props = { items: Change[]; topic?: RuleTopic; type?: ChangeType; params: PolicyParams };
 
 /** Topics with change counts; the selected topic expands into change-type filters. */
 export async function ChangeSidebar({ items, topic, type, params }: Props) {
   const t = await getTranslations("policy");
-  const entries = [{ key: undefined, label: t("allTopics") }, ...changeTopics(items).map((name) => ({ key: name, label: name }))];
+  const entries = [{ key: undefined, label: t("allTopics") }, ...changeTopics(items).map((code) => ({ key: code, label: t(`topic.${code}`) }))];
 
   return (
     <Sidebar label={t("topics")}>

@@ -17,14 +17,14 @@ describe("policyHref", () => {
   });
 
   it("drops params patched to undefined", () => {
-    expect(policyHref({ v: "v1", topic: "Time off", type: "ADDED" }, { topic: undefined, type: undefined })).toBe(
+    expect(policyHref({ v: "v1", topic: "TIME_OFF", type: "ADDED" }, { topic: undefined, type: undefined })).toBe(
       "/admin/policy?v=v1",
     );
     expect(policyHref({}, {})).toBe("/admin/policy");
   });
 
   it("selects the All tab of the changes view", () => {
-    expect(policyHref({ v: "v1", view: "changes", country: "FR", topic: "pto" }, { country: ALL_COUNTRIES, topic: undefined })).toBe(
+    expect(policyHref({ v: "v1", view: "changes", country: "FR", topic: "TIME_OFF" }, { country: ALL_COUNTRIES, topic: undefined })).toBe(
       "/admin/policy?v=v1&view=changes&country=all",
     );
   });

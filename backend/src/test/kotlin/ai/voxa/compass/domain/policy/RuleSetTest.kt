@@ -60,5 +60,52 @@ class RuleSetTest {
         assertEquals(listOf(exception), PolicyChanges.between(listOf(period, exception), listOf(period)).removed)
     }
 
+    @Test
+    fun `the key is topic, subject and contract type, ignoring the subject's case and spacing`() {
+        val older = Rule("Vacation  accrual", brazil, "30 days", "a.pdf", topic = RuleTopic.TIME_OFF)
+        val newer = Rule("vacation accrual", brazil, "20 days", "b.pdf", topic = RuleTopic.TIME_OFF)
+        val otherSubject = Rule("vacation notice", brazil, "30 days ahead", "b.pdf", topic = RuleTopic.TIME_OFF)
+        val otherTopic = Rule("vacation accrual", brazil, "Ask HR", "b.pdf", topic = RuleTopic.OTHER)
+
+        val rules = RuleSet.from(listOf(processed("a.pdf", older), processed("b.pdf", newer, otherSubject, otherTopic)))
+
+        assertEquals(listOf(newer, otherSubject, otherTopic), rules.active)
+        assertEquals(older, rules.replacedBy(newer))
+    }
+
+    @Test
+    fun `a country file replaces a global rule only in its country`() {
+        val global = Rule("notice", Scope(listOf("BR", "FR", "US")), "30 days ahead.", "global.pdf", "1.1")
+        val brazil = Rule("notice", Scope("BR"), "45 days ahead.", "brasil.pdf", "2")
+
+        val rules = RuleSet.from(listOf(processed("global.pdf", global), processed("brasil.pdf", brazil)))
+
+        assertEquals(listOf(global.inCountries(listOf("FR", "US")), brazil), rules.active)
+        assertEquals(listOf(global.inCountries(listOf("BR"))), rules.replaced)
+        assertEquals(global.id, rules.replacedBy(brazil)?.id)
+        assertEquals(null, rules.replacedBy(rules.active.first()))
+    }
+
+    @Test
+    fun `a newer global rule replaces the older rule of every country`() {
+        val brazil = Rule("notice", Scope("BR"), "45 days ahead.", "brasil.pdf", "2")
+        val global = Rule("notice", Scope(listOf("BR", "FR")), "30 days ahead.", "global.pdf", "1.1")
+
+        val rules = RuleSet.from(listOf(processed("brasil.pdf", brazil), processed("global.pdf", global)))
+
+        assertEquals(listOf(global), rules.active)
+        assertEquals(listOf(brazil), rules.replaced)
+    }
+
+    @Test
+    fun `version rules fill only the countries the files leave uncovered`() {
+        val file = Rule("contact", Scope("BR"), "From the file", "a.pdf")
+        val kept = Rule("contact", Scope(listOf("BR", "FR")), "Kept", "old.pdf", origin = RuleOrigin.PREVIOUS_VERSION)
+
+        val rules = RuleSet.from(listOf(processed("a.pdf", file)), listOf(kept))
+
+        assertEquals(listOf(file, kept.inCountries(listOf("FR"))), rules.active)
+    }
+
     private fun processed(name: String, vararg rules: Rule) = file(name).processed(rules.toList())
 }

@@ -25,7 +25,7 @@ class PreviewService(
         val version = policies.load(companyId).version(versionId) ?: throw NotFoundException("Version not found")
         val homes = access.load(companyId).managers.mapNotNull { it.homeLocation }
         version.countries.sorted().map { country ->
-            val texts = version.rules.active.filter { it.scope.country == country }.map { it.text }
+            val texts = version.rules.active.filter { it.scope.appliesIn(country) }.map { it.text }
             val location = SampleLocation.choose(country, texts, homes)
             PreviewLocation(location, "${countryName(country, Language.EN_US)} · ${location.name}")
         }
