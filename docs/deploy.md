@@ -102,7 +102,7 @@ Errors the Admin cannot fix retry until they succeed and log at ERROR with a sta
 | `policy_file_processing_failed` | workers | A file failed for a reason the Admin cannot fix (`PROCESSING_FAILED`) |
 | `policy_publish_start_failed` | api | Publishing could not start (Temporal unreachable); the Admin sees `PUBLISH_UNAVAILABLE` and can retry |
 
-Earlier attempts log `<event>_retry` at WARN. The logs reach CloudWatch (`/ecs/compass/<service>`); no alarm or notification channel exists yet.
+Earlier attempts log `<event>_retry` at WARN. The logs reach CloudWatch (`/ecs/compass/<service>`), where any ERROR line of api or workers fires the `compass-<service>-error-logs` alarm to the alerts SNS topic (`infra/terraform/alerts.tf`); search the log group for the event to see which one fired.
 
 ## Rollback
 
