@@ -1,6 +1,5 @@
 import type {
   Change,
-  ChangeList,
   ChangeType,
   Country,
   CountryRollout,
@@ -9,7 +8,6 @@ import type {
   PolicyFile,
   PolicyVersion,
   RejectionReason,
-  Topic,
 } from "./api/types";
 import { COUNTRIES } from "./api/types";
 
@@ -42,14 +40,6 @@ export function viewsFor(version: PolicyVersion): PolicyView[] {
 }
 
 export type ChangeTotals = { added: number; changed: number; removed: number };
-
-export function totalChangeCounts(version: PolicyVersion): ChangeTotals | undefined {
-  if (!version.changeCounts?.length) return undefined;
-  return version.changeCounts.reduce(
-    (sum, c) => ({ added: sum.added + c.added, changed: sum.changed + c.changed, removed: sum.removed + c.removed }),
-    { added: 0, changed: 0, removed: 0 },
-  );
-}
 
 /** Files covering a country; no country means all files. */
 export function filesIn(files: PolicyFile[], country?: Country): PolicyFile[] {
@@ -142,13 +132,6 @@ export function gapNote(choice: GapChoice | undefined, contact: string, upload: 
   return upload === "idle" ? "upload" : "chooseOther";
 }
 
-/** Topics of several countries: rule counts summed by topic name, in first-seen order. */
-export function mergeTopics(lists: Topic[][]): Topic[] {
-  const merged = new Map<string, number>();
-  for (const topic of lists.flat()) merged.set(topic.name, (merged.get(topic.name) ?? 0) + topic.ruleCount);
-  return [...merged].map(([name, ruleCount]) => ({ name, ruleCount }));
-}
-
 export type RolloutStatus = { live: number; total: number; scheduled: CountryRollout[] };
 
 export function rolloutStatus(version: PolicyVersion): RolloutStatus {
@@ -163,21 +146,6 @@ export function scheduledDate(version: PolicyVersion | undefined, country: Count
   if (version?.status !== "ROLLING_OUT") return undefined;
   const entry = version.countries.find((c) => c.country === country);
   return entry?.state === "SCHEDULED" ? entry.activatesAt : undefined;
-}
-
-/** Changes of several countries, for the "All" tab: items in country order, counts summed. */
-export function mergeChanges(lists: ChangeList[]): ChangeList {
-  return {
-    counts: lists.reduce(
-      (sum, list) => ({
-        added: sum.added + list.counts.added,
-        changed: sum.changed + list.counts.changed,
-        removed: sum.removed + list.counts.removed,
-      }),
-      { added: 0, changed: 0, removed: 0 },
-    ),
-    items: lists.flatMap((list) => list.items),
-  };
 }
 
 export function changeTopics(items: Change[]): string[] {

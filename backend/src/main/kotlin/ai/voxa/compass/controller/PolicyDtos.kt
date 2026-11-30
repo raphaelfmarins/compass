@@ -11,8 +11,11 @@ import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.RejectionReason
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.RuleOrigin
+import ai.voxa.compass.domain.policy.SharedChange
+import ai.voxa.compass.domain.policy.SharedRule
 import ai.voxa.compass.domain.policy.VersionState
 import ai.voxa.compass.service.RuleTranslation
+import ai.voxa.compass.service.RuleTranslations
 import ai.voxa.compass.service.UploadResult
 import ai.voxa.compass.service.VersionChanges
 import java.time.Instant
@@ -55,8 +58,11 @@ data class RuleDto(
     val replaces: Replaces?,
     /** The text in the Admin's language when the rule is written in another one; only when a language is asked. */
     val translation: Translation? = null,
+    /** True while the translation of the rule or of the rule it replaces is still being produced; absent otherwise. */
+    val translationPending: Boolean? = null,
 ) {
-    data class AppliesTo(val country: String, val contractType: String?)
+    /** Every country the rule applies to: a rule of a global policy lists them all. */
+    data class AppliesTo(val countries: List<String>, val contractType: String?)
 
     data class Source(val fileId: UUID, val fileName: String, val section: String?)
 
@@ -149,7 +155,7 @@ fun PolicyFile.toDto() = PolicyFileDto(
     progress = progress,
     uploadedAt = uploadedAt,
     sizeBytes = sizeBytes,
-    ruleCount = rules.size.takeIf { status == FileStatus.PROCESSED },
+    ruleCount = SharedRule.of(rules).size.takeIf { status == FileStatus.PROCESSED },
     countries = rules.map { it.scope.country }.distinct().sorted().takeIf { status == FileStatus.PROCESSED },
     failureReason = failureReason,
     blockReason = blockReason?.kind,
@@ -157,23 +163,28 @@ fun PolicyFile.toDto() = PolicyFileDto(
     hiddenLinkCount = unsafeLinks.size.takeIf { it > 0 },
 )
 
-fun PolicyVersion.rulesIn(country: String): List<Rule> = rules.active.filter { it.scope.country == country }
+/** The version's rules, each once with every country it applies to, that apply in [country] (any when absent). */
+fun PolicyVersion.sharedRulesIn(country: String?): List<SharedRule> = SharedRule.of(rules.active).filter { it.appliesIn(country) }
 
-/** Maps a rule of this version; replaced rules are shown only when requested. */
+/** The older rule that a copy of [rule] replaces, if any. */
+fun PolicyVersion.replacedBy(rule: SharedRule): Rule? = rule.copies.firstNotNullOfOrNull(rules::replacedBy)
+
+/** Maps a rule of this version that applies in [countries], with the rule it [replaced] when given. */
 fun PolicyVersion.toDto(
     rule: Rule,
-    withReplaced: Boolean = false,
-    translations: Map<UUID, RuleTranslation> = emptyMap(),
+    countries: List<String>,
+    replaced: Rule? = null,
+    translations: RuleTranslations? = null,
 ): RuleDto = RuleDto(
     id = rule.id,
     topic = rule.topic,
     text = rule.text,
     origin = rule.origin,
-    appliesTo = RuleDto.AppliesTo(rule.scope.country, rule.scope.contractType),
+    appliesTo = RuleDto.AppliesTo(countries, rule.scope.contractType),
     source = sourceOf(rule),
-    replaces = rules.replacedBy(rule)?.takeIf { withReplaced }
-        ?.let { RuleDto.Replaces(it.text, it.sourceFile, translations[it.id]?.toDto()) },
-    translation = translations[rule.id]?.toDto(),
+    replaces = replaced?.let { RuleDto.Replaces(it.text, it.sourceFile, translations?.done?.get(it.id)?.toDto()) },
+    translation = translations?.done?.get(rule.id)?.toDto(),
+    translationPending = translations?.pending?.let { rule.id in it || replaced?.id in it }?.takeIf { it },
 )
 
 private fun RuleTranslation.toDto() = RuleDto.Translation(from, text)
@@ -185,16 +196,20 @@ private fun PolicyVersion.sourceOf(rule: Rule): RuleDto.Source? = when (rule.ori
     RuleOrigin.ADMIN -> null
 }
 
-fun VersionChanges.toDto(type: ChangeType?): ChangeListDto {
-    val live = live
-    val items = changes.added.map { ChangeListDto.Item(ChangeType.ADDED, it.topic, null, version.toDto(it)) } +
-        changes.changed.map {
-            ChangeListDto.Item(ChangeType.CHANGED, it.after.topic, live!!.toDto(it.before), version.toDto(it.after))
-        } +
-        changes.removed.map { ChangeListDto.Item(ChangeType.REMOVED, it.topic, live!!.toDto(it), null) } +
-        changes.kept.map { ChangeListDto.Item(ChangeType.KEPT, it.topic, null, version.toDto(it)) }
+/** Changes in [country] (every country when absent), each once with the countries it is made in. */
+fun VersionChanges.toDto(country: String?, type: ChangeType?): ChangeListDto {
+    val changes = SharedChange.of(byCountry).filter { country == null || country in it.countries }
+    val items = changes.map { change ->
+        ChangeListDto.Item(
+            type = ChangeType.valueOf(change.kind.name),
+            topic = change.topic,
+            before = change.before?.let { live.getValue(change.countries.first())!!.toDto(it, change.countries) },
+            after = change.after?.let { version.toDto(it, change.countries) },
+        )
+    }
+    fun count(kind: SharedChange.Kind) = changes.count { it.kind == kind }
     return ChangeListDto(
-        counts = ChangeListDto.Counts(changes.added.size, changes.changed.size, changes.removed.size),
+        counts = ChangeListDto.Counts(count(SharedChange.Kind.ADDED), count(SharedChange.Kind.CHANGED), count(SharedChange.Kind.REMOVED)),
         items = items.filter { type == null || it.type == type },
     )
 }

@@ -1060,12 +1060,12 @@
           }
         },
         {
-          "name": "Topics",
+          "name": "Topics (all countries, each rule counted once)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/topics?country={{country}}",
+              "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/topics",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1075,12 +1075,6 @@
                 "versions",
                 "{{versionId}}",
                 "topics"
-              ],
-              "query": [
-                {
-                  "key": "country",
-                  "value": "{{country}}"
-                }
               ]
             }
           },
@@ -1152,11 +1146,28 @@
           }
         },
         {
-          "name": "Rules of a version",
+          "name": "Rules of a version (all countries, each rule once)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules?country={{country}}"
-          }
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/rules"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"each rule once, with every country it applies to\", () => {",
+                  "  const rules = pm.response.json();",
+                  "  const keys = rules.map((r) => [r.topic, r.text, r.source?.fileId, r.source?.section, r.appliesTo.contractType].join('|'));",
+                  "  pm.expect(new Set(keys).size).to.eql(keys.length);",
+                  "  rules.forEach((r) => pm.expect(r.appliesTo.countries).to.be.an('array').that.is.not.empty);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Rules of a version, translated into the Admin's language",
@@ -1169,7 +1180,9 @@
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"translations name their source language and keep the original text\", () => pm.response.json()",
                   "  .filter((rule) => rule.translation)",
-                  "  .forEach((rule) => { pm.expect(rule.translation.from).to.be.oneOf([\"pt\", \"fr\"]); pm.expect(rule.text).to.be.a(\"string\"); }));"
+                  "  .forEach((rule) => { pm.expect(rule.translation.from).to.be.oneOf([\"pt\", \"fr\"]); pm.expect(rule.text).to.be.a(\"string\"); }));",
+                  "pm.test(\"the list does not wait for translations\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test(\"a rule is either translated or pending\", () => pm.response.json().forEach((rule) => pm.expect(!!(rule.translation && rule.translationPending)).to.eql(false)));"
                 ]
               }
             }
@@ -1180,10 +1193,10 @@
           }
         },
         {
-          "name": "Changes vs live (KEPT = from previous version)",
+          "name": "Changes vs live, all countries (KEPT = from previous version)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}"
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes"
           }
         },
         {

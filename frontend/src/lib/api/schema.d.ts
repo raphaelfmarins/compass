@@ -28,7 +28,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Topics of a version in one country, with rule counts */
+        /**
+         * Topics of a version with rule counts, in one country or in all (no country)
+         * @description Each rule is counted once, so a global rule counts once on the all-countries list too.
+         */
         get: operations["listTopics"];
         put?: never;
         post?: never;
@@ -46,10 +49,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Rules of a version in one country, optionally filtered by topic
-         * @description With `language`, rules written in another language come with a machine translation into it (`translation`),
-         *     made with the source-translation prompt and stored once per rule and language. A translation that fails or
-         *     takes too long is left out: the rule is listed in its original text.
+         * Rules of a version in one country or in all (no country), optionally filtered by topic or file
+         * @description Each rule is listed once: the per-country copies of a global rule are one rule whose `appliesTo.countries`
+         *     lists every country it applies to, also when filtered by one country.
+         *
+         *     With `language`, rules written in another language come with a machine translation into it (`translation`),
+         *     made with the source-translation prompt and stored once per rule and language. The list never waits for a
+         *     translation: a rule without a stored one is listed in its original text with `translationPending: true`,
+         *     while it is translated in the background for a later request.
          */
         get: operations["listRules"];
         put?: never;
@@ -183,7 +190,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Changes of a version against the version live in one country */
+        /**
+         * Changes of a version against the version live in one country, or in every country (no country)
+         * @description The same change made in several countries (a global rule) is one item for all of them.
+         */
         get: operations["listChanges"];
         put?: never;
         post?: never;
@@ -689,7 +699,8 @@ export interface components {
             text: string;
             origin: components["schemas"]["RuleOrigin"];
             appliesTo: {
-                country: components["schemas"]["Country"];
+                /** @description Every country the rule applies to; a rule of a global policy lists them all */
+                countries: components["schemas"]["Country"][];
                 /** @description Optional, e.g. CLT, APPRENTICE, TEMPORARY, CDI, CDD, HOURLY */
                 contractType?: string;
             };
@@ -707,6 +718,8 @@ export interface components {
                 translation?: components["schemas"]["RuleTranslation"];
             };
             translation?: components["schemas"]["RuleTranslation"];
+            /** @description True while the translation of the rule or of the one it replaces is being produced; absent otherwise */
+            translationPending?: boolean;
         };
         /** @description The text machine-translated into the asked language, for reference; `text` stays the original */
         RuleTranslation: {
@@ -737,6 +750,7 @@ export interface components {
             /** Format: date-time */
             uploadedAt: string;
             sizeBytes: number;
+            /** @description Rules of the file, each once (the per-country copies of a global rule count as one) */
             ruleCount?: number;
             /** @description Countries covered by the file's rules */
             countries?: components["schemas"]["Country"][];
@@ -1195,7 +1209,8 @@ export interface components {
         fileId: string;
         situationId: string;
         messageId: string;
-        country: components["schemas"]["Country"];
+        /** @description One country; absent means every country */
+        countryFilter: components["schemas"]["Country"];
     };
     requestBodies: never;
     headers: never;
@@ -1225,8 +1240,9 @@ export interface operations {
     };
     listTopics: {
         parameters: {
-            query: {
-                country: components["parameters"]["country"];
+            query?: {
+                /** @description One country; absent means every country */
+                country?: components["parameters"]["countryFilter"];
             };
             header?: never;
             path: {
@@ -1249,8 +1265,9 @@ export interface operations {
     };
     listRules: {
         parameters: {
-            query: {
-                country: components["parameters"]["country"];
+            query?: {
+                /** @description One country; absent means every country */
+                country?: components["parameters"]["countryFilter"];
                 topic?: string;
                 fileId?: string;
                 /** @description The Admin's UI language, to translate rules written in another one */
@@ -1447,8 +1464,9 @@ export interface operations {
     };
     listChanges: {
         parameters: {
-            query: {
-                country: components["parameters"]["country"];
+            query?: {
+                /** @description One country; absent means every country */
+                country?: components["parameters"]["countryFilter"];
                 type?: components["schemas"]["ChangeType"];
             };
             header?: never;

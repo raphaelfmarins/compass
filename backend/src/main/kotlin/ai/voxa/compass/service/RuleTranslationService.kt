@@ -4,14 +4,10 @@ import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.TextLanguage
 import org.slf4j.LoggerFactory
-import java.time.Duration
 import java.util.UUID
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
+import java.util.concurrent.RejectedExecutionException
 
 /** A rule shown in the Admin's language, machine-translated from [from] (en, pt or fr), for reference only. */
 data class RuleTranslation(val from: String, val text: String)
@@ -23,33 +19,36 @@ interface RuleTranslationStore {
     fun save(ruleId: UUID, language: Language, text: String)
 }
 
+/** Translations a list can show now, and the rules whose translation is still being produced. */
+data class RuleTranslations(val done: Map<UUID, RuleTranslation>, val pending: Set<UUID>)
+
 /**
  * Translates the rules of a list written in another language than the Admin's, with the source document view's
- * [Translator]. Stored translations are reused; new ones run [parallelism] at a time and the list waits at most
- * [timeout] for them. A rule whose translation fails or is late is shown in its original text; a late one is still
- * stored when it finishes, for the next request. Rule text is never logged.
+ * [Translator]. A list never waits on the model: it gets the stored translations, and the missing ones are produced in
+ * the background, [parallelism] at a time and once per rule and language however many lists ask, and stored for a
+ * later request. A failed translation is not stored, so a later request tries again. Rule text is never logged.
  */
 class RuleTranslationService(
     private val translator: Translator,
     private val store: RuleTranslationStore,
     parallelism: Int,
-    private val timeout: Duration,
 ) : AutoCloseable {
     private val log = LoggerFactory.getLogger(javaClass)
     private val executor = Executors.newFixedThreadPool(parallelism, Thread.ofVirtual().name("rule-translation-", 0).factory())
-    private val inFlight = ConcurrentHashMap<Pair<UUID, Language>, CompletableFuture<String?>>()
+    private val inFlight = ConcurrentHashMap.newKeySet<Pair<UUID, Language>>()
 
-    fun translate(rules: Collection<Rule>, language: Language): Map<UUID, RuleTranslation> {
+    fun translate(rules: Collection<Rule>, language: Language): RuleTranslations {
         val foreign = rules.distinctBy { it.id }
             .mapNotNull { rule -> TextLanguage.foreignTo(rule.text, language)?.let { rule to it } }
-        if (foreign.isEmpty()) return emptyMap()
+        if (foreign.isEmpty()) return RuleTranslations(emptyMap(), emptySet())
         val from = foreign.associate { (rule, source) -> rule.id to source }
         val stored = storedTranslations(from.keys, language)
-        val deadline = System.nanoTime() + timeout.toNanos()
-        val fresh = foreign.filter { (rule) -> rule.id !in stored }
-            .map { (rule) -> rule.id to translation(rule, language) }
-            .mapNotNull { (id, future) -> await(future, deadline)?.let { id to it } }
-        return (stored + fresh).mapValues { (id, text) -> RuleTranslation(from.getValue(id), text) }
+        val missing = foreign.map { it.first }.filter { it.id !in stored }
+        missing.forEach { translateInBackground(it, language) }
+        return RuleTranslations(
+            done = stored.mapValues { (id, text) -> RuleTranslation(from.getValue(id), text) },
+            pending = missing.map { it.id }.toSet(),
+        )
     }
 
     override fun close() = executor.close()
@@ -61,22 +60,25 @@ class RuleTranslationService(
         emptyMap()
     }
 
-    /** The translation of [rule] already running, else a new one. */
-    private fun translation(rule: Rule, language: Language): CompletableFuture<String?> {
+    /** Starts translating [rule] unless it is already being translated. */
+    private fun translateInBackground(rule: Rule, language: Language) {
         val key = rule.id to language
-        val future = CompletableFuture<String?>()
-        inFlight.putIfAbsent(key, future)?.let { return it }
-        executor.execute {
-            try {
-                future.complete(translateAndStore(rule, language))
-            } finally {
-                inFlight.remove(key, future)
+        if (!inFlight.add(key)) return
+        try {
+            executor.execute {
+                try {
+                    translateAndStore(rule, language)
+                } finally {
+                    inFlight.remove(key)
+                }
             }
+        } catch (e: RejectedExecutionException) {
+            inFlight.remove(key)
+            log.warn("Could not start the translation of rule {}: {}", rule.id, e.javaClass.simpleName)
         }
-        return future
     }
 
-    private fun translateAndStore(rule: Rule, language: Language): String? {
+    private fun translateAndStore(rule: Rule, language: Language) {
         val text = try {
             translator.translate(rule.text, language).trim().takeIf { it.isNotEmpty() }
         } catch (e: RuntimeException) {
@@ -84,7 +86,6 @@ class RuleTranslationService(
             null
         }
         text?.let { save(rule.id, language, it) }
-        return text
     }
 
     private fun save(ruleId: UUID, language: Language, text: String) {
@@ -93,13 +94,5 @@ class RuleTranslationService(
         } catch (e: RuntimeException) {
             log.warn("Could not store the translation of rule {}: {}", ruleId, e.javaClass.simpleName)
         }
-    }
-
-    private fun await(future: CompletableFuture<String?>, deadline: Long): String? = try {
-        future.get(maxOf(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS)
-    } catch (_: TimeoutException) {
-        null
-    } catch (_: ExecutionException) {
-        null
     }
 }

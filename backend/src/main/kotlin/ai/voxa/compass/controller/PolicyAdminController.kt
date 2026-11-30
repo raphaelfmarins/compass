@@ -25,38 +25,41 @@ import java.util.UUID
 class PolicyAdminController(private val service: PolicyAdminService, private val translations: RuleTranslationService) {
     @GetMapping
     fun overview(@CompanyId companyId: String) = service.policy(companyId).toOverviewDto()
+    /** Topics with their rule counts; without a country, of every country, each rule counted once. */
     @GetMapping("/versions/{versionId}/topics")
-    fun topics(@CompanyId companyId: String, @PathVariable versionId: UUID, @RequestParam country: Country) =
-        service.version(companyId, versionId).rulesIn(country.name)
-            .groupingBy { it.topic }.eachCount()
+    fun topics(@CompanyId companyId: String, @PathVariable versionId: UUID, @RequestParam(required = false) country: Country?) =
+        service.version(companyId, versionId).sharedRulesIn(country?.name)
+            .groupingBy { it.rule.topic }.eachCount()
             .map { (name, count) -> TopicDto(name, count) }
 
+    /** Without a country, the rules of every country, each once; translations never hold the list up. */
     @GetMapping("/versions/{versionId}/rules")
     fun rules(
         @CompanyId companyId: String,
         @PathVariable versionId: UUID,
-        @RequestParam country: Country,
+        @RequestParam(required = false) country: Country?,
         @RequestParam(required = false) topic: String?,
         @RequestParam(required = false) fileId: UUID?,
         @RequestParam(required = false) language: String?,
     ): List<RuleDto> {
         val version = service.version(companyId, versionId)
-        val rules = version.rulesIn(country.name)
-            .filter { rule -> topic == null || rule.topic == topic }
-            .filter { rule -> fileId == null || version.toDto(rule).source?.fileId == fileId }
+        val rules = version.sharedRulesIn(country?.name)
+            .filter { topic == null || it.rule.topic == topic }
+            .filter { fileId == null || version.toDto(it.rule, it.countries).source?.fileId == fileId }
+            .map { it to version.replacedBy(it) }
         val translations = language?.let(Language::fromTag)
-            ?.let { translations.translate(rules + rules.mapNotNull(version.rules::replacedBy), it) }
-            .orEmpty()
-        return rules.map { version.toDto(it, withReplaced = true, translations) }
+            ?.let { translations.translate(rules.flatMap { (rule, replaced) -> listOfNotNull(rule.rule, replaced) }, it) }
+        return rules.map { (rule, replaced) -> version.toDto(rule.rule, rule.countries, replaced, translations) }
     }
 
+    /** Changes against live; without a country, of every country, each change once. */
     @GetMapping("/versions/{versionId}/changes")
     fun changes(
         @CompanyId companyId: String,
         @PathVariable versionId: UUID,
-        @RequestParam country: Country,
+        @RequestParam(required = false) country: Country?,
         @RequestParam(required = false) type: ChangeType?,
-    ) = service.changes(companyId, versionId, country.name).toDto(type)
+    ) = service.changes(companyId, versionId, Country.entries.map { it.name }).toDto(country?.name, type)
 
     @GetMapping("/versions/{versionId}/files")
     fun files(@CompanyId companyId: String, @PathVariable versionId: UUID) =
