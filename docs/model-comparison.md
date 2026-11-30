@@ -66,6 +66,25 @@ Case-level differences, final v4 against both v3 runs (v3 itself changed only CF
 
 None of these improved the pass count, so the final v4 text was kept as measured. Fixing the language is the next lever: fill `{language}` in system prompts in `PromptCall`. That is a code change and is not done here. These runs cost about US$0.29.
 
+**System-prompt placeholders fixed.** `PromptCall` now fills `{placeholders}` in the system text as well as the user text. It fills them in a single pass, so a filled value is never filled again, and other braces stay as they are. Before this fix, the answer prompts' "write … in {language}" reached the model literally. No prompt has other braces in its system text. The rule-extraction prompt is unchanged, so the rules cache still applies. One full run per prompt, with the same 449 cached rules:
+
+| Prompt | Before the fix (run B) | After the fix | Calls | Input / output tokens | Cost | p50 / p95 |
+|---|---|---|---|---|---|---|
+| v3 | 35/62, 37/64 | 34/62, 35/64 | 144 | 433,852 / 37,297 | US$0.62 | 4.4 s / 6.1 s |
+| **v4** | 35/62, 37/64 | **38/62, 40/64** | 133 | 424,666 / 35,042 | US$0.60 | 4.4 s / 6.7 s |
+
+Case-level results after the fix:
+
+- **WB-05 passes on v4.** The contract is asked, the chip is tapped, the answer says "not yet, from 2 December" in French, and no Pass is offered.
+- **v4 against v3 after the fix:**
+  - v4 wins AD-02, AD-08, CF-02, NC-01, NC-03, NC-06 and SS-11. v3's SS-11 failure was a reply that could not be shown.
+  - v3 wins CF-03 and PR-01.
+  - Both fail NC-02 (v4 missed the POL-09 §5.3 citation), SS-07 (route), WB-01, WB-02 and WB-04.
+  - On v4, WB-04 also offers the Pass to an ineligible temporary worker. That case already failed on a missing citation.
+- **v3 moved by 3 cases with the fix:** it lost AD-08, NC-06 and SS-11 and gained PR-01. With one run each, that is within the run-to-run noise seen above.
+
+This step cost US$1.22.
+
 The not-covered answers now show the harassment policy's general HR contact (§3.1), not the Ethics Line (§3.3). The claim checks and the judge rubric (tone, concision) are still not built (`evals/README.md`), so tone was not scored. This round cost about US$2.6 in answering (four full runs and targeted re-runs), plus the one-off rule extraction. Extraction is not counted by the runner; it is estimated at US$0.2–0.4.
 
 | Setup (reading / answer) | Pass (no ref check) | Pass (all checks) | Calls | Input tokens | Output tokens | Cost per suite | p50 / p95 per answer |
