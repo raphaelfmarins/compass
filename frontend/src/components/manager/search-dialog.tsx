@@ -87,6 +87,7 @@ export function SearchDialog({ open, onOpenChange }: Props) {
             <span className="sr-only">{t("label")}</span>
             <input
               type="search"
+              autoComplete="off"
               autoFocus
               role="combobox"
               aria-expanded
