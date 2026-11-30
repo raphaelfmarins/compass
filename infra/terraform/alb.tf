@@ -65,6 +65,14 @@ resource "aws_lb_target_group" "service" {
     healthy_threshold   = 2
     unhealthy_threshold = 3
   }
+
+  # web caches BFF reads in each task's memory and a mutation expires them only in the task that served it, so a
+  # browser stays on one web task to read its own writes. auth keeps no state in the task.
+  stickiness {
+    type            = "lb_cookie"
+    enabled         = each.key == "web"
+    cookie_duration = 86400
+  }
 }
 
 resource "aws_acm_certificate" "main" {

@@ -73,6 +73,18 @@ temporal workflow start \
 
 The fixed workflow id keeps a second start from running while one is in progress. Cost: about one Haiku call per missing translation (2 per rule). The Admin Rules list shows the new translations once its BFF cache entry expires.
 
+## Alerts
+
+CloudWatch alarms (`infra/terraform/alerts.tf`) publish to the SNS topic `compass-alerts`: a service at its maximum task count for 15 minutes, embeddings CPU above 90% for 10 minutes, 5xx on the ALB, ERROR log lines in api or workers. Each alarm notifies when it fires and when it clears.
+
+**Delivery is off for now:** the Terraform variable `alert_email` is empty by default, so the topic has no subscriber; the alarms still change state in the CloudWatch console. The address is never in code (prefer a team list over a personal address). To turn email delivery on:
+
+1. GitHub → Settings → Environments → `production` → add the secret `ALERT_EMAIL` (`infra-apply` passes it as `TF_VAR_alert_email`).
+2. Locally, set `ALERT_EMAIL=` in the repo-root `.env` (`scripts/tf.sh` passes it to Terraform), so local applies keep the subscription.
+3. Apply (a merge that touches `infra/terraform/`, or a manual CI run on `main`), then confirm the subscription from the email AWS sends; nothing is delivered until then.
+
+To change the address, update both, apply, and confirm the new subscription (Terraform replaces the old one). Emptying both turns delivery off again.
+
 ## Rollback
 
 Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` (backend, web, auth, embeddings) and a `version` already in ECR. It deploys that image to that component only through `deploy-app.yml`; nothing is built or tagged. To release the manifest version again, re-run the failed deploy job of the `main` run.
@@ -81,7 +93,7 @@ Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` 
 
 - AWS through GitHub OIDC only (no AWS keys in GitHub), roles in `infra/terraform/github.tf`, trust by the immutable subject `repo:raphaelfmarins@1062495/compass@1473056530:…`:
   - `compass-github-deploy` and `compass-github-infra` trust only `…:environment:production`. Deploy: ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles. Infra: PowerUserAccess plus IAM on the `compass-*` roles.
-- Environment `production`: no reviewer, deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`).
+- Environment `production`: no reviewer, deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`), and `ALERT_EMAIL` (below).
 - Repository secret: `ANTHROPIC_API_KEY` (security review only).
 - Terraform state: S3 `compass-tfstate-696457893392` (versioned, SSE-KMS, native lockfile).
 
