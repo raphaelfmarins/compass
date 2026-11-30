@@ -90,7 +90,7 @@ data class AssistProperties(
     val answerModel: String? = null,
 )
 
-/** Background translation of the Admin Rules list: at most [parallelism] model calls at a time (Bedrock quota). */
+/** Rule translation while a file is processed and in the backfill: at most [parallelism] model calls at a time (Bedrock quota). */
 @ConfigurationProperties("compass.rule-translation")
 data class RuleTranslationProperties(val parallelism: Int = 8)
 

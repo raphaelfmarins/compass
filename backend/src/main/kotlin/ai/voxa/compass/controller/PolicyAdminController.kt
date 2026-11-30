@@ -32,7 +32,7 @@ class PolicyAdminController(private val service: PolicyAdminService, private val
             .groupingBy { it.rule.topic }.eachCount()
             .map { (name, count) -> TopicDto(name, count) }
 
-    /** Without a country, the rules of every country, each once; translations never hold the list up. */
+    /** Without a country, the rules of every country, each once; with a language, their stored translations. */
     @GetMapping("/versions/{versionId}/rules")
     fun rules(
         @CompanyId companyId: String,
@@ -48,7 +48,8 @@ class PolicyAdminController(private val service: PolicyAdminService, private val
             .filter { fileId == null || version.toDto(it.rule, it.countries).source?.fileId == fileId }
             .map { it to version.replacedBy(it) }
         val translations = language?.let(Language::fromTag)
-            ?.let { translations.translate(rules.flatMap { (rule, replaced) -> listOfNotNull(rule.rule, replaced) }, it) }
+            ?.let { translations.stored(rules.flatMap { (rule, replaced) -> listOfNotNull(rule.rule, replaced) }, it) }
+            .orEmpty()
         return rules.map { (rule, replaced) -> version.toDto(rule.rule, rule.countries, replaced, translations) }
     }
 

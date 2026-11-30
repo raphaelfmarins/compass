@@ -49,7 +49,13 @@ interface PolicyFileActivities {
     /** Returns the storage key of the extracted rules. */
     fun extractRules(file: PolicyFileRef, sectionsKey: String): String
 
+    /** Returns the storage key of the translations of the extracted rules into the other UI languages. */
+    fun translateRules(file: PolicyFileRef, rulesKey: String): String
+
     fun storeRules(file: PolicyFileRef, rulesKey: String)
+
+    /** Stores the rules with their translations; marks the file processed. */
+    fun storeTranslatedRules(file: PolicyFileRef, rulesKey: String, translationsKey: String)
 
     /** Embeds the stored rules for retrieval (embeddings service). */
     fun indexRules(file: PolicyFileRef)
@@ -62,7 +68,10 @@ interface PolicyFileActivities {
     fun discardResults(file: PolicyFileRef)
 }
 
-/** One run per uploaded file: malware scan, text, screening, sections, rules, the processed status, then rule embeddings. */
+/**
+ * One run per uploaded file: malware scan, text, screening, sections, rules, rule translations, the processed status,
+ * then rule embeddings.
+ */
 @WorkflowInterface
 interface PolicyFileProcessingWorkflow {
     @WorkflowMethod
@@ -122,7 +131,11 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
                 screenedSections(file) ?: return
             }
             val rulesKey = modelActivities.extractRules(file, sectionsKey)
-            activities.storeRules(file, rulesKey)
+            if (Workflow.getVersion(RULE_TRANSLATION_CHANGE, Workflow.DEFAULT_VERSION, RULE_TRANSLATION_VERSION) == Workflow.DEFAULT_VERSION) {
+                activities.storeRules(file, rulesKey)
+            } else {
+                storeTranslatedRules(file, rulesKey)
+            }
             if (Workflow.getVersion(RULE_EMBEDDINGS_CHANGE, Workflow.DEFAULT_VERSION, RULE_EMBEDDINGS_VERSION) != Workflow.DEFAULT_VERSION) {
                 indexRules(file)
             }
@@ -175,6 +188,25 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         }
     }
 
+    /**
+     * Translation never blocks the file: when it keeps failing, the rules are stored untranslated and show in their
+     * original language until the file is processed again or the backfill runs (docs/deploy.md).
+     */
+    private fun storeTranslatedRules(file: PolicyFileRef, rulesKey: String) {
+        val translationsKey = try {
+            modelActivities.translateRules(file, rulesKey)
+        } catch (e: ActivityFailure) {
+            if ((e.cause as? ApplicationFailure)?.type == Failures.FILE_LEFT_DRAFT) throw e
+            Workflow.getLogger(javaClass).warn("Could not translate the rules of policy file {}", file.fileId)
+            null
+        }
+        if (translationsKey == null) {
+            activities.storeRules(file, rulesKey)
+        } else {
+            activities.storeTranslatedRules(file, rulesKey, translationsKey)
+        }
+    }
+
     /** The file stays processed when indexing fails; publishing indexes what is still missing. */
     private fun indexRules(file: PolicyFileRef) {
         try {
@@ -192,6 +224,10 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         /** Rule embeddings after the rules are stored. */
         const val RULE_EMBEDDINGS_CHANGE = "rule-embeddings"
         const val RULE_EMBEDDINGS_VERSION = 1
+
+        /** Rule translations into the other UI languages before the file is marked processed. */
+        const val RULE_TRANSLATION_CHANGE = "rule-translation"
+        const val RULE_TRANSLATION_VERSION = 1
     }
 
     private fun failFile(file: PolicyFileRef, reason: FailureReason) = failFile(file, reason.name)

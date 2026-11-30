@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Compass API — Manager journey, Admin policy, insights and settings
-  version: 0.3.1
+  version: 0.3.2
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
     user's bearer token from the auth service (Cognito JWT). The company (tenant), the
@@ -57,10 +57,9 @@ paths:
         Each rule is listed once: the per-country copies of a global rule are one rule whose `appliesTo.countries`
         lists every country it applies to, also when filtered by one country.
 
-        With `language`, rules written in another language come with a machine translation into it (`translation`),
-        made with the source-translation prompt and stored once per rule and language. The list never waits for a
-        translation: a rule without a stored one is listed in its original text with `translationPending: true`,
-        while it is translated in the background for a later request.
+        With `language`, rules written in another language come with their machine translation into it (`translation`),
+        made with the source-translation prompt while the file was processed and stored once per rule and language.
+        Listing never translates: a rule without a stored translation is listed in its original text only.
       operationId: listRules
       parameters:
         - $ref: '#/components/parameters/versionId'
@@ -899,9 +898,6 @@ components:
             fileName: { type: string }
             translation: { $ref: '#/components/schemas/RuleTranslation' }
         translation: { $ref: '#/components/schemas/RuleTranslation' }
-        translationPending:
-          type: boolean
-          description: True while the translation of the rule or of the one it replaces is being produced; absent otherwise
 
     RuleTranslation:
       description: The text machine-translated into the asked language, for reference; `text` stays the original

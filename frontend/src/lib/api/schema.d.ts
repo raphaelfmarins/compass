@@ -53,10 +53,9 @@ export interface paths {
          * @description Each rule is listed once: the per-country copies of a global rule are one rule whose `appliesTo.countries`
          *     lists every country it applies to, also when filtered by one country.
          *
-         *     With `language`, rules written in another language come with a machine translation into it (`translation`),
-         *     made with the source-translation prompt and stored once per rule and language. The list never waits for a
-         *     translation: a rule without a stored one is listed in its original text with `translationPending: true`,
-         *     while it is translated in the background for a later request.
+         *     With `language`, rules written in another language come with their machine translation into it (`translation`),
+         *     made with the source-translation prompt while the file was processed and stored once per rule and language.
+         *     Listing never translates: a rule without a stored translation is listed in its original text only.
          */
         get: operations["listRules"];
         put?: never;
@@ -718,8 +717,6 @@ export interface components {
                 translation?: components["schemas"]["RuleTranslation"];
             };
             translation?: components["schemas"]["RuleTranslation"];
-            /** @description True while the translation of the rule or of the one it replaces is being produced; absent otherwise */
-            translationPending?: boolean;
         };
         /** @description The text machine-translated into the asked language, for reference; `text` stays the original */
         RuleTranslation: {

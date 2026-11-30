@@ -32,6 +32,7 @@ class PolicyAdminService(
     private val transaction: TransactionTemplate,
     private val clock: Clock,
     private val indexing: RuleIndexing,
+    private val translations: RuleTranslationService,
 ) {
     fun policy(companyId: String): Policy = read { repository.load(companyId) }
 
@@ -87,8 +88,10 @@ class PolicyAdminService(
     /** Publishes, then indexes rules not indexed yet: rules kept or set at publish, and files processed before indexing. */
     fun publish(companyId: String, activations: Map<String, Instant?>, publishedBy: String?, gapFix: GapFix? = null) {
         change(companyId) { policy ->
-            if (policy.draft == null) throw NotFoundException("No draft")
+            val draft = policy.draft ?: throw NotFoundException("No draft")
+            val before = draft.versionRules.map { it.id }.toSet()
             policy.publish(scheduled(activations), publishedBy, gapFix)
+            translations.copyToCopies(draft.versionRules.filter { it.id !in before }, policy.allRules())
         }
         policy(companyId).publishedVersions.maxByOrNull { it.number }?.let { indexing.indexQuietly(it.rules.active) }
     }

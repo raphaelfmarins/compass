@@ -2,6 +2,7 @@ package ai.voxa.compass.controller
 
 import ai.voxa.compass.IntegrationTest
 import ai.voxa.compass.TestDocuments
+import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.CoverageGap
@@ -81,18 +82,6 @@ class PolicyAdminApiTest : IntegrationTest() {
     )
 
     private val hrContact = CoverageGap.HR_CONTACT_TOPIC
-
-    /** No rule of the list waits for its translation any more. */
-    private fun translated(rules: ResultActions): Boolean =
-        JsonPath.read<List<Any>>(rules.andReturn().response.contentAsString, "$[?(@.translationPending)]").isEmpty()
-
-    private fun awaitUntil(condition: () -> Boolean) {
-        val deadline = System.nanoTime() + 5_000_000_000
-        while (!condition()) {
-            check(System.nanoTime() < deadline) { "Condition not met in time" }
-            Thread.sleep(20)
-        }
-    }
 
     private fun filesOf(versionIndex: Int) = mvc.perform(get("/api/admin/policy/versions/${versionId(versionIndex)}/files").asAdmin())
 
@@ -273,12 +262,21 @@ class PolicyAdminApiTest : IntegrationTest() {
         }
 
         @Test
-        fun `rules in another language come translated into the asked one, translated once per language`() {
+        fun `rules in another language come with their stored translation into the asked one, without calling the model`() {
             val older = "As férias são comunicadas com 30 dias de antecedência ao empregado."
             val newer = "As férias são comunicadas com 45 dias de antecedência ao empregado."
             val english = "The employee must request time off 14 days in advance."
-            uploadProcessed("ferias.txt", rule("vacation", "BR", older))
-            uploadProcessed("ferias-v4.txt", rule("vacation", "BR", newer), rule("leave", "BR", english))
+            val ferias = uploadIds("ferias.txt").single()
+            workers.complete(UUID.fromString(ferias), listOf(rule("vacation", "BR", older)), listOf(mapOf(Language.EN_US to "Vacation: 30 days' notice.")))
+            val feriasV4 = uploadIds("ferias-v4.txt").single()
+            workers.complete(
+                UUID.fromString(feriasV4),
+                listOf(rule("vacation", "BR", newer), rule("leave", "BR", english)),
+                listOf(
+                    mapOf(Language.EN_US to "Vacation: 45 days' notice.", Language.FR_FR to "Congés : préavis de 45 jours."),
+                    mapOf(Language.PT_BR to "O empregado pede folga com 14 dias."),
+                ),
+            )
             val draft = versionId(0)
             fun rules(language: String?) = mvc.perform(
                 get("/api/admin/policy/versions/$draft/rules").param("country", "BR")
@@ -287,60 +285,30 @@ class PolicyAdminApiTest : IntegrationTest() {
 
             rules("en-US").andExpect(status().isOk)
                 .andExpect(jsonPath("$[?(@.topic == 'vacation')].text").value(contains(newer)))
-                .andExpect(jsonPath("$[?(@.topic == 'vacation')].translationPending").value(contains(true)))
-                .andExpect(jsonPath("$[?(@.topic == 'leave')].translationPending").doesNotExist())
-            awaitUntil { translated(rules("en-US")) }
-            repeat(2) {
-                rules("en-US").andExpect(status().isOk)
-                    .andExpect(jsonPath("$[*].translationPending").doesNotExist())
-                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].text").value(contains(newer)))
-                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.from").value(contains("pt")))
-                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.text").value(contains("[en-US] $newer")))
-                    .andExpect(jsonPath("$[?(@.topic == 'vacation')].replaces.translation.text").value(contains("[en-US] $older")))
-                    .andExpect(jsonPath("$[?(@.translation)].topic").value(contains("vacation")))
-            }
-            assertEquals(listOf(newer, older).sorted(), models.translated.sorted())
-
-            rules(null).andExpect(jsonPath("$[*].translation").doesNotExist()).andExpect(jsonPath("$[*].translationPending").doesNotExist())
-            awaitUntil { translated(rules("pt-BR")) }
-            rules("pt-BR").andExpect(jsonPath("$[?(@.translation)].translation.text").value(contains("[pt-BR] $english")))
+                .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.from").value(contains("pt")))
+                .andExpect(jsonPath("$[?(@.topic == 'vacation')].translation.text").value(contains("Vacation: 45 days' notice.")))
+                .andExpect(jsonPath("$[?(@.topic == 'vacation')].replaces.translation.text").value(contains("Vacation: 30 days' notice.")))
+                .andExpect(jsonPath("$[?(@.translation)].topic").value(contains("vacation")))
+            rules("pt-BR").andExpect(jsonPath("$[?(@.translation)].translation.text").value(contains("O empregado pede folga com 14 dias.")))
+            rules("fr-FR").andExpect(jsonPath("$[?(@.topic == 'vacation')].replaces.translation").doesNotExist())
+            rules(null).andExpect(jsonPath("$[*].translation").doesNotExist())
             rules("de-DE").andExpect(status().isBadRequest)
+            assertTrue(models.translated.isEmpty())
         }
 
         @Test
-        fun `the rules list never waits on a translation`() {
+        fun `a rule without a stored translation is listed in its original text and never translated on view`() {
             val text = "As horas extras são limitadas a 2 horas por dia para o empregado."
             uploadProcessed("jornada.txt", rule("overtime", "BR", text))
             val draft = versionId(0)
-            val release = java.util.concurrent.CountDownLatch(1)
-            models.translation = { source, _ -> release.await(); "[slow] $source" }
-            try {
-                val started = System.nanoTime()
+
+            repeat(2) {
                 mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("language", "en-US").asAdmin())
                     .andExpect(status().isOk)
                     .andExpect(jsonPath("$[0].text").value(text))
-                    .andExpect(jsonPath("$[0].translationPending").value(true))
-                val elapsedMs = (System.nanoTime() - started) / 1_000_000
-                assertTrue(elapsedMs < 1_000, "took $elapsedMs ms")
-            } finally {
-                release.countDown()
+                    .andExpect(jsonPath("$[0].translation").doesNotExist())
             }
-        }
-
-        @Test
-        fun `a failed translation shows the rule in its original text and is tried again later`() {
-            val text = "As horas extras são limitadas a 2 horas por dia para o empregado."
-            uploadProcessed("jornada.txt", rule("overtime", "BR", text))
-            val draft = versionId(0)
-            fun rules() = mvc.perform(get("/api/admin/policy/versions/$draft/rules").param("country", "BR").param("language", "en-US").asAdmin())
-            models.translation = { _, _ -> error("throttled") }
-
-            rules().andExpect(status().isOk).andExpect(jsonPath("$[0].text").value(text)).andExpect(jsonPath("$[0].translation").doesNotExist())
-            awaitUntil { models.translated.isNotEmpty() }
-
-            models.reset()
-            awaitUntil { translated(rules()) }
-            rules().andExpect(jsonPath("$[0].translation.text").value("[en-US] $text"))
+            assertTrue(models.translated.isEmpty())
         }
 
         @Test
@@ -734,6 +702,32 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$[0].text").value("#people-care"))
                 .andExpect(jsonPath("$[0].origin").value("ADMIN"))
                 .andExpect(jsonPath("$[0].source").doesNotExist())
+        }
+
+        @Test
+        fun `a rule kept at publish keeps its translations, without a model call`() {
+            val ptContact = "Os casos sensíveis vão para o canal #people-care com o time de RH."
+            val handbook = uploadIds("handbook.txt").single()
+            workers.complete(
+                UUID.fromString(handbook),
+                listOf(rule("vacation", "BR", "30 days"), rule(hrContact, "BR", ptContact, "§1")),
+                listOf(emptyMap(), mapOf(Language.EN_US to "Sensitive cases go to #people-care.", Language.FR_FR to "Les cas sensibles vont à #people-care.")),
+            )
+            publish("BR" to null).andExpect(status().isNoContent)
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "35 days"))
+
+            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isNoContent)
+
+            fun kept(language: String) = mvc.perform(
+                get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("topic", hrContact)
+                    .param("language", language).asAdmin(),
+            )
+            kept("en-US")
+                .andExpect(jsonPath("$[0].origin").value("PREVIOUS_VERSION"))
+                .andExpect(jsonPath("$[0].text").value(ptContact))
+                .andExpect(jsonPath("$[0].translation.text").value("Sensitive cases go to #people-care."))
+            kept("fr-FR").andExpect(jsonPath("$[0].translation.text").value("Les cas sensibles vont à #people-care."))
+            assertTrue(models.translated.isEmpty())
         }
 
         @Test

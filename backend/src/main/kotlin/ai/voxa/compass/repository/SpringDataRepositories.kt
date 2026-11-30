@@ -7,6 +7,9 @@ import java.util.UUID
 
 interface PolicyVersionJpaRepository : JpaRepository<PolicyVersionEntity, UUID> {
     fun findByCompanyIdOrderByNumber(companyId: String): List<PolicyVersionEntity>
+
+    @Query("select distinct v.companyId from PolicyVersionEntity v order by v.companyId")
+    fun findCompanyIds(): List<String>
 }
 
 interface PolicyFileJpaRepository : JpaRepository<PolicyFileEntity, UUID> {

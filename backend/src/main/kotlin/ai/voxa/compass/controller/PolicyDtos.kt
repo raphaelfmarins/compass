@@ -15,7 +15,6 @@ import ai.voxa.compass.domain.policy.SharedChange
 import ai.voxa.compass.domain.policy.SharedRule
 import ai.voxa.compass.domain.policy.VersionState
 import ai.voxa.compass.service.RuleTranslation
-import ai.voxa.compass.service.RuleTranslations
 import ai.voxa.compass.service.UploadResult
 import ai.voxa.compass.service.VersionChanges
 import java.time.Instant
@@ -58,8 +57,6 @@ data class RuleDto(
     val replaces: Replaces?,
     /** The text in the Admin's language when the rule is written in another one; only when a language is asked. */
     val translation: Translation? = null,
-    /** True while the translation of the rule or of the rule it replaces is still being produced; absent otherwise. */
-    val translationPending: Boolean? = null,
 ) {
     /** Every country the rule applies to: a rule of a global policy lists them all. */
     data class AppliesTo(val countries: List<String>, val contractType: String?)
@@ -174,7 +171,7 @@ fun PolicyVersion.toDto(
     rule: Rule,
     countries: List<String>,
     replaced: Rule? = null,
-    translations: RuleTranslations? = null,
+    translations: Map<UUID, RuleTranslation> = emptyMap(),
 ): RuleDto = RuleDto(
     id = rule.id,
     topic = rule.topic,
@@ -182,9 +179,8 @@ fun PolicyVersion.toDto(
     origin = rule.origin,
     appliesTo = RuleDto.AppliesTo(countries, rule.scope.contractType),
     source = sourceOf(rule),
-    replaces = replaced?.let { RuleDto.Replaces(it.text, it.sourceFile, translations?.done?.get(it.id)?.toDto()) },
-    translation = translations?.done?.get(rule.id)?.toDto(),
-    translationPending = translations?.pending?.let { rule.id in it || replaced?.id in it }?.takeIf { it },
+    replaces = replaced?.let { RuleDto.Replaces(it.text, it.sourceFile, translations[it.id]?.toDto()) },
+    translation = translations[rule.id]?.toDto(),
 )
 
 private fun RuleTranslation.toDto() = RuleDto.Translation(from, text)

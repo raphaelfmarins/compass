@@ -2,10 +2,12 @@ package ai.voxa.compass.worker
 
 import ai.voxa.compass.Fixtures
 import ai.voxa.compass.IntegrationTest
+import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.InjectionDetector
 import ai.voxa.compass.service.LinkReputation
 import ai.voxa.compass.service.MalwareScan
 import ai.voxa.compass.service.ManagerAccessService
+import ai.voxa.compass.service.PolicyProcessingService
 import ai.voxa.compass.service.ScanStatus
 import com.jayway.jsonpath.JsonPath
 import io.mockk.every
@@ -64,6 +66,9 @@ class WorkerIntegrationTest : IntegrationTest() {
     @Autowired
     private lateinit var s3: S3Client
 
+    @Autowired
+    private lateinit var workers: PolicyProcessingService
+
     private fun s3Keys(prefix: String): List<String> =
         s3.listObjectsV2 { it.bucket(BUCKET).prefix(prefix) }.contents().map { it.key() }
 
@@ -81,6 +86,13 @@ class WorkerIntegrationTest : IntegrationTest() {
         val versionId = JsonPath.read<String>(overview, "$.versions[0].id")
         val files = mvc.perform(get("/api/admin/policy/versions/$versionId/files").asAdmin()).andReturn().response.contentAsString
         return JsonPath.read<List<Map<String, Any>>>(files, "$[?(@.id == '$fileId')]").single()
+    }
+
+    private fun rules(language: String): String {
+        val overview = mvc.perform(get("/api/admin/policy").asAdmin()).andReturn().response.contentAsString
+        val versionId = JsonPath.read<String>(overview, "$.versions[0].id")
+        return mvc.perform(get("/api/admin/policy/versions/$versionId/rules").param("language", language).asAdmin())
+            .andExpect(status().isOk).andReturn().response.contentAsString
     }
 
     private fun awaitStatus(fileId: UUID, vararg statuses: String): Map<String, Any> {
@@ -105,6 +117,29 @@ class WorkerIntegrationTest : IntegrationTest() {
         assertEquals(listOf("US"), file["countries"])
         assertTrue((file["ruleCount"] as Int) >= 1, file.toString())
         assertEquals(emptyList(), awaitNoKeys("$companyId/processing/$fileId/"), "intermediate results are deleted")
+        val texts = JsonPath.read<List<String>>(rules("pt-BR"), "$[*].text")
+        assertEquals(texts.map { "[pt-BR] $it" }, JsonPath.read<List<String>>(rules("pt-BR"), "$[*].translation.text"))
+        assertEquals(texts.map { "[fr-FR] $it" }, JsonPath.read<List<String>>(rules("fr-FR"), "$[*].translation.text"))
+        assertEquals(emptyList(), JsonPath.read<List<Any>>(rules("en-US"), "$[*].translation"))
+    }
+
+    @Test
+    fun `the backfill translates rules processed without translations, once however often it runs`() {
+        val text = "As horas extras são limitadas a 2 horas por dia para o empregado ($companyId)."
+        val fileId = upload("jornada.txt", text.toByteArray())
+        workers.complete(fileId, listOf(ExtractedRule("overtime", "BR", null, text, null)))
+        assertEquals(emptyList(), JsonPath.read<List<Any>>(rules("en-US"), "$[*].translation"))
+
+        repeat(2) {
+            client.newWorkflowStub(
+                RuleTranslationBackfillWorkflow::class.java,
+                WorkflowOptions.newBuilder().setTaskQueue(TASK_QUEUE).setWorkflowId("${RuleTranslationBackfillWorkflow.WORKFLOW_ID}-$companyId-$it").build(),
+            ).backfill()
+        }
+
+        assertEquals(listOf("[en-US] $text"), JsonPath.read<List<String>>(rules("en-US"), "$[*].translation.text"))
+        assertEquals(listOf("[fr-FR] $text"), JsonPath.read<List<String>>(rules("fr-FR"), "$[*].translation.text"))
+        assertEquals(2, models.translated.count { it == text })
     }
 
     // Cleanup is the workflow's last step and can finish just after the file is marked PROCESSED.

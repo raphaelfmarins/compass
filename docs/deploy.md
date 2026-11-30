@@ -61,6 +61,18 @@ Temporal executions survive deploys and replay their history on the new code, so
 - Keep the activities that the old branch calls until no execution can still run them, then remove the old branch and those activities together.
 - Record a history of the previous version under `backend/src/test/resources/workflow-histories/` and replay it in a test (`WorkflowReplayer`, see `PolicyFileProcessingReplayTest`).
 
+## Rule translation backfill
+
+Rules are translated while their file is processed. Rules processed before that step existed and rules whose translation failed have no translation until the backfill runs (a rule kept at publish takes the translations of the rule it copies). `RuleTranslationBackfillWorkflow` translates every rule of every company that misses a translation into a UI language and stores it; translations already stored are kept, so it is safe to run again. It runs only when started by hand, on the workers' task queue:
+
+```sh
+temporal workflow start \
+  --address "$TEMPORAL_ADDRESS" --namespace "$TEMPORAL_NAMESPACE" --api-key "$TEMPORAL_API_KEY" \
+  --task-queue compass --type RuleTranslationBackfillWorkflow --workflow-id rule-translation-backfill
+```
+
+The fixed workflow id keeps a second start from running while one is in progress. Cost: about one Haiku call per missing translation (2 per rule). The Admin Rules list shows the new translations once its BFF cache entry expires.
+
 ## Rollback
 
 Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` (backend, web, auth, embeddings) and a `version` already in ECR. It deploys that image to that component only through `deploy-app.yml`; nothing is built or tagged. To release the manifest version again, re-run the failed deploy job of the `main` run.
