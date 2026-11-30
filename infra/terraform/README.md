@@ -21,7 +21,7 @@ AWS us-east-1 (account 696457893392), DNS on Cloudflare, workflows on Temporal C
 | `cognito.tf` | User pool (Essentials), Google IdP, app client for the auth service, groups, demo users, pre-token Lambda (`lambda/pre-token`) |
 | `temporal.tf` | Temporal Cloud namespace (API key auth) and a namespace-scoped service account key for the services |
 | `secrets.tf` | Secrets Manager entries injected into the tasks |
-| `github.tf` | GitHub OIDC roles: `compass-github-deploy` (deploy jobs and rollback), and `compass-github-infra` (`infra-apply` on main); both only for environment `production` |
+| `github.tf` | GitHub OIDC roles: `compass-github-deploy` (deploy jobs and rollback), `compass-github-infra` (`infra-apply` on main) and `compass-github-evals` (evals, Bedrock inference profile only); all only for environment `production` |
 | `scripts/` | `tf.sh` (terraform with tokens from `.env`), `load-secrets.sh`, `push-images.sh`, `deploy-service.sh`, `set-demo-passwords.sh`, `pause.sh` |
 
 ## Runtime shape

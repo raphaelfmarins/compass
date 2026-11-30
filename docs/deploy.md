@@ -9,7 +9,8 @@ One workflow, `ci.yml` ("CI"), runs pull requests and `main`. Its first job, `ch
 ```text
 changes ──► backend · frontend · auth · embeddings · compose · images · performance (PR) · terraform (PR) · infra-apply (main)
 versions (PR) · security-review (PR)
-deploy-<component> (main) ◄── changes + that component's tests + images + infra-apply
+evals (main) ◄── changes + infra-apply
+deploy-<component> (main) ◄── changes + that component's tests + images + infra-apply (+ evals for backend)
 summary ◄── every check
 ```
 
@@ -22,7 +23,8 @@ summary ◄── every check
 | `security-review` | Pull request | Advisory AI security review (below) |
 | `terraform` | Pull request, `infra/terraform/` (or the pipeline) changed | `terraform fmt -check` and `terraform validate` (`init -backend=false`); no credentials, no plan |
 | `infra-apply` | `main`, `infra/terraform/` changed; or a manual run | `terraform plan -out`, stateful-delete guard, `terraform apply` of that saved plan |
-| `deploy-backend` | `main`, `backend/` released files changed, after `backend` and `images` pass | One arm64 image to the ECS services `api` and `workers` |
+| `evals` | `main`, prompts, answer pipeline code, eval runner, `evals/`, the model or `evals.yml` changed | Eval golden cases on Bedrock (`.github/workflows/evals.yml`, below) |
+| `deploy-backend` | `main`, `backend/` released files changed, after `backend` and `images` pass, and `evals` when it ran | One arm64 image to the ECS services `api` and `workers` |
 | `deploy-web` | `main`, `frontend/`, after `frontend` and `images` | `web`, smoke test `https://compass.vox-a.ai/health` |
 | `deploy-auth` | `main`, `auth/`, after `auth` and `images` | `auth`, smoke test `https://auth.vox-a.ai/sign-in` |
 | `deploy-embeddings` | `main`, `embeddings/`, after `embeddings` and `images` | `embeddings` (internal; reached by api and workers over Service Connect) |
@@ -36,6 +38,15 @@ The deploy jobs call `deploy-app.yml`: build the image once per version (buildx,
 Terraform is planned and applied only after merge: pull request jobs never get cloud credentials. The plan is in the `infra-apply` job summary on `main`; to preview it before merging, run `scripts/tf.sh plan` locally.
 
 No pull request job has `id-token: write` (so none can assume an AWS role) or reads a secret, except the advisory security review's `ANTHROPIC_API_KEY`. GitHub withholds secrets from pull requests opened from forks, so on a fork pull request the review finds no key and skips its steps.
+
+## Evals
+
+`evals.yml` runs the eval golden cases (`evals/README.md`) in the `production` environment: it builds the embeddings image in the job (reading the `images` cache, never writing it), assumes `compass-github-evals` (Bedrock `InvokeModel*` on the app's inference profile, `bedrock_inference_profile` in `infra/terraform/variables.tf`, and its models, nothing else), runs every model step on that profile and runs `./gradlew eval`. It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to its own job summary (not the quality table).
+
+- **On `main`** (`evals` job of `ci.yml`): when a push changes the prompts, the answer pipeline code (`assist/`, `situation/`, `Assist*`, `ChatModel*`, `HttpEmbeddings`, `RuleIndex*`, `ReplyTranslator`), the eval runner, `evals/`, `infra/terraform/variables.tf` or `evals.yml`, after any `infra-apply` of the same merge. A critical failure (the eval command exits 1; 2 if the run itself fails) fails the job and holds `deploy-backend` of that run; when `evals` is skipped, `deploy-backend` runs as before. The gate is per run: a later merge that skips evals deploys whatever `main` holds, so fix or revert a failing change before merging more backend work.
+- **By hand:** Actions → Run evals → Run workflow from `main`, with the branch, tag or commit to evaluate as `ref`. Dispatch needs write access; the `production` environment accepts only runs started from `main` and, once it has required reviewers, waits for approval.
+
+The evaluated code runs in a `production` job, which can request the OIDC token every production role trusts (runner isolation cannot hide it), so approving a manual run of an unmerged branch trusts that code like a merge. The checkout keeps no Git credentials and the Gradle cache is read-only, so a run cannot write to `main`'s caches. Pull requests never run evals.
 
 ## Pull request checks
 
@@ -123,9 +134,9 @@ Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` 
 ## Access
 
 - AWS through GitHub OIDC only (no AWS keys in GitHub), roles in `infra/terraform/github.tf`, trust by the immutable subject `repo:raphaelfmarins@1062495/compass@1473056530:…`:
-  - `compass-github-deploy` and `compass-github-infra` trust only `…:environment:production`. Deploy: ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles. Infra: PowerUserAccess plus IAM on the `compass-*` roles.
+  - `compass-github-deploy`, `compass-github-infra` and `compass-github-evals` trust only `…:environment:production`. Deploy: ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles. Infra: PowerUserAccess plus IAM on the `compass-*` roles. Evals: Bedrock `InvokeModel*` on the app's inference profile and its models.
 - Environment `production`: no reviewer, deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`), and `ALERT_EMAIL` (below).
 - Repository secret: `ANTHROPIC_API_KEY` (security review only).
 - Terraform state: S3 `compass-tfstate-696457893392` (versioned, SSE-KMS, native lockfile).
 
-Before the repository goes public: protect `main` (changes only through pull requests with a green CI) and add required reviewers to the `production` environment, so that neither a direct push nor an unreviewed run can reach the production roles and secrets.
+Before the repository goes public: protect `main` (changes only through pull requests with a green CI) and add required reviewers to the `production` environment, so that neither a direct push nor an unreviewed run (including a manual evals run of an unmerged branch) can reach the production roles and secrets.

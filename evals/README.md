@@ -128,5 +128,12 @@ Only the synthetic fixtures and cases reach the model provider. Rules come from 
 
 The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, plain message, language (of the whole answer and of every field), no approval claimed, no internal rule reference (R1, R2) or document id (POL-12) and no `reply_must_not_contain` string in the text. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
 
-Not in CI yet: a run calls Bedrock about 130 times (a few cents) and needs the embeddings image and AWS credentials through OIDC in the `production` environment. Run it locally before merging prompt, model or retrieval changes.
+### In CI
+
+`.github/workflows/evals.yml` runs the full set (about 130 Bedrock calls, a few cents) in the `production` environment, with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals` (the app's inference profile only, Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to the job summary.
+
+- **On `main`:** a push that changes the prompts, the answer pipeline code, the runner, `evals/` or the model runs it (paths in `.github/scripts/changes.sh`); a critical failure (exit 1) blocks `deploy-backend` of that run (`docs/deploy.md`).
+- **By hand:** Actions → Run evals → Run workflow, from `main`, with the branch to evaluate as `ref` (write access; the `production` approval once the environment has reviewers).
+
+Pull requests never run it (no cloud credentials): before merging prompt, model or retrieval changes, run it locally or by hand on the branch.
 

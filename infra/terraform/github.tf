@@ -1,7 +1,8 @@
 # GitHub Actions roles (OIDC, no AWS keys in GitHub). The account's GitHub OIDC provider already exists.
 # - deploy: the deploy jobs of ci.yml and rollback.yml push images and roll ECS services onto them.
 # - infra:  the infra-apply job of ci.yml plans and applies Terraform.
-# Both trust only jobs in environment production, which only main can use; no pull request job can assume them
+# - evals:  evals.yml calls the Bedrock inference profile to run the eval golden cases (evals/README.md).
+# All trust only jobs in environment production, which only main can use; no pull request job can assume them
 # (see docs/deploy.md).
 
 data "aws_iam_openid_connect_provider" "github" {
@@ -69,6 +70,17 @@ resource "aws_iam_role_policy" "github_deploy" {
       },
     ]
   })
+}
+
+resource "aws_iam_role" "github_evals" {
+  name               = "${local.name}-github-evals"
+  assume_role_policy = data.aws_iam_policy_document.github_production.json
+}
+
+resource "aws_iam_role_policy" "github_evals" {
+  name   = "bedrock-invoke"
+  role   = aws_iam_role.github_evals.id
+  policy = local.bedrock_invoke_policy
 }
 
 # Infra: applies any plan, so it needs broad rights: PowerUserAccess plus IAM for the compass roles.
