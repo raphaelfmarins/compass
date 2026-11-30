@@ -135,7 +135,7 @@ The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses t
 - **On `main`:** a push that changes the prompts, the answer pipeline code, the runner, `evals/` or the model runs it (paths in `.github/scripts/changes.sh`); a critical failure (exit 1) blocks `deploy-backend` of that run (`docs/deploy.md`).
 - **By hand:** Actions → Run evals → Run workflow on the branch to evaluate (write access; waits for a reviewer to approve `evals`).
 
-Setup: create the `evals` environment (GitHub → Settings → Environments) with required reviewers (the maintainer) and deployment branches "All branches", and add required reviewers to `production` (`docs/deploy.md`).
+Setup, before the first run: create the `evals` environment (GitHub → Settings → Environments) with required reviewers (the maintainer) and deployment branches "All branches" (GitHub would otherwise create it unprotected), and add required reviewers to `production` (`docs/deploy.md`).
 
 Pull requests never run it (no cloud credentials): before merging prompt, model or retrieval changes, run it locally or by hand on the branch.
 

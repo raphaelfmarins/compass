@@ -2,17 +2,13 @@ name: Run evals
 
 # The eval golden cases (evals/README.md) against the app's Bedrock inference profile and the embeddings service.
 # Called by ci.yml on main when the prompts, the answer pipeline or the evals change: a failure holds deploy-backend.
-# Run by hand on any branch (Actions → Run evals → Run workflow). Pull requests never run it.
+# Run by hand on any branch (Actions → Run evals → Run workflow): it evaluates that branch's head, the code the
+# reviewer approves. Pull requests never run it.
 # Environment evals (required reviewers) is the only one the evals role trusts, and it reaches no production role.
 
 on:
   workflow_call:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Tag or commit to evaluate instead of the selected branch (optional)
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -29,7 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
 
       # Every model step on the inference profile the app uses, the only one the evals role may call.

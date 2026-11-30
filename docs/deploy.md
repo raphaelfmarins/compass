@@ -44,11 +44,11 @@ No pull request job has `id-token: write` (so none can assume an AWS role) or re
 `evals.yml` runs the eval golden cases (`evals/README.md`) in the `evals` environment: it builds the embeddings image in the job (reading the `images` cache, never writing it), assumes `compass-github-evals` (Bedrock `InvokeModel*` on the app's inference profile, `bedrock_inference_profile` in `infra/terraform/variables.tf`, and its models, nothing else), runs every model step on that profile and runs `./gradlew eval`. It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the critical failures to its own job summary (not the quality table).
 
 - **On `main`** (`evals` job of `ci.yml`): when a push changes the prompts, the answer pipeline code (`assist/`, `situation/`, `Assist*`, `ChatModel*`, `HttpEmbeddings`, `RuleIndex*`, `ReplyTranslator`), the eval runner, `evals/`, `infra/terraform/variables.tf` or `evals.yml`, after any `infra-apply` of the same merge and after a reviewer approves the `evals` environment. A critical failure (the eval command exits 1; 2 if the run itself fails) fails the job and holds `deploy-backend` of that run; when `evals` is skipped, `deploy-backend` runs as before. The gate is per run: a later merge that skips evals deploys whatever `main` holds, so fix or revert a failing change before merging more backend work.
-- **By hand:** Actions → Run evals → Run workflow on any branch (optionally a tag or commit as `ref`). Dispatch needs write access, and the run waits for a reviewer to approve the `evals` environment.
+- **By hand:** Actions → Run evals → Run workflow on any branch; it evaluates that branch's head. Dispatch needs write access, and the run waits for a reviewer to approve the `evals` environment. It works once `compass-github-evals` trusts `evals` (after `infra-apply` of this change on `main`).
 
 The evaluated code may be an unmerged branch, so it runs in its own environment: the OIDC token of an `evals` job matches only `compass-github-evals`, never the production roles, and the job reads no production secret. The checkout keeps no Git credentials and the Gradle cache is read-only, so a run cannot write to `main`'s caches. Pull requests never run evals.
 
-Setup (GitHub → Settings → Environments): create `evals` with required reviewers (the maintainer) and deployment branches "All branches", so a manual run on a branch works but always waits for approval; add required reviewers to `production` too (Access, below).
+Setup (GitHub → Settings → Environments), **before** the first job references it: create `evals` with required reviewers (the maintainer) and deployment branches "All branches", so a manual run on a branch works but always waits for approval. GitHub creates a missing environment unprotected the first time a job uses it, so an `evals` created that way has no approval gate until reviewers are added.
 
 ## Pull request checks
 
@@ -138,9 +138,9 @@ Run `rollback.yml` (Actions → Rollback → Run workflow) with the `component` 
 - AWS through GitHub OIDC only (no AWS keys in GitHub), roles in `infra/terraform/github.tf`, trust by the immutable subject `repo:raphaelfmarins@1062495/compass@1473056530:…`:
   - `compass-github-deploy` and `compass-github-infra` trust only `…:environment:production`. Deploy: ECR push to the compass repositories, ECS register/update for the compass services, `iam:PassRole` for their task and execution roles. Infra: PowerUserAccess plus IAM on the `compass-*` roles.
   - `compass-github-evals` trusts only `…:environment:evals` (and no other role trusts it): Bedrock `InvokeModel*` on the app's inference profile and its models.
-- Environment `production`: required reviewers (the maintainer; to add), deployments from `main` only. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`), and `ALERT_EMAIL` (below).
+- Environment `production`: deployments from `main` only; required reviewers (the maintainer) to be added (below). With reviewers, `infra-apply`, every deploy job and `rollback.yml` wait for approval, a rollback during an incident included. Secrets `CLOUDFLARE_API_TOKEN` and `TEMPORAL_CLOUD_API_KEY` (the provider tokens `infra/terraform/scripts/tf.sh` reads from `.env`), and `ALERT_EMAIL` (below).
 - Environment `evals`: required reviewers (the maintainer), all branches, no secrets (Evals, above).
 - Repository secret: `ANTHROPIC_API_KEY` (security review only).
 - Terraform state: S3 `compass-tfstate-696457893392` (versioned, SSE-KMS, native lockfile).
 
-Before the repository goes public: protect `main` (changes only through pull requests with a green CI) and add required reviewers to the `production` environment, so that neither a direct push nor an unreviewed run can reach the production roles and secrets.
+To do (before the repository goes public at the latest): protect `main` (changes only through pull requests with a green CI) and add required reviewers to the `production` environment, so that neither a direct push nor an unreviewed run can reach the production roles and secrets.
