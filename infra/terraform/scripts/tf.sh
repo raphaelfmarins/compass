@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs terraform with the provider tokens read from the repo-root .env, without printing them.
+# Runs terraform with the provider tokens and the alert email read from the repo-root .env, without printing them.
 # Usage: scripts/tf.sh <terraform args...>   (run from infra/terraform, or pass -chdir=...)
 set -euo pipefail
 
@@ -12,6 +12,7 @@ read_env() {
 
 CLOUDFLARE_API_TOKEN="$(read_env CLOUDFLARE_API_TOKEN)"
 TEMPORAL_CLOUD_API_KEY="$(read_env TEMPORAL_CLOUD_API_KEY)"
-export CLOUDFLARE_API_TOKEN TEMPORAL_CLOUD_API_KEY
+TF_VAR_alert_email="$(read_env ALERT_EMAIL)"
+export CLOUDFLARE_API_TOKEN TEMPORAL_CLOUD_API_KEY TF_VAR_alert_email
 
 exec terraform "$@"

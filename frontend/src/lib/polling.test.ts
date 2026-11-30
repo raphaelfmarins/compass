@@ -11,4 +11,9 @@ describe("shouldPoll", () => {
     expect(shouldPoll([file(), file({ status: "FAILED" })])).toBe(false);
     expect(shouldPoll([])).toBe(false);
   });
+
+  it("polls while the draft is being published, until it is live", () => {
+    expect(shouldPoll([file()], true)).toBe(true);
+    expect(shouldPoll([file()], false)).toBe(false);
+  });
 });

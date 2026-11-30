@@ -1,4 +1,4 @@
-import { accountOf, companyOf, expiryOf, rolesOf, subjectOf } from "./token";
+import { accountOf, expiryOf, rolesOf } from "./token";
 
 describe("rolesOf", () => {
   it("reads the known roles from the Cognito groups claim", () => {
@@ -12,32 +12,8 @@ describe("rolesOf", () => {
   });
 });
 
-describe("subjectOf", () => {
-  it("reads sub, falling back when missing", () => {
-    expect(subjectOf(jwt({ sub: "u-1" }))).toBe("u-1");
-    expect(subjectOf(jwt({}))).toBe("unknown");
-  });
-});
-
 const jwt = (payload: unknown) =>
   ["{}", JSON.stringify(payload), "sig"].map((part) => Buffer.from(part).toString("base64url")).join(".");
-
-describe("companyOf", () => {
-  it("reads the company claim", () => {
-    expect(companyOf(jwt({ "custom:company_id": "varanda" }))).toBe("varanda");
-  });
-
-  it("falls back when the claim is missing or empty", () => {
-    expect(companyOf(jwt({ sub: "1" }))).toBe("unknown");
-    expect(companyOf(jwt({ "custom:company_id": "" }))).toBe("unknown");
-  });
-
-  it("falls back when the token is not a JWT", () => {
-    expect(companyOf("dev")).toBe("unknown");
-    expect(companyOf("a.!!!.c")).toBe("unknown");
-    expect(companyOf(jwt(null))).toBe("unknown");
-  });
-});
 
 describe("expiryOf", () => {
   it("reads exp in epoch seconds", () => {
@@ -61,5 +37,7 @@ describe("accountOf", () => {
   it("leaves out missing, empty or non-string claims", () => {
     expect(accountOf(jwt({ name: "", email: 3 }))).toEqual({});
     expect(accountOf("dev")).toEqual({});
+    expect(accountOf("a.!!!.c")).toEqual({});
+    expect(accountOf(jwt(null))).toEqual({});
   });
 });

@@ -34,6 +34,16 @@ describe("AddFilesButton", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("A new draft can start after the rollout finishes");
   });
 
+  it("is disabled until publishing finishes", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<AddFilesButton files={[]} blocked={false} publishing />);
+
+    const button = screen.getByRole("button", { name: "Add files" });
+    expect(button).toBeDisabled();
+    await user.hover(button.parentElement!);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Available after publishing");
+  });
+
   it("opens the drawer through the URL", async () => {
     const user = userEvent.setup();
     renderWithIntl(<AddFilesButton files={[]} blocked={false} />);

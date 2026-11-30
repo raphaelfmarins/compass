@@ -23,6 +23,8 @@
   },
   "errors": {
     "ROLLOUT_IN_PROGRESS": "Há uma implantação em andamento. Tente de novo quando ela terminar.",
+    "PUBLISH_IN_PROGRESS": "Esta política já está sendo publicada. Ela entra em vigor quando terminar.",
+    "PUBLISH_UNAVAILABLE": "Não foi possível iniciar a publicação. Tente de novo em instantes.",
     "NO_DRAFT": "O rascunho não existe mais. Atualize a página.",
     "BLOCKED_FILES": "Remova ou substitua os arquivos bloqueados para publicar.",
     "FILES_NOT_PROCESSED": "Espere todos os arquivos serem processados e publique.",
@@ -238,6 +240,8 @@
       "processing": "Processando",
       "ready": "Pronto",
       "processingTip": "{percent}% processado · {ready} de {total} arquivos prontos. Você pode publicar ao chegar a 100%.",
+      "publishing": "Publicando",
+      "publishingTip": "Publicando · {percent}%. Você pode continuar trabalhando; a política em vigor muda quando terminar.",
       "rollingOut": "em implantação {live}/{total}",
       "countryLive": "{country} · em vigor",
       "countryScheduled": "{country} · {date}"
@@ -278,7 +282,8 @@
       "readyToPublish": "Pronto para publicar · {total, plural, one {# arquivo} other {# arquivos}}",
       "noRules": "{count} sem regras",
       "blocked": "{count, plural, one {# bloqueado} other {# bloqueados}}",
-      "blockedBar": "{ready} de {total} arquivos prontos, {blocked} bloqueados"
+      "blockedBar": "{ready} de {total} arquivos prontos, {blocked} bloqueados",
+      "publishing": "Publicando política"
     },
     "rules": {
       "appliesTo": "Vale para · {scope}",
@@ -355,6 +360,7 @@
       "description": "As respostas aos gestores passam a usar esta política na hora.",
       "confirm": "Publicar política",
       "publishing": "Publicando…",
+      "afterPublishing": "Disponível após a publicação",
       "added": "{count, plural, one {+# adicionada} other {+# adicionadas}}",
       "changed": "{count, plural, one {# alterada} other {# alteradas}}",
       "removed": "{count, plural, one {# removida} other {# removidas}}",

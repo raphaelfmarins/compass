@@ -103,7 +103,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
         mvc.perform(
             post("/api/admin/policy/draft/publish").asAdmin().contentType(MediaType.APPLICATION_JSON)
                 .content("""{"activations": [{"country": "BR"}, {"country": "FR"}]}"""),
-        ).andExpect(status().isNoContent)
+        ).andExpect(status().isAccepted)
         return fileId
     }
 
@@ -317,6 +317,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
         fun `a text the model wrote in another language reaches the manager translated, with its original, and without internal ids`() {
             preferences(ana, "pt-BR", "BR-SP").andExpect(status().isOk)
             val english = "Harassment, discrimination or misconduct reports are HR-led. The manager must escalate within 24 hours."
+            models.translation = { text, _ -> if (text == english) "Denúncias de assédio são conduzidas pelo RH." else text }
             models.draft = { request ->
                 AnswerDraft(
                     route = Route.HR_ALIGNMENT,
@@ -329,7 +330,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
             val id = JsonPath.read<String>(create("O Marcos quebrou a mão nas férias").andExpect(status().isCreated).andReturn().response.contentAsString, "$.id")
 
             situation(id)
-                .andExpect(jsonPath("$.messages[1].nextSteps[0]").value("[pt-BR] $english"))
+                .andExpect(jsonPath("$.messages[1].nextSteps[0]").value("Denúncias de assédio são conduzidas pelo RH."))
                 .andExpect(jsonPath("$.messages[1].nextSteps[1]").value("Peça o atestado."))
                 .andExpect(jsonPath("$.messages[1].originals", hasSize<Any>(1)))
                 .andExpect(jsonPath("$.messages[1].originals[0].field").value("NEXT_STEP"))

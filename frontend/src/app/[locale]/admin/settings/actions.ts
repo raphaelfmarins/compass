@@ -1,14 +1,13 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { companyTag } from "@/lib/api/client";
 import * as api from "@/lib/api/settings";
+import { revalidateScreens } from "@/lib/revalidate";
 
-/** Runs a mutation, then expires the company's cached settings data. */
+/** Runs a mutation, then re-renders with fresh settings data. */
 async function mutate(run: () => Promise<unknown>) {
   const result = await toActionResult(run);
-  updateTag(await companyTag("settings"));
+  revalidateScreens();
   return result;
 }
 

@@ -90,6 +90,11 @@ fun interface PolicyFileProcessing {
     fun start(companyId: String, fileId: UUID)
 }
 
+/** Hands a requested publish over to the durable publish workflow (Temporal workers); starting twice is harmless. */
+fun interface PolicyPublishing {
+    fun start(companyId: String, versionId: UUID)
+}
+
 data class DirectoryGroup(val email: String, val name: String, val memberCount: Int)
 
 /** The customer's directory (Google Workspace). */

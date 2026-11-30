@@ -6,6 +6,7 @@ import ai.voxa.compass.domain.policy.RejectionReason
 import ai.voxa.compass.service.FileRejectedException
 import ai.voxa.compass.service.ForbiddenException
 import ai.voxa.compass.service.NotFoundException
+import ai.voxa.compass.service.PublishUnavailableException
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -21,7 +22,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 /**
  * RFC 9457 problems with a stable `code` member, the only thing clients branch on: the web owns all copy, so
  * `detail` is for developers. The code is the status name unless the case needs its own ([StateConflict.Code],
- * [FILE_REJECTED], [ANSWER_UNAVAILABLE]).
+ * [FILE_REJECTED], [ANSWER_UNAVAILABLE], [PUBLISH_UNAVAILABLE]).
  */
 fun problemOf(e: Exception): ProblemDetail = when (e) {
     is NotFoundException -> problem(HttpStatus.NOT_FOUND, e.message)
@@ -30,11 +31,13 @@ fun problemOf(e: Exception): ProblemDetail = when (e) {
     is IllegalArgumentException -> problem(HttpStatus.BAD_REQUEST, e.message)
     is AccessDeniedException, is ForbiddenException -> problem(HttpStatus.FORBIDDEN, e.message)
     is AnswerUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, "The answer model is unavailable", ANSWER_UNAVAILABLE)
+    is PublishUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, e.message, PUBLISH_UNAVAILABLE)
     else -> problem(HttpStatus.INTERNAL_SERVER_ERROR, null)
 }
 
 const val FILE_REJECTED = "FILE_REJECTED"
 const val ANSWER_UNAVAILABLE = "ANSWER_UNAVAILABLE"
+const val PUBLISH_UNAVAILABLE = "PUBLISH_UNAVAILABLE"
 
 /** Too large and unsupported types have their own statuses; the other checks reject the content. */
 private fun statusOf(reason: RejectionReason) = when (reason) {
@@ -53,7 +56,7 @@ class ProblemHandler : ResponseEntityExceptionHandler() {
 
     @ExceptionHandler(
         NotFoundException::class, FileRejectedException::class, StateConflict::class, IllegalArgumentException::class,
-        AccessDeniedException::class, ForbiddenException::class, AnswerUnavailableException::class,
+        AccessDeniedException::class, ForbiddenException::class, AnswerUnavailableException::class, PublishUnavailableException::class,
     )
     fun expected(e: Exception) = problemOf(e)
 

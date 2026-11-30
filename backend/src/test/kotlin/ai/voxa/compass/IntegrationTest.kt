@@ -1,6 +1,9 @@
 package ai.voxa.compass
 
 import ai.voxa.compass.service.PolicyFileProcessing
+import ai.voxa.compass.service.PolicyPublishService
+import ai.voxa.compass.service.PolicyPublishing
+import org.springframework.beans.factory.ObjectProvider
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.JWSHeader
 import com.nimbusds.jose.crypto.RSASSASigner
@@ -61,10 +64,15 @@ abstract class IntegrationTest {
     @Autowired
     protected lateinit var embeddings: FakeEmbeddings
 
+    @Autowired
+    protected lateinit var publishing: InlinePublishing
+
     @BeforeEach
     fun resetModels() {
         models.reset()
         embeddings.available = true
+        publishing.completes = true
+        publishing.failure = null
     }
 
     /** Each test works in its own company, so tests never see each other's data. */
@@ -97,8 +105,33 @@ abstract class IntegrationTest {
         }
     }
 
+    /**
+     * Runs the publish workflow's steps in the request, so a publish is live when the API answers; with [completes]
+     * off, publishes stay in progress as while the workflow indexes. [failure] fails the start (Temporal down).
+     */
+    class InlinePublishing(private val service: ObjectProvider<PolicyPublishService>) : PolicyPublishing {
+        @Volatile
+        var completes = true
+
+        @Volatile
+        var failure: RuntimeException? = null
+
+        override fun start(companyId: String, versionId: UUID) {
+            failure?.let { throw it }
+            if (!completes) return
+            service.getObject().run {
+                indexMissingRules(companyId, versionId)
+                complete(companyId, versionId)
+            }
+        }
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     class TestBeans {
+        @Bean
+        @Primary
+        fun inlinePublishing(service: ObjectProvider<PolicyPublishService>) = InlinePublishing(service)
+
         @Bean
         @ServiceConnection
         fun postgres(): PostgreSQLContainer = POSTGRES

@@ -1240,15 +1240,16 @@
         },
         {
           "name": "Publish now",
-          "description": "409 with code FILES_NOT_PROCESSED, BLOCKED_FILES, GAP_FIX_REQUIRED or ROLLOUT_IN_PROGRESS when publishing is not allowed yet.",
+          "description": "202 with the draft's versionId: publishing runs in the background (rule indexing, then the switch). 409 with code FILES_NOT_PROCESSED, BLOCKED_FILES, GAP_FIX_REQUIRED, ROLLOUT_IN_PROGRESS or PUBLISH_IN_PROGRESS when publishing is not allowed yet; 503 PUBLISH_UNAVAILABLE when it could not start.",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('published, or a coded conflict', () => {",
-                  "  pm.expect([204, 409]).to.include(pm.response.code);",
-                  "  if (pm.response.code === 409) pm.expect(['FILES_NOT_PROCESSED', 'BLOCKED_FILES', 'GAP_FIX_REQUIRED', 'ROLLOUT_IN_PROGRESS']).to.include(pm.response.json().code);",
+                  "pm.test('publishing started, or a coded conflict', () => {",
+                  "  pm.expect([202, 409]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 202) pm.collectionVariables.set('publishingVersionId', pm.response.json().versionId);",
+                  "  if (pm.response.code === 409) pm.expect(['FILES_NOT_PROCESSED', 'BLOCKED_FILES', 'GAP_FIX_REQUIRED', 'ROLLOUT_IN_PROGRESS', 'PUBLISH_IN_PROGRESS']).to.include(pm.response.json().code);",
                   "});"
                 ]
               }
@@ -1293,7 +1294,11 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('published', () => pm.response.to.have.status(204));"
+                  "pm.test('publishing started, or one already runs', () => {",
+                  "  pm.expect([202, 409]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 202) pm.expect(pm.response.json().progress).to.be.a('number');",
+                  "  if (pm.response.code === 409) pm.expect(pm.response.json().code).to.eql('PUBLISH_IN_PROGRESS');",
+                  "});"
                 ]
               }
             }
@@ -1311,6 +1316,31 @@
               "mode": "raw",
               "raw": "{\n  \"activations\": [{ \"country\": \"{{country}}\" }],\n  \"gapFix\": { \"type\": \"SET_HERE\", \"contact\": \"people-care@varanda.example\" }\n}"
             }
+          }
+        },
+        {
+          "name": "Publish progress",
+          "description": "While a publish runs, the draft carries publishProgress (0-99); once it is live the draft is gone and the version shows LIVE or ROLLING_OUT. Poll every few seconds.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('publishing shows its progress until the version is live', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const id = pm.collectionVariables.get('publishingVersionId');",
+                  "  const version = pm.response.json().versions.find((v) => v.id === id);",
+                  "  if (!version) return;",
+                  "  if (version.status === 'DRAFT') pm.expect(version.publishProgress).to.be.within(0, 99);",
+                  "  else pm.expect(['LIVE', 'ROLLING_OUT']).to.include(version.status);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy"
           }
         },
         {

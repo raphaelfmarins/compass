@@ -92,10 +92,11 @@ class PolicyAdminController(private val service: PolicyAdminService, private val
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun remove(@CompanyId companyId: String, @PathVariable fileId: UUID) = service.remove(companyId, fileId)
 
+    /** Starts publishing and returns at once; the overview shows the progress until the draft is live. */
     @PostMapping("/draft/publish")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ResponseStatus(HttpStatus.ACCEPTED)
     fun publish(@CompanyId companyId: String, @UserName userName: String?, @RequestBody request: PublishRequest) =
-        service.publish(companyId, request.toMap(), userName, request.gapFix?.toDomain())
+        service.publish(companyId, request.toMap(), userName, request.gapFix?.toDomain()).toPublishStateDto()
 
     private fun MultipartFile.toUpload() = Upload(originalFilename.orEmpty(), contentType, size) { inputStream }
 }

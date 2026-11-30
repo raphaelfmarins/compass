@@ -50,7 +50,9 @@ export async function VersionTimeline({ timeline, selectedId, draftFiles }: Prop
           tone="draft"
           label={t("draft")}
           status={
-            isSettled(progress) ? (
+            draft.publishProgress !== undefined ? (
+              <Hint tip={t("publishingTip", { percent: draft.publishProgress })}>{t("publishing")}</Hint>
+            ) : isSettled(progress) ? (
               t("ready")
             ) : (
               <Hint tip={t("processingTip", progress)}>{t("processing")}</Hint>

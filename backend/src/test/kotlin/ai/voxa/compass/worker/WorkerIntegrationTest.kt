@@ -28,6 +28,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
 import org.springframework.http.MediaType
+import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -68,6 +69,15 @@ class WorkerIntegrationTest : IntegrationTest() {
 
     @Autowired
     private lateinit var workers: PolicyProcessingService
+
+    @Autowired
+    private lateinit var temporalPublishing: TemporalPolicyPublishing
+
+    @Autowired
+    private lateinit var jdbc: JdbcClient
+
+    private fun missingEmbeddings(): Long = jdbc.sql("SELECT count(*) FROM policy_rule WHERE company_id = :c AND embedding IS NULL")
+        .param("c", companyId).query(Long::class.java).single()
 
     private fun s3Keys(prefix: String): List<String> =
         s3.listObjectsV2 { it.bucket(BUCKET).prefix(prefix) }.contents().map { it.key() }
@@ -116,11 +126,51 @@ class WorkerIntegrationTest : IntegrationTest() {
         assertEquals(100, file["progress"])
         assertEquals(listOf("US"), file["countries"])
         assertTrue((file["ruleCount"] as Int) >= 1, file.toString())
+        assertEquals(0, missingEmbeddings(), "the file reaches 100% with its rules indexed")
         assertEquals(emptyList(), awaitNoKeys("$companyId/processing/$fileId/"), "intermediate results are deleted")
         val texts = JsonPath.read<List<String>>(rules("pt-BR"), "$[*].text")
         assertEquals(texts.map { "[pt-BR] $it" }, JsonPath.read<List<String>>(rules("pt-BR"), "$[*].translation.text"))
         assertEquals(texts.map { "[fr-FR] $it" }, JsonPath.read<List<String>>(rules("fr-FR"), "$[*].translation.text"))
         assertEquals(emptyList(), JsonPath.read<List<Any>>(rules("en-US"), "$[*].translation"))
+    }
+
+    @Test
+    fun `publishing runs as a workflow that indexes the missing rules, then makes the draft live`() {
+        publishing.completes = false
+        val text = "Vacation is 30 days ($companyId)."
+        val fileId = upload("vacation.txt", text.toByteArray())
+        workers.complete(fileId, listOf(ExtractedRule("TIME_OFF", "vacation", listOf("BR"), null, text, null)))
+        assertEquals(1, missingEmbeddings())
+        val accepted = mvc.perform(
+            post("/api/admin/policy/draft/publish").asAdmin().contentType(MediaType.APPLICATION_JSON)
+                .content("""{"activations": [{"country": "BR"}], "gapFix": {"type": "SET_HERE", "contact": "#people-care"}}"""),
+        ).andExpect(status().isAccepted).andReturn().response.contentAsString
+        val versionId = UUID.fromString(JsonPath.read(accepted, "$.versionId"))
+
+        temporalPublishing.start(companyId, versionId)
+        client.newUntypedWorkflowStub(PolicyPublishWorkflow.workflowId(versionId)).getResult(Void::class.java)
+
+        val overview = mvc.perform(get("/api/admin/policy").asAdmin()).andReturn().response.contentAsString
+        assertEquals("LIVE", JsonPath.read(overview, "$.versions[0].status"))
+        assertEquals(0, missingEmbeddings())
+        assertEquals(0, jdbc.sql("SELECT count(*) FROM policy_version_rule WHERE company_id = :c AND embedding IS NULL")
+            .param("c", companyId).query(Long::class.java).single())
+    }
+
+    @Test
+    fun `the embeddings backfill indexes rules that miss an embedding, and a second run finds nothing`() {
+        val fileId = upload("vacation.txt", "Vacation is 30 days.".toByteArray())
+        workers.complete(fileId, listOf(ExtractedRule("TIME_OFF", "vacation", listOf("BR"), null, "Vacation is 30 days ($companyId).", null)))
+        assertEquals(1, missingEmbeddings())
+
+        repeat(2) {
+            client.newWorkflowStub(
+                RuleIndexBackfillWorkflow::class.java,
+                WorkflowOptions.newBuilder().setTaskQueue(TASK_QUEUE).setWorkflowId("${RuleIndexBackfillWorkflow.WORKFLOW_ID}-$companyId-$it").build(),
+            ).backfill()
+        }
+
+        assertEquals(0, missingEmbeddings())
     }
 
     @Test

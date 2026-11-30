@@ -110,16 +110,26 @@ class PolicyFilePipeline(
     }
 
     /** Stores the rules, with their translations when there are any, on the draft file, which marks it processed (100%). */
-    fun storeRules(fileId: UUID, rulesKey: String, translationsKey: String? = null) {
-        val rules = json.readValue(results.getResult(rulesKey), object : TypeReference<List<ExtractedRule>>() {})
-        val translations = translationsKey?.let {
-            json.readValue(results.getResult(it), object : TypeReference<List<Map<Language, String>>>() {})
-        }
-        processing.complete(fileId, rules, translations.orEmpty())
-    }
+    fun storeRules(fileId: UUID, rulesKey: String, translationsKey: String? = null) =
+        processing.complete(fileId, readRules(rulesKey), readTranslations(translationsKey))
 
-    /** Indexes the processed file's rules for retrieval; returns how many were indexed. */
-    fun indexRules(fileId: UUID): Int = indexing.index(processing.draftFile(fileId).rules)
+    /** Like [storeRules], but the file stays processing until [markIndexed]. */
+    fun storeRulesToIndex(fileId: UUID, rulesKey: String, translationsKey: String?) =
+        processing.storeToIndex(fileId, readRules(rulesKey), readTranslations(translationsKey))
+
+    /** Indexes the file's stored rules for retrieval, calling [afterBatch] after each batch; returns how many were indexed. */
+    fun indexRules(fileId: UUID, afterBatch: () -> Unit = {}): Int =
+        indexing.index(processing.draftFile(fileId).rules) { _, _ -> afterBatch() }
+
+    /** Marks the file processed (100%) once its rules are indexed. */
+    fun markIndexed(fileId: UUID) = processing.markIndexed(fileId)
+
+    private fun readRules(rulesKey: String): List<ExtractedRule> =
+        json.readValue(results.getResult(rulesKey), object : TypeReference<List<ExtractedRule>>() {})
+
+    private fun readTranslations(translationsKey: String?): List<Map<Language, String>> = translationsKey
+        ?.let { json.readValue(results.getResult(it), object : TypeReference<List<Map<Language, String>>>() {}) }
+        .orEmpty()
 
     /** Blocks the file, records the finding for audit and deletes the original when it carries malware. */
     fun block(companyId: String, fileId: UUID, reason: BlockReason) {

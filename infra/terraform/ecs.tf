@@ -1,6 +1,6 @@
 # ECS Fargate on Graviton: web and auth behind the ALB, api private (Service Connect, reached by web only),
 # workers (api image, worker profile) with no inbound traffic, embeddings private (Service Connect, reached by api
-# and workers only). One task each.
+# and workers only). Each service scales between 1 task and its max_tasks (autoscaling.tf).
 # Logs go to CloudWatch for now; the self-hosted LGTM stack comes in a later step.
 
 locals {
@@ -37,11 +37,12 @@ locals {
 
   services = {
     web = {
-      image  = local.images.web
-      cpu    = 512
-      memory = 1024
-      port   = 3000
-      health = "/health"
+      image     = local.images.web
+      cpu       = 512
+      memory    = 1024
+      max_tasks = 4
+      port      = 3000
+      health    = "/health"
       environment = {
         API_BASE_URL     = "http://api:8080/api"
         AUTH_COOKIE_NAME = "compass_access_token"
@@ -50,11 +51,12 @@ locals {
       secrets = {}
     }
     auth = {
-      image  = local.images.auth
-      cpu    = 256
-      memory = 512
-      port   = 3001
-      health = "/sign-in"
+      image     = local.images.auth
+      cpu       = 256
+      memory    = 512
+      max_tasks = 2
+      port      = 3001
+      health    = "/sign-in"
       environment = {
         AUTH_MODE                   = "cognito"
         AUTH_URL                    = "https://${var.auth_host}"
@@ -76,6 +78,7 @@ locals {
       image       = local.images.api
       cpu         = 1024
       memory      = 2048
+      max_tasks   = 4
       port        = 8080
       health      = null
       environment = local.backend_environment
@@ -85,6 +88,7 @@ locals {
       image       = local.images.api
       cpu         = 512
       memory      = 1024
+      max_tasks   = 3
       port        = null
       health      = null
       environment = merge(local.backend_environment, local.file_security_environment, { SPRING_PROFILES_ACTIVE = "worker" })
@@ -95,6 +99,7 @@ locals {
       image       = local.images.embeddings
       cpu         = 1024
       memory      = 3072
+      max_tasks   = 3
       port        = 8090
       health      = "/health"
       environment = {}
@@ -422,7 +427,7 @@ resource "aws_ecs_service" "service" {
   name                   = each.key
   cluster                = aws_ecs_cluster.main.id
   task_definition        = aws_ecs_task_definition.service[each.key].arn
-  desired_count          = var.running ? 1 : 0
+  desired_count          = var.running ? 1 : 0 # at creation only; Application Auto Scaling owns it afterwards
   launch_type            = "FARGATE"
   enable_execute_command = contains(local.exec_services, each.key)
   propagate_tags         = "SERVICE"
@@ -471,6 +476,10 @@ resource "aws_ecs_service" "service" {
         }
       }
     }
+  }
+
+  lifecycle {
+    ignore_changes = [desired_count]
   }
 
   depends_on = [aws_lb_listener.https]

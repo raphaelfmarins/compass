@@ -318,9 +318,30 @@ class PolicyFilePipelineTest {
         val rule = Rule("pto accrual", Scope("US"), "1 hour per 20", "us-pto.txt")
         every { processing.draftFile(fileId) } returns
             PolicyFile(fileId, "us-pto.txt", 1, Instant.parse("2026-11-01T00:00:00Z")).processed(listOf(rule))
-        every { indexing.index(listOf(rule)) } returns 1
+        val afterBatch = slot<(Int, Int) -> Unit>()
+        every { indexing.index(listOf(rule), capture(afterBatch)) } answers { afterBatch.captured(1, 1); 1 }
+        var heartbeats = 0
 
-        assertEquals(1, pipeline.indexRules(fileId))
+        assertEquals(1, pipeline.indexRules(fileId) { heartbeats++ })
+        assertEquals(1, heartbeats)
+    }
+
+    @Test
+    fun `stores the rules to index with their translations, then marks the file indexed`() {
+        val rules = listOf(ExtractedRule("TIME_OFF", "pto carryover", listOf("US"), null, "Up to 40 hours carry over.", null))
+        val translations = listOf(mapOf(Language.PT_BR to "Até 40 horas."))
+        val rulesKey = results.putResult(companyId, fileId, "rules.json", json.writeValueAsBytes(rules))
+        val translationsKey = results.putResult(companyId, fileId, "translations.json", json.writeValueAsBytes(translations))
+
+        pipeline.storeRulesToIndex(fileId, rulesKey, translationsKey)
+        pipeline.storeRulesToIndex(fileId, rulesKey, null)
+        pipeline.markIndexed(fileId)
+
+        verifyOrder {
+            processing.storeToIndex(fileId, rules, translations)
+            processing.storeToIndex(fileId, rules, emptyList())
+            processing.markIndexed(fileId)
+        }
     }
 
 }

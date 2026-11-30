@@ -35,6 +35,22 @@ describe("FileTable", () => {
     expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-9", expect.anything());
   });
 
+  it("keeps Download but disables Replace and Remove until publishing finishes", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<FileTable files={files} versionId="v-draft" editable publishing />);
+
+    const row = screen.getByText("17-us-pto.txt").closest<HTMLElement>('[role="row"]')!;
+    await user.click(within(row).getByRole("button", { name: "Edit file" }));
+    expect(await screen.findByRole("menuitem", { name: "Download" })).not.toHaveAttribute("aria-disabled");
+    const remove = screen.getByRole("menuitem", { name: "Remove" });
+    expect(remove).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("menuitem", { name: "Replace" })).toHaveAttribute("aria-disabled", "true");
+    expect(remove.parentElement).toHaveAttribute("title", "Available after publishing");
+
+    await user.click(remove);
+    expect(removeFile).not.toHaveBeenCalled();
+  });
+
   it("hides a removed file at once", async () => {
     let succeed!: () => void;
     vi.mocked(removeFile).mockImplementationOnce(() => new Promise((resolve) => (succeed = () => resolve({}))));
