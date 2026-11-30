@@ -17,8 +17,13 @@ import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.ai.converter.BeanOutputConverter
 import org.springframework.ai.model.tool.StructuredOutputChatOptions
+import org.slf4j.LoggerFactory
+import tools.jackson.databind.DeserializationContext
 import tools.jackson.databind.DeserializationFeature
-import tools.jackson.databind.cfg.EnumFeature
+import tools.jackson.databind.cfg.CoercionAction
+import tools.jackson.databind.cfg.CoercionInputShape
+import tools.jackson.databind.deser.DeserializationProblemHandler
+import tools.jackson.databind.type.LogicalType
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinFeature
 import tools.jackson.module.kotlin.KotlinModule
@@ -43,16 +48,30 @@ class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVer
     private companion object {
         val PLACEHOLDER = Regex("\\{(\\w+)}")
 
+        private val log = LoggerFactory.getLogger(PromptCall::class.java)
+
         /**
-         * As Spring AI's default, and lenient where the model's JSON is free-form: a null for a field with a default
-         * (e.g. "sensitive": null) reads as that default, and an empty or unknown enum value (e.g. "smallTalk": "")
-         * as null, so the field's default or absence applies.
+         * As Spring AI's default, and lenient where the model's JSON is free-form: a null for an object field with a
+         * default (e.g. "category": null) reads as that default, and an empty or unknown enum value (e.g.
+         * "smallTalk": "") as null, logged with the enum type and value only. A null for a boolean (e.g.
+         * "sensitive": null) still fails, so a sensitive case is never read as not sensitive.
          */
         val MODEL_JSON: JsonMapper = JsonMapper.builder()
             .addModule(KotlinModule.Builder().enable(KotlinFeature.NullIsSameAsDefault).build())
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
-            .enable(EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL)
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .addHandler(UnknownEnumAsNull)
+            .withCoercionConfig(LogicalType.Enum) { it.setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull) }
             .build()
+
+        private object UnknownEnumAsNull : DeserializationProblemHandler() {
+            override fun handleWeirdStringValue(context: DeserializationContext, targetType: Class<*>, value: String, failureMsg: String): Any? {
+                if (!targetType.isEnum) return NOT_HANDLED
+                log.warn("model_output unknown_enum type={} value={}", targetType.simpleName, value.take(MAX_LOGGED_VALUE))
+                return null
+            }
+        }
+
+        private const val MAX_LOGGED_VALUE = 40
     }
 
     fun <T : Any> json(values: Map<String, String>, type: Class<T>): T {

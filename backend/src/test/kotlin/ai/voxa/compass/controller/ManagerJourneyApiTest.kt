@@ -317,6 +317,31 @@ class ManagerJourneyApiTest : IntegrationTest() {
         }
 
         @Test
+        fun `a situation that starts with a greeting is not answered until the manager describes one, then takes its title`() {
+            models.reading = { Reading(title = "Saudação", smallTalk = SmallTalk.INTRODUCTION) }
+
+            val id = JsonPath.read<String>(
+                create("Oi")
+                    .andExpect(status().isCreated)
+                    .andExpect(jsonPath("$.messages[1].kind").value("SMALL_TALK"))
+                    .andExpect(jsonPath("$.messages[1].smallTalk").value("INTRODUCTION"))
+                    .andExpect(jsonPath("$.route").doesNotExist())
+                    .andReturn().response.contentAsString,
+                "$.id",
+            )
+            assertTrue(models.answerRequests.isEmpty())
+            val counted = jdbc.sql("SELECT count(*) FROM situation WHERE id = :id").param("id", UUID.fromString(id)).query(Long::class.java).single()
+            assertEquals(0, counted, "not in Insights until answered")
+
+            models.reading = { Reading(title = "Vacation in December", people = listOf("Marcos"), person = "Marcos") }
+            mvc.perform(post("/api/situations/$id/messages").asManager(ana).contentType(MediaType.APPLICATION_JSON).content("""{"text": "Can Marcos take 3 weeks in December?"}"""))
+                .andExpect(jsonPath("$.kind").value("ANSWER"))
+            situation(id)
+                .andExpect(jsonPath("$.title").value("Vacation in December"))
+                .andExpect(jsonPath("$.route").value("SELF_SERVICE"))
+        }
+
+        @Test
         fun `asks where the person works when it is unknown and changes the answer`() {
             models.reading = { Reading(title = "Overtime abroad", elsewhere = true, elsewhereWords = "abroad") }
 

@@ -108,12 +108,23 @@ class AssistAdaptersTest {
     }
 
     @Test
-    fun `a null the model writes for a field with a default reads as that default`() {
-        replying("""{"title": "Oi", "people": null, "category": null, "sensitive": null, "elsewhere": null, "smallTalk": "INTRODUCTION"}""")
+    fun `a null the model writes for a field with a default reads as that default, but never for sensitive`() {
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+        replying("""{"title": "Oi", "people": null, "category": null, "smallTalk": "INTRODUCTION"}""")
 
-        val reading = ChatModelSituationReader(chatModel, prompt("situation-reading", 3)).read(conversation, Language.PT_BR, null)
+        assertEquals(Reading(title = "Oi", smallTalk = SmallTalk.INTRODUCTION), reader.read(conversation, Language.PT_BR, null))
+        replying("""{"title": "Oi", "sensitive": null}""")
+        assertThrows<RuntimeException> { reader.read(conversation, Language.PT_BR, null) }
+    }
 
-        assertEquals(Reading(title = "Oi", smallTalk = SmallTalk.INTRODUCTION), reading)
+    @Test
+    fun `an unknown route the model writes reads as none`() {
+        replying("""{"route": "SELF-SERVICE", "verdict": "x"}""")
+
+        val draft = ChatModelAnswerComposer(chatModel, prompt("answer", 4))
+            .compose(AnswerRequest(Language.EN_US, null, SituationContext(), emptyList(), conversation, false, LocalDate.parse("2026-11-26")))
+
+        assertEquals(null, draft.route)
     }
 
     @Test

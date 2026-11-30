@@ -32,11 +32,14 @@ data class Reading(
     val smallTalk: SmallTalk? = null,
 ) {
     /**
-     * The small talk to reply to [latestMessage] with, or null to answer it as a situation. An acknowledgement that asks
-     * something ("Thanks! And for 20 days?") is a new question, whatever the reading says.
+     * The small talk to reply to [latestMessage] with, or null to answer it as a situation, whatever the reading says,
+     * when it is an acknowledgement that asks something ("Thanks! And for 20 days?") or a greeting or other message
+     * read as sensitive ("Hi, Ana says she was harassed"). Thanks in a sensitive conversation stay an acknowledgement,
+     * since sensitivity is read from the whole conversation.
      */
-    fun smallTalkIn(latestMessage: String): SmallTalk? =
-        smallTalk?.takeUnless { it == SmallTalk.ACKNOWLEDGEMENT && QUESTION_MARK.containsMatchIn(latestMessage) }
+    fun smallTalkIn(latestMessage: String): SmallTalk? = smallTalk?.takeUnless {
+        if (it == SmallTalk.ACKNOWLEDGEMENT) QUESTION_MARK.containsMatchIn(latestMessage) else sensitive
+    }
 
     val context: SituationContext
         get() = SituationContext(

@@ -225,7 +225,7 @@ class AssistServiceTest {
     }
 
     @Test
-    fun `no generic HR contact is logged when the HR message replaces the line`() {
+    fun `an HR reply whose generic line the HR message replaces is logged as omitted`() {
         every { composer.compose(any()) } returns AnswerDraft(route = Route.HR_ALIGNMENT, verdict = "Align with HR.", citedRefs = listOf("R1"), hrMessage = "Hi team, can we align?")
         val withoutContact = Policy("no-contact", clock).apply {
             addFiles(listOf(PolicyFile(UUID.randomUUID(), "ferias.md", 1, clock.instant())))
@@ -242,7 +242,7 @@ class AssistServiceTest {
         }
 
         assertNull(reply.hrContact)
-        assertTrue(logs.list.none { it.formattedMessage.startsWith("hr_contact") }, "${logs.list}")
+        assertEquals(listOf("hr_contact situation=none country=BR outcome=omitted"), logs.list.map { it.formattedMessage }.filter { it.startsWith("hr_contact") })
     }
 
     @Test

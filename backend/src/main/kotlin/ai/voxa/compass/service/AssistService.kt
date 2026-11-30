@@ -94,14 +94,18 @@ class AssistService(
 
     /**
      * The reply, every manager-facing text in the request's language (ReplyLanguage). A reply that falls back to the
-     * generic HR contact line is logged (ids only) as `hr_contact outcome=generic`, to track policies without one.
+     * generic HR contact line is logged (ids only) as `hr_contact outcome=generic`, and an HR reply whose generic line
+     * was left out for its HR message as `outcome=omitted`, to track policies without a contact.
      */
     fun reply(request: AssistRequest, progress: (AssistStep) -> Unit = {}): AssistResult {
         val result = answer(request, progress)
         val reply = ReplyLanguage.inLanguage(result.reply, request.language) { texts -> translator.translate(texts, request.language, request.situationId) }
-        if (reply.hrContact?.source == null && reply.hrContact != null) {
-            log.info("hr_contact situation={} country={} outcome=generic", request.situationId ?: "none", result.context.country)
+        val outcome = when {
+            reply.hrContact != null -> "generic".takeIf { reply.hrContact.source == null }
+            reply.hrMessage != null -> "omitted"
+            else -> null
         }
+        outcome?.let { log.info("hr_contact situation={} country={} outcome={}", request.situationId ?: "none", result.context.country, it) }
         return result.copy(reply = reply)
     }
 

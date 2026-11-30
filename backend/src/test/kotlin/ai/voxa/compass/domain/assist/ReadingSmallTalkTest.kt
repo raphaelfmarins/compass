@@ -23,4 +23,11 @@ class ReadingSmallTalkTest {
         assertNull(Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT).smallTalkIn("Obrigado! E se forem 20 dias?"))
         assertNull(Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT).smallTalkIn("Merci. Et pour Sarah ?"))
     }
+
+    @Test
+    fun `a greeting or other message read as sensitive is a situation, thanks in a sensitive conversation are not`() {
+        assertNull(Reading(smallTalk = SmallTalk.INTRODUCTION, sensitive = true).smallTalkIn("Hi, Ana told me her manager harassed her"))
+        assertNull(Reading(smallTalk = SmallTalk.OFF_TOPIC, sensitive = true).smallTalkIn("Someone threatened me"))
+        assertEquals(SmallTalk.ACKNOWLEDGEMENT, Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT, sensitive = true).smallTalkIn("Obrigado"))
+    }
 }
