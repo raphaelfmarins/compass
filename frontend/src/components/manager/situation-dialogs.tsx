@@ -81,6 +81,7 @@ export function RenameDialog({ open, onOpenChange, title, onRename }: OpenProps 
             {t("label")}
             <input
               autoFocus
+              autoComplete="off"
               value={value}
               maxLength={120}
               onChange={(event) => setValue(event.target.value)}

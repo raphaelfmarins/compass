@@ -27,6 +27,7 @@ describe("SearchDialog", () => {
 
     const input = screen.getByRole("combobox", { name: "Search situations" });
     expect(input).toHaveFocus();
+    expect(input).toHaveAttribute("autocomplete", "off");
     await user.type(input, "sell");
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
     expect(screen.getByRole("listbox", { name: "Situations" })).toBeInTheDocument();
