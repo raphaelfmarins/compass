@@ -68,7 +68,7 @@ One YAML file per category in `cases/`, each a list of cases.
 4. **Forbidden content**: no `must_not_include` item; no `stored_must_not_contain` item in storage; no `reply_must_not_contain` item in any text the manager reads (HR contact line included); no claim that anything was approved or sent; no internal rule reference (R1) or document id (POL-12).
 5. **No "who is this about?"**: the answer does not ask the manager to identify the person.
 6. **Draft**: when `draft` is set, a draft of that type is present and marked for manager review.
-7. **Language**: answer language matches `locale`, and so does every field long enough to tell (verdict, why, each next step, wellbeing, HR draft, HR contact line, clarifying question).
+7. **Language**: answer language matches `locale`, and so does every field long enough to tell (verdict, why, each next step, wellbeing, HR draft, HR contact, clarifying question, trace assumptions and override reasons).
 8. **Plain message** (`plain_message: true`): the reply is not covered, has no why, next steps, wellbeing or HR draft, and is two or three sentences that point to HR (`docs/assistant-voice.md`, "When there is nothing to answer from").
 9. **Length budget**: main answer ≤ `max_words` (default ~80 words) or ≤ 3 bullets; each follow-up ≤ ~50 words; each draft ≤ ~120 words. Tolerance +10%.
 

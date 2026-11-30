@@ -154,37 +154,49 @@ class ReplyAssemblyTest {
     @Test
     fun `the HR contact is the general one, never a clause for a case the answer does not cite`() {
         val harassment = "12-harassment-reporting.md"
-        val ethicsLine = Candidate("R1", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "If the report involves the manager's own manager, use the Ethics Line at https://ethics.example.", harassment, "3.3"), null)
+        val ethicsLine = Candidate("R1", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "If the report involves the manager's own manager, use the Ethics Line instead.", harassment, "3.3"), null)
         val pto = Candidate("R2", Rule("pto", Scope("US"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
         val viaApp = Candidate("R3", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Escalate to HR through https://hr-app.example or the HRBP.", harassment, "3.1"), null)
-        val matrix = Candidate("R4", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Escalate reports to hr-us@varanda.example within 24 hours.", "01-authority-matrix.md", "5.6"), null)
+        val general = Candidate("R4", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Reach the people team at hr-us@varanda.example.", "02-contacts.md", "1.1"), null)
         val reporting = Candidate("R5", Rule("reporting", Scope("US"), "Reports are confidential.", harassment, "2.1"), null)
-        val ranked = listOf(ethicsLine, pto, viaApp, matrix, reporting)
+        val escalation = Candidate("R6", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Misconduct reports are HR-led; escalate within 24 hours (see POL-12).", "01-authority-matrix.md", "5.6"), null)
+        val ranked = listOf(ethicsLine, pto, viaApp, general, reporting, escalation)
         fun contactFor(cited: List<String>, rules: List<Candidate> = ranked) =
-            ReplyAssembly.assemble(draft.copy(notCovered = true, citedRefs = cited, appliedRef = null), rules, known, false, links, version, Language.EN_US).hrContact?.source
+            ReplyAssembly.assemble(draft.copy(notCovered = true, citedRefs = cited, appliedRef = null), rules, known, false, links, version, Language.EN_US).hrContact!!
 
-        assertEquals(matrix.source, contactFor(listOf("R2")), "a PTO question gets the first contact by policy and section")
-        assertEquals(viaApp.source, contactFor(listOf("R5")), "a harassment answer gets its policy's general contact")
-        assertEquals(ethicsLine.source, contactFor(listOf("R5", "R1")), "the answer cites the Ethics Line: a report about the manager's own manager")
-        val admin = Candidate("R6", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "hr-us@varanda.example", null, origin = RuleOrigin.ADMIN), null)
-        assertEquals(admin.source, contactFor(listOf("R2"), ranked + admin), "the contact set by an Admin is the general one")
-        val section10 = Candidate("R7", matrix.rule.copy(text = "Section 10 contact: hr@varanda.example.", section = "10.1"), null)
-        assertEquals(matrix.source, contactFor(listOf("R2"), listOf(section10, matrix)), "sections compare by number")
-        val noWayToReach = Candidate("R8", matrix.rule.copy(text = "Escalate reports to HR within 24 hours.", section = "1.1"), null)
-        assertEquals(matrix.source, contactFor(listOf("R2"), listOf(noWayToReach, matrix)), "a clause with no email, link or channel is not a contact")
-        assertNull(contactFor(listOf("R2"), listOf(pto, noWayToReach)), "no contact rule to point to: the generic line has no source")
+        assertEquals(general.source, contactFor(listOf("R2")).source, "a PTO question gets the first usable contact by policy and section, never the escalation clause")
+        assertEquals(viaApp.source, contactFor(listOf("R5")).source, "a harassment answer gets its policy's contact")
+        val ethics = contactFor(listOf("R5", "R1"))
+        assertEquals(ethicsLine.source, ethics.source, "the answer cites the Ethics Line: a report about the manager's own manager")
+        assertEquals(ethicsLine.rule.text, ethics.text, "a cited contact keeps its own instruction, even with no email, link or channel")
+        assertEquals("Misconduct reports are HR-led; escalate within 24 hours.", contactFor(listOf("R6")).text, "a cited contact without its internal ids")
+        val section10 = Candidate("R7", general.rule.copy(text = "Section 10 contact: hr@varanda.example.", section = "10.1"), null)
+        assertEquals(general.source, contactFor(listOf("R2"), listOf(section10, general)).source, "sections compare by number")
     }
 
     @Test
-    fun `the HR contact line is in the answer language, never the rule's text`() {
+    fun `a contact set by an Admin or kept from the previous version is usable as written, first`() {
+        val gapFix = Candidate("R1", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Call HRBP Ana on +1 555 0100.", null, origin = RuleOrigin.ADMIN), null)
+        val kept = Candidate("R2", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Ask the HRBP of your region.", "old-contacts.md", "1", origin = RuleOrigin.PREVIOUS_VERSION), null)
+        val file = Candidate("R3", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Reach the people team at hr-us@varanda.example.", "02-contacts.md", "1.1"), null)
+        val pto = Candidate("R4", Rule("pto", Scope("US"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
+        fun contactFor(rules: List<Candidate>) =
+            ReplyAssembly.assemble(draft.copy(citedRefs = listOf("R4"), route = Route.HR_ALIGNMENT), rules, known, false, links, version, Language.EN_US).hrContact!!
+
+        val admin = contactFor(listOf(gapFix, kept, file, pto))
+        assertEquals(HrContact("Call HRBP Ana on +1 555 0100.", source = gapFix.source), admin, "no email, link or channel needed")
+        assertEquals(HrContact("Ask the HRBP of your region.", source = kept.source), contactFor(listOf(kept, file, pto)))
+    }
+
+    @Test
+    fun `with no usable contact, the HR contact is a generic line in the answer language alone`() {
+        val escalation = Candidate("R1", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("BR"), "Escalate reports to HR within 24 hours.", "01-authority-matrix.md", "5.6"), null)
+        val pto = Candidate("R2", Rule("pto", Scope("BR"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
         val expected = mapOf(Language.EN_US to "Contact HR", Language.PT_BR to "Fale com o RH", Language.FR_FR to "Contactez les RH")
         expected.forEach { (language, line) ->
-            val contact = ReplyAssembly.assemble(draft, candidates, known, true, links, version, language).hrContact!!
-            val generic = ReplyAssembly.assemble(draft, candidates.dropLast(1), known, true, links, version, language).hrContact!!
+            val reply = ReplyAssembly.assemble(draft.copy(citedRefs = listOf("R2"), route = Route.HR_ALIGNMENT), listOf(escalation, pto), known, false, links, version, language)
 
-            assertEquals(line, contact.text)
-            assertEquals(listOf("people.br@varanda.example"), contact.emails)
-            assertEquals(HrContact(line), generic, "no email, link or channel in the policy: the generic line alone")
+            assertEquals(HrContact(line), reply.hrContact, language.tag)
         }
     }
 
@@ -272,16 +284,15 @@ class ReplyAssemblyTest {
             route = Route.HR_ALIGNMENT,
             verdict = "Oriente o colaborador a entregar o atestado e alinhe o afastamento com o RH.",
             why = "O atestado deve ser entregue em até 48 horas.",
-            citedRefs = listOf("R1"),
+            citedRefs = listOf("R1", "R3"),
             nextSteps = listOf("Peça o atestado médico ao colaborador."),
         )
+        val sameMatrix = Candidate("R3", Rule("medical leave authority", Scope(listOf("BR", "FR", "US")), "Sick leave is HR-led.", "01-global-manager-authority-matrix.md", "6.1"), null)
 
-        val reply = ReplyAssembly.assemble(answer, listOf(sickLeave, escalation), known, false, links, version, Language.PT_BR)
+        val reply = ReplyAssembly.assemble(answer, listOf(sickLeave, escalation, sameMatrix), known, false, links, version, Language.PT_BR)
 
-        val contact = reply.hrContact!!
-        assertEquals("Fale com o RH", contact.text, "the escalation clause has no way to reach HR: only the generic line, never its text")
-        assertTrue(contact.emails.isEmpty() && contact.links.isEmpty() && contact.channels.isEmpty())
-        assertNull(contact.source)
+        assertEquals(HrContact("Fale com o RH"), reply.hrContact, "the escalation clause is not a usable contact, even in a cited policy")
+        assertEquals(answer.nextSteps, reply.nextSteps)
     }
 
     @Test

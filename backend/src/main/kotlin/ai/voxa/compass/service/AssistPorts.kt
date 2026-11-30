@@ -53,7 +53,10 @@ fun interface AnswerComposer {
     fun compose(request: AnswerRequest): AnswerDraft
 }
 
-/** Machine translation of a policy excerpt, for reference only. */
+/**
+ * Machine translation of a text for a manager into [Language]: a policy excerpt or rule (for reference only, the
+ * original stays available) or a reply text the answer model wrote in another language.
+ */
 fun interface Translator {
     fun translate(text: String, language: Language): String
 }

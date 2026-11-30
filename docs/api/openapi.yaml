@@ -1362,8 +1362,9 @@ components:
         originals:
           type: array
           description: |
-            The texts above that the model wrote in another language and Compass translated into the manager's: each
-            with its original text and language, so the web can show "Translated from … · Show original".
+            The texts above (the HR contact and the trace's assumptions and override notes included) that were in
+            another language and Compass translated into the manager's: each with its original text and language,
+            so the web can show "Translated from … · Show original". Policy quotes are never translated here.
           items: { $ref: '#/components/schemas/Original' }
         feedback:
           type: object
@@ -1385,10 +1386,17 @@ components:
       type: object
       required: [field, from, text]
       properties:
-        field: { type: string, enum: [VERDICT, WHY, NEXT_STEP, WELLBEING, HR_MESSAGE, CLARIFY_QUESTION] }
-        index: { type: integer, description: 'NEXT_STEP only: the position of the step in nextSteps' }
+        field:
+          type: string
+          enum: [VERDICT, WHY, NEXT_STEP, WELLBEING, HR_CONTACT, HR_MESSAGE, CLARIFY_QUESTION, ASSUMPTION, OVERRIDDEN_BECAUSE]
+          description: |
+            The translated text: HR_CONTACT is `hrContact.text`, ASSUMPTION an item of `trace.assumptions`,
+            OVERRIDDEN_BECAUSE the `note` of an entry of `trace.policiesChecked`.
+        index:
+          type: integer
+          description: 'NEXT_STEP, ASSUMPTION and OVERRIDDEN_BECAUSE only: the position in nextSteps, trace.assumptions or trace.policiesChecked'
         from: { type: string, enum: [en, pt, fr], description: The original's language }
-        text: { type: string, description: The text as the model wrote it }
+        text: { type: string, description: The text as written (by the model, or the policy's contact rule), internal ids removed }
 
     HrContact:
       type: object
@@ -1397,8 +1405,10 @@ components:
         text:
           type: string
           description: |
-            A short line in the manager's language (e.g. "Fale com o RH"), never the policy's text. Every HR route
-            has one; when the policy names no email, link or channel, the line comes alone, without `source`.
+            Every HR route has one. The policy's contact rule for the situation (one the answer cites, a contact
+            set by an Admin, or one that names an email, link or channel), translated into the manager's language
+            when needed and without internal ids; when the policy has none, a generic line in the manager's
+            language ("Fale com o RH") alone, without chips or `source`.
         emails:
           type: array
           items: { type: string, format: email }

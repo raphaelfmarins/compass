@@ -15,7 +15,7 @@ import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.situation.LinkSafety
 import ai.voxa.compass.domain.situation.Reply
-import ai.voxa.compass.domain.situation.ReplyField
+import ai.voxa.compass.domain.situation.Original
 import ai.voxa.compass.domain.situation.SituationContext
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -23,6 +23,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.concurrent.Executors
 
 /** Pipeline steps, reported while a reply is being prepared. */
 enum class AssistStep { CONTEXT, RETRIEVAL, ROUTE, COMPOSE }
@@ -91,21 +92,27 @@ class AssistService(
     /** The reply, every manager-facing text in the request's language (ReplyLanguage). */
     fun reply(request: AssistRequest, progress: (AssistStep) -> Unit = {}): AssistResult {
         val result = answer(request, progress)
-        return result.copy(reply = ReplyLanguage.inLanguage(result.reply, request.language) { field, from, text -> translated(field, from, text, request.language) })
+        return result.copy(reply = ReplyLanguage.inLanguage(result.reply, request.language) { texts -> translated(texts, request.language) })
     }
 
     /**
-     * A text the model wrote in another language, translated; null when the translation failed, so it is kept as
-     * written. Logged without text as `reply_field_foreign_language`, to track how often it happens.
+     * The texts the model wrote in another language, translated in parallel (one model call each, so the reply waits
+     * for the slowest only); null for a text whose translation failed, which is then kept as written. Each one is
+     * logged without its text as `reply_field_foreign_language` (a failure at WARN), to track how often it happens.
      */
-    private fun translated(field: ReplyField, from: String, text: String, language: Language): String? {
+    private fun translated(texts: List<Original>, language: Language): List<String?> =
+        Executors.newVirtualThreadPerTaskExecutor().use { pool ->
+            texts.map { text -> pool.submit<String?> { translated(text, language) } }.map { it.get() }
+        }
+
+    private fun translated(text: Original, language: Language): String? {
         val translation = try {
-            translator.translate(text, language)
+            translator.translate(text.text, language)
         } catch (e: RuntimeException) {
-            log.warn("reply_field_foreign_language field={} from={} to={} outcome=kept error={}", field, from, language.tag, e.javaClass.simpleName)
+            log.warn("reply_field_foreign_language field={} index={} from={} to={} outcome=kept error={}", text.field, text.index, text.from, language.tag, e.javaClass.simpleName)
             return null
         }
-        log.info("reply_field_foreign_language field={} from={} to={} outcome=translated", field, from, language.tag)
+        log.info("reply_field_foreign_language field={} index={} from={} to={} outcome=translated", text.field, text.index, text.from, language.tag)
         return translation
     }
 

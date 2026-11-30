@@ -79,9 +79,10 @@ class AnswerUnavailableException(message: String) : RuntimeException(message)
 /**
  * Turns the model's draft into the reply the manager sees, enforcing the pipeline's rules: sensitive situations and
  * questions no policy covers go to HR; a contract question is asked only when the model says the answer depends on the
- * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; HR routes always get a contact line in the answer
- * [Language], with the policy's ways to reach HR when it names any; unsafe links are removed everywhere; internal refs (R1, POL-12) are removed
- * from every text the model writes.
+ * contract, the rules on the cited topics really differ by contract, the contract is unknown and the situation is neither sensitive nor uncovered; only candidate rules are cited; HR routes always get an HR contact: the policy's usable
+ * contact rule, else a generic line in the answer [Language]; unsafe links are removed everywhere; internal refs (R1,
+ * POL-12) are removed from every text the manager reads. Texts in another language are translated later
+ * (ReplyLanguage).
  *
  * An uncovered answer is a plain message (docs/assistant-voice.md, "When there is nothing to answer from"): the
  * verdict holds the whole message, with its sources and the HR contact, and no why, next steps, wellbeing or HR draft.
@@ -100,8 +101,8 @@ object ReplyAssembly {
         val byRef = candidates.associateBy { it.ref }
         val cited = draft.citedRefs.mapNotNull(byRef::get).distinct()
         val notCovered = draft.notCovered || draft.isPlainHrMessage(sensitive)
-        if (!sensitive && !notCovered) contractQuestion(draft, candidates, cited, context)?.let { return Reply.clarifying(it) }
-        val clean = { text: String -> InternalRefs.strip(links.clean(text)) }
+        if (!sensitive && !notCovered) contractQuestion(draft, candidates, cited, context, language)?.let { return Reply.clarifying(it) }
+        val clean = { text: String -> InternalRefs.strip(links.clean(text), language) }
         val verdict = draft.verdict?.let(clean)?.takeIf { it.isNotBlank() } ?: throw AnswerUnavailableException("The model returned no verdict")
         val applied = draft.appliedRef?.let(byRef::get) ?: cited.firstOrNull()
         val overridden = draft.overriddenRefs.mapNotNull(byRef::get).toSet() - cited.toSet()
@@ -146,9 +147,9 @@ object ReplyAssembly {
      * contracts and not others (rules a document repeats per contract with the same text do not count). Chips offer
      * those contracts.
      */
-    private fun contractQuestion(draft: AnswerDraft, candidates: List<Candidate>, cited: List<Candidate>, context: SituationContext): Clarify? {
+    private fun contractQuestion(draft: AnswerDraft, candidates: List<Candidate>, cited: List<Candidate>, context: SituationContext, language: Language): Clarify? {
         if (!draft.clarifyContract || context.contractType != null) return null
-        val question = draft.clarifyQuestion?.let(InternalRefs::strip)?.takeIf { it.isNotBlank() } ?: return null
+        val question = draft.clarifyQuestion?.let { InternalRefs.strip(it, language) }?.takeIf { it.isNotBlank() } ?: return null
         val subjects = cited.map { it.rule.key.subject }.toSet()
         val specific = candidates.filter { (it in cited || it.rule.key.subject in subjects) && !it.rule.scope.contractType.isNullOrBlank() }
         val contracts = specific.map { it.rule.scope.contractType!!.trim() }.distinctBy { it.lowercase() }
@@ -163,28 +164,30 @@ object ReplyAssembly {
         (sensitive || route != Route.SELF_SERVICE) && why.isNullOrBlank() && nextSteps.all { it.isBlank() } && hrMessage.isNullOrBlank()
 
     /**
-     * The HR contact for the situation: one the answer cites (e.g. the Ethics Line for a report about the manager's
-     * own manager); else the first contact of a cited policy; else the general one: set by an Admin, or the first by
-     * policy and section. Retrieval rank is ignored, so a clause for a specific case is never picked by similarity.
-     * Only contacts naming an email, link or channel count; with none, the line alone, without a source.
+     * The HR contact for the situation, from the usable contact rules: one the answer cites (e.g. the Ethics Line for a
+     * report about the manager's own manager); else the first of a cited policy; else the general one: set by an Admin
+     * or kept from the previous version, or the first by policy and section. Retrieval rank is ignored, so a clause for
+     * a specific case is never picked by similarity.
+     *
+     * Extraction also files clauses that only say a case is HR-led as contacts (the authority matrix's harassment
+     * escalation clause), so a contact rule from a file that the answer does not cite is usable only when it names an
+     * email, link or channel. With no usable contact, a generic line in the answer [language] alone.
      */
     private fun hrContact(candidates: List<Candidate>, cited: List<Candidate>, links: LinkSafety, language: Language): HrContact {
-        val reachable = candidates.filter { it.rule.isHrContact }.associateWith { contactOf(it, links, language) }.filterValues { it.isReachable }
-        val contacts = reachable.keys
+        val contacts = candidates.filter { it.rule.isHrContact }.associateWith { contactOf(it, links, language) }
+            .filter { (candidate, contact) -> candidate in cited || candidate.rule.origin != RuleOrigin.FILE || contact.isReachable }
+        val ordered = contacts.keys
             .sortedWith(compareBy<Candidate> { it.rule.origin == RuleOrigin.FILE }.thenBy { it.policy }.thenBy(SECTION_ORDER) { it.rule.section.orEmpty() })
         val citedPolicies = cited.map { it.policy }.toSet()
-        val contact = cited.firstOrNull { it in reachable } ?: contacts.firstOrNull { it.policy in citedPolicies } ?: contacts.firstOrNull()
-        return contact?.let(reachable::getValue) ?: HrContact(REACH_HR.getValue(language))
+        val contact = cited.firstOrNull { it in contacts } ?: ordered.firstOrNull { it.policy in citedPolicies } ?: ordered.firstOrNull()
+        return contact?.let(contacts::getValue) ?: HrContact(REACH_HR.getValue(language))
     }
 
-    /**
-     * The contact's ways to reach HR, under a line in the answer language: the rule's own text is never shown here,
-     * since it is in the policy's language and may be a clause for another case (a harassment escalation rule).
-     */
+    /** The contact rule's instruction, without unsafe links or internal ids, and the email, link and channels it names. */
     private fun contactOf(contact: Candidate, links: LinkSafety, language: Language): HrContact {
         val text = links.clean(contact.rule.text)
         return HrContact(
-            text = REACH_HR.getValue(language),
+            text = InternalRefs.strip(text, language),
             emails = EMAIL.findAll(text).map { it.value }.distinct().toList(),
             links = TextScreening.links(text).filter(links::isSafe),
             channels = CHANNEL.findAll(text).map { it.value }.distinct().toList(),

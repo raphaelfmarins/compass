@@ -17,12 +17,17 @@ import ai.voxa.compass.domain.situation.ReplyField
 import ai.voxa.compass.domain.situation.ReplyKind
 import ai.voxa.compass.domain.situation.Route
 import ai.voxa.compass.domain.situation.SituationContext
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -162,19 +167,57 @@ class AssistServiceTest {
 
         assertEquals(listOf("Denúncias de assédio são conduzidas pelo RH.", "Peça o atestado."), reply.nextSteps)
         assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", withoutIds, index = 0)), reply.originals, "internal ids are stripped from the original too")
-        assertEquals("Fale com o RH", reply.hrContact!!.text)
+        assertEquals("people.br@varanda.example", reply.hrContact!!.text, "the policy's contact rule")
     }
 
     @Test
-    fun `a text that cannot be translated is kept as written`() {
-        val english = "Agree the dates with the employee and tell HR before the leave starts."
-        every { composer.compose(any()) } returns AnswerDraft(route = Route.SELF_SERVICE, verdict = english, citedRefs = listOf("R1"))
-        every { translator.translate(any(), any()) } throws RuntimeException("throttled")
+    fun `a text that cannot be translated is kept as written, the others are still translated`() {
+        val verdict = "Agree the dates with the employee and tell HR before the leave starts."
+        val step = "Write down the dates of the leave in the team calendar for the employee."
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.SELF_SERVICE, verdict = verdict, nextSteps = listOf(step), citedRefs = listOf("R1"))
+        every { translator.translate(verdict, any()) } throws RuntimeException("throttled")
+        every { translator.translate(step, Language.FR_FR) } returns "Notez les dates du congé dans le calendrier."
 
         val reply = service.reply(request().copy(language = Language.FR_FR)).reply
 
-        assertEquals(english, reply.verdict)
-        assertTrue(reply.originals.isEmpty())
+        assertEquals(verdict, reply.verdict)
+        assertEquals(listOf("Notez les dates du congé dans le calendrier."), reply.nextSteps)
+        assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", step, index = 0)), reply.originals)
+        verify(exactly = 1) { translator.translate(verdict, Language.FR_FR) }
+    }
+
+    @Test
+    fun `each foreign text is logged with its field and outcome, a failure at WARN, never with its text`() {
+        val verdict = "Agree the dates with the employee and tell HR before the leave starts."
+        val step = "Write down the dates of the leave in the team calendar for the employee."
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.SELF_SERVICE, verdict = verdict, nextSteps = listOf(step), citedRefs = listOf("R1"))
+        every { translator.translate(verdict, any()) } throws RuntimeException("throttled")
+        every { translator.translate(step, any()) } returns "Notez les dates."
+        val logs = ListAppender<ILoggingEvent>().apply { start() }
+        val logger = LoggerFactory.getLogger(AssistService::class.java) as Logger
+        logger.addAppender(logs)
+
+        try {
+            service.reply(request().copy(language = Language.FR_FR))
+        } finally {
+            logger.detachAppender(logs)
+        }
+
+        val events = logs.list.filter { it.formattedMessage.startsWith("reply_field_foreign_language") }
+        assertEquals(
+            listOf(
+                Level.WARN to "reply_field_foreign_language field=VERDICT index=null from=en to=fr-FR outcome=kept error=RuntimeException",
+                Level.INFO to "reply_field_foreign_language field=NEXT_STEP index=0 from=en to=fr-FR outcome=translated",
+            ),
+            events.map { it.level to it.formattedMessage }.sortedByDescending { it.first.levelInt },
+        )
+    }
+
+    @Test
+    fun `a reply in the manager's language calls no translation`() {
+        service.reply(request())
+
+        verify(exactly = 0) { translator.translate(any(), any()) }
     }
 
     @Test

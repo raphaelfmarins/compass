@@ -62,7 +62,7 @@ compass:
   assist:
     reading-prompt: ${SITUATION_READING_PROMPT:classpath:prompts/situation-reading/v2.yml}
     answer-prompt: ${ANSWER_PROMPT:classpath:prompts/answer/v4.yml}
-    translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v1.yml}
+    translation-prompt: ${SOURCE_TRANSLATION_PROMPT:classpath:prompts/source-translation/v2.yml}
     model: ${ASSIST_MODEL:}
     # Per-step overrides of ASSIST_MODEL (e.g. a cheaper model for reading); empty uses ASSIST_MODEL.
     reading-model: ${READING_MODEL:}

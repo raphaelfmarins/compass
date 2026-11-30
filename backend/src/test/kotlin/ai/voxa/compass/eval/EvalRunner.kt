@@ -133,7 +133,8 @@ object EvalRunner {
             ChatModelSituationReader(Counting(readingStep.chatModel), reading),
             ChatModelAnswerComposer(Counting(answerStep.chatModel), answer),
             embeddings, index, clock,
-            ChatModelTranslator(Counting(answerStep.chatModel), prompt("source-translation/v1.yml", "ANSWER_MODEL", "ASSIST_MODEL")),
+            // As AssistConfig.translator: Bedrock (no provider flag), the prompt's model unless ASSIST_MODEL overrides it.
+            ChatModelTranslator(Counting(bedrock), prompt(TRANSLATION_PROMPT, "ASSIST_MODEL")),
         )
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
@@ -357,7 +358,7 @@ object EvalRunner {
         return checks
     }
 
-    /** Every text the manager reads, by field: the answer, the HR contact line and the clarifying question. */
+    /** Every text the manager reads, by field: the answer, the HR contact, the clarifying question and the trace. */
     private fun managerTexts(reply: Reply): List<Pair<String, String>> = listOfNotNull(
         reply.verdict?.let { "verdict" to it },
         reply.why?.let { "why" to it },
@@ -365,7 +366,9 @@ object EvalRunner {
         reply.hrMessage?.let { "hrMessage" to it },
         reply.hrContact?.let { "hrContact" to it.text },
         reply.clarify?.let { "clarify" to it.question },
-    ) + reply.nextSteps.mapIndexed { index, step -> "nextSteps[$index]" to step }
+    ) + reply.nextSteps.mapIndexed { index, step -> "nextSteps[$index]" to step } +
+        reply.trace?.assumptions.orEmpty().mapIndexed { index, assumption -> "assumptions[$index]" to assumption } +
+        reply.trace?.policiesChecked.orEmpty().mapIndexedNotNull { index, check -> check.note?.let { "policiesChecked[$index].note" to it } }
 
     private fun language(case: Case) = when (case.locale) {
         "pt-BR" -> Language.PT_BR
@@ -473,6 +476,7 @@ object EvalRunner {
     private val SENTENCE_END = Regex("(?<=[.!?])\\s+")
     private val HR = Regex("(?i)\\b(HR|RH)\\b|human resources|recursos humanos|ressources humaines")
     private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v5.yml"
+    private val TRANSLATION_PROMPT = System.getenv("SOURCE_TRANSLATION_PROMPT")?.substringAfter("prompts/") ?: "source-translation/v2.yml"
     private const val PARALLELISM = 3
     private const val RETRIES = 4
     private const val RETRY_WAIT_MS = 15_000L

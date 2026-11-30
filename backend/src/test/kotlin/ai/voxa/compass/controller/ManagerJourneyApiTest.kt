@@ -15,6 +15,7 @@ import org.hamcrest.Matchers.contains
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.hasSize
 import org.hamcrest.Matchers.not
+import org.hamcrest.Matchers.startsWith
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -335,7 +336,7 @@ class ManagerJourneyApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.messages[1].originals[0].index").value(0))
                 .andExpect(jsonPath("$.messages[1].originals[0].from").value("en"))
                 .andExpect(jsonPath("$.messages[1].originals[0].text").value(english))
-                .andExpect(jsonPath("$.messages[1].hrContact.text").value("Fale com o RH"))
+                .andExpect(jsonPath("$.messages[1].hrContact.text").value(startsWith("People team Brazil: people.br@varanda.example")))
         }
 
         @Test

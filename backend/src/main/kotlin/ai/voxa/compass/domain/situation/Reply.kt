@@ -29,7 +29,10 @@ data class SituationContext(
 /** A cited rule; [fileId] is absent for a contact set by an Admin. */
 data class SourceRef(val label: String, val fileId: UUID? = null, val fileName: String? = null, val section: String? = null)
 
-/** How to reach HR: [text] is a short line in the answer language; the rest comes from the policy's contact rule. */
+/**
+ * How to reach HR: the policy's contact rule ([text] its instruction, translated when needed, with the email, link and
+ * channels it names), or only a generic line in the answer language when the policy has no usable contact.
+ */
 data class HrContact(
     val text: String,
     val emails: List<String> = emptyList(),
@@ -65,8 +68,11 @@ data class Trace(
     val assumptions: List<String>,
 )
 
-/** A manager-facing text of a reply; [Original.index] tells which next step. */
-enum class ReplyField { VERDICT, WHY, NEXT_STEP, WELLBEING, HR_MESSAGE, CLARIFY_QUESTION }
+/**
+ * A manager-facing text of a reply. [Original.index] tells which next step, which trace assumption, or which entry of
+ * the trace's policies checked (its note: why the policy was overridden).
+ */
+enum class ReplyField { VERDICT, WHY, NEXT_STEP, WELLBEING, HR_CONTACT, HR_MESSAGE, CLARIFY_QUESTION, ASSUMPTION, OVERRIDDEN_BECAUSE }
 
 /**
  * A reply text the pipeline translated into the answer language because the model wrote it in another one: the text
