@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { apiFetch, apiJson, apiManagerCachedJson } from "./client";
+import { apiFetch, apiJson, apiManagerJson } from "./client";
 import type {
   CountryLocations,
   Me,
@@ -19,21 +19,21 @@ const query = (params: Record<string, string | undefined>) => {
   return search.size ? `?${search}` : "";
 };
 
-export const getMe = cache(() => apiManagerCachedJson<Me>("/me"));
+export const getMe = cache(() => apiManagerJson<Me>("/me"));
 
-export const listLocations = cache(() => apiManagerCachedJson<CountryLocations[]>("/locations"));
+export const listLocations = cache(() => apiManagerJson<CountryLocations[]>("/locations"));
 
 export const updatePreferences = (preferences: Preferences) =>
   apiJson<Me>("/me/preferences", { method: "PUT", body: JSON.stringify(preferences) });
 
 export const listSituations = cache((route?: Route, cursor?: string) =>
-  apiManagerCachedJson<SituationPage>(`/situations${query({ route, cursor })}`),
+  apiManagerJson<SituationPage>(`/situations${query({ route, cursor })}`),
 );
 
 /** Live search, not cached. */
 export const searchSituations = (q: string) => apiJson<SituationSummary[]>(`/situations/search${query({ q })}`);
 
-export const getSituation = cache((id: string) => apiManagerCachedJson<SituationDetail>(`/situations/${id}`));
+export const getSituation = cache((id: string) => apiManagerJson<SituationDetail>(`/situations/${id}`));
 
 export const updateSituation = (id: string, patch: { title?: string; pinned?: boolean }) =>
   apiFetch(`/situations/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
@@ -52,5 +52,5 @@ export const reportMessage = (id: string, messageId: string) =>
   apiFetch(`/situations/${id}/messages/${messageId}/report`, { method: "POST" });
 
 export const getSource = cache((fileId: string, section?: string, translate?: boolean) =>
-  apiManagerCachedJson<SourceDocument>(`/sources/${fileId}${query({ section, translate: translate ? "true" : undefined })}`),
+  apiManagerJson<SourceDocument>(`/sources/${fileId}${query({ section, translate: translate ? "true" : undefined })}`),
 );

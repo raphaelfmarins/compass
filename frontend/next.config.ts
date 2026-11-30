@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Partial Prerendering: the static shell is prerendered, data areas stream into Suspense boundaries.
   cacheComponents: true,
-  // Links prefetch the route's App Shell, including cached session data; prefetch={true} adds URL data.
+  // Links prefetch the route's App Shell; prefetch={true} adds URL data.
   partialPrefetching: true,
   experimental: {
     serverActions: { bodySizeLimit: "50mb" },

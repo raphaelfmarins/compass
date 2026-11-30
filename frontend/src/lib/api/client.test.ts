@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const token = vi.hoisted(() => ({ value: "" }));
 
-vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((path: string) => {
     throw new Error(`REDIRECT ${path}`);
@@ -16,7 +15,7 @@ vi.mock("@/lib/auth", () => ({
   requiredEnv: vi.fn(() => "http://api.test"),
 }));
 
-import { ApiError, apiManagerCachedJson } from "./client";
+import { ApiError, apiManagerJson } from "./client";
 
 const jwt = (groups: string[]) =>
   `x.${Buffer.from(JSON.stringify({ sub: "u1", "custom:company_id": "c1", "cognito:groups": groups })).toString("base64url")}.y`;
@@ -24,7 +23,7 @@ const jwt = (groups: string[]) =>
 const respond = (status: number, body: unknown) =>
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
 
-describe("apiManagerCachedJson", () => {
+describe("apiManagerJson", () => {
   beforeEach(() => vi.unstubAllGlobals());
   afterEach(() => vi.clearAllMocks());
 
@@ -32,7 +31,7 @@ describe("apiManagerCachedJson", () => {
     token.value = jwt(["ADMIN"]);
     respond(200, {});
 
-    await expect(apiManagerCachedJson("/me")).rejects.toThrow("REDIRECT /admin/policy");
+    await expect(apiManagerJson("/me")).rejects.toThrow("REDIRECT /admin/policy");
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -40,14 +39,14 @@ describe("apiManagerCachedJson", () => {
     token.value = jwt(["MANAGER"]);
     respond(200, { onboarded: true });
 
-    await expect(apiManagerCachedJson("/me")).resolves.toEqual({ onboarded: true });
+    await expect(apiManagerJson("/me")).resolves.toEqual({ onboarded: true });
   });
 
   it("keeps API errors as ApiError with their status", async () => {
     token.value = jwt(["MANAGER"]);
     respond(403, { title: "Forbidden", detail: "Not a manager of this company" });
 
-    const error = await apiManagerCachedJson("/me").catch((e: unknown) => e);
+    const error = await apiManagerJson("/me").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(403);
   });
@@ -56,6 +55,6 @@ describe("apiManagerCachedJson", () => {
     token.value = jwt(["ADMIN", "MANAGER"]);
     respond(403, { title: "Forbidden" });
 
-    await expect(apiManagerCachedJson("/me")).rejects.toThrow("REDIRECT /admin/policy");
+    await expect(apiManagerJson("/me")).rejects.toThrow("REDIRECT /admin/policy");
   });
 });

@@ -29,6 +29,7 @@ resource "aws_db_instance" "main" {
   engine_version             = "18.7"
   instance_class             = "db.t4g.small"
   allocated_storage          = 20
+  max_allocated_storage      = 100 # storage autoscaling: RDS grows the volume when free space runs low
   storage_type               = "gp3"
   storage_encrypted          = true
   db_name                    = "compass"

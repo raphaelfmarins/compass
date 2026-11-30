@@ -5,7 +5,7 @@ import { managerRoute } from "./mock-manager.mjs";
 const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
 const DELAY_MS = Number(process.env.MOCK_API_DELAY_MS ?? 80);
 const COUNTRIES = ["BR", "FR", "US"];
-const TOPICS = ["Time off", "Working hours", "Remote work", "Expenses", "Leave", "Conduct", "Benefits", "Travel"];
+const TOPICS = ["TIME_OFF", "SICK_LEAVE", "SCHEDULING", "CONDUCT", "SEPARATION", "WELLBEING_PASS", "OTHER"];
 const ids = { draft: "00000000-0000-4000-8000-000000000003", live: "00000000-0000-4000-8000-000000000002", previous: "00000000-0000-4000-8000-000000000001" };
 
 const countries = (state) => COUNTRIES.map((country) => ({ country, state }));
@@ -34,12 +34,12 @@ const rule = (country, i) => ({
   id: `20000000-0000-4000-8000-${country === "BR" ? 1 : country === "FR" ? 2 : 3}${String(i).padStart(11, "0")}`,
   topic: TOPICS[i % TOPICS.length],
   text: `Employees in ${country} are entitled to the benefit described in section ${i + 1}, subject to the conditions of their contract and local law.`,
-  appliesTo: { country },
+  appliesTo: { countries: [country] },
   origin: "FILE",
   source: { fileId: files[i % files.length].id, fileName: files[i % files.length].name, section: `§${i + 1}` },
 });
 const rules = (country) => Array.from({ length: 40 }, (_, i) => rule(country, i));
-const topics = (country) => TOPICS.map((name) => ({ name, ruleCount: rules(country).filter((r) => r.topic === name).length }));
+const topics = (country) => TOPICS.map((code) => ({ code, ruleCount: rules(country).filter((r) => r.topic === code).length }));
 const changes = (country) => {
   const all = rules(country);
   const items = [

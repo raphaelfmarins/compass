@@ -1,13 +1,13 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { toActionResult, type ActionResult } from "@/lib/action-result";
-import { ApiError, companyTag } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
 import * as api from "@/lib/api/policy";
 import type { Country, GapFix, RejectedFile, RejectionProblem, RejectionReason, Rule } from "@/lib/api/types";
+import { revalidateScreens } from "@/lib/revalidate";
 import { toRolloutRequest, type RolloutDates } from "@/lib/rollout";
 
-/** Runs a mutation, then expires the company's cached policy data so every admin reads fresh data. */
+/** Runs a mutation, then re-renders with fresh policy data. */
 async function mutate(run: () => Promise<unknown>) {
   const result = await toActionResult(run);
   await refreshPolicy();
@@ -16,7 +16,7 @@ async function mutate(run: () => Promise<unknown>) {
 
 /** Re-reads the policy from the API; used while draft files are processed outside this app. */
 export async function refreshPolicy() {
-  updateTag(await companyTag("policy"));
+  revalidateScreens();
 }
 
 /** With a coverage gap, the fix is applied and the draft published in one call. */
