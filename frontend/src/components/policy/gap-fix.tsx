@@ -3,6 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
+import { useFileIssue } from "@/hooks/use-file-issue";
 import type { CoverageGap, PolicyFile } from "@/lib/api/types";
 import { ACCEPTED_FILES, gapNote, type GapChoice, type GapUpload, type GapUploadState } from "@/lib/policy";
 import { cn } from "@/lib/utils";
@@ -98,6 +99,7 @@ export function GapFixFields({ gap, choice, contact, onChoice, onContact, upload
 /** One line under "Upload a file": progress, the outcome, or why the file can't close the gap. */
 function UploadStatus({ state, upload, file }: { state: GapUploadState; upload: GapUpload; file?: PolicyFile }) {
   const t = useTranslations("policy");
+  const issue = useFileIssue();
   const line = (() => {
     switch (state) {
       case "uploading":
@@ -109,9 +111,9 @@ function UploadStatus({ state, upload, file }: { state: GapUploadState; upload: 
       case "notCovering":
         return { text: t("gap.notCovering"), error: true };
       case "blocked":
-        return { text: t("files.finding", { finding: file?.error ?? t("files.blocked") }), error: true };
+        return { text: (file && issue(file)) ?? t("files.blocked"), error: true };
       case "failed":
-        return { text: file?.error ?? t("files.failed"), error: true };
+        return { text: (file && issue(file)) ?? t("files.failed"), error: true };
       case "rejected":
         return { text: t("upload.notAccepted", { reason: t(`upload.reasons.${upload.rejected!}`) }), error: true };
       case "error":

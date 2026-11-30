@@ -2,6 +2,7 @@ package ai.voxa.compass.worker
 
 import ai.voxa.compass.config.WORKER_PROFILE
 import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.service.NotFoundException
 import ai.voxa.compass.service.PolicyFilePipeline
 import ai.voxa.compass.service.ScanStatus
@@ -53,8 +54,9 @@ class PolicyFileActivitiesImpl(private val pipeline: PolicyFilePipeline) : Polic
         pipeline.block(file.companyId, file.fileId, reason)
     }
 
-    override fun failFile(file: PolicyFileRef, error: String) = translated {
-        pipeline.fail(file.fileId, error)
+    /** Executions started before failure codes pass English text: those fail as [FailureReason.PROCESSING_FAILED]. */
+    override fun failFile(file: PolicyFileRef, reason: String) = translated {
+        pipeline.fail(file.fileId, FailureReason.fromCode(reason))
     }
 
     override fun discardResults(file: PolicyFileRef) = pipeline.discardResults(file.companyId, file.fileId)

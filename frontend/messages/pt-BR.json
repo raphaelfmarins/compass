@@ -18,6 +18,20 @@
     "cancel": "Cancelar",
     "error": "Algo deu errado. Tente de novo."
   },
+  "errors": {
+    "ROLLOUT_IN_PROGRESS": "Há uma implantação em andamento. Tente de novo quando ela terminar.",
+    "NO_DRAFT": "O rascunho não existe mais. Atualize a página.",
+    "BLOCKED_FILES": "Remova ou substitua os arquivos bloqueados para publicar.",
+    "FILES_NOT_PROCESSED": "Espere todos os arquivos serem processados e publique.",
+    "GAP_FIX_REQUIRED": "Escolha como os gestores falam com o RH em casos sensíveis e publique.",
+    "NO_PREVIOUS_CONTACT": "A versão anterior não tem um contato do RH para manter. Defina um aqui.",
+    "SITUATION_DONE": "Esta situação já foi concluída.",
+    "SITUATION_OPEN": "Esta situação já está aberta.",
+    "SETUP_REQUIRED": "Defina primeiro seu idioma e sua localização.",
+    "NOT_FOUND": "Isto não está mais disponível. Atualize a página.",
+    "FORBIDDEN": "Você não tem acesso a isto.",
+    "ANSWER_UNAVAILABLE": "O Compass não conseguiu responder agora. Tente de novo."
+  },
   "manager": {
     "nav": {
       "label": "Principal",
@@ -288,7 +302,18 @@
       "remove": "Remover",
       "empty": "Nenhum arquivo ainda.",
       "blocked": "Bloqueado",
-      "finding": "{finding}. Este arquivo não pode ser usado.",
+      "blockReasons": {
+        "MALWARE": "Encontramos malware neste arquivo e o excluímos.",
+        "HIDDEN_INSTRUCTIONS": "Este arquivo tem instruções direcionadas a uma IA. Por segurança, ele não pode ser usado.",
+        "HIDDEN_INSTRUCTIONS_ON_PAGE": "A página {page} tem instruções direcionadas a uma IA. Por segurança, este arquivo não pode ser usado."
+      },
+      "failureReasons": {
+        "UNREADABLE": "Não conseguimos ler este arquivo. Verifique se ele abre e substitua-o.",
+        "NO_TEXT": "Este arquivo não tem texto legível, como uma imagem digitalizada. Substitua-o por uma versão com texto.",
+        "UNSCANNABLE": "Não conseguimos verificar se este arquivo tem malware. Substitua-o para tentar de novo.",
+        "SCAN_TIMEOUT": "A verificação de malware demorou demais. Substitua o arquivo para tentar de novo.",
+        "PROCESSING_FAILED": "Algo deu errado ao processar este arquivo. Substitua-o para tentar de novo."
+      },
       "hiddenLinks": "{count, plural, one {# link não será mostrado} other {# links não serão mostrados}} aos gestores"
     },
     "upload": {

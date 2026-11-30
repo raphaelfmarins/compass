@@ -1,9 +1,6 @@
 package ai.voxa.compass.controller
 
-import ai.voxa.compass.domain.assist.AnswerUnavailableException
 import ai.voxa.compass.service.AssistStep
-import ai.voxa.compass.service.ForbiddenException
-import ai.voxa.compass.service.NotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
@@ -59,16 +56,8 @@ class ReplyStream(
         return emitter
     }
 
-    private fun problem(e: Exception): ProblemDetail = when (e) {
-        is NotFoundException -> ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.message)
-        is ForbiddenException -> ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.message)
-        is IllegalArgumentException -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.message)
-        is IllegalStateException -> ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.message)
-        is AnswerUnavailableException -> ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "Compass could not answer right now. Try again.")
-        else -> {
-            log.error("Reply failed: {}", e.javaClass.simpleName)
-            ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-        }
+    private fun problem(e: Exception): ProblemDetail = problemOf(e).also {
+        if (it.status == HttpStatus.INTERNAL_SERVER_ERROR.value()) log.error("Reply failed: {}", e.javaClass.simpleName)
     }
 
     private companion object {

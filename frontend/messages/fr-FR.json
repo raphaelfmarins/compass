@@ -18,6 +18,20 @@
     "cancel": "Annuler",
     "error": "Une erreur s’est produite. Réessayez."
   },
+  "errors": {
+    "ROLLOUT_IN_PROGRESS": "Un déploiement est en cours. Réessayez une fois qu’il est terminé.",
+    "NO_DRAFT": "Le brouillon n’existe plus. Actualisez la page.",
+    "BLOCKED_FILES": "Retirez ou remplacez les fichiers bloqués pour publier.",
+    "FILES_NOT_PROCESSED": "Attendez que tous les fichiers soient traités, puis publiez.",
+    "GAP_FIX_REQUIRED": "Choisissez comment les managers joignent les RH pour les cas sensibles, puis publiez.",
+    "NO_PREVIOUS_CONTACT": "La version précédente n’a pas de contact RH à conserver. Indiquez-en un ici.",
+    "SITUATION_DONE": "Cette situation est déjà terminée.",
+    "SITUATION_OPEN": "Cette situation est déjà ouverte.",
+    "SETUP_REQUIRED": "Choisissez d’abord votre langue et votre lieu.",
+    "NOT_FOUND": "Cet élément n’est plus disponible. Actualisez la page.",
+    "FORBIDDEN": "Vous n’avez pas accès à cet élément.",
+    "ANSWER_UNAVAILABLE": "Compass n’a pas pu répondre pour le moment. Réessayez."
+  },
   "manager": {
     "nav": {
       "label": "Principal",
@@ -288,7 +302,18 @@
       "remove": "Retirer",
       "empty": "Aucun fichier pour l’instant.",
       "blocked": "Bloqué",
-      "finding": "{finding}. Ce fichier ne peut pas être utilisé.",
+      "blockReasons": {
+        "MALWARE": "Nous avons trouvé un logiciel malveillant dans ce fichier et l'avons supprimé.",
+        "HIDDEN_INSTRUCTIONS": "Ce fichier contient des instructions destinées à une IA. Par sécurité, il ne peut pas être utilisé.",
+        "HIDDEN_INSTRUCTIONS_ON_PAGE": "La page {page} contient des instructions destinées à une IA. Par sécurité, ce fichier ne peut pas être utilisé."
+      },
+      "failureReasons": {
+        "UNREADABLE": "Impossible de lire ce fichier. Vérifiez qu'il s'ouvre, puis remplacez-le.",
+        "NO_TEXT": "Ce fichier ne contient pas de texte lisible, comme une image numérisée. Remplacez-le par une version texte.",
+        "UNSCANNABLE": "Impossible de vérifier si ce fichier contient un logiciel malveillant. Remplacez-le pour réessayer.",
+        "SCAN_TIMEOUT": "La vérification antivirus a pris trop de temps. Remplacez le fichier pour réessayer.",
+        "PROCESSING_FAILED": "Un problème est survenu pendant le traitement de ce fichier. Remplacez-le pour réessayer."
+      },
       "hiddenLinks": "{count, plural, one {# lien ne sera pas montré} other {# liens ne seront pas montrés}} aux managers"
     },
     "upload": {

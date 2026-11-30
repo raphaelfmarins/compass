@@ -3,6 +3,7 @@ package ai.voxa.compass.controller
 import ai.voxa.compass.IntegrationTest
 import ai.voxa.compass.TestDocuments
 import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.CoverageGap
 import ai.voxa.compass.repository.FileSecurityFindingJpaRepository
 import ai.voxa.compass.service.ExtractedRule
@@ -169,7 +170,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             upload("benefits.txt")
                 .andExpect(status().isConflict)
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.detail").value("A rollout is in progress"))
+                .andExpect(jsonPath("$.code").value("ROLLOUT_IN_PROGRESS"))
         }
 
         @Test
@@ -416,11 +417,12 @@ class PolicyAdminApiTest : IntegrationTest() {
             publish("BR" to null)
                 .andExpect(status().isConflict)
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("FILES_NOT_PROCESSED"))
         }
 
         @Test
         fun `publishing without a draft is not found`() {
-            publish("BR" to null).andExpect(status().isNotFound)
+            publish("BR" to null).andExpect(status().isNotFound).andExpect(jsonPath("$.code").value("NOT_FOUND"))
         }
 
         @Test
@@ -496,13 +498,14 @@ class PolicyAdminApiTest : IntegrationTest() {
             val (handbook, benefits) = uploadIds("handbook.txt", "benefits.txt").map(UUID::fromString)
 
             workers.reportProgress(handbook, 40)
-            workers.fail(benefits, "Unreadable file")
+            workers.fail(benefits, FailureReason.NO_TEXT)
 
             mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/files").asAdmin())
                 .andExpect(jsonPath("$[0].status").value("PROCESSING"))
                 .andExpect(jsonPath("$[0].progress").value(40))
                 .andExpect(jsonPath("$[1].status").value("FAILED"))
-                .andExpect(jsonPath("$[1].error").value("Unreadable file"))
+                .andExpect(jsonPath("$[1].failureReason").value("NO_TEXT"))
+                .andExpect(jsonPath("$[1].blockReason").doesNotExist())
             overview().andExpect(jsonPath("$.versions[0].progress").value(20))
         }
 
@@ -562,8 +565,9 @@ class PolicyAdminApiTest : IntegrationTest() {
                 multipart(HttpMethod.PUT, "/api/admin/policy/draft/files/$handbook")
                     .file(MockMultipartFile("file", "handbook.pdf", null, "not a pdf".toByteArray())).asAdmin(),
             )
-                .andExpect(status().isUnprocessableContent)
+                .andExpect(status().isUnsupportedMediaType)
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("FILE_REJECTED"))
                 .andExpect(jsonPath("$.reason").value("UNSUPPORTED_TYPE"))
 
             filesOf(0).andExpect(jsonPath("$[*].id").value(contains(handbook)))
@@ -577,11 +581,13 @@ class PolicyAdminApiTest : IntegrationTest() {
 
             filesOf(0)
                 .andExpect(jsonPath("$[1].status").value("BLOCKED"))
-                .andExpect(jsonPath("$[1].error").value("Hidden instructions found on page 3"))
+                .andExpect(jsonPath("$[1].blockReason").value("HIDDEN_INSTRUCTIONS"))
+                .andExpect(jsonPath("$[1].blockPage").value(3))
+                .andExpect(jsonPath("$[1].failureReason").doesNotExist())
                 .andExpect(jsonPath("$[1].ruleCount").doesNotExist())
             publish("BR" to null)
                 .andExpect(status().isConflict)
-                .andExpect(jsonPath("$.detail").value("Remove or replace blocked files to publish"))
+                .andExpect(jsonPath("$.code").value("BLOCKED_FILES"))
         }
 
         @Test
@@ -589,7 +595,9 @@ class PolicyAdminApiTest : IntegrationTest() {
             val fileId = UUID.fromString(uploadIds("handbook.txt").single())
             workers.block(fileId, BlockReason.MALWARE)
 
-            filesOf(0).andExpect(jsonPath("$[0].error").value("Malware detected"))
+            filesOf(0)
+                .andExpect(jsonPath("$[0].blockReason").value("MALWARE"))
+                .andExpect(jsonPath("$[0].blockPage").doesNotExist())
             mvc.perform(get("/api/admin/policy/files/$fileId/download").asAdmin()).andExpect(status().isNotFound)
         }
 
@@ -612,7 +620,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             uploadIds("benefits.txt")
             overview().andExpect(jsonPath("$.versions[0].coverageGap").doesNotExist())
 
-            workers.fail(UUID.fromString(JsonPath.read<List<String>>(filesOf(0).andReturn().response.contentAsString, "$[*].id")[1]), "Unreadable")
+            workers.fail(UUID.fromString(JsonPath.read<List<String>>(filesOf(0).andReturn().response.contentAsString, "$[*].id")[1]), FailureReason.UNREADABLE)
 
             overview()
                 .andExpect(jsonPath("$.versions[0].coverageGap.missingCountries").value(contains("BR")))
@@ -623,9 +631,13 @@ class PolicyAdminApiTest : IntegrationTest() {
         fun `publishing with a gap needs a fix`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
 
-            publish("BR" to null, gapFix = null).andExpect(status().isConflict)
-            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": " "}""").andExpect(status().isBadRequest)
-            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isConflict)
+            publish("BR" to null, gapFix = null).andExpect(status().isConflict).andExpect(jsonPath("$.code").value("GAP_FIX_REQUIRED"))
+            publish("BR" to null, gapFix = """{"type": "SET_HERE", "contact": " "}""")
+                .andExpect(status().isBadRequest)
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+            publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""")
+                .andExpect(status().isConflict)
+                .andExpect(jsonPath("$.code").value("NO_PREVIOUS_CONTACT"))
         }
 
         @Test

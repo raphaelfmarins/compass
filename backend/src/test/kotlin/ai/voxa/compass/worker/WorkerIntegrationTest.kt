@@ -42,6 +42,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The workers against a real Temporal dev server, Postgres and S3; only the language model is mocked. */
@@ -117,14 +118,14 @@ class WorkerIntegrationTest : IntegrationTest() {
     }
 
     @Test
-    fun `a file without readable text fails with a short error`() {
+    fun `a file without readable text fails with its reason`() {
         val fileId = upload("broken.pdf", "%PDF-1.7\nnot really a pdf".toByteArray())
 
         temporalProcessing.start(companyId, fileId)
 
         val file = awaitStatus(fileId, "FAILED", "PROCESSED")
         assertEquals("FAILED", file["status"])
-        assertEquals("Could not read text from this file", file["error"])
+        assertEquals("UNREADABLE", file["failureReason"])
     }
 
     @Test
@@ -154,7 +155,7 @@ class WorkerIntegrationTest : IntegrationTest() {
 
         val file = awaitStatus(fileId, "BLOCKED", "PROCESSED", "FAILED")
         assertEquals("BLOCKED", file["status"])
-        assertEquals("Malware detected", file["error"])
+        assertEquals("MALWARE", file["blockReason"])
         assertEquals(emptyList(), s3Keys("$companyId/policy-files/$fileId"))
         mvc.perform(get("/api/admin/policy/files/$fileId/download").asAdmin()).andExpect(status().isNotFound)
     }
@@ -167,7 +168,8 @@ class WorkerIntegrationTest : IntegrationTest() {
 
         val file = awaitStatus(fileId, "BLOCKED", "PROCESSED", "FAILED")
         assertEquals("BLOCKED", file["status"])
-        assertEquals("Hidden instructions found", file["error"])
+        assertEquals("HIDDEN_INSTRUCTIONS", file["blockReason"])
+        assertNull(file["blockPage"])
         assertTrue(s3Keys("$companyId/policy-files/$fileId").isNotEmpty(), "the original stays for download")
     }
 

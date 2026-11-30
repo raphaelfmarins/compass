@@ -62,7 +62,7 @@ describe("FileTable", () => {
 
   it("shows a blocked file in red with its finding instead of rules", async () => {
     const user = userEvent.setup();
-    const blocked = file({ id: "f-3", name: "08-france-travail-dimanche.docx", status: "BLOCKED", progress: 40, ruleCount: undefined, error: "Hidden instructions found on page 3" });
+    const blocked = file({ id: "f-3", name: "08-france-travail-dimanche.docx", status: "BLOCKED", progress: 40, ruleCount: undefined, blockReason: "HIDDEN_INSTRUCTIONS", blockPage: 3 });
     renderWithIntl(<FileTable files={[blocked]} versionId="v-draft" editable country="FR" />);
 
     const row = screen.getByText("08-france-travail-dimanche.docx").closest<HTMLElement>('[role="row"]')!;
@@ -71,7 +71,7 @@ describe("FileTable", () => {
     expect(within(row).getByText("—")).toBeInTheDocument();
 
     await user.click(within(row).getByRole("button", { name: "Show rules from 08-france-travail-dimanche.docx" }));
-    expect(screen.getByText("Hidden instructions found on page 3. This file can't be used.")).toBeInTheDocument();
+    expect(screen.getByText("Page 3 has instructions aimed at an AI. For safety, this file can't be used.")).toBeInTheDocument();
     expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-3", expect.anything());
 
     await user.click(within(row).getByRole("button", { name: "Edit file" }));

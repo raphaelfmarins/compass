@@ -2,6 +2,7 @@ package ai.voxa.compass.service
 
 import ai.voxa.compass.config.WORKER_PROFILE
 import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.PolicySections
 import ai.voxa.compass.domain.policy.Section
 import ai.voxa.compass.domain.policy.TextScreening
@@ -44,7 +45,7 @@ class PolicyFilePipeline(
         processing.reportProgress(fileId, Progress.READ)
         val extracted = textExtractor.extract(file.name, content)
         val text = extracted.copy(pages = extracted.pages.map(TextScreening::stripHiddenCharacters))
-        if (text.pages.all { it.isBlank() }) throw UnprocessableFileException("The file has no readable text")
+        if (text.pages.all { it.isBlank() }) throw UnprocessableFileException(FailureReason.NO_TEXT)
         return results.putResult(companyId, fileId, TEXT_RESULT, json.writeValueAsBytes(text))
     }
 
@@ -75,7 +76,7 @@ class PolicyFilePipeline(
     fun extractSections(companyId: String, fileId: UUID, textKey: String): String {
         val text = json.readValue(results.getResult(textKey), ExtractedText::class.java)
         val sections = PolicySections.split(text.text)
-        if (sections.isEmpty()) throw UnprocessableFileException("The file has no readable text")
+        if (sections.isEmpty()) throw UnprocessableFileException(FailureReason.NO_TEXT)
         processing.reportProgress(fileId, Progress.EXTRACTED)
         return results.putResult(companyId, fileId, SECTIONS_RESULT, json.writeValueAsBytes(sections))
     }
@@ -109,7 +110,7 @@ class PolicyFilePipeline(
         if (reason.deletesOriginal) files.purge(companyId, fileId)
     }
 
-    fun fail(fileId: UUID, error: String) = processing.fail(fileId, error)
+    fun fail(fileId: UUID, reason: FailureReason) = processing.fail(fileId, reason)
 
     fun discardResults(companyId: String, fileId: UUID) = results.deleteResults(companyId, fileId)
 

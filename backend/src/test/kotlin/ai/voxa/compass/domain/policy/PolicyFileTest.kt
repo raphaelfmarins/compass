@@ -47,9 +47,15 @@ class PolicyFileTest {
 
     @Test
     fun `failed file keeps its progress`() {
-        val file = file("handbook.pdf").processing(30).failed("Unreadable")
+        val file = file("handbook.pdf").processing(30).failed(FailureReason.UNREADABLE)
 
         assertEquals(FileStatus.FAILED, file.status)
         assertEquals(30, file.progress)
+    }
+
+    @Test
+    fun `a failure code reads back as its reason and older text as a processing failure`() {
+        assertEquals(FailureReason.NO_TEXT, FailureReason.fromCode("NO_TEXT"))
+        assertEquals(FailureReason.PROCESSING_FAILED, FailureReason.fromCode("Could not read text from this file"))
     }
 }

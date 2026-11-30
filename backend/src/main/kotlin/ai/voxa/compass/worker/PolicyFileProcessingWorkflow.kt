@@ -1,6 +1,7 @@
 package ai.voxa.compass.worker
 
 import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.service.ScanStatus
 import io.temporal.activity.ActivityInterface
 import io.temporal.activity.ActivityOptions
@@ -20,12 +21,8 @@ object Failures {
     /** The file was removed or replaced, or the draft discarded: stop quietly. */
     const val FILE_LEFT_DRAFT = "FileLeftDraft"
 
-    /** The file cannot be processed; the message is shown to Admin. */
+    /** The file cannot be processed; the message is the [FailureReason] name. */
     const val UNPROCESSABLE = "Unprocessable"
-
-    const val RETRIES_EXHAUSTED_MESSAGE = "Processing failed; replace the file to try again"
-    const val UNSCANNABLE_MESSAGE = "The file could not be scanned for malware; replace it to try again"
-    const val SCAN_TIMEOUT_MESSAGE = "The malware scan took too long; replace the file to try again"
 }
 
 data class PolicyFileRef(val companyId: String, val fileId: UUID)
@@ -59,7 +56,8 @@ interface PolicyFileActivities {
 
     fun blockFile(file: PolicyFileRef, reason: BlockReason)
 
-    fun failFile(file: PolicyFileRef, error: String)
+    /** [reason] is a [FailureReason] name; it stays a string so executions started before codes keep working. */
+    fun failFile(file: PolicyFileRef, reason: String)
 
     fun discardResults(file: PolicyFileRef)
 }
@@ -133,7 +131,7 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
             when (cause?.type) {
                 Failures.FILE_LEFT_DRAFT -> Unit
                 Failures.UNPROCESSABLE -> failFile(file, cause.originalMessage)
-                else -> failFile(file, Failures.RETRIES_EXHAUSTED_MESSAGE)
+                else -> failFile(file, FailureReason.PROCESSING_FAILED)
             }
         } finally {
             activities.discardResults(file)
@@ -163,12 +161,12 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
                     return false
                 }
                 ScanStatus.UNSCANNABLE -> {
-                    failFile(file, Failures.UNSCANNABLE_MESSAGE)
+                    failFile(file, FailureReason.UNSCANNABLE)
                     return false
                 }
                 ScanStatus.PENDING -> {
                     if (Workflow.currentTimeMillis() >= deadline) {
-                        failFile(file, Failures.SCAN_TIMEOUT_MESSAGE)
+                        failFile(file, FailureReason.SCAN_TIMEOUT)
                         return false
                     }
                     Workflow.sleep(PolicyFileProcessingWorkflow.SCAN_POLL_INTERVAL)
@@ -196,9 +194,11 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
         const val RULE_EMBEDDINGS_VERSION = 1
     }
 
-    private fun failFile(file: PolicyFileRef, error: String) {
+    private fun failFile(file: PolicyFileRef, reason: FailureReason) = failFile(file, reason.name)
+
+    private fun failFile(file: PolicyFileRef, reason: String) {
         try {
-            activities.failFile(file, error)
+            activities.failFile(file, reason)
         } catch (e: ActivityFailure) {
             Workflow.getLogger(javaClass).warn("Could not mark policy file {} as failed", file.fileId)
         }
