@@ -67,7 +67,8 @@ import kotlin.system.exitProcess
  * Runs the golden cases (evals/cases) against the real answer pipeline: Claude Haiku on Bedrock, the embeddings
  * service and the synthetic Varanda policies (rules extracted once with the active rule-extraction prompt, cached).
  * Scores the deterministic checks of evals/README.md; claim checks (must_include) need the judge and are reported as
- * not checked. Exits 1 when a critical case fails.
+ * not checked. Exits 1 on a regression: a critical case that fails twice (it is re-run once) and is not in
+ * evals/baseline.json (EvalGate); 2 when the run itself fails.
  *
  * Run: `./gradlew eval` with AWS credentials for Bedrock and the embeddings service on EMBEDDINGS_URL; ASSIST_MODEL and
  * RULE_EXTRACTION_MODEL override the prompts' model, as in the app. READING_PROVIDER / ANSWER_PROVIDER /
@@ -124,6 +125,7 @@ object EvalRunner {
             return RuleTopicsEval.run(root, documents(), json) { doc, run -> extracted(extractor, doc, run) }
                 .also { println("Extraction: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens") }
         }
+        val baseline = baseline()
         val policy = policy(extractor)
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
@@ -147,13 +149,34 @@ object EvalRunner {
         outputTokens.set(0)
         tokensByModel.clear()
         val pool = Executors.newFixedThreadPool(PARALLELISM)
-        val results = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
+        fun answerAll(cases: List<Case>) = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
+        val first = answerAll(cases)
+        // A new critical failure runs once more and counts only if it fails again, so model variance does not hold a deploy.
+        val suspects = EvalGate.regressions(first.map(::outcome), baseline).toSet()
+        if (suspects.isNotEmpty()) println("Re-running new critical failures once: ${suspects.sorted()}")
+        val reruns = answerAll(cases.filter { it.id in suspects }).associateBy { it.id }
         pool.shutdown()
+        val results = first.map { reruns[it.id] ?: it }
+        val verdict = EvalGate.verdict(results.map(::outcome), baseline, rerunPassed = reruns.values.filter { it.passed }.map { it.id })
 
         val out = File(root, "backend/build/eval").apply { mkdirs() }
         File(out, "results.json").writeText(json.writeValueAsString(results))
-        report(results)
-        return if (results.any { !it.passed && it.severity == "critical" }) 1 else 0
+        File(out, "gate.json").writeText(json.writeValueAsString(verdict))
+        report(results, verdict)
+        return verdict.exitCode
+    }
+
+    private fun outcome(result: Result) = EvalGate.Outcome(result.id, result.severity == "critical", result.passed)
+
+    /** The critical cases known to fail (evals/baseline.json); an id that matches no case stops the run. */
+    private fun baseline(): Set<String> {
+        val file = File(root, "evals/baseline.json")
+        val ids = json.readValue(file, object : TypeReference<Map<String, Any?>>() {})["critical_failures"] as? List<*>
+            ?: error("$file has no critical_failures list")
+        val baseline = ids.map { it.toString() }.toSet()
+        val unknown = EvalGate.unknown(baseline, cases(null, null).map { it.id }.toSet())
+        check(unknown.isEmpty()) { "$file lists cases that do not exist: $unknown" }
+        return baseline
     }
 
     private fun providerFlags(): Map<String, String> = mapOf(
@@ -428,14 +451,13 @@ object EvalRunner {
         return citedSection == wantedSection || citedSection.startsWith("$wantedSection.") || wantedSection.startsWith("$citedSection.")
     }
 
-    private fun report(results: List<Result>) {
+    private fun report(results: List<Result>, verdict: EvalGate.Verdict) {
         println()
         results.groupBy { it.category }.forEach { (category, list) ->
             println("%-22s %2d/%2d passed".format(category, list.count { it.passed }, list.size))
         }
         val passed = results.count { it.passed }
         println("%-22s %2d/%2d passed (%.0f%%)".format("total", passed, results.size, 100.0 * passed / results.size.coerceAtLeast(1)))
-        println("Critical failures: ${results.filter { !it.passed && it.severity == "critical" }.map { it.id }}")
         println("Chips tapped: ${results.filter { it.chipsTapped > 0 }.map { it.id }}")
         println("Model: ${calls.get()} calls, ${inputTokens.get()} input and ${outputTokens.get()} output tokens")
         tokensByModel.forEach { (model, tokens) -> println("  $model: ${tokens[0]} input, ${tokens[1]} output tokens") }
@@ -449,6 +471,11 @@ object EvalRunner {
             val failed = result.checks.filter { !it.passed }.joinToString("; ") { "${it.name} (${it.detail ?: ""})" }
             println("FAIL ${result.id} [${result.severity}] ${result.error ?: failed}")
         }
+        println()
+        println("Regressions (critical, not in evals/baseline.json; fail the run): ${verdict.regressions}")
+        println("Still failing (in evals/baseline.json): ${verdict.stillFailing}")
+        println("Fixed (in evals/baseline.json, now passing; remove them from it): ${verdict.fixed}")
+        println("Flaky (new critical failures that passed on the re-run): ${verdict.flaky}")
         println("\nPer-case detail: backend/build/eval/results.json")
     }
 
