@@ -73,6 +73,18 @@ class ManagerSituationTest {
     }
 
     @Test
+    fun `a situation that began with small talk takes the title of its first real exchange, and keeps it`() {
+        val situation = situation("Oi")
+        situation.exchange(Reply.smallTalk(SmallTalk.INTRODUCTION), update = SituationUpdate(title = "Saudação"))
+        assertEquals("Oi", situation.title)
+
+        situation.exchange(answer(), update = SituationUpdate(title = "Vacation in December"))
+        situation.exchange(answer(), update = SituationUpdate(title = "Twenty days"))
+
+        assertEquals("Vacation in December", situation.title)
+    }
+
+    @Test
     fun `rename keeps a trimmed title and rejects empty or long ones`() {
         val situation = situation()
         situation.rename("  Marcos vacation ")

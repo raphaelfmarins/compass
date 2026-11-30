@@ -78,7 +78,8 @@ data class AssistResult(val reply: Reply, val reading: Reading, val context: Sit
  * The manager answer pipeline, one synchronous request: context, location, retrieval (live version for the country,
  * ranked by vector similarity), route and answer (Claude Haiku), then the pipeline's own checks (ReplyAssembly) and the answer language (ReplyLanguage).
  * With no rule to answer from, it skips the answer model and replies that the policy does not cover it yet. Small talk
- * (thanks, a greeting, an unrelated question) gets its code right after the reading, with nothing retrieved or learnt.
+ * (thanks, a greeting, an unrelated question) gets its code right after the reading, with nothing retrieved or learnt;
+ * a contract or location set by hand is always answered.
  */
 @Service
 class AssistService(
@@ -109,7 +110,9 @@ class AssistService(
         val conversation = request.history + Turn(Speaker.MANAGER, request.text)
         val managerText = conversation.filter { it.speaker == Speaker.MANAGER }.joinToString("\n") { it.text }
         val reading = model { reader.read(conversation, request.language, request.home) }.checkedAgainst(managerText)
-        reading.smallTalkIn(request.text)?.let { return AssistResult(Reply.smallTalk(it), reading, request.known) }
+        if (request.override == SituationContext()) {
+            reading.smallTalkIn(request.text)?.let { return AssistResult(Reply.smallTalk(it), reading, request.known) }
+        }
         val said = reading.context.updatedWith(request.override)
         val location = request.override.country?.let { LocationResolution.Known(it, request.override.location) }
             ?: SituationLocation.resolve(reading, request.known, request.home, request.rules.countries, request.language)

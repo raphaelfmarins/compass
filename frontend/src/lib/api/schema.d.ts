@@ -1130,10 +1130,11 @@ export interface components {
         };
         HrContact: {
             /**
-             * @description Every HR route has one. The policy's contact rule for the situation (one the answer cites, a contact
-             *     set by an Admin, or one that names an email, link or channel), translated into the manager's language
-             *     when needed and without internal ids; when the policy has none, a generic line in the manager's
-             *     language ("Fale com o RH") alone, without chips or `source`.
+             * @description Every HR route has one, except when only the generic line applies and the reply has an `hrMessage`.
+             *     The policy's contact rule for the situation (one the answer cites, a contact set by an Admin, or one
+             *     that names an email, link or channel), translated into the manager's language when needed and without
+             *     internal ids; when the policy has none, a generic line in the manager's language ("Fale com o RH")
+             *     alone, without chips or `source`, left out when the reply has an `hrMessage`.
              */
             text: string;
             emails?: string[];

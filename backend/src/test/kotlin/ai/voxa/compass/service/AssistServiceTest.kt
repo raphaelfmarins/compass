@@ -140,6 +140,16 @@ class AssistServiceTest {
     }
 
     @Test
+    fun `a contract or location set by hand is answered, whatever the reading says`() {
+        every { reader.read(any(), any(), any()) } returns Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT)
+
+        val result = service.reply(request(text = "CLT · São Paulo, Brasil").copy(override = SituationContext(contractType = "CLT")))
+
+        assertEquals(ReplyKind.ANSWER, result.reply.kind)
+        assertEquals("CLT", result.context.contractType)
+    }
+
+    @Test
     fun `thanks with a new question is answered from the policy`() {
         every { reader.read(any(), any(), any()) } returns Reading(smallTalk = SmallTalk.ACKNOWLEDGEMENT, person = "Marcos")
 
@@ -212,6 +222,27 @@ class AssistServiceTest {
         assertEquals(listOf("Notez les dates du congé dans le calendrier."), reply.nextSteps)
         assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", step, index = 0)), reply.originals)
         verify(exactly = 1) { translator.translate(verdict, Language.FR_FR) }
+    }
+
+    @Test
+    fun `no generic HR contact is logged when the HR message replaces the line`() {
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.HR_ALIGNMENT, verdict = "Align with HR.", citedRefs = listOf("R1"), hrMessage = "Hi team, can we align?")
+        val withoutContact = Policy("no-contact", clock).apply {
+            addFiles(listOf(PolicyFile(UUID.randomUUID(), "ferias.md", 1, clock.instant())))
+            markProcessed("ferias.md", listOf(vacation.copy(id = UUID.randomUUID())))
+        }
+        val logs = ListAppender<ILoggingEvent>().apply { start() }
+        val logger = LoggerFactory.getLogger(AssistService::class.java) as Logger
+        logger.addAppender(logs)
+
+        val reply = try {
+            service.reply(request().copy(rules = RuleSource.Fixed(withoutContact.draft!!))).reply
+        } finally {
+            logger.detachAppender(logs)
+        }
+
+        assertNull(reply.hrContact)
+        assertTrue(logs.list.none { it.formattedMessage.startsWith("hr_contact") }, "${logs.list}")
     }
 
     @Test

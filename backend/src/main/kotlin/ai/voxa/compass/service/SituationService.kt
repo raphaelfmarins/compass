@@ -170,7 +170,7 @@ class SituationService(
         situation.addExchange(
             ManagerMessage(UUID.randomUUID(), text.trim(), now),
             AssistantMessage(UUID.randomUUID(), result.reply, now),
-            SituationUpdate(result.context, result.reading.category),
+            SituationUpdate(result.context, result.reading.category, result.reading.title),
         )
         val names = result.reading.people + manager.name + manager.name.substringBefore(' ')
         transaction.execute {
@@ -208,11 +208,13 @@ class SituationService(
     companion object {
         private const val MAX_CONTRACT_LENGTH = 60
 
-        /** What a small-talk reply said, for the models (the web writes it in the manager's language). */
+        /** What a small-talk reply said, for the models: the web's en-US line (frontend/messages, manager.smallTalk). */
         private val SMALL_TALK_TEXT = mapOf(
             SmallTalk.ACKNOWLEDGEMENT to "You're welcome! If anything new comes up, just tell me.",
-            SmallTalk.INTRODUCTION to "I help you handle people situations on your team under your company's HR policies.",
-            SmallTalk.OFF_TOPIC to "I can only help with people situations on your team under your company's HR policies.",
+            SmallTalk.INTRODUCTION to "Hi! I help you handle people situations on your team, like time off, schedules or sick leave, " +
+                "under your company's policies. Tell me what's going on.",
+            SmallTalk.OFF_TOPIC to "I can only help with people situations on your team, under your company's policies. " +
+                "Tell me what's going on with your team.",
         )
 
         /** How a stored message reads to the models in later turns. */

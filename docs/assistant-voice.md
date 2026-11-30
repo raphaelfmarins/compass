@@ -35,7 +35,7 @@ Detail (assumptions, other policies checked, the exact rule quote) goes under "H
 
 ## HR routes
 
-- Name the HR contact for the situation's country, taken from the policy (or from the coverage gap fix). Give its email, link or chat channel. The contact is the policy's contact rule, in the manager's language: one the answer cites (e.g. the Ethics Line), else one set by an Admin, else one that names an email, link or channel; a clause that only says a case is HR-led is never used as the contact. When the policy has none, a generic line in the manager's language ("Fale com o RH") comes alone.
+- Name the HR contact for the situation's country, taken from the policy (or from the coverage gap fix). Give its email, link or chat channel. The contact is the policy's contact rule, in the manager's language: one the answer cites (e.g. the Ethics Line), else one set by an Admin, else one that names an email, link or channel; a clause that only says a case is HR-led is never used as the contact. When the policy has none, a generic line in the manager's language ("Fale com o RH") comes alone, and is left out when the answer has a message to HR, which already says to contact HR. A real contact always shows.
 - Give a short, factual message to HR that the manager can copy. The manager reviews and sends it; Compass never sends anything.
 
 ## Avoid

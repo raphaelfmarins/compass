@@ -117,6 +117,16 @@ class AssistAdaptersTest {
     }
 
     @Test
+    fun `an empty or unknown small talk the model writes reads as none`() {
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+
+        listOf("\"\"", "\"THANKS\"").forEach { value ->
+            replying("""{"title": "Vacation", "category": "TIME_OFF", "smallTalk": $value}""")
+            assertEquals(null, reader.read(conversation, Language.PT_BR, null).smallTalk, value)
+        }
+    }
+
+    @Test
     fun `the composer sends the rules by reference and parses the draft`() {
         val sent = replying("""{"route": "SELF_SERVICE", "verdict": "You can approve it.", "citedRefs": ["R1"], "nextSteps": ["Agree the dates."]}""")
         val candidate = Candidate("R1", Rule("vacation", Scope("BR", "CLT"), "At least 14 days <b>", "ferias.md", "3.2"), null)

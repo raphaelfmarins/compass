@@ -18,6 +18,7 @@ import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.ai.converter.BeanOutputConverter
 import org.springframework.ai.model.tool.StructuredOutputChatOptions
 import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.cfg.EnumFeature
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinFeature
 import tools.jackson.module.kotlin.KotlinModule
@@ -42,10 +43,15 @@ class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVer
     private companion object {
         val PLACEHOLDER = Regex("\\{(\\w+)}")
 
-        /** As Spring AI's default, and a null the model writes for a field with a default (e.g. "sensitive": null) reads as that default. */
+        /**
+         * As Spring AI's default, and lenient where the model's JSON is free-form: a null for a field with a default
+         * (e.g. "sensitive": null) reads as that default, and an empty or unknown enum value (e.g. "smallTalk": "")
+         * as null, so the field's default or absence applies.
+         */
         val MODEL_JSON: JsonMapper = JsonMapper.builder()
             .addModule(KotlinModule.Builder().enable(KotlinFeature.NullIsSameAsDefault).build())
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .enable(EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL)
             .build()
     }
 

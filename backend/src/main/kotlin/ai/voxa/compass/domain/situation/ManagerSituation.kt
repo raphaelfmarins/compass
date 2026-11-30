@@ -129,19 +129,24 @@ class ManagerSituation(
 
     /**
      * Adds a manager message and the reply to it; a new message reopens a done situation. Small talk (thanks, a
-     * goodbye) changes nothing about the situation: status, context and category stay as they were.
+     * greeting) changes nothing about the situation: status, context and category stay as they were. A situation that
+     * began with small talk takes the title of its first real exchange.
      */
     fun addExchange(question: ManagerMessage, answer: AssistantMessage, update: SituationUpdate) {
         val smallTalk = answer.reply.kind == ReplyKind.SMALL_TALK
-        if (status == SituationStatus.DONE && !smallTalk) reopen(answer.createdAt)
-        thread += question
-        thread += answer
         if (!smallTalk) {
+            if (status == SituationStatus.DONE) reopen(answer.createdAt)
+            if (onlySmallTalk && thread.isNotEmpty()) update.title?.trim()?.take(MAX_TITLE_LENGTH)?.takeIf { it.isNotEmpty() }?.let(::rename)
             context = context.updatedWith(update.context)
             update.category?.let { category = it }
         }
+        thread += question
+        thread += answer
         lastActivityAt = answer.createdAt
     }
+
+    private val onlySmallTalk: Boolean
+        get() = thread.filterIsInstance<AssistantMessage>().all { it.reply.kind == ReplyKind.SMALL_TALK }
 
     fun rate(messageId: UUID, rating: Rating) = updateAnswer(messageId) { it.copy(rating = rating) }
 
@@ -162,5 +167,5 @@ class ManagerSituation(
     }
 }
 
-/** What the pipeline learnt about the situation from one exchange. */
-data class SituationUpdate(val context: SituationContext = SituationContext(), val category: Category? = null)
+/** What the pipeline learnt about the situation from one exchange; [title] names it while it has no real exchange yet. */
+data class SituationUpdate(val context: SituationContext = SituationContext(), val category: Category? = null, val title: String? = null)

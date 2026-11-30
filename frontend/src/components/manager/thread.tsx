@@ -59,8 +59,8 @@ export function AssistantReply({ message, sourceHref, actions, chosen, onChoose,
     <div className="flex items-start gap-3">
       <Logo size={24} />
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 pt-px text-[15px] leading-[23px]">
-        {message.kind === "SMALL_TALK" && message.smallTalk ? (
-          <p>{t(`smallTalk.${message.smallTalk}`)}</p>
+        {message.kind === "SMALL_TALK" ? (
+          message.smallTalk && <p>{t(`smallTalk.${message.smallTalk}`)}</p>
         ) : message.kind === "CLARIFY" && message.clarify ? (
           <>
             <p>{message.clarify.question}</p>
