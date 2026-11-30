@@ -7,7 +7,9 @@ import ai.voxa.compass.domain.access.rolesOf
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 /** The signed-in person as the token describes them; [signedInAt] is the token's `auth_time`. */
 data class SignedInUser(
@@ -34,8 +36,13 @@ class DirectoryRoleService(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
+    /** When each person's last failed directory check happened, so an outage is not retried on every request. */
+    private val failedAt = ConcurrentHashMap<Pair<String, String>, Instant>()
+
+    /** Fails with [DirectoryUnavailableException] when the directory cannot tell the roles of someone never checked. */
     fun roles(user: SignedInUser): Set<Role> {
-        if (needsDirectoryCheck(store.checkedAt(user.companyId, user.email), user.signedInAt)) check(user)
+        val checkedAt = store.checkedAt(user.companyId, user.email)
+        if (needsDirectoryCheck(checkedAt, user.signedInAt)) check(user, firstCheck = checkedAt == null)
         val trustsTokenGroups = customers.find(user.companyId)?.trustsTokenGroups ?: true
         return rolesOf(
             admin = store.isAdmin(user.companyId, user.email),
@@ -56,16 +63,31 @@ class DirectoryRoleService(
     }
 
     /**
-     * A directory that cannot be read keeps the stored roles (none for someone never checked) and is asked again on
-     * the next request; the failure is logged for the team without the person's email.
+     * A directory that cannot be read keeps the stored roles of someone checked before; someone never checked cannot
+     * be told apart from a stranger, so their request fails as unavailable. After a failure the directory is asked
+     * again only after [RETRY_AFTER]; the failure is logged for the team without the person's email.
      */
-    private fun check(user: SignedInUser) {
+    private fun check(user: SignedInUser, firstCheck: Boolean) {
+        val key = user.companyId to user.email.trim().lowercase()
+        val now = clock.instant()
+        val retryAt = failedAt[key]?.plus(RETRY_AFTER)
+        if (retryAt != null && now.isBefore(retryAt)) {
+            if (firstCheck) throw DirectoryUnavailableException(user.companyId, IllegalStateException("Directory check failed recently"))
+            return
+        }
         try {
             val admin = customers.find(user.companyId)?.adminGroups.orEmpty().any { directory.isMember(user.companyId, it, user.email) }
             managers.syncMember(user.companyId, Member(user.email, user.name ?: user.email))
-            store.saveCheck(user.companyId, user.email, admin, clock.instant())
+            store.saveCheck(user.companyId, user.email, admin, now)
+            failedAt.remove(key)
         } catch (e: DirectoryUnavailableException) {
+            failedAt[key] = now
             log.error("event=directory_role_check_failed company={} cause={}", user.companyId, e.cause?.javaClass?.name)
+            if (firstCheck) throw e
         }
+    }
+
+    private companion object {
+        val RETRY_AFTER: Duration = Duration.ofMinutes(1)
     }
 }

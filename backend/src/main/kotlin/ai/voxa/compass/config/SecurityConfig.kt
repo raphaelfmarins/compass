@@ -12,27 +12,40 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter
 import org.springframework.security.web.SecurityFilterChain
+import tools.jackson.databind.json.JsonMapper
 
 const val ADMIN_ROLE = "ADMIN"
 
 @Configuration
-class SecurityConfig(private val properties: SecurityProperties, private val roles: DirectoryRoleService) {
+class SecurityConfig(
+    private val properties: SecurityProperties,
+    private val roles: DirectoryRoleService,
+    private val json: JsonMapper,
+) {
     @Bean
-    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain = http
-        .csrf { it.disable() }
-        .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
-        .authorizeHttpRequests {
-            it.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/actuator/health/**").permitAll()
-                .requestMatchers("/api/admin/**").hasRole(ADMIN_ROLE)
-                // Manager endpoints: the service checks that the caller is a manager of the company.
-                .requestMatchers("/api/me", "/api/me/**", "/api/situations", "/api/situations/**", "/api/sources/**").authenticated()
-                .requestMatchers("/api/locations").authenticated()
-                .anyRequest().denyAll()
-        }
-        .oauth2ResourceServer { it.jwt { jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()) } }
-        .build()
+    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+        val problems = SecurityProblems(json)
+        return http
+            .csrf { it.disable() }
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+            .authorizeHttpRequests {
+                it.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                    .requestMatchers("/actuator/health/**").permitAll()
+                    .requestMatchers("/api/admin/**").hasRole(ADMIN_ROLE)
+                    // Manager endpoints: the service checks that the caller is a manager of the company.
+                    .requestMatchers("/api/me", "/api/me/**", "/api/situations", "/api/situations/**", "/api/sources/**").authenticated()
+                    .requestMatchers("/api/locations").authenticated()
+                    .anyRequest().denyAll()
+            }
+            .oauth2ResourceServer {
+                it.jwt { jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()) }
+                it.accessDeniedHandler(problems)
+            }
+            .addFilterBefore(problems, BearerTokenAuthenticationFilter::class.java)
+            .build()
+    }
 
     /**
      * Roles come from the company's directory ([DirectoryRoleService]); each becomes ROLE_<ROLE>. A token without a

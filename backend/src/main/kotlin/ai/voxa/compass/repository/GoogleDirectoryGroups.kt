@@ -8,10 +8,13 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.auth.oauth2.ServiceAccountCredentials
 import org.springframework.http.HttpHeaders
+import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import org.springframework.web.util.UriBuilder
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
+import java.net.http.HttpClient
+import java.time.Duration
 
 /**
  * One customer's Google Workspace groups through the Admin SDK Directory API, read-only. The customer's service
@@ -28,7 +31,13 @@ class GoogleDirectoryGroups(
         .fromStream(serviceAccountKey.byteInputStream())
         .createScoped(SCOPES)
         .createDelegated(settings.adminSubject)
-    private val rest = RestClient.builder().baseUrl(apiUrl).build()
+    /** Bounded calls: a stalled directory fails the request instead of holding it (and the sign-in) open. */
+    private val rest = RestClient.builder()
+        .baseUrl(apiUrl)
+        .requestFactory(
+            JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build()).apply { setReadTimeout(READ_TIMEOUT) },
+        )
+        .build()
 
     override fun search(companyId: String, query: String?): List<DirectoryGroup> =
         pages(GroupsPage::class.java, { it.path("/admin/directory/v1/groups").queryParam("customer", settings.customer) })
@@ -101,6 +110,8 @@ class GoogleDirectoryGroups(
     private companion object {
         const val USER = "USER"
         const val PAGE_SIZE = 200
+        val CONNECT_TIMEOUT: Duration = Duration.ofSeconds(5)
+        val READ_TIMEOUT: Duration = Duration.ofSeconds(10)
         val SCOPES = listOf(
             "https://www.googleapis.com/auth/admin.directory.group.readonly",
             "https://www.googleapis.com/auth/admin.directory.group.member.readonly",

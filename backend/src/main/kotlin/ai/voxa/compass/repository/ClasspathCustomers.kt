@@ -5,6 +5,7 @@ import ai.voxa.compass.service.Customers
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
 import org.springframework.stereotype.Component
 import org.yaml.snakeyaml.Yaml
+import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 
 /**
@@ -12,16 +13,21 @@ import tools.jackson.databind.json.JsonMapper
  * `classpath:customers/` by the build. Read once at startup; an invalid file fails the startup.
  */
 @Component
-class ClasspathCustomers(json: JsonMapper) : Customers {
+class ClasspathCustomers(json: JsonMapper, location: String = LOCATION) : Customers {
+    /** A misspelt key would silently drop a setting (e.g. every admin group), so unknown keys fail too. */
+    private val strict = json.rebuild().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()
+
     private val byId: Map<String, Customer> = PathMatchingResourcePatternResolver()
-        .getResources(LOCATION)
+        .getResources(location)
         .map { resource ->
             val values = resource.inputStream.use { Yaml().load<Map<String, Any?>>(it) }
-            runCatching { json.convertValue(values, Customer::class.java) }
+            val customer = runCatching { strict.convertValue(requireNotNull(values) { "Empty file" }, Customer::class.java) }
                 .getOrElse { throw IllegalStateException("Invalid customer file ${resource.filename}", it) }
-                .also { check(resource.filename == "${it.id}.yml") { "Customer file ${resource.filename} must be named ${it.id}.yml" } }
+            check(resource.filename == "${customer.id}.yml") { "Customer file ${resource.filename} must be named ${customer.id}.yml" }
+            customer
         }
         .associateBy { it.id }
+        .also { check(it.isNotEmpty()) { "No customer files at $location: the build packages config/customers" } }
 
     override fun find(companyId: String): Customer? = byId[companyId]
 

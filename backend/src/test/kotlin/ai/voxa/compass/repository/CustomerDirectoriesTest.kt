@@ -40,6 +40,13 @@ class CustomerDirectoriesTest {
         fun `an unknown company has no customer`() {
             assertNull(customers.find("acme"))
         }
+
+        @Test
+        fun `a file not named after its id, an unknown key, an empty file or no file at all fail the startup`() {
+            listOf("misnamed", "unknown-key", "empty", "none").forEach { folder ->
+                assertThrows<IllegalStateException>(folder) { ClasspathCustomers(json, "classpath*:customer-files/$folder/*.yml") }
+            }
+        }
     }
 
     @Nested

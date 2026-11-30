@@ -68,11 +68,15 @@ class ManagerAccessService(
     @Transactional
     fun syncMembership(companyId: String) = sync(repository.loadForUpdate(companyId))
 
-    /** Re-reads one person's enabled groups at sign-in, so joining or leaving a group applies at once. */
+    /**
+     * Re-reads one person's enabled groups at sign-in, so joining or leaving a group applies at once. The directory is
+     * read before the company is locked, so a slow directory never blocks other changes.
+     */
     @Transactional
     fun syncMember(companyId: String, member: Member) {
+        val groups = repository.load(companyId).enabledGroups.filter { directory.isMember(companyId, it, member.email) }.toSet()
         val access = repository.loadForUpdate(companyId)
-        access.syncMember(member, access.enabledGroups.filter { directory.isMember(companyId, it, member.email) }.toSet())
+        access.syncMember(member, groups)
         repository.save(access)
     }
 

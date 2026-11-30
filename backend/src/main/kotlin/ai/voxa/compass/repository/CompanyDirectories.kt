@@ -41,10 +41,8 @@ class CompanyDirectories(
             google.computeIfAbsent(companyId) {
                 GoogleDirectoryGroups(directory, credentials.serviceAccountKey(directory.credentialsSecret), properties.googleApiUrl, json)
             }.call()
-        } catch (e: DirectoryUnavailableException) {
-            throw e
         } catch (e: Exception) {
-            throw DirectoryUnavailableException(e)
+            throw DirectoryUnavailableException(companyId, e)
         }
     }
 }

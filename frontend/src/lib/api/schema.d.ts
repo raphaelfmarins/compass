@@ -961,7 +961,8 @@ export interface components {
              *     UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONTENT_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, INTERNAL_SERVER_ERROR…) unless
              *     the case has its own: 409 ROLLOUT_IN_PROGRESS, PUBLISH_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES,
              *     FILES_NOT_PROCESSED, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN,
-             *     SETUP_REQUIRED; 413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE, PUBLISH_UNAVAILABLE.
+             *     SETUP_REQUIRED; 413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE, PUBLISH_UNAVAILABLE,
+             *     DIRECTORY_UNAVAILABLE (the company's directory cannot be read; any endpoint, for someone never checked).
              * @example ROLLOUT_IN_PROGRESS
              */
             code: string;
@@ -1908,6 +1909,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Roles"];
+                };
+            };
+            /** @description DIRECTORY_UNAVAILABLE, the directory cannot be read and the user was never checked; retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

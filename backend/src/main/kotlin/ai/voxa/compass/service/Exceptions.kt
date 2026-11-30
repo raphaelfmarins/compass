@@ -18,4 +18,4 @@ class PublishUnavailableException(cause: Throwable) : RuntimeException("The publ
 class ForbiddenException(message: String) : RuntimeException(message)
 
 /** The company's directory could not be read (Google unreachable, key or admin subject not set or rejected). */
-class DirectoryUnavailableException(cause: Throwable) : RuntimeException("The directory is unavailable", cause)
+class DirectoryUnavailableException(val companyId: String, cause: Throwable) : RuntimeException("The directory is unavailable", cause)

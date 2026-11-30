@@ -5,13 +5,14 @@ import ai.voxa.compass.domain.access.DirectoryProvider
 import ai.voxa.compass.domain.access.DirectorySettings
 import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.domain.access.Role
+import ai.voxa.compass.domain.policy.MutableClock
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Test
-import java.time.Clock
+import org.junit.jupiter.api.assertThrows
+import java.time.Duration
 import java.time.Instant
-import java.time.ZoneOffset
 import kotlin.test.assertEquals
 
 class DirectoryRoleServiceTest {
@@ -29,7 +30,8 @@ class DirectoryRoleServiceTest {
     private val directory = mockk<DirectoryGroups>()
     private val store = mockk<DirectoryRoleStore>(relaxed = true)
     private val managers = mockk<ManagerAccessService>(relaxed = true)
-    private val service = DirectoryRoleService(customers, directory, store, managers, Clock.fixed(now, ZoneOffset.UTC))
+    private val clock = MutableClock(now)
+    private val service = DirectoryRoleService(customers, directory, store, managers, clock)
 
     private fun user(company: String = "mawe", signedInAt: Instant? = now, groups: List<String> = emptyList()) =
         SignedInUser(company, "ana@mawe.io", "Ana", signedInAt, groups)
@@ -76,14 +78,54 @@ class DirectoryRoleServiceTest {
     }
 
     @Test
-    fun `a directory that cannot be read keeps the stored roles and is asked again next time`() {
-        every { store.checkedAt("mawe", "ana@mawe.io") } returns null
-        every { directory.isMember(any(), any(), any()) } throws DirectoryUnavailableException(IllegalStateException())
+    fun `a directory that cannot be read keeps the stored roles, and is asked again only after a minute`() {
+        every { store.checkedAt("mawe", "ana@mawe.io") } returns now.minusSeconds(3600)
+        every { directory.isMember(any(), any(), any()) } throws DirectoryUnavailableException("mawe", IllegalStateException())
         every { store.isAdmin("mawe", "ana@mawe.io") } returns true
 
-        assertEquals(setOf(Role.ADMIN), service.roles(user(signedInAt = null)))
+        assertEquals(setOf(Role.ADMIN), service.roles(user()))
+        clock.advance(Duration.ofSeconds(30))
+        assertEquals(setOf(Role.ADMIN), service.roles(user()))
+        verify(exactly = 1) { directory.isMember(any(), any(), any()) }
 
+        clock.advance(Duration.ofSeconds(31))
+        service.roles(user())
+        verify(exactly = 2) { directory.isMember(any(), any(), any()) }
         verify(exactly = 0) { store.saveCheck(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `someone never checked cannot get roles while the directory is unavailable`() {
+        every { store.checkedAt("mawe", "ana@mawe.io") } returns null
+        every { directory.isMember(any(), any(), any()) } throws DirectoryUnavailableException("mawe", IllegalStateException())
+
+        assertThrows<DirectoryUnavailableException> { service.roles(user()) }
+        assertThrows<DirectoryUnavailableException> { service.roles(user()) }
+
+        verify(exactly = 1) { directory.isMember(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a check that succeeds after a failure clears it`() {
+        every { store.checkedAt("mawe", "ana@mawe.io") } returns now.minusSeconds(3600)
+        every { directory.isMember(any(), any(), any()) } throws DirectoryUnavailableException("mawe", IllegalStateException()) andThen false andThen false
+        service.roles(user())
+        clock.advance(Duration.ofMinutes(2))
+
+        service.roles(user(signedInAt = clock.instant()))
+        service.roles(user(signedInAt = clock.instant()))
+
+        verify(exactly = 3) { directory.isMember(any(), any(), any()) }
+        verify(exactly = 2) { store.saveCheck("mawe", "ana@mawe.io", false, any()) }
+    }
+
+    @Test
+    fun `the access sync keeps the stored admins when the directory fails`() {
+        every { directory.members("mawe", "admin@mawe.io") } throws DirectoryUnavailableException("mawe", IllegalStateException())
+
+        assertThrows<DirectoryUnavailableException> { service.sync("mawe") }
+
+        verify(exactly = 0) { store.replaceAdmins(any(), any()) }
     }
 
     @Test

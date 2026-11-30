@@ -28,6 +28,7 @@
     "ROLLOUT_IN_PROGRESS": "Há uma implantação em andamento. Tente de novo quando ela terminar.",
     "PUBLISH_IN_PROGRESS": "Esta política já está sendo publicada. Ela entra em vigor quando terminar.",
     "PUBLISH_UNAVAILABLE": "Não foi possível iniciar a publicação. Tente de novo em instantes.",
+    "DIRECTORY_UNAVAILABLE": "Não foi possível consultar o diretório da sua empresa agora. Tente de novo em instantes.",
     "NO_DRAFT": "O rascunho não existe mais. Atualize a página.",
     "BLOCKED_FILES": "Remova ou substitua os arquivos bloqueados para publicar.",
     "FILES_NOT_PROCESSED": "Espere todos os arquivos serem processados e publique.",

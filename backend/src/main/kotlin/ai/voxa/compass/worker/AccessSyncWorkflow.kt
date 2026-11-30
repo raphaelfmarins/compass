@@ -7,6 +7,7 @@ import io.temporal.activity.ActivityMethod
 import io.temporal.activity.ActivityOptions
 import io.temporal.common.RetryOptions
 import io.temporal.failure.ActivityFailure
+import io.temporal.failure.ApplicationFailure
 import io.temporal.workflow.Workflow
 import io.temporal.workflow.WorkflowInterface
 import io.temporal.workflow.WorkflowMethod
@@ -46,7 +47,7 @@ class AccessSyncWorkflowImpl : AccessSyncWorkflow {
             try {
                 activities.sync(companyId)
             } catch (e: ActivityFailure) {
-                Workflow.getLogger(javaClass).warn("Access sync failed for company {}", companyId)
+                Workflow.getLogger(javaClass).error("event=access_sync_failed company={} cause={}", companyId, (e.cause as? ApplicationFailure)?.type)
             }
         }
     }
