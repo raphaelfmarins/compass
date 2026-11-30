@@ -1,24 +1,36 @@
 # Build story
 
-How I built Compass in one week, with AI agents doing most of the typing and me making the calls. Every fact here comes from the git history, the merged pull requests, the CI runs and the decision log (`docs/architecture-decisions.md`). Anything I could not verify is marked "(to confirm)". Times are local (UTC−3).
+How I built Compass in five days, with AI agents doing most of the typing and me making the calls. Facts come from the git history, merged pull requests, CI runs, the decision log (`docs/architecture-decisions.md`) and the two design artifacts: the [architecture whiteboard](https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW) and the [Claude Design prototype](https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2). Anything I could not verify is marked "(to confirm)". Times are local (UTC−3).
 
 ## Timeline
 
-| Day | What happened |
-|---|---|
-| **Thu 26 Nov** | First commit at 08:17. Phase 0 only: product strategy, user journeys, the architecture board and the interface prototype as artifacts for approval, a synthetic knowledge base for a fictional retailer (Brazil, US, France) and a 59-case eval set. Merged as PR #1. No code. |
-| **Fri 27 Nov** | Decisions approved and recorded (PR #2). Then the build: Kotlin API with the HR policy and access domain, Next.js Admin screens, a central auth service on Cognito, Temporal workers, distroless images, CI on arm64. Terraform for AWS in the afternoon; Admin live on `compass.vox-a.ai` that evening (PR #4, 19:52). Per-component deploy pipelines from `main` (PR #6). Switched from git flow to GitHub Flow the same day (PR #5). |
-| **Sat 28 Nov** | Admin Insights and the account menu (PR #8). Policy file security: magic-byte checks, GuardDuty malware scan, Bedrock Guardrails for hidden instructions, DNS Firewall for links, and the "how do managers reach HR" coverage gap at publish (PR #9). |
-| **Sun 29 Nov** | The busiest day: 29 PRs. Manager journey backend and frontend built in parallel against one API contract (PRs #14, #16), self-hosted embeddings, discovery interview guides, advisory AI security review on PRs, model comparison (PR #21), one CI/CD pipeline with no cloud credentials on PRs (PR #22), Admin translations (en-US, pt-BR, fr-FR), answer prompt v4, error codes instead of copy (PRs #34, #35), rule-extraction v5. Last commit at 23:51. |
-| **Mon 30 Nov** | Hardening. Autoscaling and CloudWatch alarms (PR #42), stateless web BFF (PR #44), durable publish after an incident (PR #43), evals in CI on `main` as a deploy gate (PRs #46, #52), code owners and branch rules (PR #50), per-customer configuration and directory roles (PR #53). |
+**Thu 26 Nov — design, no code.**
+- Artifacts: the prototype canvas started around noon, with the Sign-in, Admin Policy, Settings and Insights journeys and the first Manager screens, mobile and desktop. Sent for approval (README: "draft, awaiting approval").
+- Code: first commit 08:17. Product strategy, a synthetic knowledge base for an invented retailer (Brazil, US, France) and a 59-case eval set (PR #1). Nothing deployed.
 
-52 pull requests merged in five days. Each one was reviewed and merged before the next one that depended on it.
+**Fri 27 Nov — approval, then the Admin goes live.**
+- Artifacts: the architecture whiteboard linked at 14:45 for approval: the Phase 1 MVP and final-solution drawings, the phases ("How we get there"), product modules, target customers (multi-site companies with central HR and frontline managers) and monetization (pricing per customer, Phase 1 and final cost, first-year and 5-year projection). The Admin screens and the infrastructure decisions were approved that afternoon (PR #2); the board was marked "Approved" in the README on 29 Nov, so the exact approval time is to confirm.
+- Code: Kotlin API, Next.js Admin screens, central auth on Cognito, Temporal workers, distroless images, CI. Terraform in the afternoon; Admin live on `compass.vox-a.ai` by 19:52 (PR #4). Per-component deploys from `main` (PR #6). Git flow dropped for GitHub Flow (PR #5).
+
+**Sat 28 Nov — Admin hardening.**
+- Artifacts: prototype rounds for file security (blocked and rejected files, the HR-contact gap at publish) and Insights (to confirm which screens were added that day).
+- Code: Admin Insights and the account menu (PR #8). Policy file security: magic bytes, GuardDuty malware scan, Bedrock Guardrails for hidden instructions, DNS Firewall for links, and the coverage gap at publish (PR #9).
+
+**Sun 29 Nov — the Manager journey. 29 PRs.**
+- Artifacts: Manager journey approved in the prototype and recorded in the decision log (PR #11, 13:56): Welcome, Ask, clarifying question, answer with "How Compass got here", HR involved, Mark as done, All situations, Search, Preferences, pt-BR and fr-FR variants. Later rounds the same day: Admin first access with no files (PR #20), Admin Preferences (PR #24), translated rules (PR #33), files with no rules (PR #36). Discovery interview board for managers and HR (PR #13).
+- Code: Manager backend and frontend built in parallel against one API contract (PRs #14, #16), self-hosted embeddings, model comparison (PR #21), one CI/CD pipeline with no cloud credentials on PRs (PR #22), Admin translations, answer prompt v4, error codes instead of copy (PRs #34, #35), rule-extraction v5. Manager chat live that afternoon. Last commit 23:51.
+
+**Mon 30 Nov — production hardening.**
+- Artifacts: prototype boards for durable publishing ("Publishing" with progress, PR #43), small talk after an answer (PR #47) and switching between Admin and Manager (PR #53). The whiteboard's decisions moved into the decision log as the single source (PR #49).
+- Code: autoscaling and alarms (PR #42), stateless web BFF (PR #44), durable publish after an incident (PR #43), evals in CI on `main` as a deploy gate (PRs #46, #52), code owners and branch rules (PR #50), per-customer configuration and directory roles (PR #53).
+
+52 pull requests merged in five days, each reviewed and merged before the next one that depended on it.
 
 ## What was live after day one
 
-Nothing, on purpose. Day one (26 Nov) ended with the plan, the artifacts awaiting approval, the knowledge base and the eval set in `main`. I did not want to build before the architecture and the screens were approved.
+Nothing, on purpose. Day one ended with the prototype awaiting approval, the plan, the knowledge base and the eval set in `main`. I did not want to build before the screens and the architecture were approved.
 
-The first production release came at the end of day two (27 Nov). PR #4 records Terraform "applied and live": `https://compass.vox-a.ai/health` and `https://auth.vox-a.ai/sign-in` answered through Cloudflare, and the Admin pages loaded data as the demo admin. The first deploy through the pipeline was the backend at 20:06 the same evening (CI run 46080619648). The web and auth first went out through the pipeline on 28 Nov; before that they were deployed by the Terraform apply and scripts (to confirm). The manager chat went live on 29 Nov.
+The first release came at the end of day two. PR #4 records Terraform "applied and live": `compass.vox-a.ai/health` and `auth.vox-a.ai/sign-in` answered through Cloudflare and the Admin pages loaded data. The first pipeline deploy was the backend at 20:06 (CI run 46080619648). Web and auth went through the pipeline only on 28 Nov; before that they were deployed by the Terraform apply and scripts (to confirm).
 
 ## Key decisions
 
@@ -32,34 +44,33 @@ The first production release came at the end of day two (27 Nov). PR #4 records 
 
 ## How I worked with AI
 
-- **Claude Code as the team.** `CLAUDE.md` sets the rules every agent follows: YAGNI, KISS, DRY, layered code, TDD for business rules, integration tests for every API, a Postman collection per feature, latest LTS versions pinned.
-- **Agents in parallel.** Independent work ran in separate agents and git worktrees against a shared contract. On 29 Nov the Manager backend and frontend were built at the same time from the Manager API contract, then integrated. Work that touched the same files ran in sequence.
-- **Review loop before every PR.** `/code-review` on the diff; `silent-failure-hunter` when error handling changed; `pr-test-analyzer` when tests changed. Findings were fixed in the same PR ("Address review: ..." commits on 30 Nov). An advisory AI security review also comments on every PR diff in CI.
-- **Evals as the quality gate.** 80 golden cases now. Every prompt or model change is measured (`docs/model-comparison.md`). Since 30 Nov the evals run on `main` and a regression in a critical case holds the backend deploy.
-- **Nothing architectural without my approval.** Agents propose in the artifact; I approve; then they build. The decision log is the record.
+- **Rules for every agent.** `CLAUDE.md`: YAGNI, KISS, DRY, layered code, TDD for business rules, integration tests for every API, a Postman collection per feature.
+- **Agents in parallel.** Independent work ran in separate agents and git worktrees against a shared contract, such as the Manager backend and frontend on 29 Nov. Work on the same files ran in sequence.
+- **Review loop before every PR.** `/code-review` on the diff, `silent-failure-hunter` when error handling changed, `pr-test-analyzer` when tests changed; findings fixed in the same PR. An advisory AI security review comments on every PR in CI.
+- **Evals as the quality gate.** 80 golden cases. Every prompt or model change is measured (`docs/model-comparison.md`); since 30 Nov a regression in a critical case holds the backend deploy.
+- **Approval in the artifacts first.** Agents propose on the whiteboard or the prototype, marked as a proposal; I approve; then they build.
 
 ## Where I overruled AI
 
-- **Over-process.** Git flow with a `develop` branch was set up on day two. I dropped it the same evening for GitHub Flow (PR #5): one person, short branches, `main` only.
-- **Cloud credentials on pull requests.** PR plans used an AWS role. I removed it: PRs now run with no cloud credentials (PR #22). The evals got their own Bedrock-only role in a main-only environment, and I dropped the manual "run on any branch" option.
-- **The higher-scoring model.** gpt-oss-20b/120b scored 45/62 and Sonnet 5 44/62, against 42/62 for Haiku 4.5. I kept Haiku 4.5 on Bedrock: two or three cases is within run-to-run noise, it is faster, and data stays in AWS. The remaining failures are citations and routing, not the model.
-- **A prompt rewrite that was too broad.** The first answer prompt v4 rewrote too much and broke cases. I had it redone (to confirm: my call, not the agent's) as a minimal diff over v3 (PR #30), which then measured better once a placeholder bug was fixed.
-- **Copy in the API.** The API returned English sentences. I made it return codes only, as RFC 9457 errors; the web owns all copy in three languages (PRs #34, #35).
-- **Redundant UI.** I removed titles, labels and breadcrumbs that repeated what the screen already shows. The route is a colour mark, not a text label; sidebar labels were shortened (PR #28). Which other cuts were mine rather than agent-led is to confirm.
-- **Publish that looked done but was not.** On 30 Nov 14 re-uploaded files saturated the embeddings service. Files still reached 100% without their rules indexed, and publish then timed out. I had publish moved into a durable workflow, with indexing required before a file counts as processed (PR #43).
-- **A clever shortcut that regressed.** Off-topic messages were short-circuited as small talk (PR #47). The evals on `main` caught a real policy question being treated as small talk; I reverted the short-circuit (PR #51).
+- **Over-process.** Git flow with a `develop` branch, set up on day two, replaced by GitHub Flow the same evening (PR #5).
+- **Cloud credentials on pull requests.** I removed the AWS role from PR runs (PR #22). Evals got a Bedrock-only role in a main-only environment, with no manual run on any branch.
+- **The higher-scoring model.** gpt-oss scored 45/62 and Sonnet 5 44/62, against 42/62 for Haiku 4.5. I kept Haiku 4.5 on Bedrock: the gap is within run-to-run noise, it is faster and data stays in AWS.
+- **A prompt rewrite that was too broad.** Answer prompt v4 was redone as a minimal diff over v3 (PR #30) (to confirm: my call, not the agent's).
+- **Copy in the API.** The API returns codes only, as RFC 9457 errors; the web owns all copy in three languages (PRs #34, #35).
+- **Redundant UI.** No titles or labels that repeat the screen; the route is a colour mark, not a label; shorter sidebar labels (PR #28).
+- **Publish that looked done but was not.** On 30 Nov 14 re-uploaded files saturated the embeddings service and publish timed out. Publish became a durable workflow, and a file counts as processed only once its rules are indexed (PR #43).
+- **A shortcut that regressed.** Off-topic messages were short-circuited as small talk (PR #47). Evals on `main` caught a real question answered as small talk; I reverted it (PR #51).
 
 ## What I cut and why
 
-- **Google Drive as a source.** HR uploads files. It matches the live onboarding in the case and removes a connector, OAuth scopes and sync.
-- **Org chart before Phase 3.** Compass reads country and contract from the conversation and asks when it matters. The org chart comes with HRIS sync, not a file HR must maintain.
-- **LLM judge.** The automated checks run; the claim and tone judge is not built yet. Tone is not scored (to confirm when it lands).
-- **WhatsApp and a native app.** Mobile web first. Other channels only after it proves use.
-- **Customer admin UI.** A new customer is a reviewed, secret-free config file for now (`config/customers/<id>.yml`). The UI waits for Phase 3.
-- **Sonnet 5 on Bedrock.** It needs a Marketplace agreement I have not accepted. It was compared on the Anthropic API only.
-- **Experiments platform, API gateway, canary by customer.** Proposed for later phases; not needed with one customer.
+- **Google Drive as a source.** HR uploads files: matches the case and removes a connector and its sync.
+- **Org chart before Phase 3.** Country and contract come from the conversation; the org chart comes with HRIS sync.
+- **LLM judge.** Automated checks run; the claim and tone judge is not built yet.
+- **WhatsApp and a native app.** Mobile web first; other channels after it proves use.
+- **Customer admin UI.** A new customer is a reviewed, secret-free config file until Phase 3.
+- **Experiments platform, API gateway, canary by customer.** Not needed with one customer.
 
-Honest status: the best setup passes about two thirds of the golden cases. The known gaps are neighbouring-clause citations, self-service versus HR routing and contract questions.
+Honest status: the best setup passes about two thirds of the golden cases. The gaps are neighbouring-clause citations, self-service versus HR routing and contract questions.
 
 ## What managers and HR told me
 
