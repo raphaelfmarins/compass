@@ -54,6 +54,7 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `READING_PROVIDER` / `ANSWER_PROVIDER` / `RULE_EXTRACTION_PROVIDER` | `bedrock` | Values of the provider feature flags (below): `bedrock` or `anthropic` |
 | `ANTHROPIC_API_KEY` | empty | Anthropic API key (secret); required only when a provider flag is `anthropic`, else startup fails |
 | `ANTHROPIC_READING_MODEL` / `ANTHROPIC_ANSWER_MODEL` / `ANTHROPIC_RULE_EXTRACTION_MODEL` | `claude-haiku-4-5` | Anthropic API model id of a step whose flag is `anthropic` |
+| `BEDROCK_MAX_ATTEMPTS` / `BEDROCK_TIMEOUT` | `6` / `PT5M` | Bedrock model calls: attempts in all when throttled, and total time per call, waits included (below) |
 | `EMBEDDINGS_URL` | `http://localhost:8090` | Embeddings service |
 | `HISTORY_KMS_KEY_ARN` | empty | KMS key that wraps company data keys (Terraform sets it in AWS) |
 | `HISTORY_LOCAL_KEY` | empty | Local runs only, when no KMS key: base64 32-byte key; empty uses a fixed local-only key |
@@ -62,6 +63,8 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `DNS_FIREWALL_ENABLED` | `false` | Check link domains against the VPC's Route 53 Resolver DNS Firewall (sentinel CNAME `blocked.compass.invalid`); off locally, where links count as safe |
 
 Bedrock uses `AWS_REGION` and the AWS default credentials chain (task role in ECS).
+
+Bedrock throttles (429 `ThrottlingException`) once the account's per-minute quota for the model is used up; production and the CI evals share it. Every Bedrock model step (reading, answer, rule extraction, translation) goes through one client (`BedrockConfig`) whose AWS SDK retry strategy tries a throttled call again with exponential backoff and half jitter (between half and all of 1 s, 2 s, 4 s…, capped at 16 s), up to `BEDROCK_MAX_ATTEMPTS` attempts (at most about 31 s of waits) and `BEDROCK_TIMEOUT` in all; Spring AI's own retry does not cover Bedrock Converse. Each throttled attempt logs `bedrock_throttled` at WARN; a translation still retrying at `ASSIST_TRANSLATION_TIMEOUT` is logged as `reason=timeout`. The SDK's retry circuit breaker stays on: under sustained throttling calls stop retrying rather than add load. When retries run out, each step's fallback applies as before: the answer is unavailable (503), a reply text keeps its original language (within `ASSIST_TRANSLATION_TIMEOUT`), and a workflow activity retries.
 
 ### Model provider flags
 

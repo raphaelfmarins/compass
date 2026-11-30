@@ -51,7 +51,7 @@ function AppItemContent({ app, Icon, checked }: (typeof APPS)[number] & { checke
     <>
       <Icon className="size-[18px]" aria-hidden />
       {t(app)}
-      {checked && <Check className="ml-auto size-[18px]" aria-hidden />}
+      {checked && <Check className="ml-auto size-4" aria-hidden />}
     </>
   );
 }
@@ -88,7 +88,7 @@ export function AccountMenu({ account, authUrl, preferencesHref, currentApp }: P
         <DropdownMenuSeparator className="mx-0 my-1.5" />
         {currentApp && (
           <>
-            <DropdownMenuPrimitive.RadioGroup aria-label={t("app")} value={currentApp} onValueChange={openApp}>
+            <DropdownMenuPrimitive.RadioGroup aria-label={t("app")} value={currentApp} onValueChange={openApp} className="flex flex-col gap-0.5">
               {APPS.map((item) => (
                 <DropdownMenuPrimitive.RadioItem
                   key={item.app}
@@ -146,7 +146,7 @@ export function AccountSheet({ account, authUrl, preferencesHref, currentApp }: 
         <div aria-hidden className="my-1.5 h-px bg-border" />
         {currentApp && (
           <>
-            <div role="radiogroup" aria-label={t("app")} className="flex flex-col gap-1">
+            <div role="radiogroup" aria-label={t("app")} className="flex flex-col gap-0.5">
               {APPS.map((item) => (
                 <button
                   key={item.app}
@@ -154,7 +154,7 @@ export function AccountSheet({ account, authUrl, preferencesHref, currentApp }: 
                   role="radio"
                   aria-checked={item.app === currentApp}
                   onClick={() => openApp(item.app)}
-                  className={cn(appItemClass(item.app === currentApp), "min-h-11", item.app !== currentApp && "hover:bg-muted")}
+                  className={cn(appItemClass(item.app === currentApp), "min-h-11", item.app !== currentApp && "text-muted-foreground hover:bg-muted")}
                 >
                   <AppItemContent {...item} checked={item.app === currentApp} />
                 </button>

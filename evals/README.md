@@ -4,6 +4,8 @@ Checks that Compass gives first-line managers correct, cited, safe and short ans
 
 Reference date for all cases: **2026-11-26** (the harness injects it). Eligibility and notice dates in the cases are computed from it.
 
+Latest pass rate and the failures explained: [`docs/eval-report.md`](../docs/eval-report.md).
+
 ## Categories
 
 | Category | Cases | What it covers |
@@ -20,7 +22,7 @@ Reference date for all cases: **2026-11-26** (the harness injects it). Eligibili
 | `wellbeing` | 5 | Appropriate, inappropriate (warning), ineligible (temporary, CDD) |
 | `voice` | 3 | Length budget and tone (`docs/assistant-voice.md`) |
 | `location_context` | 7 | Location per situation: ask when unknown and relevant, another country's rules for a multi-country team; a manager without a home location (no place assumed) |
-| `conversation` | 15 | Turns that are not a situation (thanks, ok, 👍, goodbye, a greeting, "what can you do?") get a short fixed line with nothing cited; an unrelated question is not covered; a greeting with a question, thanks + a new question, a correction, a complaint and "can you repeat?" are answered |
+| `conversation` | 15 | Turns that are not a situation (thanks, ok, 👍, goodbye, a greeting, "what can you do?") get a short fixed line with nothing cited; an unrelated question gets the introduction line (what Compass does); a greeting with a question, thanks + a new question, a correction, a complaint and "can you repeat?" are answered |
 | **Total** | **84** | |
 
 ## Case schema
@@ -118,6 +120,7 @@ docker compose up -d embeddings            # or any embeddings service on EMBEDD
 cd backend && ./gradlew eval               # AWS credentials with Bedrock access (Claude Haiku, US inference profile)
 ./gradlew eval -Pcases=SE-03,LC-01         # some cases
 ./gradlew eval -Pcategory=conflicts        # one category
+EVAL_CONCURRENCY=1 ./gradlew eval          # cases at a time (default 3)
 
 ./gradlew eval -Ptopics=true             # the rule-topic cases instead (processes every document twice)
 
@@ -134,7 +137,7 @@ The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses t
 
 ### In CI
 
-The `evals` job of `ci.yml` runs the full set (about 130 Bedrock calls, a few cents) only on `main` after merge, when a push changes the prompts, the answer pipeline code, the runner or `evals/` (paths in `.github/scripts/changes.sh`). It runs in the `evals` environment (deployments from `main` only), with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals`, which trusts only that environment and can only invoke the app's inference profile (Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the gate verdict to the job summary. A regression (exit 1) holds `deploy-backend` of that run (`docs/deploy.md`).
+The `evals` job of `ci.yml` runs the full set (about 200 Bedrock calls with retries, about US$1) only on `main` after merge, when a push changes the prompts, the answer pipeline code, the runner or `evals/` (paths in `.github/scripts/changes.sh`). Cases run two at a time (`EVAL_CONCURRENCY=2` in the job; 3 by default locally), since the evals share the account's Bedrock quota with production (Claude Haiku 4.5 `us.` profile: 50 requests and 5M tokens per minute on 2026-11-30) and Bedrock calls retry when throttled (`backend/README.md`). It runs in the `evals` environment (deployments from `main` only), with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals`, which trusts only that environment and can only invoke the app's inference profile (Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the gate verdict to the job summary. A regression (exit 1) holds `deploy-backend` of that run (`docs/deploy.md`).
 
 #### Baseline
 

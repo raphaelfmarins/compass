@@ -2,21 +2,17 @@
 
 A mobile-first AI copilot for people managers. A manager describes a situation in their own words; Compass explains what the company policy says for that specific team member, shows the source, prepares the next action for the manager to review, and brings in HR when a situation is sensitive or not covered.
 
-- Product strategy: [docs/Product Strategy.md](docs/Product%20Strategy.md)
-- Architecture decisions and what we keep about people: [docs/architecture-decisions.md](docs/architecture-decisions.md)
-- Deploy and release: [docs/deploy.md](docs/deploy.md)
-- Adding a customer (config file, Google sign-in, directory roles): [docs/customer-onboarding.md](docs/customer-onboarding.md)
-- Case brief: provided by the hiring team (kept locally, not versioned)
+## Deliverables
 
-## Links
-
-| Item | Link | Status |
-|---|---|---|
-| Product & Architecture | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW | Approved |
-| User journeys | https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf | Phase 0 — draft |
-| Interface prototype | https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2 | Approved (Admin and Manager journeys) |
-| Discovery interviews | https://claude.ai/artifact/LdjJKZ7WFQA1Ck2hfXjUok | Guides in `docs/research/` |
-| Live product | https://compass.vox-a.ai | Live — Phase 1 (Admin) |
+| Deliverable | Link |
+|---|---|
+| Live product (works on a phone) | https://compass.vox-a.ai |
+| Interface prototype (Manager and Admin journeys) | https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2 |
+| Product and architecture (target customers, modules, phases, monetization) | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW |
+| Strategy brief | [docs/directors-brief.md](docs/directors-brief.md) |
+| Product strategy | [docs/Product Strategy.md](docs/Product%20Strategy.md) |
+| Build story | [docs/build-story.md](docs/build-story.md) |
+| Evaluation report (pass rate and failures explained) | [docs/eval-report.md](docs/eval-report.md) |
 
 ## MVP scope
 
@@ -59,9 +55,22 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 | 0. Design & approval | Architecture, screens, API contract and data model | Architecture and prototype approved |
 | 1. Walking skeleton | End-to-end answer with source, live on the phone | compass.vox-a.ai answers a real question |
 | 2. Core product | Ingestion and retrieval, answer pipeline, action drafts, wellbeing, eval harness | Full manager flow, evals running in the pipeline |
-| 3. Trust, HR and multi-company | Privacy and history, HR insights, second company onboarding, 40+ evals | All case requirements covered |
-| 4. Narrative | Director's brief, build story, demo rehearsal | Submission ready |
+| 3. Trust, HR and multi-company | Privacy and history, HR insights, second company onboarding, 40+ evals | All P1 scope covered |
+| 4. Narrative | Strategy brief, build story, demo rehearsal | Brief, build story and demo ready |
 
 Phases 1–3 run with parallel subagents, each owning one area against the contract defined in Phase 0.
 
-Time budget: 48 focused hours. Each phase is delivered as its own pull request, reviewed and merged before the next one starts, so every change stays traceable.
+Each phase is delivered as its own pull request, reviewed and merged before the next one starts, so every change stays traceable.
+
+## More
+
+- Architecture decisions and what we keep about people: [docs/architecture-decisions.md](docs/architecture-decisions.md)
+- Assistant voice: [docs/assistant-voice.md](docs/assistant-voice.md)
+- Evals (cases, runner, CI gate): [evals/README.md](evals/README.md)
+- Model comparison: [docs/model-comparison.md](docs/model-comparison.md)
+- Cost estimate: [docs/cost-estimate.md](docs/cost-estimate.md)
+- Deploy and release: [docs/deploy.md](docs/deploy.md)
+- Adding a customer (config file, Google sign-in, directory roles): [docs/customer-onboarding.md](docs/customer-onboarding.md)
+- Local run: [docs/local-run.md](docs/local-run.md)
+- User journeys (early draft): https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf
+- Discovery interview guides: [docs/research/](docs/research/)

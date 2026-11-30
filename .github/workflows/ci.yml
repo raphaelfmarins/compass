@@ -426,6 +426,8 @@ jobs:
       id-token: write
     env:
       EMBEDDINGS_URL: http://localhost:8090
+      # Evals share the account's Bedrock quota with production: two cases at a time, so a run does not throttle managers.
+      EVAL_CONCURRENCY: 2
     steps:
       - uses: actions/checkout@v7.0.1
         with:
