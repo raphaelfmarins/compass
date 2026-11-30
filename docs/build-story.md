@@ -1,6 +1,6 @@
 # Build story
 
-How I built Compass in five days, with AI agents doing most of the typing and me making the calls. Facts come from the git history, merged pull requests, CI runs, the decision log (`docs/architecture-decisions.md`) and the two design artifacts: the [architecture whiteboard](https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW) and the [Claude Design prototype](https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2). Anything I could not verify is marked "(to confirm)". Times are local (UTC−3).
+How I built Compass, with AI agents doing most of the typing and me making the calls. Facts come from the git history, merged pull requests, CI runs, the decision log (`docs/architecture-decisions.md`) and the two design artifacts: the [architecture whiteboard](https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW) and the [Claude Design prototype](https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2). Anything I could not verify is marked "(to confirm)". Times are local (UTC−3).
 
 ## Timeline
 
@@ -24,7 +24,7 @@ How I built Compass in five days, with AI agents doing most of the typing and me
 - Artifacts: prototype boards for durable publishing ("Publishing" with progress, PR #43), small talk after an answer (PR #47) and switching between Admin and Manager (PR #53). The whiteboard's decisions moved into the decision log as the single source (PR #49).
 - Code: autoscaling and alarms (PR #42), stateless web BFF (PR #44), durable publish after an incident (PR #43), evals in CI on `main` as a deploy gate (PRs #46, #52), code owners and branch rules (PR #50), per-customer configuration and directory roles (PR #53).
 
-52 pull requests merged in five days, each reviewed and merged before the next one that depended on it.
+52 pull requests merged, each reviewed and merged before the next one that depended on it.
 
 ## What was live after day one
 

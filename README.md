@@ -65,4 +65,4 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 
 Phases 1–3 run with parallel subagents, each owning one area against the contract defined in Phase 0.
 
-Time budget: 48 focused hours. Each phase is delivered as its own pull request, reviewed and merged before the next one starts, so every change stays traceable.
+Each phase is delivered as its own pull request, reviewed and merged before the next one starts, so every change stays traceable.
