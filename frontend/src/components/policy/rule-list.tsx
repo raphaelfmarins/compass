@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Rule } from "@/lib/api/types";
 import { ruleScope } from "@/lib/format";
-import { RuleTranslation } from "./rule-translation";
+import { TranslationNote } from "@/components/translation-note";
 import { SourceLink } from "./source-link";
 
 /** Rules written in another language show their translation into the Admin's language, with the original on demand. */
@@ -20,7 +20,7 @@ export async function RuleList({ rules }: { rules: Rule[] }) {
               <span className="min-w-0 flex-[1_1_300px] text-[15px] leading-[22px]">{rule.translation?.text ?? rule.text}</span>
               <SourceLink source={rule.source} />
             </div>
-            {rule.translation && <RuleTranslation translation={rule.translation} original={rule.text} />}
+            {rule.translation && <TranslationNote from={rule.translation.from} original={rule.text} />}
             <span className="text-[13px] text-secondary-foreground">{t("appliesTo", { scope: ruleScope(rule.appliesTo, locale, t("everyCountry")) })}</span>
             {replaced && <span className="text-[13px] text-muted-foreground">{t("replaces", { text: replaced })}</span>}
           </li>

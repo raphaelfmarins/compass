@@ -7,6 +7,7 @@ import ai.voxa.compass.domain.assist.Candidate
 import ai.voxa.compass.domain.assist.LocationResolution
 import ai.voxa.compass.domain.assist.Reading
 import ai.voxa.compass.domain.assist.ReplyAssembly
+import ai.voxa.compass.domain.assist.ReplyLanguage
 import ai.voxa.compass.domain.assist.SituationLocation
 import ai.voxa.compass.domain.assist.VersionInForce
 import ai.voxa.compass.domain.policy.Policy
@@ -14,6 +15,7 @@ import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.situation.LinkSafety
 import ai.voxa.compass.domain.situation.Reply
+import ai.voxa.compass.domain.situation.ReplyField
 import ai.voxa.compass.domain.situation.SituationContext
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -72,7 +74,7 @@ data class AssistResult(val reply: Reply, val reading: Reading, val context: Sit
 
 /**
  * The manager answer pipeline, one synchronous request: context, location, retrieval (live version for the country,
- * ranked by vector similarity), route and answer (Claude Haiku), then the pipeline's own checks (ReplyAssembly).
+ * ranked by vector similarity), route and answer (Claude Haiku), then the pipeline's own checks (ReplyAssembly) and the answer language (ReplyLanguage).
  * With no rule to answer from, it skips the answer model and replies that the policy does not cover it yet.
  */
 @Service
@@ -82,10 +84,32 @@ class AssistService(
     private val embeddings: Embeddings,
     private val index: RuleIndex,
     private val clock: Clock,
+    private val translator: Translator,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
+    /** The reply, every manager-facing text in the request's language (ReplyLanguage). */
     fun reply(request: AssistRequest, progress: (AssistStep) -> Unit = {}): AssistResult {
+        val result = answer(request, progress)
+        return result.copy(reply = ReplyLanguage.inLanguage(result.reply, request.language) { field, from, text -> translated(field, from, text, request.language) })
+    }
+
+    /**
+     * A text the model wrote in another language, translated; null when the translation failed, so it is kept as
+     * written. Logged without text as `reply_field_foreign_language`, to track how often it happens.
+     */
+    private fun translated(field: ReplyField, from: String, text: String, language: Language): String? {
+        val translation = try {
+            translator.translate(text, language)
+        } catch (e: RuntimeException) {
+            log.warn("reply_field_foreign_language field={} from={} to={} outcome=kept error={}", field, from, language.tag, e.javaClass.simpleName)
+            return null
+        }
+        log.info("reply_field_foreign_language field={} from={} to={} outcome=translated", field, from, language.tag)
+        return translation
+    }
+
+    private fun answer(request: AssistRequest, progress: (AssistStep) -> Unit): AssistResult {
         progress(AssistStep.CONTEXT)
         val conversation = request.history + Turn(Speaker.MANAGER, request.text)
         val managerText = conversation.filter { it.speaker == Speaker.MANAGER }.joinToString("\n") { it.text }
@@ -112,7 +136,7 @@ class AssistService(
         }
         val links = LinkSafety(version?.files?.flatMap { it.unsafeLinks }.orEmpty())
         val inForce = version?.let { VersionInForce(it.number, request.rules.effectiveAt(location.country)) }
-        val reply = ReplyAssembly.assemble(draft, candidates, context, reading.sensitive, links, inForce)
+        val reply = ReplyAssembly.assemble(draft, candidates, context, reading.sensitive, links, inForce, request.language)
         return AssistResult(reply, reading, context)
     }
 

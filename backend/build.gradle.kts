@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "ai.voxa"
-version = "0.6.6"
+version = "0.6.7"
 
 kotlin {
     jvmToolchain(25)

@@ -313,6 +313,32 @@ class ManagerJourneyApiTest : IntegrationTest() {
         }
 
         @Test
+        fun `a text the model wrote in another language reaches the manager translated, with its original, and without internal ids`() {
+            preferences(ana, "pt-BR", "BR-SP").andExpect(status().isOk)
+            val english = "Harassment, discrimination or misconduct reports are HR-led. The manager must escalate within 24 hours."
+            models.draft = { request ->
+                AnswerDraft(
+                    route = Route.HR_ALIGNMENT,
+                    verdict = "Oriente o colaborador a entregar o atestado e alinhe o afastamento com o RH.",
+                    citedRefs = request.candidates.take(1).map { it.ref },
+                    nextSteps = listOf("$english (see POL-12)", "Peça o atestado."),
+                )
+            }
+
+            val id = JsonPath.read<String>(create("O Marcos quebrou a mão nas férias").andExpect(status().isCreated).andReturn().response.contentAsString, "$.id")
+
+            situation(id)
+                .andExpect(jsonPath("$.messages[1].nextSteps[0]").value("[pt-BR] $english"))
+                .andExpect(jsonPath("$.messages[1].nextSteps[1]").value("Peça o atestado."))
+                .andExpect(jsonPath("$.messages[1].originals", hasSize<Any>(1)))
+                .andExpect(jsonPath("$.messages[1].originals[0].field").value("NEXT_STEP"))
+                .andExpect(jsonPath("$.messages[1].originals[0].index").value(0))
+                .andExpect(jsonPath("$.messages[1].originals[0].from").value("en"))
+                .andExpect(jsonPath("$.messages[1].originals[0].text").value(english))
+                .andExpect(jsonPath("$.messages[1].hrContact.text").value("Fale com o RH:"))
+        }
+
+        @Test
         fun `All situations are pinned, open then done, newest activity first, paged with a cursor`() {
             val first = createId()
             val second = createId()

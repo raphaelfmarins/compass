@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { rateMessage, reportMessage } from "@/app/[locale]/(manager)/actions";
+import type { AssistantMessage } from "@/lib/api/types";
 import { answer, clarify } from "@/test/manager-fixtures";
 import { renderWithIntl } from "@/test/render";
 import { AssistantReply, Progress } from "./thread";
@@ -38,6 +39,32 @@ describe("AssistantReply", () => {
     expect(screen.getByText("people-br")).toBeInTheDocument();
     expect(screen.getByText(answer.wellbeing!)).toBeInTheDocument();
     expect(screen.getByText("Message to HR")).toBeInTheDocument();
+  });
+
+  it("marks each text Compass translated and reveals its original on demand", async () => {
+    const user = userEvent.setup();
+    const original = "Peça o atestado médico à colaboradora.";
+    const translated: AssistantMessage = {
+      ...answer,
+      nextSteps: ["Ask what she needs at work now.", "Ask her for the medical certificate."],
+      originals: [{ field: "NEXT_STEP", index: 1, from: "pt", text: original }],
+    };
+    renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    const step = screen.getByText("Ask her for the medical certificate.").closest("li")!;
+    expect(within(step).getByText("Translated from Portuguese")).toBeInTheDocument();
+    expect(screen.getAllByText(/Translated from/)).toHaveLength(1);
+    expect(screen.queryByText(original)).not.toBeInTheDocument();
+
+    await user.click(within(step).getByRole("button", { name: "Show original" }));
+    expect(screen.getByText(original)).toHaveAttribute("lang", "pt");
+  });
+
+  it("marks a translated clarifying question", () => {
+    const translated: AssistantMessage = { ...clarify, originals: [{ field: "CLARIFY_QUESTION", from: "en", text: "Which contract is Marcos on?" }] };
+    renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getByText("Translated from English")).toBeInTheDocument();
   });
 
   it("renders an uncovered reply as a plain message with its sources and HR's contact, without the answer sections", () => {

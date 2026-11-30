@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Logo } from "@/components/logo";
+import { TranslationNote } from "@/components/translation-note";
 import type { AssistantMessage, PolicyCheck, Source, Trace } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import type { ProgressStep } from "@/lib/manager";
@@ -61,6 +62,7 @@ export function AssistantReply({ message, sourceHref, actions, chosen, onChoose,
         {message.kind === "CLARIFY" && message.clarify ? (
           <>
             <p>{message.clarify.question}</p>
+            <Translated original={originalOf(message, "CLARIFY_QUESTION")} />
             <div role="group" aria-label={t("situation.quickReplies")} className="flex flex-wrap gap-2">
               {message.clarify.options.map((option) => (
                 <button
@@ -94,6 +96,7 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
     return (
       <>
         <p>{message.verdict}</p>
+        <Translated original={originalOf(message, "VERDICT")} />
         <Sources sources={message.sources} sourceHref={sourceHref} />
         {contact && <ContactChips contact={contact} />}
         {trace}
@@ -106,11 +109,13 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
       <p>
         <strong>{message.verdict}</strong>
       </p>
+      <Translated original={originalOf(message, "VERDICT")} />
       {message.why && (
         <p>
           <strong>{t("why")}</strong> {message.why}
         </p>
       )}
+      <Translated original={originalOf(message, "WHY")} />
       <Sources sources={message.sources} sourceHref={sourceHref} />
       {hasSteps && (
         <>
@@ -121,7 +126,12 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
                 {contact.text} <ContactChips contact={contact} />
               </li>
             )}
-            {message.nextSteps?.map((step) => <li key={step}>{step}</li>)}
+            {message.nextSteps?.map((step, index) => (
+              <li key={step}>
+                {step}
+                <Translated original={originalOf(message, "NEXT_STEP", index)} />
+              </li>
+            ))}
           </ul>
         </>
       )}
@@ -131,10 +141,23 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
           {message.wellbeing}
         </p>
       )}
+      <Translated original={originalOf(message, "WELLBEING")} />
       {message.hrMessage && <HrMessage text={message.hrMessage} />}
+      <Translated original={originalOf(message, "HR_MESSAGE")} />
       {trace}
     </>
   );
+}
+
+type Original = NonNullable<AssistantMessage["originals"]>[number];
+
+/** The original of a reply text Compass translated into the manager's language; [index] for a next step. */
+function originalOf(message: AssistantMessage, field: Original["field"], index?: number): Original | undefined {
+  return message.originals?.find((original) => original.field === field && (field !== "NEXT_STEP" || original.index === index));
+}
+
+function Translated({ original }: { original?: Original }) {
+  return original ? <TranslationNote from={original.from} original={original.text} /> : null;
 }
 
 function Sources({ sources, sourceHref }: { sources?: Source[]; sourceHref: SourceHref }) {

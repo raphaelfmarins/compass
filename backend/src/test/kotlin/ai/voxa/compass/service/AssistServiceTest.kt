@@ -12,6 +12,8 @@ import ai.voxa.compass.domain.policy.Policy
 import ai.voxa.compass.domain.policy.PolicyFile
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.policy.Scope
+import ai.voxa.compass.domain.situation.Original
+import ai.voxa.compass.domain.situation.ReplyField
 import ai.voxa.compass.domain.situation.ReplyKind
 import ai.voxa.compass.domain.situation.Route
 import ai.voxa.compass.domain.situation.SituationContext
@@ -33,7 +35,8 @@ class AssistServiceTest {
     private val composer = mockk<AnswerComposer>()
     private val embeddings = mockk<Embeddings>()
     private val index = mockk<RuleIndex>()
-    private val service = AssistService(reader, composer, embeddings, index, clock)
+    private val translator = mockk<Translator>()
+    private val service = AssistService(reader, composer, embeddings, index, clock, translator)
 
     private val vacation = Rule("vacation", Scope("BR"), "30 days", "ferias.md", "2.1")
     private val overtime = Rule("overtime", Scope("BR"), "2 hours a day", "jornada.md", "1")
@@ -140,6 +143,38 @@ class AssistServiceTest {
         assertTrue(result.reply.notCovered)
         assertEquals("BR", result.context.country, "the coverage gap is counted in Insights by country")
         verify(exactly = 0) { composer.compose(any()) }
+    }
+
+    @Test
+    fun `a text the model wrote in another language is translated into the manager's, with its original`() {
+        val english = "Harassment, discrimination or misconduct reports are HR-led. The manager must escalate within 24 hours (see POL-12)."
+        every { composer.compose(any()) } returns AnswerDraft(
+            route = Route.HR_ALIGNMENT,
+            verdict = "Oriente o colaborador a entregar o atestado e alinhe o afastamento com o RH.",
+            why = "O atestado deve ser entregue em até 48 horas.",
+            citedRefs = listOf("R1"),
+            nextSteps = listOf(english, "Peça o atestado."),
+        )
+        val withoutIds = "Harassment, discrimination or misconduct reports are HR-led. The manager must escalate within 24 hours."
+        every { translator.translate(withoutIds, Language.PT_BR) } returns "Denúncias de assédio são conduzidas pelo RH."
+
+        val reply = service.reply(request().copy(language = Language.PT_BR)).reply
+
+        assertEquals(listOf("Denúncias de assédio são conduzidas pelo RH.", "Peça o atestado."), reply.nextSteps)
+        assertEquals(listOf(Original(ReplyField.NEXT_STEP, "en", withoutIds, index = 0)), reply.originals, "internal ids are stripped from the original too")
+        assertEquals("Fale com o RH:", reply.hrContact!!.text)
+    }
+
+    @Test
+    fun `a text that cannot be translated is kept as written`() {
+        val english = "Agree the dates with the employee and tell HR before the leave starts."
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.SELF_SERVICE, verdict = english, citedRefs = listOf("R1"))
+        every { translator.translate(any(), any()) } throws RuntimeException("throttled")
+
+        val reply = service.reply(request().copy(language = Language.FR_FR)).reply
+
+        assertEquals(english, reply.verdict)
+        assertTrue(reply.originals.isEmpty())
     }
 
     @Test

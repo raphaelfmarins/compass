@@ -1064,6 +1064,11 @@ export interface components {
             hrMessage?: string;
             clarify?: components["schemas"]["Clarify"];
             trace?: components["schemas"]["Trace"];
+            /**
+             * @description The texts above that the model wrote in another language and Compass translated into the manager's: each
+             *     with its original text and language, so the web can show "Translated from … · Show original".
+             */
+            originals?: components["schemas"]["Original"][];
             feedback?: {
                 rating: components["schemas"]["Rating"];
                 reported: boolean;
@@ -1080,8 +1085,24 @@ export interface components {
             fileName?: string;
             section?: string;
         };
+        Original: {
+            /** @enum {string} */
+            field: "VERDICT" | "WHY" | "NEXT_STEP" | "WELLBEING" | "HR_MESSAGE" | "CLARIFY_QUESTION";
+            /** @description NEXT_STEP only: the position of the step in nextSteps */
+            index?: number;
+            /**
+             * @description The original's language
+             * @enum {string}
+             */
+            from: "en" | "pt" | "fr";
+            /** @description The text as the model wrote it */
+            text: string;
+        };
         HrContact: {
-            /** @description The policy's HR contact for sensitive cases in the situation's country */
+            /**
+             * @description A short line in the manager's language before the ways to reach HR (e.g. "Fale com o RH:"), never the
+             *     policy's text; the contact is given only when the policy names an email, link or channel.
+             */
             text: string;
             emails?: string[];
             /** @description Only links that passed the reputation check */

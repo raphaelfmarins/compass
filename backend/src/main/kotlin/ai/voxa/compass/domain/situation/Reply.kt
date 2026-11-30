@@ -29,6 +29,7 @@ data class SituationContext(
 /** A cited rule; [fileId] is absent for a contact set by an Admin. */
 data class SourceRef(val label: String, val fileId: UUID? = null, val fileName: String? = null, val section: String? = null)
 
+/** How to reach HR: [text] is a short line in the answer language; the rest comes from the policy's contact rule. */
 data class HrContact(
     val text: String,
     val emails: List<String> = emptyList(),
@@ -64,6 +65,15 @@ data class Trace(
     val assumptions: List<String>,
 )
 
+/** A manager-facing text of a reply; [Original.index] tells which next step. */
+enum class ReplyField { VERDICT, WHY, NEXT_STEP, WELLBEING, HR_MESSAGE, CLARIFY_QUESTION }
+
+/**
+ * A reply text the pipeline translated into the answer language because the model wrote it in another one: the text
+ * as written and its language ([from]: en, pt or fr), so the manager can see the original.
+ */
+data class Original(val field: ReplyField, val from: String, val text: String, val index: Int? = null)
+
 /** An assistant reply: an answer (verdict, why with sources, next steps) or one clarifying question with chips. */
 data class Reply(
     val kind: ReplyKind,
@@ -78,6 +88,8 @@ data class Reply(
     val hrMessage: String? = null,
     val clarify: Clarify? = null,
     val trace: Trace? = null,
+    /** The originals of the texts translated into the answer language. */
+    val originals: List<Original> = emptyList(),
 ) {
     init {
         require(kind != ReplyKind.ANSWER || (route != null && verdict != null)) { "An answer needs a route and a verdict" }

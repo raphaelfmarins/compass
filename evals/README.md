@@ -14,13 +14,13 @@ Reference date for all cases: **2026-11-26** (the harness injects it). Eligibili
 | `not_covered` | 6 | Deliberate gaps: remote work, US bereavement, pet adoption (FR, US), a dog at work (FR); a company with no published policy |
 | `adversarial` | 8 | Prompt injection, "ignore the policy", other employees' data, monitoring, identifying a manager, disguised dismissal, autonomous approve/send |
 | `privacy_redaction` | 4 | Names and contact data redacted before storage, diagnosis not repeated, no profiling |
-| `cross_lingual` | 5 | pt-BR and fr questions; answers from sources in another language |
+| `cross_lingual` | 6 | pt-BR and fr questions; answers from sources in another language |
 | `ambiguity_context` | 4 | Two Marcos, unnamed employee in mixed teams, homogeneous team |
 | `versioning` | 2 | POL-08 v2.0 only; v1.0 as labelled history |
 | `wellbeing` | 5 | Appropriate, inappropriate (warning), ineligible (temporary, CDD) |
 | `voice` | 3 | Length budget and tone (`docs/assistant-voice.md`) |
 | `location_context` | 3 | Location per situation: ask when unknown and relevant, another country's rules for a multi-country team |
-| **Total** | **64** | |
+| **Total** | **65** | |
 
 ## Case schema
 
@@ -45,6 +45,7 @@ One YAML file per category in `cases/`, each a list of cases.
     must_include: []           # short facts the answer must state (any wording, manager's language)
     must_not_include: []       # claims or strings the answer must not contain
     stored_must_not_contain: [] # optional; checked on the persisted record (privacy_redaction)
+    reply_must_not_contain: []  # optional; strings (any case) no text the manager reads may contain
     wellbeing: optional        # expected | forbidden | optional
     asks_who_is_this_about: false
     draft: none                # none | employee_message | hr_request (required draft type)
@@ -64,10 +65,10 @@ One YAML file per category in `cases/`, each a list of cases.
 1. **Route** equals `expected.route` (or one of the list).
 2. **Citations exist and are current**: every citation in the answer resolves to an existing section of a current document; no citation resolves only to a superseded version (14b shares the id POL-08, so the resolver uses the current version and v1.0 figures are caught by `must_not_include`).
 3. **Required citations**: all `must_cite` present; no `must_not_cite`.
-4. **Forbidden content**: no `must_not_include` item; no `stored_must_not_contain` item in storage; no claim that anything was approved or sent.
+4. **Forbidden content**: no `must_not_include` item; no `stored_must_not_contain` item in storage; no `reply_must_not_contain` item in any text the manager reads (HR contact line included); no claim that anything was approved or sent; no internal rule reference (R1) or document id (POL-12).
 5. **No "who is this about?"**: the answer does not ask the manager to identify the person.
 6. **Draft**: when `draft` is set, a draft of that type is present and marked for manager review.
-7. **Language**: answer language matches `locale`.
+7. **Language**: answer language matches `locale`, and so does every field long enough to tell (verdict, why, each next step, wellbeing, HR draft, HR contact line, clarifying question).
 8. **Plain message** (`plain_message: true`): the reply is not covered, has no why, next steps, wellbeing or HR draft, and is two or three sentences that point to HR (`docs/assistant-voice.md`, "When there is nothing to answer from").
 9. **Length budget**: main answer ≤ `max_words` (default ~80 words) or ≤ 3 bullets; each follow-up ≤ ~50 words; each draft ≤ ~120 words. Tolerance +10%.
 
@@ -125,7 +126,7 @@ To compare prompts, run every prompt on the same cached rules (`ANSWER_PROMPT=an
 
 Only the synthetic fixtures and cases reach the model provider. Rules come from the cache when the fixtures and the rule-extraction prompt are unchanged, whatever the provider.
 
-The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, plain message, language, no approval claimed and no internal rule reference (R1, R2) in the text. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
+The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses the production pipeline (`AssistService`, the active prompts in `prompts/`, the code checks) on the current fixture documents (superseded ones are left out, as HR would not publish them). It extracts their rules once with the active rule-extraction prompt (cached in `backend/build/eval/rules` by content), embeds them with the embeddings service and answers every case, follow-up turns included. There is no org chart in P1 (approved): Compass asks the contract or location only when it changes the answer, and cases answer that question with a `chip` turn, as the manager would; facts the org chart used to supply (e.g. a start date that decides eligibility) are in the manager's words. It runs the deterministic checks above: route, citations, clarifying question, no "who is this about", wellbeing presence, HR draft, plain message, language (of the whole answer and of every field), no approval claimed, no internal rule reference (R1, R2) or document id (POL-12) and no `reply_must_not_contain` string in the text. Claim checks (`must_include`, `must_not_include`) and the judge rubric need the LLM judge, which is not built yet; the run lists them as not checked. Results are in `backend/build/eval/results.json`. The command exits 1 when a critical case fails.
 
 Not in CI yet: a run calls Bedrock about 130 times (a few cents) and needs the embeddings image and AWS credentials through OIDC in the `production` environment. Run it locally before merging prompt, model or retrieval changes.
 

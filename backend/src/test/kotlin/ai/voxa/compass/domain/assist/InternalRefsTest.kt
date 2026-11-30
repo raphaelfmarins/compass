@@ -30,9 +30,27 @@ class InternalRefsTest {
     }
 
     @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "The manager must not investigate alone (see POL-12).|The manager must not investigate alone.",
+            "Escalate within 24 hours (POL-12 §3.1).|Escalate within 24 hours.",
+            "Per POL-03 §3.2, one block must be at least 14 days.|One block must be at least 14 days.",
+            "Siga o prazo (conforme POL-06 e POL-08).|Siga o prazo.",
+            "Consultez la politique (voir DOC-7).|Consultez la politique.",
+            "Follow POL-12 and R2 here (see POL-12, R2).|Follow here.",
+        ],
+    )
+    fun `removes internal document ids from manager-facing text`(text: String, expected: String) {
+        assertEquals(expected, InternalRefs.strip(text))
+    }
+
+    @ParameterizedTest
     @ValueSource(
         strings = [
-            "See POL-03 §3.2 and Cl. 12.",
+            "See §3.2 and Cl. 12.",
+            "Ask for the CID-10 code only if the employee agrees; NR-7 and COVID-19 rules apply.",
+            "Use form HR-12 from the portal.",
             "The bonus is R$ 1.200, paid in R$1200 instalments.",
             "Use form HR12 or the R2D2 robot.",
             "Section 4.1 (b) applies; rule 3 too.",

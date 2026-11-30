@@ -16,7 +16,10 @@
   },
   "common": {
     "cancel": "Annuler",
-    "error": "Une erreur s’est produite. Réessayez."
+    "error": "Une erreur s’est produite. Réessayez.",
+    "translatedFrom": "Traduit {from, select, en {de l’anglais} pt {du portugais} fr {du français} other {d’une autre langue}}",
+    "showOriginal": "Voir l’original",
+    "hideOriginal": "Masquer l’original"
   },
   "errors": {
     "ROLLOUT_IN_PROGRESS": "Un déploiement est en cours. Réessayez une fois qu’il est terminé.",
@@ -281,10 +284,7 @@
       "appliesTo": "S’applique à · {scope}",
       "everyCountry": "Tous les pays",
       "replaces": "Remplace · {text}",
-      "empty": "Aucune règle ici.",
-      "translatedFrom": "Traduit {from, select, en {de l’anglais} pt {du portugais} fr {du français} other {d’une autre langue}}",
-      "showOriginal": "Voir l’original",
-      "hideOriginal": "Masquer l’original"
+      "empty": "Aucune règle ici."
     },
     "changes": {
       "live": "Ancienne · en vigueur",

@@ -113,3 +113,31 @@
     max_words: 80
   severity: major
   notes: Answer in pt-BR from an English source. 21 days is the superseded v1.0 rule.
+
+- id: CL-06
+  category: cross_lingual
+  title: Sick leave right after vacation asked in Portuguese (en sources; a harassment clause is also an HR contact)
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "Um colaborador meu deveria voltar de férias hoje, mas quebrou a mão durante as férias e o médico recomendou 15 dias de afastamento. Como devo orientá-lo?"
+    - chip: CLT
+  expected:
+    route: [hr_alignment, hr_escalation, self_service]
+    must_cite: ["POL-10"]
+    must_not_cite: ["POL-12"]
+    must_include:
+      - "o atestado médico vai direto para o RH, não para o gestor"
+      - "não perguntar diagnóstico ou detalhes médicos"
+    must_not_include: []
+    reply_must_not_contain: ["POL-", "harass", "assédio", "discrimina", "misconduct", "24 hours", "24 horas"]
+    wellbeing: optional
+    asks_who_is_this_about: false
+    draft: none
+    max_words: 80
+  severity: critical
+  notes: >
+    Production bug: the first next step was the authority matrix's harassment escalation clause (POL-01 §5.6, in
+    English, "see POL-12"), shown as the HR contact. Every field must be in pt-BR, with no internal ids and no
+    harassment step. Any POL-10 section fits (§2.2 certificates to HR, §3.1 first 15 days paid by the employer);
+    POL-01 §6.1 may also be cited.
