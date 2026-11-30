@@ -8,6 +8,7 @@ import {
   gapFixFor,
   gapNote,
   gapUploadState,
+  hasNoRules,
   isSettled,
   mergeChanges,
   mergeTopics,
@@ -85,8 +86,15 @@ describe("draft progress and publishing", () => {
   const files = [file(), file({ id: "f-2", status: "PROCESSING", progress: 40 }), file({ id: "f-3", status: "QUEUED", progress: 0 })];
 
   it("averages progress and counts ready files", () => {
-    expect(draftProgress(files)).toEqual({ ready: 1, blocked: 0, total: 3, percent: 47 });
-    expect(draftProgress([])).toEqual({ ready: 0, blocked: 0, total: 0, percent: 0 });
+    expect(draftProgress(files)).toEqual({ ready: 1, blocked: 0, noRules: 0, total: 3, percent: 47 });
+    expect(draftProgress([])).toEqual({ ready: 0, blocked: 0, noRules: 0, total: 0, percent: 0 });
+  });
+
+  it("counts processed files without rules, which can still be published", () => {
+    const withEmpty = [file(), file({ id: "f-2", ruleCount: 0 })];
+    expect(draftProgress(withEmpty)).toMatchObject({ ready: 2, noRules: 1 });
+    expect(canPublish(withEmpty)).toBe(true);
+    expect(hasNoRules(file({ status: "PROCESSING", progress: 50, ruleCount: undefined }))).toBe(false);
   });
 
   it("allows publishing only when every file is processed", () => {
@@ -147,7 +155,7 @@ describe("changes", () => {
 });
 
 describe("status strip", () => {
-  const blocked = file({ id: "f-b", status: "BLOCKED", progress: 40, error: "Malware detected" });
+  const blocked = file({ id: "f-b", status: "BLOCKED", progress: 40, blockReason: "MALWARE" });
 
   it("counts blocked files and is settled once nothing is processing", () => {
     const progress = draftProgress([file(), blocked]);
@@ -221,8 +229,8 @@ describe("file uploaded from the publish dialog", () => {
     const upload = { fileId: "f-new" };
     expect(gapUploadState(upload, [file(), uploaded()], undefined)).toBe("covered");
     expect(gapUploadState(upload, [file(), uploaded()], gap)).toBe("notCovering");
-    expect(gapUploadState(upload, [file(), uploaded({ status: "BLOCKED", error: "Malware detected" })], undefined)).toBe("blocked");
-    expect(gapUploadState(upload, [file(), uploaded({ status: "FAILED", error: "Can't read" })], gap)).toBe("failed");
+    expect(gapUploadState(upload, [file(), uploaded({ status: "BLOCKED", blockReason: "MALWARE" })], undefined)).toBe("blocked");
+    expect(gapUploadState(upload, [file(), uploaded({ status: "FAILED", failureReason: "NO_TEXT" })], gap)).toBe("failed");
   });
 
   it("lets Publish confirm only a complete fix or a covering upload", () => {

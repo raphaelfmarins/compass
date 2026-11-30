@@ -1,5 +1,6 @@
 package ai.voxa.compass.worker
 
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.service.PolicyProcessingService
 import io.mockk.every
 import io.mockk.mockk
@@ -46,7 +47,7 @@ class TemporalPolicyFileProcessingTest {
 
         TemporalPolicyFileProcessing(client, processing).start("company-1", fileId)
 
-        verify { processing.fail(fileId, "Processing could not start; replace the file to try again") }
+        verify { processing.fail(fileId, FailureReason.PROCESSING_FAILED) }
     }
 
     class RecordingWorkflow : PolicyFileProcessingWorkflow {

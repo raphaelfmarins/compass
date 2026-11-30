@@ -21,6 +21,20 @@ describe("FileTable", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Remove" }));
   }
 
+  it("flags a processed file without rules and says what to check instead of loading rules", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<FileTable files={[file({ id: "f-9", name: "menu.pdf", ruleCount: 0 })]} versionId="v-draft" editable country="BR" />);
+
+    const row = screen.getByText("menu.pdf").closest<HTMLElement>('[role="row"]')!;
+    expect(within(row).getByText("0")).toHaveClass("font-bold", "text-draft-foreground");
+    expect(within(row).getByRole("progressbar", { name: "Ready" })).toHaveAttribute("aria-valuenow", "100");
+
+    await user.click(within(row).getByRole("button", { name: "Show rules from menu.pdf" }));
+    expect(screen.getByRole("status")).toHaveTextContent("No policy rules found. Check that this is a policy file, or remove it.");
+    expect(screen.queryByText("Rules extracted from this file appear here.")).not.toBeInTheDocument();
+    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-9", expect.anything());
+  });
+
   it("hides a removed file at once", async () => {
     let succeed!: () => void;
     vi.mocked(removeFile).mockImplementationOnce(() => new Promise((resolve) => (succeed = () => resolve({}))));
@@ -48,7 +62,7 @@ describe("FileTable", () => {
 
   it("shows a blocked file in red with its finding instead of rules", async () => {
     const user = userEvent.setup();
-    const blocked = file({ id: "f-3", name: "08-france-travail-dimanche.docx", status: "BLOCKED", progress: 40, ruleCount: undefined, error: "Hidden instructions found on page 3" });
+    const blocked = file({ id: "f-3", name: "08-france-travail-dimanche.docx", status: "BLOCKED", progress: 40, ruleCount: undefined, blockReason: "HIDDEN_INSTRUCTIONS", blockPage: 3 });
     renderWithIntl(<FileTable files={[blocked]} versionId="v-draft" editable country="FR" />);
 
     const row = screen.getByText("08-france-travail-dimanche.docx").closest<HTMLElement>('[role="row"]')!;
@@ -57,7 +71,7 @@ describe("FileTable", () => {
     expect(within(row).getByText("—")).toBeInTheDocument();
 
     await user.click(within(row).getByRole("button", { name: "Show rules from 08-france-travail-dimanche.docx" }));
-    expect(screen.getByText("Hidden instructions found on page 3. This file can't be used.")).toBeInTheDocument();
+    expect(screen.getByText("Page 3 has instructions aimed at an AI. For safety, this file can't be used.")).toBeInTheDocument();
     expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-3", expect.anything());
 
     await user.click(within(row).getByRole("button", { name: "Edit file" }));

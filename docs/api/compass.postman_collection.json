@@ -908,7 +908,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"code NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
                 ]
               }
             }
@@ -1026,7 +1027,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"code BAD_REQUEST\", () => pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));"
                 ]
               }
             }
@@ -1129,14 +1131,18 @@
           }
         },
         {
-          "name": "Draft files (status, BLOCKED findings, hidden links)",
+          "name": "Draft files (status, FAILED and BLOCKED reasons, hidden links)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.response.json().filter(f => f.status === 'BLOCKED').forEach(f => console.log(f.name, 'blocked:', f.error));"
+                  "pm.test('reasons are codes, not text', () => pm.response.json().forEach(f => {",
+                  "  pm.expect(f).to.not.have.property('error');",
+                  "  if (f.status === 'FAILED') pm.expect(['UNREADABLE', 'NO_TEXT', 'UNSCANNABLE', 'SCAN_TIMEOUT', 'PROCESSING_FAILED']).to.include(f.failureReason);",
+                  "  if (f.status === 'BLOCKED') pm.expect(['MALWARE', 'HIDDEN_INSTRUCTIONS']).to.include(f.blockReason);",
+                  "}));"
                 ]
               }
             }
@@ -1182,15 +1188,18 @@
           }
         },
         {
-          "name": "Replace a draft file (422 when not accepted)",
+          "name": "Replace a draft file (413, 415 or 422 FILE_REJECTED when not accepted)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('replaced, or rejected with a reason', () => {",
-                  "  pm.expect([200, 422]).to.include(pm.response.code);",
-                  "  if (pm.response.code === 422) pm.expect(pm.response.json().reason).to.be.a('string');",
+                  "pm.test('replaced, or rejected with a code and reason', () => {",
+                  "  pm.expect([200, 413, 415, 422]).to.include(pm.response.code);",
+                  "  if (pm.response.code !== 200) {",
+                  "    pm.expect(pm.response.json().code).to.eql('FILE_REJECTED');",
+                  "    pm.expect(pm.response.json().reason).to.be.a('string');",
+                  "  }",
                   "});"
                 ]
               }
@@ -1213,7 +1222,20 @@
         },
         {
           "name": "Publish now",
-          "description": "409 while a file is not processed or is BLOCKED, or while the coverage gap has no fix.",
+          "description": "409 with code FILES_NOT_PROCESSED, BLOCKED_FILES, GAP_FIX_REQUIRED or ROLLOUT_IN_PROGRESS when publishing is not allowed yet.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('published, or a coded conflict', () => {",
+                  "  pm.expect([204, 409]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 409) pm.expect(['FILES_NOT_PROCESSED', 'BLOCKED_FILES', 'GAP_FIX_REQUIRED', 'ROLLOUT_IN_PROGRESS']).to.include(pm.response.json().code);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/admin/policy/draft/publish",

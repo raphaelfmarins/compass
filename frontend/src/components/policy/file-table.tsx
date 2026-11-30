@@ -1,14 +1,16 @@
 "use client";
 
-import { ChevronRight, Download, Pencil, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { ChevronRight, Download, Info, Pencil, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { listFileRules, removeFile, replaceFile } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useErrorMessage } from "@/hooks/use-error-message";
+import { useFileIssue } from "@/hooks/use-file-issue";
 import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";
 import { countriesLabel, ruleScope } from "@/lib/format";
-import { ACCEPTED_FILES } from "@/lib/policy";
+import { ACCEPTED_FILES, hasNoRules } from "@/lib/policy";
 import { cn } from "@/lib/utils";
 import { FileProgress } from "./progress";
 import { downloadHref } from "./source-link";
@@ -22,7 +24,7 @@ type Props = { files: PolicyFile[]; versionId: string; editable: boolean; countr
 /** Without a country filter, a Country column shows what each file covers. Removing hides the row at once (optimistic). */
 export function FileTable({ files, versionId, editable, country }: Props) {
   const t = useTranslations("policy.files");
-  const tc = useTranslations("common");
+  const errorMessage = useErrorMessage();
   const grid = cn(GRID, country ? COLUMNS : COLUMNS_WITH_COUNTRY);
   const [shown, hide] = useOptimistic(files, (list, id: string) => list.filter((file) => file.id !== id));
   const [error, setError] = useState<string>();
@@ -33,7 +35,7 @@ export function FileTable({ files, versionId, editable, country }: Props) {
       setError(undefined);
       hide(id);
       const result = await removeFile(id);
-      if (result.error) setError(tc("error"));
+      if (result.error) setError(errorMessage(result.error));
     });
 
   const alert = error && (
@@ -95,12 +97,14 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
   const [notice, setNotice] = useState<string>();
   const replaceInput = useRef<HTMLInputElement>(null);
   const tu = useTranslations("policy.upload");
-  const tc = useTranslations("common");
+  const errorMessage = useErrorMessage();
+  const issue = useFileIssue();
   const blocked = file.status === "BLOCKED";
+  const noRules = hasNoRules(file);
 
   const toggle = () => {
     setExpanded(!expanded);
-    if (!rules && !blocked) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
+    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country ? [country] : covered)));
   };
 
   const replace = (list: FileList | null) => {
@@ -112,7 +116,7 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
       setNotice(undefined);
       const result = await replaceFile(file.id, form);
       if (result.rejected) setNotice(tu("notAccepted", { reason: tu(`reasons.${result.rejected}`) }));
-      else if (result.error) setNotice(tc("error"));
+      else if (result.error) setNotice(errorMessage(result.error));
     });
   };
 
@@ -137,7 +141,7 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
             {countriesLabel(covered, COUNTRIES, locale, tp("allCountries"))}
           </span>
         )}
-        <span role="cell" className="text-right tabular-nums">
+        <span role="cell" className={cn("text-right tabular-nums", noRules && "font-bold text-draft-foreground")}>
           {blocked ? "—" : (file.ruleCount ?? "—")}
         </span>
         <span role="cell">
@@ -194,7 +198,14 @@ function FileRow({ file, versionId, editable, country, grid, onRemove }: RowProp
           <div className="bg-[#FAFBFA] pr-4 pb-3.5 pl-[60px]">
             <p className="flex items-center gap-2 py-3 text-sm leading-5 text-removed-foreground">
               <ShieldAlert className="size-4 shrink-0" aria-hidden />
-              {t("finding", { finding: file.error ?? t("blocked") })}
+              {issue(file)}
+            </p>
+          </div>
+        ) : noRules ? (
+          <div className="bg-[#FAFBFA] pr-4 pb-3.5 pl-[60px]">
+            <p role="status" className="flex items-center gap-2 py-3 text-sm leading-5">
+              <Info className="size-4 shrink-0 text-draft" aria-hidden />
+              {t("noPolicyRules")}
             </p>
           </div>
         ) : (

@@ -1,5 +1,7 @@
 package ai.voxa.compass.domain.situation
 
+import ai.voxa.compass.domain.StateConflict
+import ai.voxa.compass.domain.checkState
 import ai.voxa.compass.domain.insights.Category
 import ai.voxa.compass.domain.insights.Outcome
 import java.time.Instant
@@ -112,14 +114,14 @@ class ManagerSituation(
     }
 
     fun markDone(outcome: SituationOutcome, now: Instant) {
-        check(status == SituationStatus.OPEN) { "The situation is already done" }
+        checkState(status == SituationStatus.OPEN, StateConflict.Code.SITUATION_DONE) { "The situation is already done" }
         status = SituationStatus.DONE
         this.outcome = outcome
         lastActivityAt = now
     }
 
     fun reopen(now: Instant) {
-        check(status == SituationStatus.DONE) { "The situation is open" }
+        checkState(status == SituationStatus.DONE, StateConflict.Code.SITUATION_OPEN) { "The situation is open" }
         status = SituationStatus.OPEN
         outcome = null
         lastActivityAt = now

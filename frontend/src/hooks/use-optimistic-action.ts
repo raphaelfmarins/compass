@@ -1,7 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
+import { useErrorMessage } from "@/hooks/use-error-message";
 import type { ActionResult } from "@/lib/action-result";
 
 /**
@@ -10,7 +10,7 @@ import type { ActionResult } from "@/lib/action-result";
  * and `error` explains why.
  */
 export function useOptimisticAction() {
-  const tc = useTranslations("common");
+  const errorMessage = useErrorMessage();
   const [running, setRunning] = useOptimistic(false);
   const [error, setError] = useState<string>();
   const [, startTransition] = useTransition();
@@ -21,7 +21,7 @@ export function useOptimisticAction() {
       setRunning(true);
       optimistic?.();
       const result = await action();
-      if (result.error) setError(tc("error"));
+      if (result.error) setError(errorMessage(result.error));
     });
 
   return { running, error, run };

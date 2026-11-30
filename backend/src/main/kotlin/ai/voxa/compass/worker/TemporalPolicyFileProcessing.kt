@@ -1,5 +1,6 @@
 package ai.voxa.compass.worker
 
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.service.PolicyFileProcessing
 import ai.voxa.compass.service.PolicyProcessingService
 import io.temporal.api.enums.v1.WorkflowIdReusePolicy
@@ -32,11 +33,7 @@ class TemporalPolicyFileProcessing(
         } catch (e: RuntimeException) {
             // The upload is already stored; a failed status lets Admin replace the file instead of waiting forever.
             log.error("Could not start processing of policy file {}", fileId, e)
-            processing.fail(fileId, START_FAILED_MESSAGE)
+            processing.fail(fileId, FailureReason.PROCESSING_FAILED)
         }
-    }
-
-    private companion object {
-        const val START_FAILED_MESSAGE = "Processing could not start; replace the file to try again"
     }
 }

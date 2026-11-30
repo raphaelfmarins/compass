@@ -51,7 +51,7 @@ export async function replaceFile(fileId: string, form: FormData): Promise<Actio
     try {
       await api.replaceFile(fileId, form);
     } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 422) throw error;
+      if (!(error instanceof ApiError) || error.problem?.code !== "FILE_REJECTED") throw error;
       rejected = (error.problem as RejectionProblem | undefined)?.reason;
     }
   });

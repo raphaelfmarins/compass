@@ -1,13 +1,16 @@
+import { ApiError } from "./api/client";
+
+/** `error` is the API problem `code` (or UNEXPECTED); the UI turns it into copy with `useErrorMessage`. */
 export type ActionResult = { error?: string };
 
-/** Runs a mutation and turns a failure into a message the UI can show, keeping redirects (sign-in) intact. */
+/** Runs a mutation and turns a failure into an error code, keeping redirects (sign-in) intact. */
 export async function toActionResult(run: () => Promise<unknown>): Promise<ActionResult> {
   try {
     await run();
     return {};
   } catch (error) {
     if (isNextControlFlow(error)) throw error;
-    return { error: error instanceof Error ? error.message : String(error) };
+    return { error: (error instanceof ApiError && error.problem?.code) || "UNEXPECTED" };
   }
 }
 

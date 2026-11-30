@@ -1,6 +1,8 @@
 package ai.voxa.compass.controller
 
+import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.CountryState
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.FileStatus
 import ai.voxa.compass.domain.policy.GapFix
 import ai.voxa.compass.domain.policy.Policy
@@ -72,7 +74,9 @@ data class PolicyFileDto(
     val sizeBytes: Long,
     val ruleCount: Int?,
     val countries: List<String>?,
-    val error: String?,
+    val failureReason: FailureReason?,
+    val blockReason: BlockReason.Kind?,
+    val blockPage: Int?,
     val hiddenLinkCount: Int?,
 )
 
@@ -147,7 +151,9 @@ fun PolicyFile.toDto() = PolicyFileDto(
     sizeBytes = sizeBytes,
     ruleCount = rules.size.takeIf { status == FileStatus.PROCESSED },
     countries = rules.map { it.scope.country }.distinct().sorted().takeIf { status == FileStatus.PROCESSED },
-    error = error ?: blockReason?.message,
+    failureReason = failureReason,
+    blockReason = blockReason?.kind,
+    blockPage = blockReason?.page,
     hiddenLinkCount = unsafeLinks.size.takeIf { it > 0 },
 )
 

@@ -76,7 +76,7 @@ class PolicyTest {
         fun `publishing requires every file to be processed`() {
             policy.addFiles(files("a.pdf", "b.pdf"))
             policy.markProcessed("a.pdf", listOf(rule("vacation", "BR", "30 days", "a.pdf")))
-            policy.markFailed("b.pdf", "Unreadable")
+            policy.markFailed("b.pdf", FailureReason.UNREADABLE)
 
             assertFalse(policy.draft!!.isReadyToPublish)
             assertThrows<IllegalStateException> { policy.publish() }
@@ -424,13 +424,13 @@ class PolicyTest {
         }
 
         @Test
-        fun `failed file keeps the error until it is processed again`() {
+        fun `failed file keeps its failure reason until it is processed again`() {
             policy.addFiles(files("a.pdf"))
-            policy.markFailed("a.pdf", "Unreadable")
+            policy.markFailed("a.pdf", FailureReason.NO_TEXT)
 
-            assertEquals("Unreadable", policy.draft!!.files.single().error)
+            assertEquals(FailureReason.NO_TEXT, policy.draft!!.files.single().failureReason)
             policy.startProcessing("a.pdf", 10)
-            assertNull(policy.draft!!.files.single().error)
+            assertNull(policy.draft!!.files.single().failureReason)
         }
     }
 

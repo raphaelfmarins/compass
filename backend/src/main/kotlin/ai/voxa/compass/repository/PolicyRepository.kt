@@ -2,6 +2,7 @@ package ai.voxa.compass.repository
 
 import ai.voxa.compass.domain.policy.Activation
 import ai.voxa.compass.domain.policy.BlockReason
+import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.RuleOrigin
 import ai.voxa.compass.domain.policy.FileStatus
 import ai.voxa.compass.domain.policy.Policy
@@ -79,7 +80,7 @@ class PolicyRepository(
                     .also(entityManager::persist)
             entity.status = file.status.name
             entity.progress = file.progress
-            entity.error = file.error
+            entity.failureReason = file.failureReason?.name
             entity.blockReason = file.blockReason?.kind?.name
             entity.blockPage = file.blockReason?.page
             val rules = file.rules.map { it.toEmbeddable(companyId) }
@@ -147,7 +148,7 @@ class PolicyRepository(
         status = FileStatus.valueOf(status),
         progress = progress,
         rules = rules.map { Rule(it.topic, Scope(it.country, it.contractType), it.text, name, it.section, it.id) },
-        error = error,
+        failureReason = failureReason?.let(FailureReason::fromCode),
         blockReason = blockReason?.let { BlockReason(BlockReason.Kind.valueOf(it), blockPage) },
         unsafeLinks = unsafeLinks.toList(),
     )
