@@ -4,6 +4,7 @@ import ai.voxa.compass.domain.access.HomeLocation
 import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.situation.ClarifyField
 import ai.voxa.compass.domain.situation.SituationContext
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -39,7 +40,28 @@ class SituationLocationTest {
         assertEquals(listOf("Brasil", "França", "Estados Unidos"), ask.clarify.options.map { it.label })
         assertEquals(listOf("BR", "FR", "US"), ask.clarify.options.map { it.value })
         assertEquals(LocationResolution.Known("FR", null), resolve(Reading(elsewhere = true), countries = setOf("FR")))
-        assertIs<LocationResolution.Ask>(resolve(Reading(), home = null, countries = emptySet()))
+    }
+
+    /** Possible for someone who is both Admin and Manager: Compass never assumes a place it was not told. */
+    @Nested
+    inner class WithoutHomeLocation {
+        @Test
+        fun `asks when several countries have a policy and the place is unnamed, even for the manager's own team`() {
+            assertIs<LocationResolution.Ask>(resolve(Reading(), home = null))
+            assertIs<LocationResolution.Ask>(resolve(Reading(elsewhere = true), home = null))
+        }
+
+        @Test
+        fun `answers when the manager names the place or the conversation established it`() {
+            assertEquals(LocationResolution.Known("FR", null), resolve(Reading(country = "FR"), home = null))
+            assertEquals(LocationResolution.Known("US", "US-TX"), resolve(Reading(), SituationContext(country = "US", location = "US-TX"), home = null))
+        }
+
+        @Test
+        fun `answers when the place cannot change the answer, without assuming a location`() {
+            assertEquals(LocationResolution.Known("BR", null), resolve(Reading(), home = null, countries = setOf("BR")))
+            assertEquals(LocationResolution.Unknown, resolve(Reading(), home = null, countries = emptySet()))
+        }
     }
 
     @Test

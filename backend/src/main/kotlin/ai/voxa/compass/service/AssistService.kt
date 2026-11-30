@@ -118,12 +118,14 @@ class AssistService(
             reading.smallTalkIn(request.text)?.let { return AssistResult(Reply.smallTalk(it), reading, request.known) }
         }
         val said = reading.context.updatedWith(request.override)
-        val location = request.override.country?.let { LocationResolution.Known(it, request.override.location) }
+        val resolved = request.override.country?.let { LocationResolution.Known(it, request.override.location) }
             ?: SituationLocation.resolve(reading, request.known, request.home, request.rules.countries, request.language)
-        if (location is LocationResolution.Ask) {
-            return AssistResult(Reply.clarifying(location.clarify), reading, request.known.updatedWith(said))
+        val location = when (resolved) {
+            is LocationResolution.Ask -> return AssistResult(Reply.clarifying(resolved.clarify), reading, request.known.updatedWith(said))
+            LocationResolution.Unknown ->
+                return AssistResult(ReplyAssembly.nothingToAnswerFrom(request.language), reading, request.known.updatedWith(said))
+            is LocationResolution.Known -> resolved
         }
-        location as LocationResolution.Known
         val context = request.known.updatedWith(said).updatedWith(SituationContext(country = location.country, location = location.location))
 
         progress(AssistStep.RETRIEVAL)

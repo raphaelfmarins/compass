@@ -189,6 +189,58 @@ class AssistServiceTest {
     }
 
     @Test
+    fun `without a home location, asks where the person works when several countries have a policy`() {
+        val result = service.reply(request(home = null))
+
+        assertEquals(ReplyKind.CLARIFY, result.reply.kind)
+        assertEquals(listOf("BR", "FR"), result.reply.clarify!!.options.map { it.value })
+        assertNull(result.context.country, "no location assumed")
+        verify(exactly = 0) { composer.compose(any()) }
+    }
+
+    @Test
+    fun `without a home location, the chip's country answers with that country's rules only`() {
+        val result = service.reply(request(home = null, text = "France").copy(override = SituationContext(country = "FR")))
+
+        assertEquals(ReplyKind.ANSWER, result.reply.kind)
+        assertEquals(SituationContext(person = "Marcos", country = "FR"), result.context)
+        assertEquals(setOf(french, frenchContact), sent.captured.candidates.map { it.rule }.toSet())
+    }
+
+    @Test
+    fun `without a home location, the place the manager names answers without asking`() {
+        every { reader.read(any(), any(), any()) } returns Reading(person = "Marcos", country = "BR", location = "BR-SP")
+
+        val result = service.reply(request(home = null))
+
+        assertEquals(ReplyKind.ANSWER, result.reply.kind)
+        assertEquals("BR-SP", result.context.location)
+    }
+
+    @Test
+    fun `without a home location, a company with one policy country answers without assuming a state`() {
+        val brazilOnly = Policy("brazil", clock).apply {
+            addFiles(listOf(PolicyFile(UUID.randomUUID(), "ferias.md", 1, clock.instant())))
+            markProcessed("ferias.md", listOf(vacation, contact))
+            publish()
+        }
+
+        val result = service.reply(request(home = null).copy(rules = RuleSource.Live(brazilOnly)))
+
+        assertEquals(ReplyKind.ANSWER, result.reply.kind)
+        assertEquals(SituationContext(person = "Marcos", country = "BR"), result.context)
+    }
+
+    @Test
+    fun `without a home location or any published policy, answers that there is nothing to answer from`() {
+        val result = service.reply(request(home = null).copy(rules = RuleSource.Live(Policy("empty", clock))))
+
+        assertEquals(ReplyAssembly.nothingToAnswerFrom(Language.EN_US), result.reply)
+        assertNull(result.context.country)
+        verify(exactly = 0) { composer.compose(any()) }
+    }
+
+    @Test
     fun `a text the model wrote in another language is translated into the manager's, with its original`() {
         val english = "Harassment, discrimination or misconduct reports are HR-led. The manager must escalate within 24 hours (see POL-12)."
         every { composer.compose(any()) } returns AnswerDraft(

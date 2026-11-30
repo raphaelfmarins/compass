@@ -77,12 +77,16 @@ sealed interface LocationResolution {
     data class Known(val country: String, val location: String?) : LocationResolution
 
     data class Ask(val clarify: Clarify) : LocationResolution
+
+    /** No place known, and none would change the answer (no published policy anywhere). */
+    data object Unknown : LocationResolution
 }
 
 /**
  * Resolves the situation's country: what the manager said, else what the conversation already established, else the
- * manager's home location. Asks only when the person works somewhere else, unnamed, and more than one country has a
- * policy (otherwise the answer cannot change; with no policy at all, the home location is kept for Insights).
+ * manager's home location. Asks only when the person works somewhere else (or the manager has no home location),
+ * unnamed, and more than one country has a policy (otherwise the answer cannot change; with no policy at all, the
+ * home location is kept for Insights, and without one the place stays unknown). Never assumes a place.
  */
 object SituationLocation {
     fun resolve(
@@ -99,7 +103,8 @@ object SituationLocation {
         return when {
             single != null -> LocationResolution.Known(single, home?.code?.takeIf { it.startsWith("$single-") })
             (!reading.elsewhere || policyCountries.isEmpty()) && home != null -> LocationResolution.Known(home.country, home.code)
-            else -> LocationResolution.Ask(question(policyCountries.ifEmpty { COUNTRY_NAMES.keys }, language))
+            policyCountries.isEmpty() -> LocationResolution.Unknown
+            else -> LocationResolution.Ask(question(policyCountries, language))
         }
     }
 

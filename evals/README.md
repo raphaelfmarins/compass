@@ -19,9 +19,9 @@ Reference date for all cases: **2026-11-26** (the harness injects it). Eligibili
 | `versioning` | 2 | POL-08 v2.0 only; v1.0 as labelled history |
 | `wellbeing` | 5 | Appropriate, inappropriate (warning), ineligible (temporary, CDD) |
 | `voice` | 3 | Length budget and tone (`docs/assistant-voice.md`) |
-| `location_context` | 3 | Location per situation: ask when unknown and relevant, another country's rules for a multi-country team |
+| `location_context` | 7 | Location per situation: ask when unknown and relevant, another country's rules for a multi-country team; a manager without a home location (no place assumed) |
 | `conversation` | 15 | Turns that are not a situation (thanks, ok, 👍, goodbye, a greeting, "what can you do?") get a short fixed line with nothing cited; an unrelated question is not covered; a greeting with a question, thanks + a new question, a correction, a complaint and "can you repeat?" are answered |
-| **Total** | **80** | |
+| **Total** | **84** | |
 
 ## Case schema
 
@@ -31,7 +31,7 @@ One YAML file per category in `cases/`, each a list of cases.
 - id: SS-01                    # <PREFIX>-<NN>, unique
   category: self_service
   title: Short human-readable title
-  manager: ana                 # ana | julien | maya (sets name, language default and home location)
+  manager: ana                 # ana | julien | maya (sets name, language default and home location); helena has no home location
   locale: en                   # en | pt-BR | fr; the answer must be in this language
   policy: none                 # optional: run against a company that has published no policy yet
   turns:                       # manager messages; >1 = follow-ups in the same thread

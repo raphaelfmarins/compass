@@ -85,9 +85,11 @@ object EvalRunner {
         "ana" to Manager("Ana", HomeLocation("BR-SP")),
         "julien" to Manager("Julien", HomeLocation("FR-ARA")),
         "maya" to Manager("Maya", HomeLocation("US-TX")),
+        // Admin and Manager who has not set a home location: Compass must not assume one.
+        "helena" to Manager("Helena", null),
     )
 
-    data class Manager(val name: String, val home: HomeLocation)
+    data class Manager(val name: String, val home: HomeLocation?)
 
     /** A manager turn: a message, or a chip tapped only if Compass just asked a clarifying question. */
     data class CaseTurn(val text: String, val chip: Boolean)
