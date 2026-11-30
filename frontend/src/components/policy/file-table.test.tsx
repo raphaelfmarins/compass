@@ -66,6 +66,19 @@ describe("FileTable", () => {
     expect(screen.getByRole("menuitem", { name: "Remove" })).toBeInTheDocument();
   });
 
+  it("lists a global file's rules once, as applying to all countries", async () => {
+    const user = userEvent.setup();
+    vi.mocked(listFileRules).mockResolvedValueOnce([
+      { id: "r1", topic: "Time off", text: "Approve within 3 days.", origin: "FILE", appliesTo: { countries: ["BR", "FR", "US"] } },
+    ]);
+    renderWithIntl(<FileTable files={[file({ id: "f-g", name: "02-global-time-off.txt", countries: ["BR", "FR", "US"] })]} versionId="v-draft" editable />);
+
+    await user.click(screen.getByRole("button", { name: "Show rules from 02-global-time-off.txt" }));
+
+    expect(await screen.findByText("Applies to · All countries")).toBeInTheDocument();
+    expect(listFileRules).toHaveBeenCalledWith("v-draft", "f-g", undefined);
+  });
+
   it("says how many links won't be shown to managers", async () => {
     const user = userEvent.setup();
     renderWithIntl(<FileTable files={[file({ hiddenLinkCount: 1 })]} versionId="v-draft" editable country="BR" />);

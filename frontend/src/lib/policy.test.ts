@@ -9,8 +9,6 @@ import {
   gapNote,
   gapUploadState,
   isSettled,
-  mergeChanges,
-  mergeTopics,
   stripState,
   filesIn,
   filterChanges,
@@ -235,26 +233,3 @@ describe("file uploaded from the publish dialog", () => {
   });
 });
 
-it("merges the changes of several countries", () => {
-  const brazil = { counts: { added: 1, changed: 0, removed: 1 }, items: [change(), change({ type: "REMOVED" })] };
-  const france = { counts: { added: 0, changed: 2, removed: 0 }, items: [change({ type: "CHANGED" }), change({ type: "CHANGED" })] };
-
-  expect(mergeChanges([brazil, france])).toEqual({
-    counts: { added: 1, changed: 2, removed: 1 },
-    items: [...brazil.items, ...france.items],
-  });
-  expect(mergeChanges([])).toEqual({ counts: { added: 0, changed: 0, removed: 0 }, items: [] });
-});
-
-it("merges topics of several countries by name", () => {
-  expect(
-    mergeTopics([
-      [{ name: "pto", ruleCount: 2 }, { name: "sick", ruleCount: 1 }],
-      [{ name: "sick", ruleCount: 3 }, { name: "rtt", ruleCount: 4 }],
-    ]),
-  ).toEqual([
-    { name: "pto", ruleCount: 2 },
-    { name: "sick", ruleCount: 4 },
-    { name: "rtt", ruleCount: 4 },
-  ]);
-});

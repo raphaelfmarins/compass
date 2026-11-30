@@ -15,7 +15,8 @@ import java.time.Clock
 import java.time.Instant
 import java.util.UUID
 
-data class VersionChanges(val changes: PolicyChanges, val version: PolicyVersion, val live: PolicyVersion?)
+/** A version's changes against the version live in each country. */
+data class VersionChanges(val byCountry: Map<String, PolicyChanges>, val version: PolicyVersion, val live: Map<String, PolicyVersion?>)
 
 data class RejectedUpload(val name: String, val reason: RejectionReason)
 
@@ -37,10 +38,14 @@ class PolicyAdminService(
     fun version(companyId: String, versionId: UUID): PolicyVersion =
         policy(companyId).version(versionId) ?: throw NotFoundException("Version not found")
 
-    fun changes(companyId: String, versionId: UUID, country: String): VersionChanges {
+    fun changes(companyId: String, versionId: UUID, countries: List<String>): VersionChanges {
         val policy = policy(companyId)
         val version = policy.version(versionId) ?: throw NotFoundException("Version not found")
-        return VersionChanges(policy.changesAgainstLive(country, version), version, policy.liveVersion(country))
+        return VersionChanges(
+            byCountry = countries.associateWith { policy.changesAgainstLive(it, version) },
+            version = version,
+            live = countries.associateWith(policy::liveVersion),
+        )
     }
 
     /** Checks every file first; only accepted files are stored and join the draft. */

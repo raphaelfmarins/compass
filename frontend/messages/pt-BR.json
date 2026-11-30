@@ -255,6 +255,7 @@
     },
     "rules": {
       "appliesTo": "Vale para · {scope}",
+      "everyCountry": "Todos os países",
       "replaces": "Substitui · {text}",
       "empty": "Nenhuma regra aqui.",
       "translatedFrom": "Traduzido {from, select, en {do inglês} pt {do português} fr {do francês} other {de outro idioma}}",

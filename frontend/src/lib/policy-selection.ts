@@ -11,14 +11,8 @@ export type PolicySelection = {
   views: PolicyView[];
   view: PolicyView;
   countries: Country[];
-  /** Country of the rules and changes views. */
-  country: Country;
-  /** Country filter of the files view; undefined means all countries. */
-  fileCountry?: Country;
-  /** Countries the rules and changes views show: the selected one, or every country on the "All" tab. */
-  viewCountries: Country[];
-  /** The "All" tab of the rules or changes view is selected. */
-  allCountries: boolean;
+  /** The selected country tab, the same on every view; undefined means all countries. */
+  countryFilter?: Country;
   topic?: string;
   type?: ChangeType;
   params: PolicyParams;
@@ -33,15 +27,12 @@ export function selectPolicy(overview: PolicyOverview, query: PolicyQuery): Poli
   const views = viewsFor(version);
   const view = views.includes(query.view as PolicyView) ? (query.view as PolicyView) : "rules";
   const countries = versionCountries(version);
-  const country = countries.includes(query.country as Country) ? (query.country as Country) : countries[0];
+  const countryFilter = countries.includes(query.country as Country) ? (query.country as Country) : undefined;
   const topic = query.topic || undefined;
   const type = CHANGE_TYPES.includes(query.type as FilterType) ? (query.type as FilterType) : undefined;
-  const fileCountry = query.country === country ? country : undefined;
-  // Rules and changes show every country unless the URL picks one.
-  const allCountries = view !== "files" && !countries.includes(query.country as Country);
-  const viewCountries = allCountries ? countries : [country];
-  const paramCountry = view === "files" ? fileCountry : allCountries ? ALL_COUNTRIES : country;
+  // Rules and changes name their All tab in the URL; files have no country in it for all.
+  const paramCountry = countryFilter ?? (view === "files" ? undefined : ALL_COUNTRIES);
   const params: PolicyParams = { v: query.v, view, country: paramCountry, topic, type };
 
-  return { overview, timeline, version, views, view, countries, country, fileCountry, viewCountries, allCountries, topic, type, params };
+  return { overview, timeline, version, views, view, countries, countryFilter, topic, type, params };
 }

@@ -1,3 +1,5 @@
+import { COUNTRIES } from "./api/types";
+
 const TIME_ZONE = "UTC";
 
 export function formatDay(iso: string, locale: string): string {
@@ -33,9 +35,9 @@ export function countriesLabel(codes: string[], all: string[], locale: string, a
   return codes.map((c) => countryName(c, locale)).join(", ");
 }
 
-/** Who a rule applies to, e.g. "Brazil · CLT". */
-export function ruleScope(appliesTo: { country: string; contractType?: string }, locale: string): string {
-  return [countryName(appliesTo.country, locale), appliesTo.contractType].filter(Boolean).join(" · ");
+/** Who a rule applies to, e.g. "Brazil · CLT", or allLabel for a rule of every country. */
+export function ruleScope(appliesTo: { countries: string[]; contractType?: string }, locale: string, allLabel: string): string {
+  return [countriesLabel(appliesTo.countries, COUNTRIES, locale, allLabel), appliesTo.contractType].filter(Boolean).join(" · ");
 }
 
 /** Where a rule comes from, e.g. "03-brasil-ferias.pdf §3.2". */

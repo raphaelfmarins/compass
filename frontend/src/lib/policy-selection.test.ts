@@ -17,52 +17,54 @@ describe("selectPolicy", () => {
     expect(selection.version.id).toBe("v-draft");
     expect(selection.view).toBe("rules");
     expect(selection.views).toEqual(["rules", "files", "changes"]);
-    expect(selection.allCountries).toBe(true);
+    expect(selection.countryFilter).toBeUndefined();
     expect(selection.params).toEqual({ v: undefined, view: "rules", country: "all", topic: undefined, type: undefined });
   });
 
   it("defaults the changes view to all countries", () => {
-    expect(selectPolicy(overview(draft, live), { view: "changes" })!.allCountries).toBe(true);
+    expect(selectPolicy(overview(draft, live), { view: "changes" })!.countryFilter).toBeUndefined();
   });
 
   it("selects the requested version, view, country, topic and change type", () => {
     const selection = selectPolicy(overview(draft, live, previous), { v: "v-prev", view: "changes", country: "FR", topic: "Leave", type: "ADDED" })!;
     expect(selection.version.id).toBe("v-prev");
-    expect(selection).toMatchObject({ view: "changes", country: "FR", topic: "Leave", type: "ADDED" });
+    expect(selection).toMatchObject({ view: "changes", countryFilter: "FR", topic: "Leave", type: "ADDED" });
   });
 
   it("ignores views the version lacks and unknown values", () => {
     const selection = selectPolicy(overview(live), { view: "changes", country: "XX", type: "MOVED", topic: "" })!;
-    expect(selection).toMatchObject({ view: "rules", allCountries: true, topic: undefined, type: undefined });
+    expect(selection).toMatchObject({ view: "rules", countryFilter: undefined, topic: undefined, type: undefined });
   });
 
   it("filters files by country only when one is in the URL", () => {
-    expect(selectPolicy(overview(live), { view: "files" })!.params.country).toBeUndefined();
+    const all = selectPolicy(overview(live), { view: "files" })!;
+    expect(all.countryFilter).toBeUndefined();
+    expect(all.params.country).toBeUndefined();
     const filtered = selectPolicy(overview(live), { view: "files", country: "US" })!;
-    expect(filtered.fileCountry).toBe("US");
+    expect(filtered.countryFilter).toBe("US");
     expect(filtered.params.country).toBe("US");
   });
 
-  it("shows the rules of every country on the All tab", () => {
+  it("filters rules and changes by the country in the URL, else shows all on the All tab", () => {
     const all = selectPolicy(overview(draft, live), { country: "all" })!;
-    expect(all.viewCountries).toEqual(["BR", "FR", "US"]);
-    expect(all.allCountries).toBe(true);
+    expect(all.countryFilter).toBeUndefined();
     expect(all.params.country).toBe("all");
-    const one = selectPolicy(overview(draft, live), { country: "FR" })!;
-    expect(one.viewCountries).toEqual(["FR"]);
-    expect(one.allCountries).toBe(false);
+    expect(selectPolicy(overview(draft, live), { country: "FR" })!.countryFilter).toBe("FR");
+    const changes = selectPolicy(overview(draft, live), { view: "changes", country: "all", type: "ADDED" })!;
+    expect(changes.countryFilter).toBeUndefined();
+    expect(changes.params).toMatchObject({ view: "changes", country: "all", type: "ADDED" });
   });
 
-  it("shows the changes of every country on the All tab", () => {
-    const all = selectPolicy(overview(draft, live), { view: "changes", country: "all", type: "ADDED" })!;
-    expect(all.viewCountries).toEqual(["BR", "FR", "US"]);
-    expect(all.allCountries).toBe(true);
-    expect(all.params).toMatchObject({ view: "changes", country: "all", type: "ADDED" });
+  it("uses the same country filter on every view, so counts match across tabs", () => {
+    for (const view of ["rules", "files", "changes"]) {
+      expect(selectPolicy(overview(draft, live), { view })!.countryFilter).toBeUndefined();
+      expect(selectPolicy(overview(draft, live), { view, country: "US" })!.countryFilter).toBe("US");
+    }
   });
 
-  it("has no All tab selection in the files view, where no country means all", () => {
+  it("has no All tab value in the files view, where no country means all", () => {
     const files = selectPolicy(overview(draft, live), { view: "files", country: "all" })!;
-    expect(files.allCountries).toBe(false);
+    expect(files.countryFilter).toBeUndefined();
     expect(files.params.country).toBeUndefined();
   });
 });

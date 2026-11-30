@@ -48,7 +48,7 @@ class AssistConfig(
 
     @Bean
     fun ruleTranslations(translator: Translator, store: RuleTranslationStore, ruleTranslation: RuleTranslationProperties) =
-        RuleTranslationService(translator, store, ruleTranslation.parallelism, ruleTranslation.timeout)
+        RuleTranslationService(translator, store, ruleTranslation.parallelism)
 
     @Bean
     fun embeddings(embeddings: EmbeddingsProperties): Embeddings = HttpEmbeddings.create(embeddings.url, embeddings.timeout, embeddings.queryTimeout)

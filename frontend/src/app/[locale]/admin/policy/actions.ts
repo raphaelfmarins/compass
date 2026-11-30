@@ -62,8 +62,7 @@ export async function removeFile(fileId: string) {
   return mutate(() => api.removeFile(fileId));
 }
 
-/** Rules require a country, so one call is made per country the file covers (usually one). */
-export async function listFileRules(versionId: string, fileId: string, countries: Country[]): Promise<Rule[]> {
-  const perCountry = await Promise.all(countries.map((country) => api.listRules(versionId, country, undefined, fileId)));
-  return perCountry.flat();
+/** The file's rules in a country, or in every country when there is none; each rule once. */
+export async function listFileRules(versionId: string, fileId: string, country?: Country): Promise<Rule[]> {
+  return api.listRules(versionId, country, undefined, fileId);
 }

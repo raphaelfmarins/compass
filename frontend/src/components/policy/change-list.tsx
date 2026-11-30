@@ -41,7 +41,7 @@ export async function ChangeList({ items }: { items: Change[] }) {
             </div>
             {rule && (
               <span className="text-[13px] text-secondary-foreground">
-                {t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale) })}
+                {t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale, t("rules.everyCountry")) })}
               </span>
             )}
           </section>
