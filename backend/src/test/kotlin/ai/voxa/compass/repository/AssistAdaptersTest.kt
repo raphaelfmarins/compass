@@ -115,6 +115,35 @@ class AssistAdaptersTest {
     }
 
     @Test
+    fun `placeholders are filled in the system prompt too, in one pass, leaving other braces as they are`() {
+        val sent = replying("ok")
+        val template = prompt("source-translation").copy(
+            system = "Answer in {language}. Keep {unknown} and {\"json\": 1}.",
+            user = "Text: {text}",
+        )
+
+        ChatModelTranslator(chatModel, template).translate("Say {language} literally", Language.FR_FR)
+
+        assertEquals("Answer in French (France). Keep {unknown} and {\"json\": 1}.", sent().instructions[0].text)
+        assertEquals("Text: Say {language} literally", sent().instructions[1].text, "a value is never filled again")
+    }
+
+    @Test
+    fun `every prompt's system text gets its values and keeps no unfilled placeholder`() {
+        val sent = replying("""{"verdict": "ok"}""")
+        val request = AnswerRequest(Language.FR_FR, "Ana", SituationContext(), emptyList(), conversation, false, LocalDate.EPOCH)
+
+        (1..4).forEach { version ->
+            val answer = prompt("answer", version)
+            ChatModelAnswerComposer(chatModel, answer).compose(request)
+            val system = sent().instructions[0].text.orEmpty()
+            assertTrue("{language}" !in system, "answer v$version")
+            assertEquals("{language}" in answer.system, "French (France)" in system, "answer v$version")
+        }
+        assertTrue("{language}" in prompt("answer", 4).system, "the active prompt names the language in its system text")
+    }
+
+    @Test
     fun `the composer says when there are no rules`() {
         val sent = replying("""{"notCovered": true, "verdict": "The policy doesn't cover this. Ask HR."}""")
         val request = AnswerRequest(Language.EN_US, null, SituationContext(), emptyList(), conversation, false, LocalDate.EPOCH)

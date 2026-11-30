@@ -18,6 +18,20 @@
     "cancel": "Annuler",
     "error": "Une erreur s’est produite. Réessayez."
   },
+  "errors": {
+    "ROLLOUT_IN_PROGRESS": "Un déploiement est en cours. Réessayez une fois qu’il est terminé.",
+    "NO_DRAFT": "Le brouillon n’existe plus. Actualisez la page.",
+    "BLOCKED_FILES": "Retirez ou remplacez les fichiers bloqués pour publier.",
+    "FILES_NOT_PROCESSED": "Attendez que tous les fichiers soient traités, puis publiez.",
+    "GAP_FIX_REQUIRED": "Choisissez comment les managers joignent les RH pour les cas sensibles, puis publiez.",
+    "NO_PREVIOUS_CONTACT": "La version précédente n’a pas de contact RH à conserver. Indiquez-en un ici.",
+    "SITUATION_DONE": "Cette situation est déjà terminée.",
+    "SITUATION_OPEN": "Cette situation est déjà ouverte.",
+    "SETUP_REQUIRED": "Choisissez d’abord votre langue et votre lieu.",
+    "NOT_FOUND": "Cet élément n’est plus disponible. Actualisez la page.",
+    "FORBIDDEN": "Vous n’avez pas accès à cet élément.",
+    "ANSWER_UNAVAILABLE": "Compass n’a pas pu répondre pour le moment. Réessayez."
+  },
   "manager": {
     "nav": {
       "label": "Principal",
@@ -71,8 +85,7 @@
       "nextSteps": "Prochaines étapes",
       "hrMessage": "Message aux RH",
       "copy": "Copier",
-      "copied": "Copié",
-      "notCovered": "Non couvert. Demandez aux RH."
+      "copied": "Copié"
     },
     "trace": {
       "toggle": "Comment Compass est arrivé ici",
@@ -250,6 +263,8 @@
       "label": "État de la politique",
       "processing": "Traitement de la politique · {ready} sur {total} fichiers",
       "ready": "Prête · {ready} sur {total} fichiers",
+      "readyToPublish": "Prêt à publier · {total, plural, one {# fichier} other {# fichiers}}",
+      "noRules": "{count} sans règles",
       "blocked": "{count, plural, one {# bloqué} other {# bloqués}}",
       "blockedBar": "{ready} sur {total} fichiers prêts, {blocked, plural, one {# bloqué} other {# bloqués}}"
     },
@@ -280,6 +295,7 @@
       "failed": "Fichier illisible",
       "showRules": "Afficher les règles de {name}",
       "noRules": "Les règles extraites de ce fichier apparaîtront ici.",
+      "noPolicyRules": "Aucune règle de politique trouvée. Vérifiez qu’il s’agit bien d’un fichier de politique, ou retirez-le.",
       "edit": "Modifier le fichier",
       "download": "Télécharger",
       "replace": "Remplacer",

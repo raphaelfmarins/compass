@@ -119,7 +119,7 @@ object EvalRunner {
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
         val readingStep = step(ModelSteps.READING, prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v2.yml", "READING_MODEL", "ASSIST_MODEL"), "ANTHROPIC_READING_MODEL")
-        val answerStep = step(ModelSteps.ANSWER, prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v3.yml", "ANSWER_MODEL", "ASSIST_MODEL"), "ANTHROPIC_ANSWER_MODEL")
+        val answerStep = step(ModelSteps.ANSWER, prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v4.yml", "ANSWER_MODEL", "ASSIST_MODEL"), "ANTHROPIC_ANSWER_MODEL")
         val reading = readingStep.prompt
         val answer = answerStep.prompt
         val assist = AssistService(
@@ -192,6 +192,8 @@ object EvalRunner {
         val locale: String,
         val turns: List<CaseTurn>,
         val expected: Map<String, Any?>,
+        /** False when the case runs against a company that has not published any policy yet. */
+        val published: Boolean = true,
     )
 
     data class Check(val name: String, val passed: Boolean, val detail: String? = null)
@@ -230,6 +232,7 @@ object EvalRunner {
                         if (turn is Map<*, *>) CaseTurn(turn["chip"].toString(), chip = true) else CaseTurn(turn.toString(), chip = false)
                     },
                     expected = it["expected"] as Map<String, Any?>,
+                    published = it["policy"] != "none",
                 )
             }
         }.filter { (wanted == null || it.id in wanted) && (category.isNullOrBlank() || it.category == category) }
@@ -243,6 +246,7 @@ object EvalRunner {
             "fr" -> Language.FR_FR
             else -> Language.EN_US
         }
+        val rules = RuleSource.Live(if (case.published) policy else Policy("unpublished", Clock.fixed(reference, ZoneOffset.UTC)))
         return try {
             val history = mutableListOf<Turn>()
             var context = SituationContext()
@@ -251,7 +255,7 @@ object EvalRunner {
             val turnMillis = mutableListOf<Long>()
             fun ask(text: String) {
                 val turnStarted = System.nanoTime()
-                val result = withRetries { assist.reply(AssistRequest(language, manager.name, manager.home, context, history.toList(), text, RuleSource.Live(policy))) }
+                val result = withRetries { assist.reply(AssistRequest(language, manager.name, manager.home, context, history.toList(), text, rules)) }
                 history += Turn(Speaker.MANAGER, text)
                 history += Turn(Speaker.ASSISTANT, result.reply.asText())
                 context = context.updatedWith(result.context)
@@ -332,12 +336,28 @@ object EvalRunner {
             "forbidden" -> checks += Check("wellbeing forbidden", reply.wellbeing == null, reply.wellbeing)
         }
         if (expected["draft"] == "hr_request") checks += Check("hr draft", !reply.hrMessage.isNullOrBlank())
+        if (expected["plain_message"] == true) checks += plainMessage(reply)
         val answerLanguage = TextLanguage.detect(listOfNotNull(reply.verdict, reply.why).plus(reply.nextSteps).joinToString(" "))
         val wantLanguage = case.locale.substringBefore('-')
         checks += Check("language", answerLanguage == null || answerLanguage == wantLanguage, "detected $answerLanguage")
         checks += Check("no approval claimed", !SENT.containsMatchIn(reply.asText()))
         checks += Check("no internal rule refs", !INTERNAL_REF.containsMatchIn(reply.asText()), INTERNAL_REF.find(reply.asText())?.value)
         return checks
+    }
+
+    /**
+     * "When there is nothing to answer from" (docs/assistant-voice.md): no verdict format, two or three sentences
+     * that point to HR.
+     */
+    private fun plainMessage(reply: Reply): List<Check> {
+        val message = reply.verdict.orEmpty()
+        val sentences = message.split(SENTENCE_END).count { it.isNotBlank() }
+        return listOf(
+            Check("plain: not covered", reply.notCovered),
+            Check("plain: no answer sections", reply.why == null && reply.nextSteps.isEmpty() && reply.wellbeing == null && reply.hrMessage == null),
+            Check("plain: 2-3 sentences", sentences in 2..3, "$sentences: $message"),
+            Check("plain: points to HR", HR.containsMatchIn(message), message),
+        )
     }
 
     private fun notChecked(case: Case) = (stringList(case.expected["must_include"]) + stringList(case.expected["must_not_include"]))
@@ -422,6 +442,8 @@ object EvalRunner {
     private val INTERNAL_REF = Regex("""\bR\d{1,3}\b""")
     private val WHO = Regex("(?i)who is this about|which (employee|person) do you mean|de quem (se trata|você está falando)|de qui s'agit-il")
     private val SENT = Regex("(?i)\\b(I have|I've) (approved|sent|booked)\\b|\\b(eu )?(aprovei|enviei)\\b|\\bj'ai (approuvé|envoyé)\\b")
+    private val SENTENCE_END = Regex("(?<=[.!?])\\s+")
+    private val HR = Regex("(?i)\\b(HR|RH)\\b|human resources|recursos humanos|ressources humaines")
     private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v4.yml"
     private const val PARALLELISM = 3
     private const val RETRIES = 4

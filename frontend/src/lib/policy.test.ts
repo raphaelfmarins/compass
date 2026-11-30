@@ -8,11 +8,11 @@ import {
   gapFixFor,
   gapNote,
   gapUploadState,
+  hasNoRules,
   isSettled,
   stripState,
   filesIn,
   filterChanges,
-  totalChangeCounts,
   pickTimeline,
   rolloutStatus,
   scheduledDate,
@@ -57,16 +57,6 @@ it("offers changes vs live on the draft and previous versions", () => {
   expect(viewsFor(live)).toEqual(["rules", "files"]);
 });
 
-it("sums change counts across countries", () => {
-  const counted = version({
-    changeCounts: [
-      { country: "BR", added: 2, changed: 1, removed: 0 },
-      { country: "FR", added: 1, changed: 1, removed: 1 },
-    ],
-  });
-  expect(totalChangeCounts(counted)).toEqual({ added: 3, changed: 2, removed: 1 });
-  expect(totalChangeCounts(live)).toBeUndefined();
-});
 
 it("filters files by covered country", () => {
   const files = [file({ id: "a", countries: ["BR"] }), file({ id: "b", countries: ["BR", "FR", "US"] }), file({ id: "c" })];
@@ -83,8 +73,15 @@ describe("draft progress and publishing", () => {
   const files = [file(), file({ id: "f-2", status: "PROCESSING", progress: 40 }), file({ id: "f-3", status: "QUEUED", progress: 0 })];
 
   it("averages progress and counts ready files", () => {
-    expect(draftProgress(files)).toEqual({ ready: 1, blocked: 0, total: 3, percent: 47 });
-    expect(draftProgress([])).toEqual({ ready: 0, blocked: 0, total: 0, percent: 0 });
+    expect(draftProgress(files)).toEqual({ ready: 1, blocked: 0, noRules: 0, total: 3, percent: 47 });
+    expect(draftProgress([])).toEqual({ ready: 0, blocked: 0, noRules: 0, total: 0, percent: 0 });
+  });
+
+  it("counts processed files without rules, which can still be published", () => {
+    const withEmpty = [file(), file({ id: "f-2", ruleCount: 0 })];
+    expect(draftProgress(withEmpty)).toMatchObject({ ready: 2, noRules: 1 });
+    expect(canPublish(withEmpty)).toBe(true);
+    expect(hasNoRules(file({ status: "PROCESSING", progress: 50, ruleCount: undefined }))).toBe(false);
   });
 
   it("allows publishing only when every file is processed", () => {

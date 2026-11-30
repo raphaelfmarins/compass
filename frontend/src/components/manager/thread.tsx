@@ -88,56 +88,37 @@ export function AssistantReply({ message, sourceHref, actions, chosen, onChoose,
 function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "actions" | "chosen" | "onChoose">) {
   const t = useTranslations("manager.answer");
   const contact = message.hrContact;
+  const trace = message.trace && <TraceToggle trace={message.trace} sourceHref={sourceHref} onEditContext={onEditContext} />;
+  if (message.notCovered) {
+    // Nothing to answer from: a plain message, its sources and HR's contact, without the answer sections.
+    return (
+      <>
+        <p>{message.verdict}</p>
+        <Sources sources={message.sources} sourceHref={sourceHref} />
+        {contact && <ContactChips contact={contact} />}
+        {trace}
+      </>
+    );
+  }
   const hasSteps = (message.nextSteps?.length ?? 0) > 0 || contact;
   return (
     <>
-      {message.verdict && (
-        <p>
-          <strong>{message.verdict}</strong>
-        </p>
-      )}
-      {message.notCovered && !message.verdict && (
-        <p>
-          <strong>{t("notCovered")}</strong>
-        </p>
-      )}
+      <p>
+        <strong>{message.verdict}</strong>
+      </p>
       {message.why && (
         <p>
           <strong>{t("why")}</strong> {message.why}
         </p>
       )}
-      {(message.sources?.length ?? 0) > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {message.sources!.map((source) => (
-            <SourceChip key={source.label} source={source} link={sourceHref(source)} />
-          ))}
-        </div>
-      )}
+      <Sources sources={message.sources} sourceHref={sourceHref} />
       {hasSteps && (
         <>
           <p className="font-semibold">{t("nextSteps")}</p>
           <ul className="flex list-disc flex-col gap-1.5 pl-5">
             {contact && (
               <li>
-                {contact.text}{" "}
-                {contact.emails?.map((email) => (
-                  <a key={email} href={`mailto:${email}`} className={cn(CONTACT_CHIP, "mr-1.5")}>
-                    <Mail className="size-3.5" aria-hidden />
-                    {email}
-                  </a>
-                ))}
-                {contact.links?.map((link) => (
-                  <a key={link} href={link} target="_blank" rel="noopener noreferrer" className={cn(CONTACT_CHIP, "mr-1.5")}>
-                    <Link2 className="size-3.5" aria-hidden />
-                    {linkLabel(link)}
-                  </a>
-                ))}
-                {contact.channels?.map((channel) => (
-                  <span key={channel} className={cn(CONTACT_CHIP, "mr-1.5 text-secondary-foreground")}>
-                    <Hash className="size-3.5" aria-hidden />
-                    {channel.replace(/^#/, "")}
-                  </span>
-                ))}
+                {contact.text} <ContactChips contact={contact} />
               </li>
             )}
             {message.nextSteps?.map((step) => <li key={step}>{step}</li>)}
@@ -151,8 +132,44 @@ function Answer({ message, sourceHref, onEditContext }: Omit<ReplyProps, "action
         </p>
       )}
       {message.hrMessage && <HrMessage text={message.hrMessage} />}
-      {message.trace && <TraceToggle trace={message.trace} sourceHref={sourceHref} onEditContext={onEditContext} />}
+      {trace}
     </>
+  );
+}
+
+function Sources({ sources, sourceHref }: { sources?: Source[]; sourceHref: SourceHref }) {
+  if (!sources?.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {sources.map((source) => (
+        <SourceChip key={source.label} source={source} link={sourceHref(source)} />
+      ))}
+    </div>
+  );
+}
+
+function ContactChips({ contact }: { contact: NonNullable<AssistantMessage["hrContact"]> }) {
+  return (
+    <span>
+      {contact.emails?.map((email) => (
+        <a key={email} href={`mailto:${email}`} className={cn(CONTACT_CHIP, "mr-1.5")}>
+          <Mail className="size-3.5" aria-hidden />
+          {email}
+        </a>
+      ))}
+      {contact.links?.map((link) => (
+        <a key={link} href={link} target="_blank" rel="noopener noreferrer" className={cn(CONTACT_CHIP, "mr-1.5")}>
+          <Link2 className="size-3.5" aria-hidden />
+          {linkLabel(link)}
+        </a>
+      ))}
+      {contact.channels?.map((channel) => (
+        <span key={channel} className={cn(CONTACT_CHIP, "mr-1.5 text-secondary-foreground")}>
+          <Hash className="size-3.5" aria-hidden />
+          {channel.replace(/^#/, "")}
+        </span>
+      ))}
+    </span>
   );
 }
 

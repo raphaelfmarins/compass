@@ -18,18 +18,25 @@ import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.ai.converter.BeanOutputConverter
 import org.springframework.ai.model.tool.StructuredOutputChatOptions
 
-/** One prompt registry entry sent to the chat model (Claude Haiku on Bedrock), with `{name}` placeholders filled. */
+/**
+ * One prompt registry entry sent to the chat model (Claude Haiku on Bedrock), with `{name}` placeholders filled in
+ * the system and user text. Filling is one pass, so a value is never filled again; unknown braces stay as they are.
+ */
 class PromptCall(private val chatModel: ChatModel, private val prompt: PromptVersion) {
     fun text(values: Map<String, String>, format: String? = null, schema: String? = null): String {
-        val user = values.entries.fold(prompt.user) { text, (name, value) -> text.replace("{$name}", value) } +
-            format?.let { "\n$it" }.orEmpty()
+        val fill = { text: String -> PLACEHOLDER.replace(text) { values[it.groupValues[1]] ?: it.value } }
+        val user = fill(prompt.user) + format?.let { "\n$it" }.orEmpty()
         // Start from the model's own options type: Bedrock Converse only accepts BedrockChatOptions.
         val options = chatModel.defaultOptions.mutate().model(prompt.model).maxTokens(prompt.maxTokens)
             .apply { prompt.temperature?.let { temperature(it) } }
             .apply { schema?.let { (this as? StructuredOutputChatOptions.Builder<*>)?.outputSchema(it) } }
             .build()
-        val response = chatModel.call(Prompt(listOf(SystemMessage(prompt.system), UserMessage(user)), options))
+        val response = chatModel.call(Prompt(listOf(SystemMessage(fill(prompt.system)), UserMessage(user)), options))
         return checkNotNull(response.result?.output?.text) { "The model returned no output" }
+    }
+
+    private companion object {
+        val PLACEHOLDER = Regex("\\{(\\w+)}")
     }
 
     fun <T : Any> json(values: Map<String, String>, type: Class<T>): T {

@@ -115,6 +115,7 @@ export function Conversation({ messages, send, step, sourceHref, actions, onEdit
             ref={composer}
             id="followup"
             type="text"
+            autoComplete="off"
             value={text}
             maxLength={4000}
             placeholder={label}

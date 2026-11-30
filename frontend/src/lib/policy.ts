@@ -41,14 +41,6 @@ export function viewsFor(version: PolicyVersion): PolicyView[] {
 
 export type ChangeTotals = { added: number; changed: number; removed: number };
 
-export function totalChangeCounts(version: PolicyVersion): ChangeTotals | undefined {
-  if (!version.changeCounts?.length) return undefined;
-  return version.changeCounts.reduce(
-    (sum, c) => ({ added: sum.added + c.added, changed: sum.changed + c.changed, removed: sum.removed + c.removed }),
-    { added: 0, changed: 0, removed: 0 },
-  );
-}
-
 /** Files covering a country; no country means all files. */
 export function filesIn(files: PolicyFile[], country?: Country): PolicyFile[] {
   return country ? files.filter((f) => f.countries?.includes(country)) : files;
@@ -59,14 +51,21 @@ export function versionCountries(version: PolicyVersion): Country[] {
   return listed.length > 0 ? listed : COUNTRIES;
 }
 
-export type DraftProgress = { ready: number; blocked: number; total: number; percent: number };
+/** [noRules]: processed files without any rule; they can still be published. */
+export type DraftProgress = { ready: number; blocked: number; noRules: number; total: number; percent: number };
 
 export function draftProgress(files: PolicyFile[]): DraftProgress {
   const total = files.length;
   const ready = files.filter((f) => f.status === "PROCESSED").length;
   const blocked = files.filter((f) => f.status === "BLOCKED").length;
+  const noRules = files.filter(hasNoRules).length;
   const percent = total === 0 ? 0 : Math.round(files.reduce((sum, f) => sum + f.progress, 0) / total);
-  return { ready, blocked, total, percent };
+  return { ready, blocked, noRules, total, percent };
+}
+
+/** Processed, but nothing in it reads as a policy rule (e.g. the wrong file was uploaded). */
+export function hasNoRules(file: PolicyFile): boolean {
+  return file.status === "PROCESSED" && file.ruleCount === 0;
 }
 
 /** Nothing is left to process: every file is processed or blocked. */
