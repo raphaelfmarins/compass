@@ -55,7 +55,7 @@ class AssistAdaptersTest {
             every { defaultOptions } returns AnthropicChatOptions.builder().build()
             every { call(capture(sent)) } returns ChatResponse(listOf(Generation(AssistantMessage("""{"title": "Vacation"}"""))))
         }
-        val reading = prompt("situation-reading", 3)
+        val reading = prompt("situation-reading", 4)
         val turns = listOf(Turn(Speaker.MANAGER, "Can Marcos take 3 weeks?"))
 
         ChatModelSituationReader(structured, reading.copy(structuredOutput = true)).read(turns, Language.EN_US, null)
@@ -84,7 +84,7 @@ class AssistAdaptersTest {
     fun `the reader sends the conversation as data and parses the reading`() {
         val sent = replying("""{"title": "Vacation in December", "people": ["Marcos"], "person": "Marcos", "category": "TIME_OFF", "sensitive": false}""")
 
-        val reading = ChatModelSituationReader(chatModel, prompt("situation-reading", 3)).read(conversation, Language.PT_BR, HomeLocation("BR-SP"))
+        val reading = ChatModelSituationReader(chatModel, prompt("situation-reading", 4)).read(conversation, Language.PT_BR, HomeLocation("BR-SP"))
 
         assertEquals("Marcos", reading.person)
         assertEquals(Category.TIME_OFF, reading.category)
@@ -100,7 +100,7 @@ class AssistAdaptersTest {
     @Test
     fun `the reader parses small talk, absent for a situation`() {
         replying("""{"title": "Agradecimento", "category": "OTHER", "smallTalk": "ACKNOWLEDGEMENT"}""")
-        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 4))
 
         assertEquals(SmallTalk.ACKNOWLEDGEMENT, reader.read(conversation, Language.PT_BR, null).smallTalk)
         replying("""{"title": "Vacation", "category": "TIME_OFF"}""")
@@ -109,7 +109,7 @@ class AssistAdaptersTest {
 
     @Test
     fun `a null the model writes for a field with a default reads as that default, but never for sensitive`() {
-        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 4))
         replying("""{"title": "Oi", "people": null, "category": null, "smallTalk": "INTRODUCTION"}""")
 
         assertEquals(Reading(title = "Oi", smallTalk = SmallTalk.INTRODUCTION), reader.read(conversation, Language.PT_BR, null))
@@ -128,8 +128,17 @@ class AssistAdaptersTest {
     }
 
     @Test
+    fun `an off-topic reading (situation-reading v3) is no small talk, so the question is answered`() {
+        replying("""{"title": "Thanksgiving", "category": "SCHEDULING", "smallTalk": "OFF_TOPIC"}""")
+
+        val reading = ChatModelSituationReader(chatModel, prompt("situation-reading", 3)).read(conversation, Language.EN_US, null)
+
+        assertEquals(null, reading.smallTalkIn("Are stores open on Thanksgiving?"))
+    }
+
+    @Test
     fun `an empty or unknown small talk the model writes reads as none`() {
-        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 3))
+        val reader = ChatModelSituationReader(chatModel, prompt("situation-reading", 4))
 
         listOf("\"\"", "\"THANKS\"").forEach { value ->
             replying("""{"title": "Vacation", "category": "TIME_OFF", "smallTalk": $value}""")

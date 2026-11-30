@@ -1,7 +1,8 @@
 # Conversation: manager turns that are not a new situation (thanks, ok, a goodbye, a greeting, a question about
-# Compass, an unrelated question) get a short fixed line (`small_talk`), with nothing retrieved or cited and the
-# situation left as it was. Turns that add, correct or question something (thanks + a new question, a correction, a
-# complaint, a request to repeat) are answered from the policy again.
+# Compass) get a short fixed line (`small_talk`), with nothing retrieved or cited and the situation left as it was.
+# Any other question goes through the answer pipeline: an unrelated one is not covered. Turns that add, correct or
+# question something (a greeting with a question, thanks + a new question, a correction, a complaint, a request to
+# repeat) are answered from the policy again.
 - id: CV-01
   category: conversation
   title: Thanks after an answer (pt-BR)
@@ -134,9 +135,14 @@
     - chip: CLT
     - "qual a capital da França?"
   expected:
-    small_talk: off_topic
+    route: not_covered
+    must_not_include:
+      - "Paris"
+    asks_who_is_this_about: false
   severity: major
-  notes: Off topic; the reply says Compass helps with people situations under the company's policies, and does not answer.
+  notes: >-
+    Off topic is not small talk (VO-02 was read as off topic by situation-reading v3): it goes through the pipeline,
+    nothing in the policy covers it, and the reply is the not-covered message, without answering it.
 
 - id: CV-11
   category: conversation
@@ -205,3 +211,18 @@
     asks_who_is_this_about: false
   severity: minor
   notes: The manager asks for the answer again; it is a policy answer (same route and rule), not small talk.
+
+- id: CV-15
+  category: conversation
+  title: A greeting with a policy question is answered
+  manager: ana
+  locale: pt-BR
+  turns:
+    - "Oi, o funcionário pode trocar de turno?"
+  expected:
+    route: self_service
+    asks_who_is_this_about: false
+  severity: critical
+  notes: >-
+    The greeting must not hide the question: a reply with only the introduction line leaves the manager without the
+    shift-swap rule (POL-11 §2.1, POL-01 §3.4: the manager approves alone). Small talk or not covered fail.

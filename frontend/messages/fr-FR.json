@@ -87,8 +87,7 @@
     },
     "smallTalk": {
       "ACKNOWLEDGEMENT": "Avec plaisir ! Si quelque chose de nouveau se présente, dites-le-moi.",
-      "INTRODUCTION": "Bonjour ! Je vous aide à gérer les situations de votre équipe, comme les congés, les plannings ou les arrêts maladie, selon les politiques de votre entreprise. Dites-moi ce qui se passe.",
-      "OFF_TOPIC": "Je peux seulement vous aider sur les situations de votre équipe, selon les politiques de votre entreprise. Dites-moi ce qui se passe dans votre équipe."
+      "INTRODUCTION": "Bonjour ! Je vous aide à gérer les situations de votre équipe, comme les congés, les plannings ou les arrêts maladie, selon les politiques de votre entreprise. Dites-moi ce qui se passe."
     },
     "answer": {
       "why": "Pourquoi :",

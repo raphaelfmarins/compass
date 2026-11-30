@@ -1364,11 +1364,11 @@ components:
         kind: { type: string, enum: [ANSWER, CLARIFY, SMALL_TALK] }
         smallTalk:
           type: string
-          enum: [ACKNOWLEDGEMENT, INTRODUCTION, OFF_TOPIC]
+          enum: [ACKNOWLEDGEMENT, INTRODUCTION]
           description: |
             SMALL_TALK only. ACKNOWLEDGEMENT: thanks, an acknowledgement or a goodbye. INTRODUCTION: a greeting or a
-            question about what Compass does. OFF_TOPIC: a question unrelated to people situations. Nothing is
-            retrieved, and the situation's route, status, context and answers stay as they were.
+            question about what Compass does. Nothing is retrieved, and the situation's route, status, context and
+            answers stay as they were.
         createdAt: { type: string, format: date-time }
         route: { $ref: '#/components/schemas/Route' }
         notCovered:

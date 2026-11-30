@@ -10,9 +10,10 @@ enum class ReplyKind { ANSWER, CLARIFY, SMALL_TALK }
 
 /**
  * A manager message that is not a situation, answered with a short fixed line the web writes in the manager's language:
- * thanks, an acknowledgement or a goodbye; a greeting or a question about what Compass does; or an unrelated question.
+ * thanks, an acknowledgement or a goodbye; or a greeting or a question about what Compass does. Any other question,
+ * unrelated ones included, goes through the answer pipeline.
  */
-enum class SmallTalk { ACKNOWLEDGEMENT, INTRODUCTION, OFF_TOPIC }
+enum class SmallTalk { ACKNOWLEDGEMENT, INTRODUCTION }
 
 /** Who and where a situation is about, as resolved from the conversation; null fields are not known yet. */
 data class SituationContext(

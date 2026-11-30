@@ -127,7 +127,7 @@ object EvalRunner {
         val policy = policy(extractor)
         val index = InMemoryRuleIndex(policy.publishedVersions.flatMap { it.rules.active }, embeddings)
         val clock = Clock.fixed(reference, ZoneOffset.UTC)
-        val readingStep = step(ModelSteps.READING, prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v3.yml", "READING_MODEL", "ASSIST_MODEL"), "ANTHROPIC_READING_MODEL")
+        val readingStep = step(ModelSteps.READING, prompt(System.getenv("SITUATION_READING_PROMPT") ?: "situation-reading/v4.yml", "READING_MODEL", "ASSIST_MODEL"), "ANTHROPIC_READING_MODEL")
         val answerStep = step(ModelSteps.ANSWER, prompt(System.getenv("ANSWER_PROMPT") ?: "answer/v4.yml", "ANSWER_MODEL", "ASSIST_MODEL"), "ANTHROPIC_ANSWER_MODEL")
         val reading = readingStep.prompt
         val answer = answerStep.prompt

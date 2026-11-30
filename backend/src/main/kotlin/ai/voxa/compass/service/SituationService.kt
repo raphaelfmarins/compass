@@ -213,8 +213,6 @@ class SituationService(
             SmallTalk.ACKNOWLEDGEMENT to "You're welcome! If anything new comes up, just tell me.",
             SmallTalk.INTRODUCTION to "Hi! I help you handle people situations on your team, like time off, schedules or sick leave, " +
                 "under your company's policies. Tell me what's going on.",
-            SmallTalk.OFF_TOPIC to "I can only help with people situations on your team, under your company's policies. " +
-                "Tell me what's going on with your team.",
         )
 
         /** How a stored message reads to the models in later turns. */
