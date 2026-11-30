@@ -57,6 +57,8 @@ class PolicyRepository(
         return load(companyId)
     }
 
+    fun companyIds(): List<String> = versions.findCompanyIds()
+
     fun companyOfFile(fileId: UUID): String? = files.findById(fileId).map { it.companyId }.orElse(null)
 
     /** Stores the policy and deletes files no longer in any version, returning their ids. */

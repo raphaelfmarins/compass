@@ -11,7 +11,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly problem?: Problem,
   ) {
-    super(problem?.detail ?? problem?.title ?? `API responded ${status}`);
+    super(problem?.code ?? `API responded ${status}`);
   }
 }
 
@@ -69,16 +69,13 @@ export async function withCompanyCache<T>(area: CacheArea, read: (token: string,
   return signInOnUnauthorized(() => read(token, areaTag(companyOf(token), area)));
 }
 
-/**
- * Cached GET; `until` (ISO date) caps the lifetime so the entry does not outlive it. A list with an item whose
- * `pendingFlag` is set (the API is still working on it) is kept for seconds only, so a later load shows the result.
- */
-export async function apiCachedJson<T>(path: string, area: CacheArea, until?: string, pendingFlag?: string): Promise<T> {
-  return withCompanyCache(area, (token, tag) => cachedJson<T>(token, path, tag, until, pendingFlag));
+/** Cached GET; `until` (ISO date) caps the lifetime so the entry does not outlive it. */
+export async function apiCachedJson<T>(path: string, area: CacheArea, until?: string): Promise<T> {
+  return withCompanyCache(area, (token, tag) => cachedJson<T>(token, path, tag, until));
 }
 
-async function cachedJson<T>(token: string, path: string, tag: string, until?: string, pendingFlag?: string): Promise<T> {
-  const result = await cachedResult<T>(token, path, tag, until, pendingFlag);
+async function cachedJson<T>(token: string, path: string, tag: string, until?: string): Promise<T> {
+  const result = await cachedResult<T>(token, path, tag, until);
   if ("error" in result) throw new ApiError(result.error.status, result.error.problem);
   return result.value;
 }
@@ -89,23 +86,18 @@ type CachedResult<T> = { value: T } | { error: { status: number; problem?: Probl
  * Errors thrown inside a cached function lose their class when they cross the cache boundary, so API errors come back
  * as data and are rethrown as ApiError outside it. Error results are never stored: the cache lifetime is zero for them.
  */
-async function cachedResult<T>(token: string, path: string, tag: string, until?: string, pendingFlag?: string): Promise<CachedResult<T>> {
+async function cachedResult<T>(token: string, path: string, tag: string, until?: string): Promise<CachedResult<T>> {
   "use cache";
   cacheTag(tag);
   try {
     const value = (await (await send(token, path)).json()) as T;
-    if (isPending(value, pendingFlag)) cacheLife("seconds");
-    else cacheLife(cacheLifeUntil(until, Date.now()));
+    cacheLife(cacheLifeUntil(until, Date.now()));
     return { value };
   } catch (error) {
     cacheLife("seconds");
     if (error instanceof ApiError) return { error: { status: error.status, problem: error.problem } };
     throw error;
   }
-}
-
-function isPending(value: unknown, pendingFlag?: string): boolean {
-  return !!pendingFlag && Array.isArray(value) && value.some((item) => (item as Record<string, unknown>)?.[pendingFlag] === true);
 }
 
 /** Request with an explicit token, for use inside cached functions. */

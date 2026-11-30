@@ -35,8 +35,8 @@ async function cachedOverview(token: string, tag: string): Promise<PolicyOvervie
   return overview;
 }
 
-async function read<T>(path: string, pendingFlag?: string): Promise<T> {
-  return apiCachedJson<T>(path, "policy", nextActivation(await getPolicy()), pendingFlag);
+async function read<T>(path: string): Promise<T> {
+  return apiCachedJson<T>(path, "policy", nextActivation(await getPolicy()));
 }
 
 /** The query of a list in one country, or in every country (each rule once) when there is none. */
@@ -50,12 +50,9 @@ export const listTopics = cache((versionId: string, country?: Country) =>
   read<Topic[]>(`${BASE}/versions/${versionId}/topics${inCountry(country)}`),
 );
 
-/**
- * With `language`, rules written in another language come with a translation into it. A list with translations
- * still being produced is cached briefly, so a later load shows them.
- */
+/** With `language`, rules written in another language come with their stored translation into it. */
 export const listRules = cache((versionId: string, country?: Country, topic?: RuleTopic, fileId?: string, language?: Language) =>
-  read<Rule[]>(`${BASE}/versions/${versionId}/rules${inCountry(country, { topic, fileId, language })}`, "translationPending"),
+  read<Rule[]>(`${BASE}/versions/${versionId}/rules${inCountry(country, { topic, fileId, language })}`),
 );
 
 export const listFiles = cache((versionId: string) => read<PolicyFile[]>(`${BASE}/versions/${versionId}/files`));

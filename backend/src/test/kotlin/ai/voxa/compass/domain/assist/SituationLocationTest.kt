@@ -43,6 +43,11 @@ class SituationLocationTest {
     }
 
     @Test
+    fun `without any published policy the answer cannot change, so the home location is used`() {
+        assertEquals(LocationResolution.Known("BR", "BR-SP"), resolve(Reading(elsewhere = true), countries = emptySet()))
+    }
+
+    @Test
     fun `a single policy country answers, keeping the home location only when it is in that country`() {
         assertEquals(LocationResolution.Known("BR", "BR-SP"), resolve(Reading(), countries = setOf("BR")))
     }

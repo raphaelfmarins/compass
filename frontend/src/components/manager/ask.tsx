@@ -69,6 +69,7 @@ export function AskComposer() {
       <textarea
         id="situation"
         rows={5}
+        autoComplete="off"
         autoFocus
         value={text}
         maxLength={4000}

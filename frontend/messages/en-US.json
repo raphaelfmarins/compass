@@ -18,6 +18,20 @@
     "cancel": "Cancel",
     "error": "Something went wrong. Try again."
   },
+  "errors": {
+    "ROLLOUT_IN_PROGRESS": "A rollout is in progress. Try again once it finishes.",
+    "NO_DRAFT": "There's no draft anymore. Refresh the page.",
+    "BLOCKED_FILES": "Remove or replace blocked files to publish.",
+    "FILES_NOT_PROCESSED": "Wait until every file is processed, then publish.",
+    "GAP_FIX_REQUIRED": "Choose how managers reach HR for sensitive cases, then publish.",
+    "NO_PREVIOUS_CONTACT": "The previous version has no HR contact to keep. Set one here instead.",
+    "SITUATION_DONE": "This situation is already done.",
+    "SITUATION_OPEN": "This situation is already open.",
+    "SETUP_REQUIRED": "Set your language and location first.",
+    "NOT_FOUND": "This is no longer available. Refresh the page.",
+    "FORBIDDEN": "You don't have access to this.",
+    "ANSWER_UNAVAILABLE": "Compass couldn't answer right now. Try again."
+  },
   "manager": {
     "nav": {
       "label": "Main",
@@ -71,8 +85,7 @@
       "nextSteps": "Next steps",
       "hrMessage": "Message to HR",
       "copy": "Copy",
-      "copied": "Copied",
-      "notCovered": "Not covered. Ask HR."
+      "copied": "Copied"
     },
     "trace": {
       "toggle": "How Compass got here",
@@ -259,6 +272,8 @@
       "label": "Policy status",
       "processing": "Processing policy · {ready} of {total} files",
       "ready": "Ready · {ready} of {total} files",
+      "readyToPublish": "Ready to publish · {total, plural, one {# file} other {# files}}",
+      "noRules": "{count} with no rules",
       "blocked": "{count} blocked",
       "blockedBar": "{ready} of {total} files ready, {blocked} blocked"
     },
@@ -289,6 +304,7 @@
       "failed": "Can't read this file",
       "showRules": "Show rules from {name}",
       "noRules": "Rules extracted from this file appear here.",
+      "noPolicyRules": "No policy rules found. Check that this is a policy file, or remove it.",
       "edit": "Edit file",
       "download": "Download",
       "replace": "Replace",

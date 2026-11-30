@@ -64,6 +64,19 @@ class PolicyTest {
         }
 
         @Test
+        fun `all rules are every version's file and own rules, each once`() {
+            val vacation = rule("vacation", "BR", "30 days", "handbook.pdf")
+            publishVersion(vacation)
+            val overtime = rule("overtime", "BR", "2 hours", "extra.pdf")
+            uploadProcessed("extra.pdf", overtime)
+
+            val all = policy.allRules()
+
+            assertEquals(listOf(vacation.id, overtime.id), all.filter { it.origin == RuleOrigin.FILE }.map { it.id })
+            assertEquals(listOf("#people-care"), all.filter { it.origin == RuleOrigin.ADMIN }.map { it.text })
+        }
+
+        @Test
         fun `draft progress is the average of its files`() {
             policy.addFiles(files("a.pdf", "b.pdf", "c.pdf"))
             policy.startProcessing("a.pdf", 50)

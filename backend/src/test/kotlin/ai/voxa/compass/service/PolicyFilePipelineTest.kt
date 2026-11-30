@@ -1,6 +1,7 @@
 package ai.voxa.compass.service
 
 import ai.voxa.compass.Fixtures
+import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.PolicyFile
@@ -38,8 +39,10 @@ class PolicyFilePipelineTest {
     private val findings = mockk<SecurityFindings>(relaxed = true)
     private val processing = mockk<PolicyProcessingService>(relaxed = true)
     private val indexing = mockk<RuleIndexing>()
+    private val ruleTranslations = mockk<RuleTranslationService>()
     private val pipeline = PolicyFilePipeline(
         files, results, textExtractor, ruleExtractor, malwareScan, injectionDetector, linkReputation, findings, processing, json, indexing,
+        ruleTranslations,
     )
 
     private val usPto = Fixtures.policy("08-us-paid-time-off.md")
@@ -223,6 +226,46 @@ class PolicyFilePipelineTest {
         pipeline.storeRules(fileId, rulesKey)
 
         assertEquals(rules, stored.captured)
+    }
+
+    @Test
+    fun `translates the extracted rules, reporting progress up to just before processed`() {
+        val rules = listOf(
+            ExtractedRule("TIME_OFF", "pto carryover", listOf("US"), null, "Up to 40 hours carry over.", null),
+            ExtractedRule("TIME_OFF", "pto", listOf("US"), null, "CLT", null),
+        )
+        val rulesKey = results.putResult(companyId, fileId, "rules.json", json.writeValueAsBytes(rules))
+        val translations = listOf(mapOf(Language.PT_BR to "Até 40 horas.", Language.FR_FR to "Jusqu'à 40 heures."), emptyMap())
+        every { ruleTranslations.translate(listOf("Up to 40 hours carry over.", "CLT"), any()) } answers {
+            val afterCall = secondArg<(Int, Int) -> Unit>()
+            (1..4).forEach { afterCall(it, 4) }
+            translations
+        }
+        var calls = 0
+
+        val key = pipeline.translateRules(companyId, fileId, rulesKey) { calls++ }
+
+        val stored = json.readValue(results.getResult(key), object : TypeReference<List<Map<Language, String>>>() {})
+        assertEquals(translations, stored)
+        assertEquals(4, calls)
+        verifyOrder {
+            processing.reportProgress(fileId, 92)
+            processing.reportProgress(fileId, 94)
+            processing.reportProgress(fileId, 96)
+            processing.reportProgress(fileId, 99)
+        }
+    }
+
+    @Test
+    fun `stores the extracted rules with their translations`() {
+        val rules = listOf(ExtractedRule("TIME_OFF", "pto carryover", listOf("US"), null, "Up to 40 hours carry over.", null))
+        val translations = listOf(mapOf(Language.PT_BR to "Até 40 horas."))
+        val rulesKey = results.putResult(companyId, fileId, "rules.json", json.writeValueAsBytes(rules))
+        val translationsKey = results.putResult(companyId, fileId, "translations.json", json.writeValueAsBytes(translations))
+
+        pipeline.storeRules(fileId, rulesKey, translationsKey)
+
+        verify { processing.complete(fileId, rules, translations) }
     }
 
     @Test

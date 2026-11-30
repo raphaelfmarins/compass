@@ -15,8 +15,19 @@ describe("StatusStrip", () => {
 
   it("shows ready at 100%", () => {
     renderWithIntl(<StatusStrip files={[file(), file({ id: "f-2" })]} />);
-    expect(strip()).toHaveTextContent("Ready · 2 of 2 files");
+    expect(strip()).toHaveTextContent("Ready to publish · 2 files");
     expect(strip()).toHaveTextContent("100%");
+  });
+
+  it("counts files with no rules in the warning tone", () => {
+    renderWithIntl(<StatusStrip files={[file(), file({ id: "f-2", ruleCount: 0 })]} />);
+    expect(strip()).toHaveTextContent("Ready to publish · 2 files · 1 with no rules");
+    expect(screen.getByText("1 with no rules")).toHaveClass("text-draft-foreground");
+  });
+
+  it("says file in the singular", () => {
+    renderWithIntl(<StatusStrip files={[file()]} />);
+    expect(strip()).toHaveTextContent("Ready to publish · 1 file");
   });
 
   it("shows blocked files in the error tone without a percentage", () => {

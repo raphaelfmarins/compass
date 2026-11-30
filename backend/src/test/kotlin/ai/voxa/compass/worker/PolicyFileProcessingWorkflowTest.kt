@@ -28,6 +28,7 @@ class PolicyFileProcessingWorkflowTest {
         every { activities.screenText(file, "text-key") } returns null
         every { activities.splitSections(file, "text-key") } returns "sections-key"
         every { activities.extractRules(file, "sections-key") } returns "rules-key"
+        every { activities.translateRules(file, "rules-key") } returns "translations-key"
     }
 
     @AfterEach
@@ -50,12 +51,37 @@ class PolicyFileProcessingWorkflowTest {
             activities.screenText(file, "text-key")
             activities.splitSections(file, "text-key")
             activities.extractRules(file, "sections-key")
-            activities.storeRules(file, "rules-key")
+            activities.translateRules(file, "rules-key")
+            activities.storeTranslatedRules(file, "rules-key", "translations-key")
             activities.indexRules(file)
             activities.discardResults(file)
         }
         verify(exactly = 0) { activities.failFile(any(), any()) }
         verify(exactly = 0) { activities.blockFile(any(), any()) }
+    }
+
+    @Test
+    fun `when translation keeps failing, the file is processed with its rules untranslated`() {
+        every { activities.translateRules(file, "rules-key") } throws IllegalStateException("model unavailable")
+
+        process()
+
+        verify(exactly = 5) { activities.translateRules(file, "rules-key") }
+        verify { activities.storeRules(file, "rules-key") }
+        verify(exactly = 0) { activities.storeTranslatedRules(any(), any(), any()) }
+        verify(exactly = 0) { activities.failFile(any(), any()) }
+    }
+
+    @Test
+    fun `a file that left the draft while its rules were translated stops`() {
+        every { activities.translateRules(file, "rules-key") } throws
+            ApplicationFailure.newNonRetryableFailure("File not found in the draft", Failures.FILE_LEFT_DRAFT)
+
+        process()
+
+        verify(exactly = 0) { activities.storeRules(any(), any()) }
+        verify(exactly = 0) { activities.failFile(any(), any()) }
+        verify { activities.discardResults(file) }
     }
 
     @Test
@@ -76,7 +102,7 @@ class PolicyFileProcessingWorkflowTest {
         process()
 
         verify(exactly = 3) { activities.malwareScanStatus(file) }
-        verify { activities.storeRules(file, "rules-key") }
+        verify { activities.storeTranslatedRules(file, "rules-key", "translations-key") }
     }
 
     @Test
@@ -145,6 +171,7 @@ class PolicyFileProcessingWorkflowTest {
 
         verify(exactly = 0) { activities.failFile(any(), any()) }
         verify(exactly = 0) { activities.storeRules(any(), any()) }
+        verify(exactly = 0) { activities.storeTranslatedRules(any(), any(), any()) }
     }
 
     @Test
@@ -163,7 +190,7 @@ class PolicyFileProcessingWorkflowTest {
 
         process()
 
-        verify { activities.storeRules(file, "rules-key") }
+        verify { activities.storeTranslatedRules(file, "rules-key", "translations-key") }
         verify(exactly = 0) { activities.failFile(any(), any()) }
     }
 

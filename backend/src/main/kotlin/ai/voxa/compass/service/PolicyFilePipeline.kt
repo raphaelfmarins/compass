@@ -1,6 +1,7 @@
 package ai.voxa.compass.service
 
 import ai.voxa.compass.config.WORKER_PROFILE
+import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.policy.BlockReason
 import ai.voxa.compass.domain.policy.FailureReason
 import ai.voxa.compass.domain.policy.PolicySections
@@ -14,7 +15,7 @@ import java.util.UUID
 
 /**
  * The steps that turn an uploaded policy file into rules, run one by one by the processing workflow:
- * malware scan, text, screening (hidden instructions, links), sections, rules, rule embeddings.
+ * malware scan, text, screening (hidden instructions, links), sections, rules, rule translations, rule embeddings.
  * Steps hand document text to each other through [ProcessingStorage] keys, never through the workflow.
  */
 @Service
@@ -31,6 +32,7 @@ class PolicyFilePipeline(
     private val processing: PolicyProcessingService,
     private val json: JsonMapper,
     private val indexing: RuleIndexing,
+    private val ruleTranslations: RuleTranslationService,
 ) {
     /** The malware scan status of the original; stops when the file left the draft. */
     fun malwareScanStatus(companyId: String, fileId: UUID): ScanStatus {
@@ -92,10 +94,28 @@ class PolicyFilePipeline(
         return key
     }
 
-    /** Stores the rules on the draft file, which marks it processed (100%). */
-    fun storeRules(fileId: UUID, rulesKey: String) {
+    /**
+     * Translates the extracted rules into the other UI languages, calling [afterCall] after each model call, and
+     * stores the translations in rule order. Returns the translations key.
+     */
+    fun translateRules(companyId: String, fileId: UUID, rulesKey: String, afterCall: () -> Unit = {}): String {
         val rules = json.readValue(results.getResult(rulesKey), object : TypeReference<List<ExtractedRule>>() {})
-        processing.complete(fileId, rules)
+        var reported = Progress.RULES
+        val translations = ruleTranslations.translate(rules.map { it.text }) { done, total ->
+            afterCall()
+            val progress = Progress.RULES + (Progress.TRANSLATED - Progress.RULES) * done / total
+            if (progress > reported) processing.reportProgress(fileId, progress).also { reported = progress }
+        }
+        return results.putResult(companyId, fileId, TRANSLATIONS_RESULT, json.writeValueAsBytes(translations))
+    }
+
+    /** Stores the rules, with their translations when there are any, on the draft file, which marks it processed (100%). */
+    fun storeRules(fileId: UUID, rulesKey: String, translationsKey: String? = null) {
+        val rules = json.readValue(results.getResult(rulesKey), object : TypeReference<List<ExtractedRule>>() {})
+        val translations = translationsKey?.let {
+            json.readValue(results.getResult(it), object : TypeReference<List<Map<Language, String>>>() {})
+        }
+        processing.complete(fileId, rules, translations.orEmpty())
     }
 
     /** Indexes the processed file's rules for retrieval; returns how many were indexed. */
@@ -119,6 +139,7 @@ class PolicyFilePipeline(
         const val SCREENED = 25
         const val EXTRACTED = 40
         const val RULES = 90
+        const val TRANSLATED = 99
     }
 
     private companion object {
@@ -129,5 +150,6 @@ class PolicyFilePipeline(
         const val TEXT_RESULT = "text.json"
         const val SECTIONS_RESULT = "sections.json"
         const val RULES_RESULT = "rules.json"
+        const val TRANSLATIONS_RESULT = "translations.json"
     }
 }
