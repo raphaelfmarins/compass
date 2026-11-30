@@ -3,17 +3,18 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import type { App } from "@/lib/app-choice";
 import type { SessionRefresh } from "@/lib/session-refresh";
 import type { Account } from "@/lib/token";
 import { AccountMenu } from "./account-lazy";
 
-type Props = { authUrl: string; expiresAt?: number; account: Account; preferencesHref?: string };
+type Props = { authUrl: string; expiresAt?: number; account: Account; preferencesHref?: string; currentApp?: App };
 
 /**
  * Sidebar account menu (with sign-out) and silent session refresh. The refresh logic loads after hydration, off the
  * critical path; only the token expiry, name and email reach the browser, never the token.
  */
-export function SessionControls({ authUrl, expiresAt, account, preferencesHref }: Props) {
+export function SessionControls({ authUrl, expiresAt, account, preferencesHref, currentApp }: Props) {
   const t = useTranslations("session");
   const [revoked, setRevoked] = useState(false);
   const session = useRef<SessionRefresh>(undefined);
@@ -61,7 +62,7 @@ export function SessionControls({ authUrl, expiresAt, account, preferencesHref }
 
   return (
     <div className="max-md:hidden">
-      <AccountMenu account={account} authUrl={authUrl} preferencesHref={preferencesHref} />
+      <AccountMenu account={account} authUrl={authUrl} preferencesHref={preferencesHref} currentApp={currentApp} />
     </div>
   );
 }

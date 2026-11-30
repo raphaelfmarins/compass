@@ -427,6 +427,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in user's roles
+         * @description Computed from the company's directory: members of the company's admin groups are ADMIN, members of the
+         *     manager groups HR enabled are MANAGER; a person can be both. Re-checked against the directory on the first
+         *     request after each sign-in and by the access sync every 6h. Empty when the user has no role. The web shows
+         *     the Admin/Manager switch in the account menu when both are present.
+         */
+        get: operations["getRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/preferences": {
         parameters: {
             query?: never;
@@ -958,6 +981,11 @@ export interface components {
             location?: components["schemas"]["Location"];
             /** @description Shown on Welcome; absent when unknown */
             companyName?: string;
+        };
+        /** @enum {string} */
+        Role: "ADMIN" | "MANAGER";
+        Roles: {
+            roles: components["schemas"]["Role"][];
         };
         Preferences: {
             language: components["schemas"]["Language"];
@@ -1862,6 +1890,26 @@ export interface operations {
                 };
             };
             403: components["responses"]["Problem"];
+        };
+    };
+    getRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roles"];
+                };
+            };
         };
     };
     updatePreferences: {

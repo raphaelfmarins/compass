@@ -20,12 +20,12 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
       recents={recents}
       session={
         <Suspense>
-          <Session preferencesHref={PREFERENCES_PATH} />
+          <Session app="manager" preferencesHref={PREFERENCES_PATH} />
         </Suspense>
       }
       drawerAccount={
         <Suspense>
-          <DrawerAccount preferencesHref={PREFERENCES_PATH} />
+          <DrawerAccount app="manager" preferencesHref={PREFERENCES_PATH} />
         </Suspense>
       }
     >

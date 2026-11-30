@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { savePreferences, setLanguage } from "@/app/[locale]/(manager)/actions";
 import type { ActionResult } from "@/lib/action-result";
+import { getRoles } from "@/lib/api/client";
 import { getMe } from "@/lib/api/manager";
 import type { Language, Location } from "@/lib/api/types";
-import { getAccessToken } from "@/lib/auth";
-import { ADMIN_HOME, rolesOf } from "@/lib/token";
+import { ADMIN_HOME } from "@/lib/token";
 
 /**
  * Applies the admin's language (cookie) and returns to Policy. An admin who is also an onboarded manager gets it on
@@ -24,6 +24,6 @@ export async function saveAdminLanguage(language: Language): Promise<ActionResul
 }
 
 async function managerLocation(): Promise<Location | undefined> {
-  if (!rolesOf(await getAccessToken()).includes("MANAGER")) return undefined;
+  if (!(await getRoles()).includes("MANAGER")) return undefined;
   return (await getMe()).location;
 }

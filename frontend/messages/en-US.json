@@ -12,7 +12,10 @@
     "signOut": "Sign out",
     "revoked": "You no longer have access to Compass. Talk to your admin.",
     "otherAccount": "Sign in with another account",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "app": "App",
+    "admin": "Admin",
+    "manager": "Manager"
   },
   "common": {
     "cancel": "Cancel",

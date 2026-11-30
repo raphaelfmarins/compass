@@ -12,7 +12,10 @@
     "signOut": "Sair",
     "revoked": "Você não tem mais acesso ao Compass. Fale com seu administrador.",
     "otherAccount": "Entrar com outra conta",
-    "preferences": "Preferências"
+    "preferences": "Preferências",
+    "app": "App",
+    "admin": "Admin",
+    "manager": "Gestor"
   },
   "common": {
     "cancel": "Cancelar",

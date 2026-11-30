@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: Compass API — Manager journey, Admin policy, insights and settings
-  version: 0.6.0
+  version: 0.7.0
   description: |
     Internal REST API (api service). Called only by the web BFF, which forwards the
-    user's bearer token from the auth service (Cognito JWT). The company (tenant), the
-    caller's email and role come from the token.
-    `/admin/**` endpoints require the Admin role; `/locations` any signed-in user. `/me`, `/situations/**` and `/sources/**`
+    user's bearer token from the auth service (Cognito JWT). The company (tenant) and the
+    caller's email come from the token. Roles come from the company's directory (`/me/roles`); the demo users of a
+    company with the configured directory also keep their Cognito groups.
+    `/admin/**` endpoints require the Admin role; `/locations` and `/me/roles` any signed-in user. `/me`, `/situations/**` and `/sources/**`
     require the caller to be a manager of the company (a member of an enabled manager group,
     see Admin · Settings); a situation is visible only to the manager who created it (others get 404).
     Countries are ISO 3166-1 alpha-2 (BR, FR, US); locations are ISO 3166-2 (e.g. BR-SP).
@@ -467,6 +468,22 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Me' }
         '403': { $ref: '#/components/responses/Problem' }
+
+  /me/roles:
+    get:
+      summary: The signed-in user's roles
+      description: |
+        Computed from the company's directory: members of the company's admin groups are ADMIN, members of the
+        manager groups HR enabled are MANAGER; a person can be both. Re-checked against the directory on the first
+        request after each sign-in and by the access sync every 6h. Empty when the user has no role. The web shows
+        the Admin/Manager switch in the account menu when both are present.
+      operationId: getRoles
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Roles' }
 
   /me/preferences:
     put:
@@ -1242,6 +1259,18 @@ components:
         language: { $ref: '#/components/schemas/Language' }
         location: { $ref: '#/components/schemas/Location' }
         companyName: { type: string, description: Shown on Welcome; absent when unknown }
+
+    Role:
+      type: string
+      enum: [ADMIN, MANAGER]
+
+    Roles:
+      type: object
+      required: [roles]
+      properties:
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/Role' }
 
     Preferences:
       type: object

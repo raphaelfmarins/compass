@@ -1,8 +1,9 @@
 import "server-only";
 import { getAccessToken, redirectToSignIn, requiredEnv } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { ADMIN_HOME, rolesOf } from "@/lib/token";
-import type { Problem } from "./types";
+import { cache } from "react";
+import { ADMIN_HOME } from "@/lib/token";
+import type { Problem, Role, Roles } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -13,13 +14,15 @@ export class ApiError extends Error {
   }
 }
 
+/** The signed-in user's roles, computed by the API from the company's directory. Only routes the UI; the API enforces them. */
+export const getRoles = cache(async (): Promise<Role[]> => (await apiJson<Roles>("/me/roles")).roles);
+
 /** GET of the signed-in manager's own data. A user who is not a manager (403) but an admin goes to the Admin app instead. */
 export async function apiManagerJson<T>(path: string): Promise<T> {
-  const token = await getAccessToken();
-  const roles = rolesOf(token);
+  const roles = await getRoles();
   if (roles.includes("ADMIN") && !roles.includes("MANAGER")) redirect(ADMIN_HOME);
   try {
-    return await signInOnUnauthorized(async () => (await send(token, path)).json() as Promise<T>);
+    return await apiJson<T>(path);
   } catch (error) {
     if (error instanceof ApiError && error.status === 403 && roles.includes("ADMIN")) redirect(ADMIN_HOME);
     throw error;
