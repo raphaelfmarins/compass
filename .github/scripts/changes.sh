@@ -3,7 +3,7 @@
 # - tests:   components to test; a change to the pipeline itself tests everything.
 # - deploys: components to release (not on pull requests); Markdown- or test-only changes do not release.
 # - evals:   true when a push changes the prompts, the answer pipeline code, the eval runner or cases, the model
-#            (infra/terraform/variables.tf) or evals.yml.
+#            (infra/terraform/variables.tf).
 # Env: EVENT (github.event_name), BASE_REF (pull requests), BEFORE (pushes).
 set -euo pipefail
 source "$(dirname "$0")/release-exempt.sh"
@@ -39,7 +39,7 @@ if touches '^infra/terraform/' "$files" || pipeline; then tests+=(infra); fi
 if touches '^infra/terraform/' "$files"; then deploys+=(infra); fi
 answer_pipeline='/(assist|situation)/|/(Assist[^/]*|ChatModel[^/]*|HttpEmbeddings|RuleIndex[^/]*|ReplyTranslator)\.kt$'
 evals=false
-if touches "^backend/src/main/resources/prompts/|^backend/src/main/kotlin/.*($answer_pipeline)|^backend/src/test/kotlin/.*/eval/|^evals/|^infra/terraform/variables\.tf$|^\.github/workflows/evals\.yml$" "$files"; then
+if touches "^backend/src/main/resources/prompts/|^backend/src/main/kotlin/.*($answer_pipeline)|^backend/src/test/kotlin/.*/eval/|^evals/|^infra/terraform/variables\.tf$" "$files"; then
   evals=true
 fi
 [[ "$EVENT" == pull_request ]] && deploys=() evals=false

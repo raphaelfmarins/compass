@@ -1,10 +1,10 @@
 # GitHub Actions roles (OIDC, no AWS keys in GitHub). The account's GitHub OIDC provider already exists.
 # - deploy: the deploy jobs of ci.yml and rollback.yml push images and roll ECS services onto them.
 # - infra:  the infra-apply job of ci.yml plans and applies Terraform.
-# - evals:  evals.yml calls the Bedrock inference profile to run the eval golden cases (evals/README.md).
-# Deploy and infra trust only jobs in environment production, which only main can use. Evals trusts only environment
-# evals (any branch, after a reviewer approves), so code under evaluation can never assume the production roles.
-# No pull request job can assume any of them (see docs/deploy.md).
+# - evals:  the evals job of ci.yml calls the Bedrock inference profile to run the eval golden cases (evals/README.md).
+# Deploy and infra trust only jobs in environment production, evals only jobs in environment evals; both environments
+# accept only main, so no pull request job can assume any of them, and the evals job cannot assume a production role
+# (see docs/deploy.md).
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"

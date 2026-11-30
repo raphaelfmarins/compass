@@ -409,20 +409,94 @@ jobs:
       - name: Apply the saved plan
         run: terraform apply -input=false -no-color compass.tfplan
 
-  # Main only: the eval golden cases when the prompts, the answer pipeline or the evals change (evals.yml), after any
-  # infra apply of the same merge (so the evals role is current) and after a reviewer approves environment evals.
+  # Main only: the eval golden cases (evals/README.md) when the prompts, the answer pipeline or the evals change, after
+  # any infra apply of the same merge (so the evals role is current). Environment evals accepts only main and is the
+  # only one compass-github-evals trusts; that role can only invoke the Compass model.
   evals:
     needs: [changes, infra-apply]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.evals == 'true' && needs.infra-apply.result != 'failure' }}
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && needs.changes.outputs.evals == 'true'
+      && needs.infra-apply.result != 'failure' }}
+    runs-on: ubuntu-24.04-arm
+    environment: evals
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
-    uses: ./.github/workflows/evals.yml
+    env:
+      EMBEDDINGS_URL: http://localhost:8090
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Every model step on the inference profile the app uses, the only one the evals role may call.
+      - name: Model
+        run: |
+          profile="$(sed -n '/^variable "bedrock_inference_profile"/,/^}/s/^ *default *= *"\(.*\)"$/\1/p' infra/terraform/variables.tf)"
+          [[ -n "$profile" ]] || { echo "::error::No bedrock_inference_profile default in infra/terraform/variables.tf"; exit 1; }
+          { echo "ASSIST_MODEL=$profile"; echo "RULE_EXTRACTION_MODEL=$profile"; } >> "$GITHUB_ENV"
+      # Reuses the layers the images job cached.
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build embeddings image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: embeddings
+          platforms: linux/arm64
+          tags: compass/embeddings:local
+          load: true
+          cache-from: type=gha,scope=embeddings
+      - name: Start embeddings
+        run: |
+          docker run -d --name embeddings -p 8090:8090 compass/embeddings:local
+          for _ in $(seq 1 90); do
+            curl -sf "$EMBEDDINGS_URL/health" > /dev/null && exit 0
+            sleep 2
+          done
+          docker logs embeddings
+          echo "::error::The embeddings service did not become healthy"
+          exit 1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: arn:aws:iam::696457893392:role/compass-github-evals
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Run evals
+        working-directory: backend
+        run: ./gradlew eval --no-daemon
+      - name: Summary
+        if: ${{ !cancelled() }}
+        env:
+          RESULTS: backend/build/eval/results.json
+        run: |
+          {
+            echo '### Evals'
+            if [[ ! -f "$RESULTS" ]]; then
+              echo 'No results: the run stopped before answering the cases (see the Run evals step).'
+              exit 0
+            fi
+            echo '| Category | Passed |'
+            echo '|---|---|'
+            jq -r 'group_by(.category)[] | "| \(.[0].category) | \(map(select(.passed)) | length)/\(length) |"' "$RESULTS"
+            jq -r '"| **total** | \(map(select(.passed)) | length)/\(length) |"' "$RESULTS"
+            echo
+            jq -r '[.[] | select((.passed | not) and .severity == "critical") | .id]
+              | if length == 0 then "No critical failures." else "**Critical failures:** \(join(", "))" end' "$RESULTS"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: eval-results
+          path: backend/build/eval/results.json
+          retention-days: 30
+          if-no-files-found: ignore
 
   # Main only: each changed component deploys after its tests and the stack test pass, and after any infra apply
   # of the same merge (so a new component's repository and service exist). deploy-app.yml serialises per component.
-  # A backend whose evals ran must pass them (no critical failure); it waits while their approval is pending, and a
-  # rejected approval fails evals and so holds it. Skipped evals do not hold it.
+  # A backend whose evals ran must pass them (no critical failure); skipped evals do not hold it.
   deploy-backend:
     needs: [changes, backend, images, infra-apply, evals]
     if: >-
