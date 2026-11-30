@@ -197,7 +197,7 @@ class ManagerSituationRepository(
         const val ASSISTANT = "ASSISTANT"
 
         /** Small talk stored before OFF_TOPIC was removed reads as the closest line left, what Compass helps with. */
-        const val LEGACY_OFF_TOPIC = "\"smallTalk\":\"OFF_TOPIC\""
-        const val AS_INTRODUCTION = "\"smallTalk\":\"INTRODUCTION\""
+        val LEGACY_OFF_TOPIC = Regex(""""smallTalk"\s*:\s*"OFF_TOPIC"""")
+        const val AS_INTRODUCTION = """"smallTalk":"INTRODUCTION""""
     }
 }

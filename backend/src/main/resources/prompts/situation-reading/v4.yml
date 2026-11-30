@@ -1,6 +1,6 @@
 # Prompt registry entry: prompt, model and settings are versioned together.
 # First step of the manager answer pipeline: reads who, where and what kind of situation it is, before retrieval.
-# Add a new file (v3.yml) for changes and select it with SITUATION_READING_PROMPT, so versions can be compared in evals.
+# Add a new file (v5.yml) for changes and select it with SITUATION_READING_PROMPT, so versions can be compared in evals.
 # v2: a policy-language summary of the question, embedded for retrieval with the manager's words; narrower
 # "sensitive" (routine absence is not) and "elsewhere" (only when another place is said).
 # v3: smallTalk, so thanks, greetings and unrelated questions are not answered with the policy again.
