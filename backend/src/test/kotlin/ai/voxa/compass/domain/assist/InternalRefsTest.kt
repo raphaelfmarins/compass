@@ -56,6 +56,12 @@ class InternalRefsTest {
             "PT_BR|Siga a POL-12 em caso de dúvida.|Siga a política em caso de dúvida.",
             "PT_BR|A POL-10 §2.2 manda o atestado ao RH.|A política manda o atestado ao RH.",
             "FR_FR|Appliquez la POL-07 au planning.|Appliquez la politique au planning.",
+            "EN_US|Ask HR first. POL-12 says HR leads the case.|Ask HR first. The policy says HR leads the case.",
+            "PT_BR|Fale com o RH. A POL-12 diz que o RH conduz o caso.|Fale com o RH. A política diz que o RH conduz o caso.",
+            "PT_BR|Fale com o RH! POL-12 diz que o RH conduz o caso.|Fale com o RH! A política diz que o RH conduz o caso.",
+            "FR_FR|Parlez aux RH. POL-12 dit que les RH mènent le cas.|Parlez aux RH. La politique dit que les RH mènent le cas.",
+            "EN_US|Follow POL-06, POL-08 and POL-11 here.|Follow the policy here.",
+            "PT_BR|Siga a POL-06 e POL-08 aqui.|Siga a política aqui.",
         ],
     )
     fun `names the policy in the answer language when a document id is part of the sentence`(language: Language, text: String, expected: String) {

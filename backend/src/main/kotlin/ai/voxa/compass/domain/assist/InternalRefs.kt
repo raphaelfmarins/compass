@@ -18,7 +18,7 @@ object InternalRefs {
             .replace(BRACKETED, "")
             .replace(LED, "")
             .replace(BARE_RULES, "")
-            .replace(BARE_DOCUMENTS, POLICY.getValue(language))
+            .let { it.replace(BARE_DOCUMENTS) { match -> policy(language, startsSentence = SENTENCE_START.containsMatchIn(it.substring(0, match.range.first))) } }
             .replace(EMPTY_BRACKETS, "")
             .replace(Regex("\\(\\s*[,;]\\s*"), "(")
             .replace(Regex("\\s*[,;]\\s*\\)"), ")")
@@ -47,6 +47,12 @@ object InternalRefs {
     private val BARE_RULES = Regex("$ARTICLE$NOUN$RULE_REFS")
     private val BARE_DOCUMENTS = Regex("$ARTICLE$DOCUMENT_IDS")
     private val EMPTY_BRACKETS = Regex("""[ \t]*\(\s*\)""")
+
+    /** Text before a match that ends a sentence (or is empty), so the match starts one. */
+    private val SENTENCE_START = Regex("""(?:^|[.!?])\s*$""")
+
+    private fun policy(language: Language, startsSentence: Boolean): String =
+        POLICY.getValue(language).let { if (startsSentence) it.replaceFirstChar(Char::uppercaseChar) else it }
 
     private val POLICY = mapOf(
         Language.EN_US to "the policy",

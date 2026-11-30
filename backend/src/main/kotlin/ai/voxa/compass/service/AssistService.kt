@@ -15,7 +15,6 @@ import ai.voxa.compass.domain.policy.PolicyVersion
 import ai.voxa.compass.domain.policy.Rule
 import ai.voxa.compass.domain.situation.LinkSafety
 import ai.voxa.compass.domain.situation.Reply
-import ai.voxa.compass.domain.situation.Original
 import ai.voxa.compass.domain.situation.SituationContext
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -23,7 +22,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.util.concurrent.Executors
+import java.util.UUID
 
 /** Pipeline steps, reported while a reply is being prepared. */
 enum class AssistStep { CONTEXT, RETRIEVAL, ROUTE, COMPOSE }
@@ -68,6 +67,8 @@ data class AssistRequest(
     val rules: RuleSource,
     /** What the manager set by hand (contract, location); it wins over what the conversation says. */
     val override: SituationContext = SituationContext(),
+    /** The situation replied to, for logs; null for a new situation or Admin preview. */
+    val situationId: UUID? = null,
 )
 
 /** The reply and what the pipeline learnt: who and where ([context]) and the reading (category, people). */
@@ -85,35 +86,21 @@ class AssistService(
     private val embeddings: Embeddings,
     private val index: RuleIndex,
     private val clock: Clock,
-    private val translator: Translator,
+    private val translator: ReplyTranslator,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    /** The reply, every manager-facing text in the request's language (ReplyLanguage). */
+    /**
+     * The reply, every manager-facing text in the request's language (ReplyLanguage). A reply that falls back to the
+     * generic HR contact line is logged (ids only) as `hr_contact outcome=generic`, to track policies without one.
+     */
     fun reply(request: AssistRequest, progress: (AssistStep) -> Unit = {}): AssistResult {
         val result = answer(request, progress)
-        return result.copy(reply = ReplyLanguage.inLanguage(result.reply, request.language) { texts -> translated(texts, request.language) })
-    }
-
-    /**
-     * The texts the model wrote in another language, translated in parallel (one model call each, so the reply waits
-     * for the slowest only); null for a text whose translation failed, which is then kept as written. Each one is
-     * logged without its text as `reply_field_foreign_language` (a failure at WARN), to track how often it happens.
-     */
-    private fun translated(texts: List<Original>, language: Language): List<String?> =
-        Executors.newVirtualThreadPerTaskExecutor().use { pool ->
-            texts.map { text -> pool.submit<String?> { translated(text, language) } }.map { it.get() }
+        val reply = ReplyLanguage.inLanguage(result.reply, request.language) { texts -> translator.translate(texts, request.language, request.situationId) }
+        if (reply.hrContact?.source == null && reply.hrContact != null) {
+            log.info("hr_contact situation={} country={} outcome=generic", request.situationId ?: "none", result.context.country)
         }
-
-    private fun translated(text: Original, language: Language): String? {
-        val translation = try {
-            translator.translate(text.text, language)
-        } catch (e: RuntimeException) {
-            log.warn("reply_field_foreign_language field={} index={} from={} to={} outcome=kept error={}", text.field, text.index, text.from, language.tag, e.javaClass.simpleName)
-            return null
-        }
-        log.info("reply_field_foreign_language field={} index={} from={} to={} outcome=translated", text.field, text.index, text.from, language.tag)
-        return translation
+        return result.copy(reply = reply)
     }
 
     private fun answer(request: AssistRequest, progress: (AssistStep) -> Unit): AssistResult {

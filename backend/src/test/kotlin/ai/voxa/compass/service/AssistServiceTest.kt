@@ -28,6 +28,7 @@ import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.slf4j.LoggerFactory
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -41,7 +42,7 @@ class AssistServiceTest {
     private val embeddings = mockk<Embeddings>()
     private val index = mockk<RuleIndex>()
     private val translator = mockk<Translator>()
-    private val service = AssistService(reader, composer, embeddings, index, clock, translator)
+    private val service = AssistService(reader, composer, embeddings, index, clock, ReplyTranslator(translator, 2, Duration.ofSeconds(5)))
 
     private val vacation = Rule("vacation", Scope("BR"), "30 days", "ferias.md", "2.1")
     private val overtime = Rule("overtime", Scope("BR"), "2 hours a day", "jornada.md", "1")
@@ -187,30 +188,30 @@ class AssistServiceTest {
     }
 
     @Test
-    fun `each foreign text is logged with its field and outcome, a failure at WARN, never with its text`() {
-        val verdict = "Agree the dates with the employee and tell HR before the leave starts."
+    fun `the situation id reaches the translation logs, and a generic HR contact is logged with ids only`() {
+        val situation = UUID.randomUUID()
         val step = "Write down the dates of the leave in the team calendar for the employee."
-        every { composer.compose(any()) } returns AnswerDraft(route = Route.SELF_SERVICE, verdict = verdict, nextSteps = listOf(step), citedRefs = listOf("R1"))
-        every { translator.translate(verdict, any()) } throws RuntimeException("throttled")
+        every { composer.compose(any()) } returns AnswerDraft(route = Route.HR_ALIGNMENT, verdict = "Oui.", nextSteps = listOf(step), citedRefs = listOf("R1"))
         every { translator.translate(step, any()) } returns "Notez les dates."
+        val withoutContact = Policy("no-contact", clock).apply {
+            addFiles(listOf(PolicyFile(UUID.randomUUID(), "ferias.md", 1, clock.instant())))
+            markProcessed("ferias.md", listOf(vacation.copy(id = UUID.randomUUID())))
+        }
         val logs = ListAppender<ILoggingEvent>().apply { start() }
-        val logger = LoggerFactory.getLogger(AssistService::class.java) as Logger
-        logger.addAppender(logs)
+        val loggers = listOf(AssistService::class.java, ReplyTranslator::class.java).map { LoggerFactory.getLogger(it) as Logger }
+        loggers.forEach { it.addAppender(logs) }
 
-        try {
-            service.reply(request().copy(language = Language.FR_FR))
+        val reply = try {
+            service.reply(request().copy(language = Language.FR_FR, situationId = situation, rules = RuleSource.Fixed(withoutContact.draft!!))).reply
         } finally {
-            logger.detachAppender(logs)
+            loggers.forEach { it.detachAppender(logs) }
         }
 
-        val events = logs.list.filter { it.formattedMessage.startsWith("reply_field_foreign_language") }
-        assertEquals(
-            listOf(
-                Level.WARN to "reply_field_foreign_language field=VERDICT index=null from=en to=fr-FR outcome=kept error=RuntimeException",
-                Level.INFO to "reply_field_foreign_language field=NEXT_STEP index=0 from=en to=fr-FR outcome=translated",
-            ),
-            events.map { it.level to it.formattedMessage }.sortedByDescending { it.first.levelInt },
-        )
+        assertEquals("Contactez les RH", reply.hrContact!!.text)
+        val lines = logs.list.map { it.level to it.formattedMessage }
+        assertTrue(Level.INFO to "hr_contact situation=$situation country=BR outcome=generic" in lines, "$lines")
+        assertTrue(Level.INFO to "reply_language situation=$situation outcome=complete translated=1 kept=0" in lines, "$lines")
+        assertTrue(lines.none { step in it.second })
     }
 
     @Test

@@ -30,6 +30,7 @@ import ai.voxa.compass.service.AssistService
 import ai.voxa.compass.service.Embeddings
 import ai.voxa.compass.service.ExtractedRule
 import ai.voxa.compass.service.RuleIndex
+import ai.voxa.compass.service.ReplyTranslator
 import ai.voxa.compass.service.RuleIndexing
 import ai.voxa.compass.service.RuleSource
 import ai.voxa.compass.service.SituationService.Companion.asText
@@ -134,7 +135,7 @@ object EvalRunner {
             ChatModelAnswerComposer(Counting(answerStep.chatModel), answer),
             embeddings, index, clock,
             // As AssistConfig.translator: Bedrock (no provider flag), the prompt's model unless ASSIST_MODEL overrides it.
-            ChatModelTranslator(Counting(bedrock), prompt(TRANSLATION_PROMPT, "ASSIST_MODEL")),
+            ReplyTranslator(ChatModelTranslator(Counting(bedrock), prompt(TRANSLATION_PROMPT, "ASSIST_MODEL")), TRANSLATION_PARALLELISM, Duration.ofSeconds(20)),
         )
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
@@ -478,6 +479,9 @@ object EvalRunner {
     private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v5.yml"
     private val TRANSLATION_PROMPT = System.getenv("SOURCE_TRANSLATION_PROMPT")?.substringAfter("prompts/") ?: "source-translation/v2.yml"
     private const val PARALLELISM = 3
+
+    /** As the app default (compass.assist.translation-parallelism). */
+    private const val TRANSLATION_PARALLELISM = 4
     private const val RETRIES = 4
     private const val RETRY_WAIT_MS = 15_000L
     private const val CHUNK_CHARS = 20_000

@@ -151,6 +151,7 @@ class SituationService(
             text = text,
             rules = RuleSource.Live(policy),
             override = override,
+            situationId = situation?.id,
         )
         return assist.reply(request, progress)
     }

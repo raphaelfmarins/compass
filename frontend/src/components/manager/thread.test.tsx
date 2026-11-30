@@ -69,6 +69,23 @@ describe("AssistantReply", () => {
     expect(within(steps[0]).queryByRole("link")).not.toBeInTheDocument();
   });
 
+  it.each([
+    { field: "VERDICT", text: answer.verdict!, index: null },
+    { field: "WHY", text: answer.why!, index: undefined },
+    { field: "WELLBEING", text: answer.wellbeing!, index: undefined },
+    { field: "HR_MESSAGE", text: answer.hrMessage!, index: undefined },
+  ] as const)("marks a translated $field, its original next to it", async ({ field, text, index }) => {
+    const user = userEvent.setup();
+    const original = `Original ${field} em português.`;
+    const translated: AssistantMessage = { ...answer, originals: [{ field, index: index as number | undefined, from: "pt", text: original }] };
+    renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);
+
+    expect(screen.getAllByText("Translated from Portuguese")).toHaveLength(1);
+    expect(screen.getByText(text, { exact: false })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show original" }));
+    expect(screen.getByText(original)).toHaveAttribute("lang", "pt");
+  });
+
   it("marks a translated clarifying question", () => {
     const translated: AssistantMessage = { ...clarify, originals: [{ field: "CLARIFY_QUESTION", from: "en", text: "Which contract is Marcos on?" }] };
     renderWithIntl(<AssistantReply message={translated} sourceHref={sourceHref} actions={{ situationId: "s1" }} />);

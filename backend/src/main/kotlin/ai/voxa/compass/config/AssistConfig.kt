@@ -10,6 +10,7 @@ import ai.voxa.compass.repository.LocalKeyWrapper
 import ai.voxa.compass.repository.PromptVersion
 import ai.voxa.compass.service.AnswerComposer
 import ai.voxa.compass.service.Embeddings
+import ai.voxa.compass.service.ReplyTranslator
 import ai.voxa.compass.service.RuleTranslationService
 import ai.voxa.compass.service.RuleTranslationStore
 import ai.voxa.compass.service.SituationReader
@@ -45,6 +46,10 @@ class AssistConfig(
 
     @Bean
     fun translator(chatModel: ChatModel): Translator = ChatModelTranslator(chatModel, prompt(properties.translationPrompt))
+
+    @Bean
+    fun replyTranslator(translator: Translator): ReplyTranslator =
+        ReplyTranslator(translator, properties.translationParallelism, properties.translationTimeout)
 
     @Bean
     fun ruleTranslations(translator: Translator, store: RuleTranslationStore, ruleTranslation: RuleTranslationProperties) =

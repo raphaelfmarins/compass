@@ -189,6 +189,18 @@ class ReplyAssemblyTest {
     }
 
     @Test
+    fun `an uncited file contact whose only link is unsafe is not usable`() {
+        val unsafe = Candidate("R1", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Report it at https://evil.example/hr.", "01-contacts.md", "1.1"), null)
+        val next = Candidate("R2", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("US"), "Reach the people team at hr-us@varanda.example.", "02-contacts.md", "1.1"), null)
+        val pto = Candidate("R3", Rule("pto", Scope("US"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
+        fun contactFor(rules: List<Candidate>) =
+            ReplyAssembly.assemble(draft.copy(citedRefs = listOf("R3"), route = Route.HR_ALIGNMENT), rules, known, false, links, version, Language.EN_US).hrContact!!
+
+        assertEquals(next.source, contactFor(listOf(unsafe, next, pto)).source, "the next usable contact")
+        assertEquals(HrContact("Contact HR"), contactFor(listOf(unsafe, pto)), "none left: the generic line")
+    }
+
+    @Test
     fun `with no usable contact, the HR contact is a generic line in the answer language alone`() {
         val escalation = Candidate("R1", Rule(CoverageGap.HR_CONTACT_SUBJECT, Scope("BR"), "Escalate reports to HR within 24 hours.", "01-authority-matrix.md", "5.6"), null)
         val pto = Candidate("R2", Rule("pto", Scope("BR"), "PTO v2.0 supersedes v1.0.", "08-us-pto.md", "1.2"), null)
