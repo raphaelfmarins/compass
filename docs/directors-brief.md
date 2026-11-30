@@ -1,6 +1,6 @@
-# Compass — Director's Brief
+# Compass — Strategy Brief
 
-Status: draft for the hiring panel (take-home case, Part 2). Author: Director, Compass.
+Status: draft. Author: Director, Compass.
 
 **The pain.** About once a week, a frontline manager faces a people situation they are unsure how to handle: a shift swap that creates overtime, a return from sick leave. They are on the floor, on a phone, with minutes to act. The policy lives in PDFs, the intranet and people's heads, and it varies by country, contract and union. So they ask a colleague or guess.
 
@@ -26,13 +26,13 @@ Three problems for the first 90 days, in priority order:
 
 - **Wellbeing lift as the headline goal.** The 2x benefit-use figure is a correlation. We measure it from day 30 (section 5) and do not pitch it.
 - **Connect, Insights, MCP channels, native app, more countries, leadership development.** On the board for P3/P4 or later; all depend on problems 1–3.
-- **Not in the case brief: the quality of the customer's own policies.** Gaps, conflicts and stale versions cap answer quality. Handled inside problem 1: HR reviews extracted rules before publishing and sees what is not covered.
-- **Not in the case brief: policy changes as the trigger for demand.** Questions spike when the rules change. Used as the pilot scenario below.
+- **Added to the framing: the quality of the customer's own policies.** Gaps, conflicts and stale versions cap answer quality. Handled inside problem 1: HR reviews extracted rules before publishing and sees what is not covered.
+- **Added to the framing: policy changes as the trigger for demand.** Questions spike when the rules change. Used as the pilot scenario below.
 - **Privacy** is a constraint, not a priority to trade: names replaced before the model, history visible to that manager only, HR sees groups of 5+.
 
 ## 2. Depth across horizons
 
-Horizons follow the board's "How we get there": P1 case MVP, P2 pilot at one company (30 days), P3 paying pilots (90 days), P4 (12 months).
+Horizons follow the board's "How we get there": P1 MVP, P2 pilot at one company (30 days), P3 paying pilots (90 days), P4 (12 months).
 
 ### Problem 1: right or "I don't know"
 
@@ -82,9 +82,9 @@ Horizons follow the board's "How we get there": P1 case MVP, P2 pilot at one com
 | Three years, base / conservative | 36.9k / 31.8k |
 | Five years, base / conservative | 66.4k / 50.7k |
 
-- **Usage:** ~1 situation per manager per week (case fact), so ~150–170 situations a month at maturity, inside the franchise. Revenue is the platform fee, not overage.
+- **Usage:** ~1 situation per manager per week (see the pain above), so ~150–170 situations a month at maturity, inside the franchise. Revenue is the platform fee, not overage.
 - **Break even:** fixed cost ÷ ~US$ 950 margin per customer on all three modules: 23 customers in Q1 rising to 45 in Q4 on the board's plan. One module alone does not carry the cost: 128 customers on Assist only, 116 on Insights only, 172 on Connect only.
-- **Reconciling the squad.** The board's "Team & cost" models a standalone company (founder, PM/designer, one to four engineers, customer success). The case squad is three builders and a PM with shared Legal/Privacy: ~US$ 25.6k a month at the board's rates, so **~27 customers** to break even. **Assumption:** the Founder/GM, the account team and Legal/Privacy are not charged to Compass.
+- **Reconciling the squad.** The board's "Team & cost" models a standalone company (founder, PM/designer, one to four engineers, customer success). The planned squad is three builders and a PM with shared Legal/Privacy: ~US$ 25.6k a month at the board's rates, so **~27 customers** to break even. **Assumption:** the Founder/GM, the account team and Legal/Privacy are not charged to Compass.
 - **What the pilots test:** that HR accepts a platform fee over per-seat pricing, and that Assist earns the add-ons.
 
 ## 4. Stakeholder courage

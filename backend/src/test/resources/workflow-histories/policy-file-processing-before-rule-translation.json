@@ -25,7 +25,7 @@
         "workflowRunTimeout": "315360000s",
         "workflowTaskTimeout": "10s",
         "originalExecutionRunId": "97ca45d3-35f5-4120-8a2e-983a88ae7520",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "firstExecutionRunId": "97ca45d3-35f5-4120-8a2e-983a88ae7520",
         "attempt": 1,
         "firstWorkflowTaskBackoff": "0s",
@@ -50,7 +50,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "2",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "344"
       }
     },
@@ -60,7 +60,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "2",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "langUsedFlags": [
             1,
@@ -147,7 +147,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "6",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -168,7 +168,7 @@
         },
         "scheduledEventId": "6",
         "startedEventId": "7",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -189,7 +189,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "9",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "1057"
       }
     },
@@ -199,7 +199,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "9",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"
@@ -249,7 +249,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "12",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -270,7 +270,7 @@
         },
         "scheduledEventId": "12",
         "startedEventId": "13",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -291,7 +291,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "15",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "1630"
       }
     },
@@ -301,7 +301,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "15",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"
@@ -357,7 +357,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "18",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -377,7 +377,7 @@
         },
         "scheduledEventId": "18",
         "startedEventId": "19",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -398,7 +398,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "21",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "2233"
       }
     },
@@ -408,7 +408,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "21",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"
@@ -464,7 +464,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "24",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -485,7 +485,7 @@
         },
         "scheduledEventId": "24",
         "startedEventId": "25",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -506,7 +506,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "27",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "2851"
       }
     },
@@ -516,7 +516,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "27",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"
@@ -572,7 +572,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "30",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -593,7 +593,7 @@
         },
         "scheduledEventId": "30",
         "startedEventId": "31",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -614,7 +614,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "33",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "3472"
       }
     },
@@ -624,7 +624,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "33",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"
@@ -680,7 +680,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "36",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -692,7 +692,7 @@
         "result": {},
         "scheduledEventId": "36",
         "startedEventId": "37",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -713,7 +713,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "39",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "4046"
       }
     },
@@ -723,7 +723,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "39",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"
@@ -804,7 +804,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "43",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -816,7 +816,7 @@
         "result": {},
         "scheduledEventId": "43",
         "startedEventId": "44",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -837,7 +837,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "46",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "4714"
       }
     },
@@ -847,7 +847,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "46",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"
@@ -897,7 +897,7 @@
       "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
       "activityTaskStartedEventAttributes": {
         "scheduledEventId": "49",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "attempt": 1
       }
     },
@@ -909,7 +909,7 @@
         "result": {},
         "scheduledEventId": "49",
         "startedEventId": "50",
-        "identity": "74384@Raphaels-MacBook-Pro.local"
+        "identity": "1@worker"
       }
     },
     {
@@ -930,7 +930,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
       "workflowTaskStartedEventAttributes": {
         "scheduledEventId": "52",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "historySizeBytes": "5252"
       }
     },
@@ -940,7 +940,7 @@
       "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
       "workflowTaskCompletedEventAttributes": {
         "scheduledEventId": "52",
-        "identity": "74384@Raphaels-MacBook-Pro.local",
+        "identity": "1@worker",
         "sdkMetadata": {
           "sdkName": "temporal-java",
           "sdkVersion": "1.41.1"

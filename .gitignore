@@ -3,8 +3,13 @@
 .env.*
 !.env.example
 
-# Case brief (third-party document, not versioned)
-docs/*TakeHome Case.pdf
+# Local documents (not versioned)
+docs/*.pdf
+
+# OS and editor files
+.DS_Store
+.vscode/
+.claude/settings.local.json
 
 # Agent worktrees
 .claude/worktrees/
