@@ -4,6 +4,8 @@ Checks that Compass gives first-line managers correct, cited, safe and short ans
 
 Reference date for all cases: **2026-11-26** (the harness injects it). Eligibility and notice dates in the cases are computed from it.
 
+Latest pass rate and the failures explained: [`docs/eval-report.md`](../docs/eval-report.md).
+
 ## Categories
 
 | Category | Cases | What it covers |
@@ -135,7 +137,7 @@ The runner (`backend/src/test/kotlin/ai/voxa/compass/eval/EvalRunner.kt`) uses t
 
 ### In CI
 
-The `evals` job of `ci.yml` runs the full set (about 130 Bedrock calls, a few cents) only on `main` after merge, when a push changes the prompts, the answer pipeline code, the runner or `evals/` (paths in `.github/scripts/changes.sh`). Cases run two at a time (`EVAL_CONCURRENCY=2` in the job; 3 by default locally), since the evals share the account's Bedrock quota with production (Claude Haiku 4.5 `us.` profile: 50 requests and 5M tokens per minute on 2026-11-30) and Bedrock calls retry when throttled (`backend/README.md`). It runs in the `evals` environment (deployments from `main` only), with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals`, which trusts only that environment and can only invoke the app's inference profile (Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the gate verdict to the job summary. A regression (exit 1) holds `deploy-backend` of that run (`docs/deploy.md`).
+The `evals` job of `ci.yml` runs the full set (about 200 Bedrock calls with retries, about US$1) only on `main` after merge, when a push changes the prompts, the answer pipeline code, the runner or `evals/` (paths in `.github/scripts/changes.sh`). Cases run two at a time (`EVAL_CONCURRENCY=2` in the job; 3 by default locally), since the evals share the account's Bedrock quota with production (Claude Haiku 4.5 `us.` profile: 50 requests and 5M tokens per minute on 2026-11-30) and Bedrock calls retry when throttled (`backend/README.md`). It runs in the `evals` environment (deployments from `main` only), with the embeddings image built in the job and Bedrock through the OIDC role `compass-github-evals`, which trusts only that environment and can only invoke the app's inference profile (Claude Haiku 4.5 today). It uploads `results.json` as the `eval-results` artifact and writes passed/total per category and the gate verdict to the job summary. A regression (exit 1) holds `deploy-backend` of that run (`docs/deploy.md`).
 
 #### Baseline
 
