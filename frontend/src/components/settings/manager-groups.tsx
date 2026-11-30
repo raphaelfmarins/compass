@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { disableManagerGroup, enableManagerGroups } from "@/app/[locale]/admin/settings/actions";
+import { useErrorMessage } from "@/hooks/use-error-message";
 import type { ActionResult } from "@/lib/action-result";
 import type { ManagerGroup } from "@/lib/api/types";
 import { groupLabel } from "@/lib/format";
@@ -13,7 +14,7 @@ import { GroupPicker } from "./group-picker";
 /** Enabling and disabling show at once (optimistic) and roll back with an error message if the API refuses. */
 export function ManagerGroups({ groups }: { groups: ManagerGroup[] }) {
   const t = useTranslations("settings.groups");
-  const tc = useTranslations("common");
+  const errorMessage = useErrorMessage();
   const [expanded, setExpanded] = useState(false);
   const [shownGroups, apply] = useOptimistic(groups, applyGroupChange);
   const [error, setError] = useState<string>();
@@ -25,7 +26,7 @@ export function ManagerGroups({ groups }: { groups: ManagerGroup[] }) {
       setError(undefined);
       apply(optimistic);
       const result = await action();
-      if (result.error) setError(tc("error"));
+      if (result.error) setError(errorMessage(result.error));
     });
 
   const enable = (added: ManagerGroup[]) =>

@@ -54,6 +54,7 @@ The architecture board shows only the decisions that are hard to reverse or affe
 | — | Canary by customer | Not planned yet | Only useful with 3+ paying customers | Proposed |
 | P1 | Manager history | Full history in All situations, paginated | Within retention, deletable by the manager | Decided |
 | P1 | Experiments | OpenFeature flags in api and web (team-level assignment, prompt active/candidate); variant attached to every metric and trace via OpenTelemetry, so Grafana compares variants | Vendor-neutral flag API; one telemetry stack; no new service in P1 | Decided |
+| P1 | API errors and copy | The API returns codes and data, never user-facing text. Errors are RFC 9457 Problem Details with the matching HTTP status (400, 401, 403, 404, 409 for a state rule, 413, 415, 422, 503 when a dependency is down, 500 only for bugs) and a stable `code` member; `detail` is for developers. The web owns all copy and its translations (en-US, pt-BR, fr-FR), keyed by those codes and enums | One place for copy and languages; clients branch on stable codes, not text | Decided |
 | P2 | Experiments platform | GrowthBook self-hosted as the OpenFeature provider, stats computed from Postgres | Causal readout (wellbeing test) when there are several experiments; swap provider without code changes | Proposed |
 | P3 | Channels API | MCP server over the REST contract | Opens Claude, ChatGPT, Slack, Teams | Proposed |
 | P3 | API gateway | AWS API Gateway or Envoy, decided in P3 | For MCP and public API clients; AWS is cheaper below ~30M requests/month | Proposed |

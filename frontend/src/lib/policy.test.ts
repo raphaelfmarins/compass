@@ -8,6 +8,7 @@ import {
   gapFixFor,
   gapNote,
   gapUploadState,
+  hasNoRules,
   isSettled,
   stripState,
   filesIn,
@@ -72,8 +73,15 @@ describe("draft progress and publishing", () => {
   const files = [file(), file({ id: "f-2", status: "PROCESSING", progress: 40 }), file({ id: "f-3", status: "QUEUED", progress: 0 })];
 
   it("averages progress and counts ready files", () => {
-    expect(draftProgress(files)).toEqual({ ready: 1, blocked: 0, total: 3, percent: 47 });
-    expect(draftProgress([])).toEqual({ ready: 0, blocked: 0, total: 0, percent: 0 });
+    expect(draftProgress(files)).toEqual({ ready: 1, blocked: 0, noRules: 0, total: 3, percent: 47 });
+    expect(draftProgress([])).toEqual({ ready: 0, blocked: 0, noRules: 0, total: 0, percent: 0 });
+  });
+
+  it("counts processed files without rules, which can still be published", () => {
+    const withEmpty = [file(), file({ id: "f-2", ruleCount: 0 })];
+    expect(draftProgress(withEmpty)).toMatchObject({ ready: 2, noRules: 1 });
+    expect(canPublish(withEmpty)).toBe(true);
+    expect(hasNoRules(file({ status: "PROCESSING", progress: 50, ruleCount: undefined }))).toBe(false);
   });
 
   it("allows publishing only when every file is processed", () => {

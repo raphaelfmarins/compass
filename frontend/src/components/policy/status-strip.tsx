@@ -3,18 +3,29 @@ import type { PolicyFile } from "@/lib/api/types";
 import { draftProgress, stripState } from "@/lib/policy";
 import { cn } from "@/lib/utils";
 
-/** The draft's status above the view tabs: processing, ready, or ready with blocked files. */
+/** The draft's status above the view tabs: processing, ready to publish, or ready with blocked files; files without rules are counted. */
 export function StatusStrip({ files }: { files: PolicyFile[] }) {
   const t = useTranslations("policy.progress");
   const progress = draftProgress(files);
   const state = stripState(progress);
-  const { ready, blocked, total, percent } = progress;
-  const label = state === "processing" ? t("processing", { ready, total }) : t("ready", { ready, total });
+  const { ready, blocked, noRules, total, percent } = progress;
+  const label =
+    state === "processing"
+      ? t("processing", { ready, total })
+      : state === "ready"
+        ? t("readyToPublish", { total })
+        : t("ready", { ready, total });
 
   return (
     <section aria-label={t("label")} className="flex min-h-11 items-center gap-4 rounded-xl border bg-card px-4 py-2">
       <span className="shrink-0 text-sm font-semibold">
         {label}
+        {state !== "processing" && noRules > 0 && (
+          <>
+            {" · "}
+            <span className="text-draft-foreground">{t("noRules", { count: noRules })}</span>
+          </>
+        )}
         {blocked > 0 && (
           <>
             {" · "}

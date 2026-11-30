@@ -6,6 +6,7 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from "react
 import { removeFile, uploadFiles } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
 import { SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
+import { useErrorMessage } from "@/hooks/use-error-message";
 import type { PolicyFile, RejectedFile } from "@/lib/api/types";
 import { formatBytes } from "@/lib/format";
 import { ACCEPTED_FILES, canPublish, draftProgress } from "@/lib/policy";
@@ -19,7 +20,7 @@ type Rejected = RejectedFile & { key: string };
  */
 export function AddFilesSheet({ files, dropped, onDone }: { files: PolicyFile[]; dropped?: File[]; onDone: () => void }) {
   const t = useTranslations("policy.upload");
-  const tc = useTranslations("common");
+  const errorMessage = useErrorMessage();
   const input = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -32,7 +33,7 @@ export function AddFilesSheet({ files, dropped, onDone }: { files: PolicyFile[];
     startTransition(async () => {
       setError(undefined);
       const result = await action();
-      if (result.error) setError(tc("error"));
+      if (result.error) setError(errorMessage(result.error));
     });
 
   const upload = (list: ArrayLike<File> | null) => {
