@@ -37,6 +37,7 @@ export function GroupPickerPanel({ enabled, onAdd, onCancel }: Props) {
         <Search className="size-4" aria-hidden />
         <input
           type="search"
+          autoComplete="off"
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}

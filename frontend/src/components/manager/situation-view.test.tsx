@@ -33,6 +33,11 @@ describe("SituationView", () => {
     expect(screen.getAllByRole("button", { name: "Mark as done" }).length).toBeGreaterThan(0);
   });
 
+  it("keeps what the manager types out of the browser's autofill history", () => {
+    renderWithIntl(<SituationView situation={situation} locations={locations} />);
+    expect(screen.getByRole("textbox", { name: "Ask a follow-up" })).toHaveAttribute("autocomplete", "off");
+  });
+
   it("the pencil corrects contract and location, shows the change and streams the new answer", async () => {
     let respond: (response: Response) => void = () => {};
     const fetch = vi.fn(() => new Promise<Response>((resolve) => (respond = resolve)));

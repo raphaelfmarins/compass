@@ -74,6 +74,7 @@ export function AllSituations({ page, route }: Props) {
         <span className="sr-only">{t("search")}</span>
         <input
           type="search"
+          autoComplete="off"
           value={query}
           placeholder={t("search")}
           onChange={(event) => setQuery(event.target.value)}
