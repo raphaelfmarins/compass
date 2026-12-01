@@ -24,7 +24,11 @@ How I built Compass, with AI agents doing most of the typing and me making the c
 - Artifacts: prototype boards for durable publishing ("Publishing" with progress, PR #43), small talk after an answer (PR #47) and switching between Admin and Manager (PR #53). The whiteboard's decisions moved into the decision log as the single source (PR #49).
 - Code: autoscaling and alarms (PR #42), stateless web BFF (PR #44), durable publish after an incident (PR #43), evals in CI on `main` as a deploy gate (PRs #46, #52), code owners and branch rules (PR #50), per-customer configuration and directory roles (PR #53).
 
-52 pull requests merged, each reviewed and merged before the next one that depended on it.
+**Tue 1 Dec — feedback round.**
+- Artifacts: no new boards; decisions approved in chat went straight to the decision log (restore as a draft, demo database runbooks, coverage gaps in Insights).
+- Code: short and mixed-language rules translated, and publish fills any missing translation (PRs #72, #74). Restore creates a draft that goes through the normal publish (PR #77). Admins land on Admin with no flash of the Manager screen (PR #76). Insights shows coverage gaps by topic, in the admin's language, only from 5+ managers (PR #78). Guarded demo runbooks run from GitHub Actions (PR #73). A second company signs in with its own Google directory (PR #66).
+
+77 pull requests merged, each reviewed and merged before the next one that depended on it.
 
 ## What was live after day one
 
@@ -59,6 +63,8 @@ The first release came at the end of day two. PR #4 records Terraform "applied a
 - **Copy in the API.** The API returns codes only, as RFC 9457 errors; the web owns all copy in three languages (PRs #34, #35).
 - **Redundant UI.** No titles or labels that repeat the screen; the route is a colour mark, not a label; shorter sidebar labels (PR #28).
 - **Publish that looked done but was not.** On 30 Nov 14 re-uploaded files saturated the embeddings service and publish timed out. Publish became a durable workflow, and a file counts as processed only once its rules are indexed (PR #43).
+- **Restore that skipped review.** Restore put an old version straight back live and the version cards stopped making sense. It now creates a draft that HR reviews and publishes like any other (PR #77).
+- **A panel with no data.** The Insights gaps panel existed in the UI but nothing fed it. I had it built, and had its English-only text redone in the admin's language (PR #78).
 - **A shortcut that regressed.** Off-topic messages were short-circuited as small talk (PR #47). Evals on `main` caught a real question answered as small talk; I reverted it (PR #51).
 
 ## What I cut and why
