@@ -31,6 +31,23 @@ class TextLanguageTest {
     }
 
     @Test
+    fun `a short or mixed-language rule is likely in the language with the most common words`() {
+        val mixed = "Dispensa sem justa causa requires notice (aviso prévio) and full severance; HR calculates."
+        assertNull(TextLanguage.detect(mixed))
+        assertEquals("en", TextLanguage.likely(mixed))
+        assertEquals("en", TextLanguage.likely("Every dismissal is HR-led."))
+        assertEquals("en", TextLanguage.foreignTo(mixed, Language.PT_BR))
+        assertNull(TextLanguage.foreignTo(mixed, Language.EN_US))
+    }
+
+    @Test
+    fun `a rule with no common word, or tied between languages, has no likely language`() {
+        assertNull(TextLanguage.likely("CLT"))
+        assertNull(TextLanguage.likely(""))
+        assertNull(TextLanguage.likely("Folga de RTT"))
+    }
+
+    @Test
     fun `every supported location has a name`() {
         assertEquals("São Paulo", HomeLocation("BR-SP").name)
         assertEquals("Auvergne-Rhône-Alpes", HomeLocation("FR-ARA").name)

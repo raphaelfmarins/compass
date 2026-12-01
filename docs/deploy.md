@@ -75,7 +75,7 @@ Temporal executions survive deploys and replay their history on the new code, so
 
 ## Rule translation backfill
 
-Rules are translated while their file is processed. Rules processed before that step existed and rules whose translation failed have no translation until the backfill runs (a rule kept at publish takes the translations of the rule it copies). `RuleTranslationBackfillWorkflow` translates every rule of every company that misses a translation into a UI language and stores it; translations already stored are kept, so it is safe to run again. It runs only when started by hand, on the workers' task queue:
+Rules are translated while their file is processed, from the language most of their common words are in (so a short or mixed English/Portuguese rule is translated too). Rules processed before that step existed, rules whose translation failed (for example under Bedrock throttling while many files are processed at once) and short or mixed-language rules processed before backend 0.8.3 have no translation until the backfill runs (a rule kept at publish takes the translations of the rule it copies). `RuleTranslationBackfillWorkflow` translates every rule of every company that misses a translation into a UI language and stores it; translations already stored are kept, so it is safe to run again. It runs only when started by hand, on the workers' task queue:
 
 ```sh
 temporal workflow start \

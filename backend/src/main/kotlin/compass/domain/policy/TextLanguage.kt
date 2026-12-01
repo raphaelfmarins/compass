@@ -12,12 +12,13 @@ object TextLanguage {
     private const val MIN_HITS = 2
 
     /** The language tag, or null when the text is too short or unclear. */
-    fun detect(text: String): String? {
-        val scores = scores(text)
-        val best = scores.maxBy { it.value }
-        val tied = scores.count { it.value == best.value } > 1
-        return best.key.takeIf { best.value >= MIN_HITS && !tied }
-    }
+    fun detect(text: String): String? = leading(text, MIN_HITS)
+
+    /**
+     * The language tag of the most common words in [text], even a single one, so a short or mixed-language rule
+     * ("Dispensa sem justa causa requires notice") still gets one; null when it has none or languages tie.
+     */
+    fun likely(text: String): String? = leading(text, 1)
 
     /** How many of each language's common words (en, pt, fr) [text] has. */
     fun scores(text: String): Map<String, Int> {
@@ -25,7 +26,14 @@ object TextLanguage {
         return WORDS.mapValues { (_, common) -> words.count { it in common } }
     }
 
-    /** The language tag of [text] when it is clearly written in a language other than [language], else null. */
+    /** The [likely] language tag of [text] when it is other than [language], else null. */
     fun foreignTo(text: String, language: Language): String? =
-        detect(text)?.takeIf { it != language.tag.substringBefore('-') }
+        likely(text)?.takeIf { it != language.tag.substringBefore('-') }
+
+    private fun leading(text: String, minHits: Int): String? {
+        val scores = scores(text)
+        val best = scores.maxBy { it.value }
+        val tied = scores.count { it.value == best.value } > 1
+        return best.key.takeIf { best.value >= minHits && !tied }
+    }
 }
