@@ -26,9 +26,9 @@ How I built Compass, with AI agents doing most of the typing and me making the c
 
 **Tue 1 Dec — feedback round.**
 - Artifacts: no new boards; decisions approved in chat went straight to the decision log (restore as a draft, demo database runbooks, coverage gaps in Insights).
-- Code: short and mixed-language rules translated, and publish fills any missing translation (PRs #72, #74). Restore creates a draft that goes through the normal publish (PR #77). Admins land on Admin with no flash of the Manager screen (PR #76). Insights shows coverage gaps by topic, in the admin's language, only from 5+ managers (PR #78). Guarded demo runbooks run from GitHub Actions (PR #73). A second company signs in with its own Google directory (PR #66).
+- Code: short and mixed-language rules translated, and publish fills any missing translation (PRs #72, #74). Restore creates a draft that goes through the normal publish (PRs #77, #80). Admins land on Admin with no flash of the Manager screen (PR #76). Insights shows coverage gaps by topic, in the admin's language, only from 5+ managers (PR #78). Guarded demo runbooks run from GitHub Actions (PR #73). A second company signs in with its own Google directory (PR #66).
 
-77 pull requests merged, each reviewed and merged before the next one that depended on it.
+79 pull requests merged, each reviewed and merged before the next one that depended on it.
 
 ## What was live after day one
 
