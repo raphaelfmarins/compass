@@ -220,7 +220,8 @@ class PolicyFileProcessingWorkflowImpl : PolicyFileProcessingWorkflow {
 
     /**
      * Translation never blocks the file: when it keeps failing, the rules are stored untranslated and show in their
-     * original language until the file is processed again or the backfill runs (docs/deploy.md).
+     * original language until the publish workflow translates them, the file is processed again or the backfill runs
+     * (docs/deploy.md).
      */
     private fun storeTranslatedRules(file: PolicyFileRef, rulesKey: String) {
         val translationsKey = translate(file, rulesKey)

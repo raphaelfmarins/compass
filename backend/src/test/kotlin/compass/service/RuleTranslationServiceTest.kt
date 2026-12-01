@@ -128,9 +128,9 @@ class RuleTranslationServiceTest {
         every { translator.translate(english.text, Language.PT_BR) } returns "O empregado."
         every { translator.translate(english.text, Language.FR_FR) } throws IllegalStateException("throttled")
 
-        val stored = service.fillMissing(listOf(vacation, english, unclear, vacation))
+        val filled = service.fillMissing(listOf(vacation, english, unclear, vacation))
 
-        assertEquals(2, stored)
+        assertEquals(TranslationFill(stored = 2, failed = 1), filled)
         verify(exactly = 2) { store.save(any(), any(), any()) }
         verify { store.save(vacation.id, Language.FR_FR, "Les congés.") }
         verify { store.save(english.id, Language.PT_BR, "O empregado.") }
@@ -141,7 +141,7 @@ class RuleTranslationServiceTest {
     fun `rules already translated into every language need no model call`() {
         every { store.find(any(), any()) } answers { firstArg<Collection<java.util.UUID>>().associateWith { "Translated." } }
 
-        assertEquals(0, service.fillMissing(listOf(vacation, english)))
+        assertEquals(TranslationFill(stored = 0, failed = 0), service.fillMissing(listOf(vacation, english)))
         verify(exactly = 0) { translator.translate(any(), any()) }
     }
 

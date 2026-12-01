@@ -24,10 +24,17 @@ interface RuleTranslationStore {
 /** Not a single translation could be made: the model is likely unavailable, so the step is worth retrying. */
 class TranslationUnavailableException : RuntimeException("No rule could be translated")
 
+/** Some missing translations could not be made (e.g. the model throttled), so the step is worth retrying. */
+class TranslationIncompleteException(failed: Int) : RuntimeException("$failed rule translations could not be made")
+
+/** What [RuleTranslationService.fillMissing] did: translations [stored], and missing ones whose model call [failed]. */
+data class TranslationFill(val stored: Int, val failed: Int)
+
 /**
  * Rule translations into the UI languages, with the source document view's [Translator]. Rules are translated while
- * their file is processed ([translate]) or by the backfill ([fillMissing]), [parallelism] model calls at a time; lists
- * only read what is stored ([stored]). A failed translation is left out, so the rule shows in its original language.
+ * their file is processed ([translate]), at publish or by the backfill ([fillMissing]), [parallelism] model calls at a
+ * time; lists only read what is stored ([stored]). A failed translation is left out, so the rule shows in its original
+ * language.
  * Rule text is never logged.
  */
 class RuleTranslationService(
@@ -63,8 +70,8 @@ class RuleTranslationService(
         return texts.indices.map { translated[it].orEmpty().toMap() }
     }
 
-    /** Translates and stores the missing translations of [rules]; returns how many were stored. Safe to re-run. */
-    fun fillMissing(rules: Collection<Rule>, afterCall: () -> Unit = {}): Int {
+    /** Translates and stores the missing translations of [rules]; safe to re-run. */
+    fun fillMissing(rules: Collection<Rule>, afterCall: () -> Unit = {}): TranslationFill {
         val distinct = rules.distinctBy { it.id }
         val missing = Language.entries.flatMap { language ->
             val foreign = distinct.filter { language in targets(it.text) }
@@ -74,7 +81,7 @@ class RuleTranslationService(
         val jobs = missing.mapIndexed { index, (rule, language) -> Job(index, rule.text, language) }
         val translated = missing.zip(run(jobs) { _, _ -> afterCall() }).mapNotNull { (pair, text) -> text?.let { pair to it } }
         translated.forEach { (pair, text) -> store.save(pair.first.id, pair.second, text) }
-        return translated.size
+        return TranslationFill(stored = translated.size, failed = missing.size - translated.size)
     }
 
     /**
