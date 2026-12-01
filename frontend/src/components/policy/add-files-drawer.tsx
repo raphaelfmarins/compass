@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { PolicyFile } from "@/lib/api/types";
 
 const UPLOAD_PARAM = "upload";
+const VERSION_PARAM = "v";
 
 /** The drawer chunk loads on hover/focus of the button, so it is ready when clicked. */
 const loadDrawer = () => import("./add-files-sheet");
@@ -38,8 +39,11 @@ export function AddFilesButton({ files, blocked, publishing = false, dropped }: 
 
   const setOpen = (next: boolean) => {
     const query = new URLSearchParams(searchParams);
-    if (next) query.set(UPLOAD_PARAM, "1");
-    else query.delete(UPLOAD_PARAM);
+    if (next) {
+      // Without a selected version the page shows the draft, so it lands there once the first upload creates it.
+      query.delete(VERSION_PARAM);
+      query.set(UPLOAD_PARAM, "1");
+    } else query.delete(UPLOAD_PARAM);
     const qs = query.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
