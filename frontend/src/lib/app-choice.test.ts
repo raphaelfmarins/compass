@@ -11,10 +11,14 @@ describe("landingRedirect", () => {
     expect(landingRedirect(["ADMIN", "MANAGER"], "manager")).toBeUndefined();
   });
 
-  it("leaves users with a single role or none to the existing routing", () => {
+  it("sends an admin who is not a manager to Admin", () => {
+    expect(landingRedirect(["ADMIN"], undefined)).toBe("/admin/policy");
+    expect(landingRedirect(["ADMIN"], "manager")).toBe("/admin/policy");
+  });
+
+  it("keeps managers and users without a role on the landing page", () => {
     expect(landingRedirect(["MANAGER"], undefined)).toBeUndefined();
     expect(landingRedirect(["MANAGER"], "admin")).toBeUndefined();
-    expect(landingRedirect(["ADMIN"], undefined)).toBeUndefined();
     expect(landingRedirect([], undefined)).toBeUndefined();
   });
 });

@@ -46,8 +46,8 @@ async function RecentsData() {
 }
 
 /**
- * First access: a manager without language and location goes to Welcome. A user with both roles who has not chosen
- * Manager this session starts in Admin instead, so the landing redirect wins over Welcome whichever streams first.
+ * First access: a manager without language and location goes to Welcome. An admin who has not chosen Manager this
+ * session starts in Admin instead, so the landing redirect wins over Welcome whichever streams first.
  */
 async function ProfileGate() {
   const [me, roles, cookieStore] = await Promise.all([getMe(), getRoles(), cookies()]);

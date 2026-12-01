@@ -30,7 +30,7 @@ export function expiryOf(token: string): number | undefined {
 
 /**
  * Managers land on the Manager app and admins on /admin. A user with both roles lands on /admin unless they chose the
- * Manager app in this browser session (see landingRedirect).
+ * Manager app in this browser session (see landingRedirect, applied by the proxy before any HTML is sent).
  */
 export const MANAGER_HOME = "/";
 export const ADMIN_HOME = "/admin/policy";

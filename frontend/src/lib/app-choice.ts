@@ -16,7 +16,8 @@ export function hasBothRoles(roles: Role[]): boolean {
   return roles.includes("ADMIN") && roles.includes("MANAGER");
 }
 
-/** Where the landing page "/" sends the user: Admin for both roles, unless they chose Manager this session. */
+/** Where the landing page "/" sends the user: Admin for admins, unless they are also managers who chose Manager this session. */
 export function landingRedirect(roles: Role[], chosenApp: string | undefined): string | undefined {
-  return hasBothRoles(roles) && chosenApp !== "manager" ? ADMIN_HOME : undefined;
+  if (!roles.includes("ADMIN")) return undefined;
+  return roles.includes("MANAGER") && chosenApp === "manager" ? undefined : ADMIN_HOME;
 }
