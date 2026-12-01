@@ -1,0 +1,38 @@
+name: Demo data
+
+# Runs one demo runbook against production (docs/deploy.md, Demo data): only the versioned SQL in scripts/demo/,
+# only for the demo company, only from main, in the production environment. Never runs on pull requests.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runbook:
+        description: Runbook to run (demo company only)
+        type: choice
+        options: [cleanup, simulate-insights]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    environment: production
+    concurrency:
+      group: demo-data
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: arn:aws:iam::696457893392:role/compass-github-db-ops
+          aws-region: us-east-1
+
+      - name: Run ${{ inputs.runbook }}
+        run: scripts/db-ops.sh "scripts/demo/${{ inputs.runbook }}.sql"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Runs one SQL file against the production database as a one-off ECS task (infra/terraform/db-ops.tf), in a single
-# transaction, and prints psql's output. Runs only on a maintainer's explicit request (docs/deploy.md, Demo data).
+# Runs one demo SQL file against the production database as a one-off ECS task (infra/terraform/db-ops.tf), in a single
+# transaction between the demo guards (scripts/demo/guard-*.sql), and prints psql's output. Started by the Demo data
+# workflow (.github/workflows/demo-data.yml) on a maintainer's request; see docs/deploy.md, Demo data.
 # Usage: scripts/db-ops.sh scripts/demo/<file>.sql
 set -euo pipefail
 
@@ -10,7 +11,8 @@ region=${AWS_REGION:-us-east-1}
 
 network=$(aws ecs describe-services --region "$region" --cluster "$cluster" --services workers \
   --query 'services[0].networkConfiguration' --output json)
-overrides=$(jq -n --rawfile sql "$sql_file" \
+sql=$(cat scripts/demo/guard-begin.sql "$sql_file" scripts/demo/guard-end.sql)
+overrides=$(jq -n --arg sql "$sql" \
   '{containerOverrides: [{name: "db-ops", command: ["psql", "-v", "ON_ERROR_STOP=1", "--single-transaction", "-c", $sql]}]}')
 
 task_arn=$(aws ecs run-task --region "$region" --cluster "$cluster" --launch-type FARGATE \

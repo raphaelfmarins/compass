@@ -2,6 +2,7 @@
 # - deploy: the deploy jobs of ci.yml and rollback.yml push images and roll ECS services onto them.
 # - infra:  the infra-apply job of ci.yml plans and applies Terraform.
 # - evals:  the evals job of ci.yml calls the Bedrock inference profile to run the eval golden cases (evals/README.md).
+# - db-ops: the Demo data workflow starts the one-off database task (db-ops.tf).
 # Deploy and infra trust only jobs in environment production, evals only jobs in environment evals; both environments
 # accept only main, so no pull request job can assume any of them, and the evals job cannot assume a production role
 # (see docs/deploy.md).

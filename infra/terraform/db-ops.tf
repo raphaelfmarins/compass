@@ -1,5 +1,6 @@
-# One-off database task (docs/deploy.md, Demo data): psql against the production database, started by hand with
-# scripts/db-ops.sh. No service; it runs in the workers' subnets and security group and reads only the database secret.
+# One-off database task (docs/deploy.md, Demo data): psql against the production database, started only by the Demo
+# data workflow (.github/workflows/demo-data.yml) through scripts/db-ops.sh. No service; it runs in the workers' subnets
+# and security group and reads only the database secret.
 
 resource "aws_cloudwatch_log_group" "db_ops" {
   name              = "/ecs/${local.name}/db-ops"
@@ -67,4 +68,40 @@ resource "aws_ecs_task_definition" "db_ops" {
       }
     }
   }])
+}
+
+# GitHub role of the Demo data workflow: trusted only in environment production (main only, see github.tf); may only
+# start the db-ops task and read its result and logs.
+resource "aws_iam_role" "github_db_ops" {
+  name               = "${local.name}-github-db-ops"
+  assume_role_policy = data.aws_iam_policy_document.github_environment["production"].json
+}
+
+resource "aws_iam_role_policy" "github_db_ops" {
+  name = "run-db-ops"
+  role = aws_iam_role.github_db_ops.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Allow"
+        Action    = "ecs:RunTask"
+        Resource  = "arn:aws:ecs:${var.region}:${data.aws_caller_identity.current.account_id}:task-definition/${aws_ecs_task_definition.db_ops.family}:*"
+        Condition = { ArnEquals = { "ecs:cluster" = aws_ecs_cluster.main.arn } }
+      },
+      {
+        Effect   = "Allow"
+        Action   = "ecs:DescribeTasks"
+        Resource = "arn:aws:ecs:${var.region}:${data.aws_caller_identity.current.account_id}:task/${aws_ecs_cluster.main.name}/*"
+      },
+      { Effect = "Allow", Action = "ecs:DescribeServices", Resource = aws_ecs_service.service["workers"].id },
+      {
+        Effect    = "Allow"
+        Action    = "iam:PassRole"
+        Resource  = aws_iam_role.db_ops_execution.arn
+        Condition = { StringEquals = { "iam:PassedToService" = "ecs-tasks.amazonaws.com" } }
+      },
+      { Effect = "Allow", Action = "logs:GetLogEvents", Resource = "${aws_cloudwatch_log_group.db_ops.arn}:*" },
+    ]
+  })
 }

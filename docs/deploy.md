@@ -104,15 +104,13 @@ UNION ALL SELECT company_id, count(*) FROM policy_version_rule WHERE embedding I
 
 ## Demo data
 
-Two runbooks for the demo company (Varanda Retail Group, `company_id = 'varanda'`). Each one runs **only on the maintainer's explicit request**, never as part of a deploy. Both use `scripts/db-ops.sh`, which runs one SQL file in a single transaction as a one-off ECS task (`compass-db-ops`, `infra/terraform/db-ops.tf`) and prints psql's output; it needs AWS credentials that can run that task and read its logs.
+Two runbooks for the demo company (Varanda Retail Group, `company_id = 'varanda'`). Each one runs **only on the maintainer's explicit request**, never as part of a deploy: GitHub → Actions → **Demo data** → Run workflow on `main` → pick `cleanup` or `simulate-insights` (`.github/workflows/demo-data.yml`). Only people with write access to the repository can start it.
+
+How it runs: the workflow assumes `compass-github-db-ops` (environment `production`, main only; it may only start the db-ops task and read its logs) and calls `scripts/db-ops.sh`, which runs the chosen file from `scripts/demo/` as a one-off ECS task (`compass-db-ops`, `infra/terraform/db-ops.tf`) and prints psql's output in the job log. The SQL runs in one transaction between two guards (`scripts/demo/guard-begin.sql`, `guard-end.sql`): if any other company's manager history or Insights rows changed, the guard fails and nothing is applied. Other customers are never touched.
 
 ### Demo cleanup
 
 Empties the demo company's manager history (conversations and their messages) and its Insights situations, so a demo starts from a clean state. Policies, rules, settings and every other company are untouched. It cannot be undone.
-
-```sh
-scripts/db-ops.sh scripts/demo/cleanup.sql
-```
 
 Expected output: `manager_situations_left` and `insights_situations_left` both 0.
 
@@ -120,17 +118,7 @@ Expected output: `manager_situations_left` and `insights_situations_left` both 0
 
 Insights hides any count that comes from fewer than 5 managers, so a demo with one shared manager account shows nothing. This runbook adds synthetic situations over the last 26 weeks: 8 managers in Brazil, 6 in the US and 5 in France, with growing weekly demand and the usual mix of categories and outcomes. The rows hold no conversation and no person; each manager is a `sim-<country>-<n>` label. Running it again replaces the previous simulation and leaves real situations alone. No model calls, no cost beyond the task.
 
-```sh
-scripts/db-ops.sh scripts/demo/simulate-insights.sql
-```
-
-Expected output: one line per country (BR, FR, US) with its number of situations and managers (8, 5, 6). Insights shows them once its BFF cache entry expires. To remove only the simulation:
-
-```sql
-DELETE FROM situation WHERE company_id = 'varanda' AND manager_hash LIKE 'sim-%';
-```
-
-Order before a demo: cleanup, then simulation.
+Expected output: one line per country (BR, FR, US) with its number of situations and managers (8, 5, 6). Insights shows them once its BFF cache entry expires. Order before a demo: cleanup, then simulation.
 
 ## Alerts
 
