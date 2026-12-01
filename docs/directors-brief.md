@@ -12,8 +12,6 @@ Sources: [Product Strategy](Product%20Strategy.md) and the [Product & Architectu
 
 ## 1. Diagnostic
 
-> **TODO(author): add discovery interview insights here (pending).** Guides in `docs/research/`; synthesis on the [discovery board](https://claude.ai/artifact/LdjJKZ7WFQA1Ck2hfXjUok).
-
 Three problems for the first 90 days, in priority order:
 
 | # | Problem | Why it comes first |
