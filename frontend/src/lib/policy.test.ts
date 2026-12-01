@@ -37,6 +37,12 @@ describe("pickTimeline", () => {
     const rolling = version({ id: "v-new", status: "ROLLING_OUT" });
     expect(pickTimeline([rolling, live])).toEqual({ draft: undefined, live: rolling, previous: live });
   });
+
+  it("takes live from the rollout state, not from the order, when an older version is back in force", () => {
+    const newerOut = version({ id: "v-newer", status: "PREVIOUS" });
+    const backLive = version({ id: "v-back" });
+    expect(pickTimeline([newerOut, backLive, older])).toEqual({ draft: undefined, live: backLive, previous: newerOut });
+  });
 });
 
 describe("selectVersion", () => {

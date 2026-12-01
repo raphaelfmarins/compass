@@ -21,13 +21,17 @@ export const CHANGE_TYPES: FilterType[] = ["ADDED", "CHANGED", "REMOVED"];
 /** File types the API ingests. */
 export const ACCEPTED_FILES = ".pdf,.docx,.txt";
 
-/** Versions come newest first: the newest non-draft is live (or rolling out), the next one is previous. */
+/**
+ * Versions come newest first. Live is the newest version in force (live or rolling out), whatever its age, so an
+ * older version back in force stays live; previous is the newest other published version.
+ */
 export function pickTimeline(versions: PolicyVersion[]): Timeline {
   const published = versions.filter((v) => v.status !== "DRAFT");
+  const live = published.find((v) => v.status === "LIVE" || v.status === "ROLLING_OUT") ?? published[0];
   return {
     draft: versions.find((v) => v.status === "DRAFT"),
-    live: published[0],
-    previous: published[1],
+    live,
+    previous: published.find((v) => v !== live),
   };
 }
 
