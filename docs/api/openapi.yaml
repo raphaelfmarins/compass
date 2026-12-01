@@ -215,7 +215,10 @@ paths:
   /admin/policy/versions/{versionId}/changes:
     get:
       summary: Changes of a version against the version live in one country, or in every country (no country)
-      description: The same change made in several countries (a global rule) is one item for all of them.
+      description: |
+        The same change made in several countries (a global rule) is one item for all of them.
+        With `language`, each rule (`before` and `after`) written in another language comes with its stored
+        translation into it (`translation`), as in listRules; listing never translates.
       operationId: listChanges
       parameters:
         - $ref: '#/components/parameters/versionId'
@@ -223,6 +226,10 @@ paths:
         - name: type
           in: query
           schema: { $ref: '#/components/schemas/ChangeType' }
+        - name: language
+          in: query
+          description: The Admin's UI language, to translate rules written in another one
+          schema: { $ref: '#/components/schemas/Language' }
       responses:
         '200':
           description: OK

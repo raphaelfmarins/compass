@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LinkPending } from "@/components/policy/navigation-pending";
 import type { PolicyView } from "@/lib/policy";
 import { policyHref, type PolicyParams } from "@/lib/policy-url";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ export async function ViewTabs({ views, current, counts, params, blockedFiles = 
             {blocked && <TriangleAlert className="size-3.5" aria-hidden />}
             {t(view, { count: counts[view] })}
             {blocked && <span className="sr-only">{t("blockedSuffix", { count: blockedFiles })}</span>}
+            {view !== current && <LinkPending />}
           </Link>
         );
       })}
