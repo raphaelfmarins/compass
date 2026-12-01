@@ -52,6 +52,15 @@ describe("AddFilesButton", () => {
     expect(navigation.replace).toHaveBeenCalledWith("/admin/policy?upload=1", { scroll: false });
   });
 
+  it("leaves the selected version when it opens, so the page lands on the draft the upload creates", async () => {
+    navigation.params = new URLSearchParams("v=live-id&view=files");
+    const user = userEvent.setup();
+    renderWithIntl(<AddFilesButton files={[]} blocked={false} />);
+
+    await user.click(screen.getByRole("button", { name: "Add files" }));
+    expect(navigation.replace).toHaveBeenCalledWith("/admin/policy?view=files&upload=1", { scroll: false });
+  });
+
   it("uploads every chosen file and shows draft progress", async () => {
     navigation.params = new URLSearchParams("upload=1");
     const user = userEvent.setup();
