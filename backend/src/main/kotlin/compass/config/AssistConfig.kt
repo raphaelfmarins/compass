@@ -1,6 +1,8 @@
 package compass.config
 
 import compass.repository.ChatModelAnswerComposer
+import compass.repository.ChatModelGapAdvisor
+import compass.repository.ChatModelGapTopicNamer
 import compass.repository.ChatModelSituationReader
 import compass.repository.ChatModelTranslator
 import compass.repository.HttpEmbeddings
@@ -10,6 +12,8 @@ import compass.repository.LocalKeyWrapper
 import compass.repository.PromptVersion
 import compass.service.AnswerComposer
 import compass.service.Embeddings
+import compass.service.GapAdvisor
+import compass.service.GapTopicNamer
 import compass.service.ReplyTranslator
 import compass.service.RuleTranslationService
 import compass.service.RuleTranslationStore
@@ -26,7 +30,7 @@ import java.util.Base64
 
 /**
  * The manager answer pipeline's adapters: prompts on Claude Haiku (reading and answer on the provider their flag picks,
- * translation on Bedrock), the embeddings service and history keys.
+ * translation and coverage gaps on Bedrock), the embeddings service and history keys.
  */
 @Configuration
 class AssistConfig(
@@ -46,6 +50,12 @@ class AssistConfig(
 
     @Bean
     fun translator(chatModel: ChatModel): Translator = ChatModelTranslator(chatModel, prompt(properties.translationPrompt))
+
+    @Bean
+    fun gapTopicNamer(chatModel: ChatModel): GapTopicNamer = ChatModelGapTopicNamer(chatModel, prompt(properties.gapTopicPrompt))
+
+    @Bean
+    fun gapAdvisor(chatModel: ChatModel): GapAdvisor = ChatModelGapAdvisor(chatModel, prompt(properties.gapAdvicePrompt))
 
     @Bean
     fun replyTranslator(translator: Translator): ReplyTranslator =

@@ -1,5 +1,6 @@
 package compass.controller
 
+import compass.FakeModels
 import compass.IntegrationTest
 import compass.domain.assist.AnswerDraft
 import compass.domain.assist.Reading
@@ -8,6 +9,8 @@ import compass.domain.policy.CoverageGap
 import compass.domain.situation.Route
 import compass.domain.situation.SmallTalk
 import compass.repository.HistoryCipher
+import compass.service.AnswerRequest
+import compass.service.Caller
 import compass.service.ExtractedRule
 import compass.service.HistoryRetentionService
 import compass.service.PolicyProcessingService
@@ -187,6 +190,70 @@ class ManagerJourneyApiTest : IntegrationTest() {
                 .query { rs, _ -> listOf(rs.getString(1), rs.getString(2)) }.single()
             assertEquals(listOf("BR", "NOT_KNOWN"), insight)
         }
+
+        @Test
+        fun `a not-covered reply records its coverage gap under a generic topic, from text without names, kept until retention`() {
+            preferences(ana).andExpect(status().isOk)
+
+            val first = UUID.fromString(createId("Can Marcos take a day off to donate blood?"))
+            fun gap(id: UUID) = eventually {
+                jdbc.sql(
+                    """
+                    SELECT t.title, t.diagnosis, q.country, q.category, q.manager_hash
+                    FROM gap_question q JOIN gap_topic_text t ON t.topic_id = q.topic_id AND t.language = 'en-US'
+                    WHERE q.id = :id
+                    """.trimIndent(),
+                ).param("id", id).query { rs, _ -> (1..5).map(rs::getString) }.optional().orElse(null)
+            }
+            val recorded = gap(first)
+            assertEquals(listOf("Leave for blood donation", "No policy covers Leave for blood donation.", "BR", "OTHER"), recorded.take(4))
+            assertEquals(Caller(companyId, ana).ownerHash, recorded[4])
+            val languages = jdbc.sql("SELECT t.language FROM gap_question q JOIN gap_topic_text t ON t.topic_id = q.topic_id WHERE q.id = :id")
+                .param("id", first).query(String::class.java).list().toSet()
+            assertEquals(setOf("en-US", "pt-BR", "fr-FR"), languages)
+            gap(UUID.fromString(createId("Marcos wants to donate blood on Friday, is that paid?")))
+            val topics = jdbc.sql("SELECT count(*) FROM gap_topic WHERE company_id = :company").param("company", companyId).query(Int::class.java).single()
+            assertEquals(1, topics, "similar topics are grouped")
+            assertEquals(listOf("Can [[P1]] take a day off to donate blood?"), models.topicQuestions.first())
+            assertTrue(models.topicQuestions.flatten().none { "Marcos" in it })
+
+            jdbc.sql("UPDATE gap_question SET created_at = now() - interval '366 days' WHERE company_id = :company").param("company", companyId).update()
+            jdbc.sql("UPDATE gap_topic SET created_at = now() - interval '366 days' WHERE company_id = :company").param("company", companyId).update()
+            retention.deleteExpired()
+            val left = jdbc.sql("SELECT count(*) FROM gap_topic WHERE company_id = :company").param("company", companyId).query(Int::class.java).single()
+            assertEquals(0, left)
+        }
+
+        @Test
+        fun `a failing gap record does not fail the reply`() {
+            preferences(ana).andExpect(status().isOk)
+            models.topic = { error("Bedrock is down") }
+
+            val body = create().andExpect(status().isCreated).andExpect(jsonPath("$.messages[1].notCovered").value(true))
+                .andReturn().response.contentAsString
+            eventually { models.topicQuestions.firstOrNull() }
+            Thread.sleep(SETTLE_MS)
+            val gaps = jdbc.sql("SELECT count(*) FROM gap_question WHERE id = :id").param("id", UUID.fromString(JsonPath.read(body, "$.id")))
+                .query(Int::class.java).single()
+            assertEquals(0, gaps)
+        }
+    }
+
+    /** Polls [read] until it returns a value: gaps are recorded after the reply, on another thread. */
+    private fun <T : Any> eventually(read: () -> T?): T {
+        repeat(EVENTUALLY_TRIES) {
+            read()?.let { return it }
+            Thread.sleep(EVENTUALLY_WAIT_MS)
+        }
+        return checkNotNull(read()) { "Not recorded in time" }
+    }
+
+    private companion object {
+        const val EVENTUALLY_TRIES = 50
+        const val EVENTUALLY_WAIT_MS = 100L
+
+        /** Long enough for a gap record, had one been started, to finish with the fake models. */
+        const val SETTLE_MS = 500L
     }
 
     @Nested
@@ -268,6 +335,29 @@ class ManagerJourneyApiTest : IntegrationTest() {
             mvc.perform(delete("/api/situations/$id").asManager(julien)).andExpect(status().isNotFound)
             mvc.perform(get("/api/situations").asManager(julien)).andExpect(jsonPath("$.total").value(0))
             mvc.perform(get("/api/situations/$id").asManager(ana, company = "company-${UUID.randomUUID()}")).andExpect(status().isForbidden)
+        }
+
+        @Test
+        fun `an answer from the policy removes the situation's coverage gap, and a sensitive case is never one`() {
+            val notCovered = { _: AnswerRequest -> AnswerDraft(route = Route.HR_ESCALATION, notCovered = true, verdict = "No policy covers this. Ask HR.") }
+            fun gapExists(id: String) = jdbc.sql("SELECT EXISTS (SELECT 1 FROM gap_question WHERE id = :id)")
+                .param("id", UUID.fromString(id)).query(Boolean::class.java).single()
+            models.draft = notCovered
+            val id = createId("Can Marcos take a day off to donate blood?")
+            eventually { gapExists(id).takeIf { it } }
+
+            models.draft = FakeModels().draft
+            mvc.perform(post("/api/situations/$id/messages").asManager(ana).contentType(MediaType.APPLICATION_JSON).content("""{"text": "CLT"}"""))
+                .andExpect(status().isOk)
+            assertFalse(gapExists(id))
+
+            models.draft = notCovered
+            models.reading = { Reading(title = "Harassment report", people = listOf("Marcos"), person = "Marcos", sensitive = true) }
+            val named = models.topicQuestions.size
+            val sensitive = createId("Marcos says a colleague harassed him. What do I do?")
+            Thread.sleep(SETTLE_MS)
+            assertFalse(gapExists(sensitive))
+            assertEquals(named, models.topicQuestions.size, "no topic model call")
         }
 
         @Test

@@ -1,9 +1,13 @@
 package compass.controller
 
 import compass.IntegrationTest
+import compass.domain.access.Language
 import compass.domain.insights.Category
 import compass.domain.insights.Outcome
 import compass.domain.insights.Situation
+import compass.domain.insights.GapQuestion
+import compass.repository.GapRepository
+import compass.service.GapText
 import compass.repository.SituationRepository
 import org.hamcrest.Matchers.hasSize
 import org.hamcrest.Matchers.matchesPattern
@@ -14,10 +18,31 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Duration
 import java.time.Instant
+import java.util.UUID
 
 class InsightsAdminApiTest : IntegrationTest() {
     @Autowired
     private lateinit var situations: SituationRepository
+
+    @Autowired
+    private lateinit var gaps: GapRepository
+
+    /** A topic with English texts, and French ones when [french] is set. */
+    private fun topic(title: String, company: String = companyId, french: String? = null): UUID = UUID.randomUUID().also {
+        val texts = mapOf(Language.EN_US to GapText(title, "No rule on $title.", "Managers ask HR.", "Add a rule on $title.")) +
+            listOfNotNull(french?.let { Language.FR_FR to GapText(it, "Aucune règle.", "Les managers demandent aux RH.", "Ajoutez une règle.") })
+        gaps.createTopic(company, it, texts, FloatArray(1024) { 1f / 32 }, Instant.now())
+    }
+
+    /** [questions] questions on [topic] from [managers] distinct managers. */
+    private fun ask(topic: UUID, managers: Int, questions: Int = managers, country: String = "BR", daysAgo: Long = 1, company: String = companyId) =
+        repeat(questions) {
+            gaps.record(
+                UUID.randomUUID(),
+                company,
+                GapQuestion(topic, country, Category.OTHER, "manager-${it % managers}", Instant.now().minus(Duration.ofDays(daysAgo))),
+            )
+        }
 
     private fun save(
         managers: Int,
@@ -87,6 +112,56 @@ class InsightsAdminApiTest : IntegrationTest() {
         save(6, company = "other-$companyId")
 
         mvc.perform(get("/api/admin/insights").asAdmin()).andExpect(jsonPath("$.total").value(0))
+    }
+
+    @Test
+    fun `gaps show the 3 most asked topics from at least 5 managers in the period and country`() {
+        val donation = topic("Leave for blood donation")
+        ask(donation, 5, questions = 7)
+        ask(donation, 5, country = "FR")
+        ask(topic("Remote work abroad"), 6)
+        ask(topic("Pet adoption leave"), 5, questions = 7, daysAgo = 40)
+        ask(topic("Moving house leave"), 4, questions = 9)
+        ask(topic("Jury duty"), 5)
+        ask(topic("Other company's topic", company = "other-$companyId"), 9, company = "other-$companyId")
+
+        mvc.perform(get("/api/admin/insights").asAdmin())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.gaps", hasSize<Any>(3)))
+            .andExpect(jsonPath("$.gaps[0].title").value("Leave for blood donation"))
+            .andExpect(jsonPath("$.gaps[0].count").value(12))
+            .andExpect(jsonPath("$.gaps[0].category").value("OTHER"))
+            .andExpect(jsonPath("$.gaps[0].diagnosis").value("No rule on Leave for blood donation."))
+            .andExpect(jsonPath("$.gaps[0].impact").value("Managers ask HR."))
+            .andExpect(jsonPath("$.gaps[0].suggestedAction").value("Add a rule on Leave for blood donation."))
+            .andExpect(jsonPath("$.gaps[1].title").value("Remote work abroad"))
+            .andExpect(jsonPath("$.gaps[2].title").value("Jury duty"))
+
+        mvc.perform(get("/api/admin/insights").param("country", "FR").asAdmin())
+            .andExpect(jsonPath("$.gaps", hasSize<Any>(1)))
+            .andExpect(jsonPath("$.gaps[0].count").value(5))
+        mvc.perform(get("/api/admin/insights").param("period", "P12W").asAdmin())
+            .andExpect(jsonPath("$.gaps[1].title").value("Pet adoption leave"))
+            .andExpect(jsonPath("$.gaps[2].title").value("Remote work abroad"))
+    }
+
+    @Test
+    fun `gap texts come in the Admin's language, else in English`() {
+        ask(topic("Leave for blood donation", french = "Congé pour don du sang"), 5)
+        ask(topic("Remote work abroad"), 6)
+
+        mvc.perform(get("/api/admin/insights").param("language", "fr-FR").asAdmin())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.gaps[0].title").value("Remote work abroad"))
+            .andExpect(jsonPath("$.gaps[1].title").value("Congé pour don du sang"))
+            .andExpect(jsonPath("$.gaps[1].diagnosis").value("Aucune règle."))
+            .andExpect(jsonPath("$.gaps[1].suggestedAction").value("Ajoutez une règle."))
+        mvc.perform(get("/api/admin/insights").param("language", "pt-BR").asAdmin())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.gaps[1].title").value("Leave for blood donation"))
+        mvc.perform(get("/api/admin/insights").asAdmin())
+            .andExpect(jsonPath("$.gaps[1].title").value("Leave for blood donation"))
+        mvc.perform(get("/api/admin/insights").param("language", "de-DE").asAdmin()).andExpect(status().isBadRequest)
     }
 
     @Test

@@ -75,6 +75,9 @@ compass:
     # Reply texts the model wrote in another language: translation calls at a time and how long a reply waits.
     translation-parallelism: ${ASSIST_TRANSLATION_PARALLELISM:4}
     translation-timeout: ${ASSIST_TRANSLATION_TIMEOUT:20s}
+    # Coverage gaps for Insights, recorded after a "not covered" reply (prompts on Bedrock, ASSIST_MODEL applies).
+    gap-topic-prompt: ${GAP_TOPIC_PROMPT:classpath:prompts/gap-topic/v1.yml}
+    gap-advice-prompt: ${GAP_ADVICE_PROMPT:classpath:prompts/gap-advice/v1.yml}
   # Used only by a step whose provider flag is anthropic (below); the key comes from Secrets Manager in AWS.
   anthropic:
     api-key: ${ANTHROPIC_API_KEY:}

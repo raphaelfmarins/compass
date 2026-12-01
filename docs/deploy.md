@@ -110,15 +110,15 @@ How it runs: the workflow assumes `compass-github-db-ops` (environment `producti
 
 ### Demo cleanup
 
-Empties the demo company's manager history (conversations and their messages) and its Insights situations, so a demo starts from a clean state. Policies, rules, settings and every other company are untouched. It cannot be undone.
+Empties the demo company's manager history (conversations and their messages) and its Insights situations and coverage gaps, so a demo starts from a clean state. Policies, rules, settings and every other company are untouched. It cannot be undone.
 
-Expected output: `manager_situations_left` and `insights_situations_left` both 0.
+Expected output: `manager_situations_left`, `insights_situations_left`, `gap_questions_left` and `gap_topics_left` all 0.
 
 ### Demo Insights simulation
 
-Insights hides any count that comes from fewer than 5 managers, so a demo with one shared manager account shows nothing. This runbook adds synthetic situations over the last 26 weeks: 8 managers in Brazil, 6 in the US and 5 in France, with growing weekly demand and the usual mix of categories and outcomes. The rows hold no conversation and no person; each manager is a `sim-<country>-<n>` label. Running it again replaces the previous simulation and leaves real situations alone. No model calls, no cost beyond the task.
+Insights hides any count that comes from fewer than 5 managers, so a demo with one shared manager account shows nothing. This runbook adds synthetic situations over the last 26 weeks: 8 managers in Brazil, 6 in the US and 5 in France, with growing weekly demand and the usual mix of categories and outcomes. It also adds 3 fictitious coverage gaps (Leave for blood donation in Brazil, Remote work for store staff in France, Bereavement leave in the US), asked over the last 8 weeks, each by every manager of its country; their texts are written in the SQL in en-US, pt-BR and fr-FR and they have no embedding, so a real question never joins them. The rows hold no conversation and no person; each manager is a `sim-<country>-<n>` label. Running it again replaces the previous simulation and leaves real situations alone. No model calls, no cost beyond the task.
 
-Expected output: one line per country (BR, FR, US) with its number of situations and managers (8, 5, 6). Insights shows them once its BFF cache entry expires. Order before a demo: cleanup, then simulation.
+Expected output: one line per country (BR, FR, US) with its number of situations and managers (8, 5, 6). Then one line per gap: 28, 19 and 14 questions from 8, 5 and 6 managers. Insights shows them once its BFF cache entry expires. Order before a demo: cleanup, then simulation.
 
 ## Alerts
 
@@ -143,6 +143,7 @@ Errors the Admin cannot fix retry until they succeed and log at ERROR with a sta
 | `rule_index_backfill_stuck` | workers | The embeddings backfill has kept failing for about 5 minutes |
 | `policy_file_processing_failed` | workers | A file failed for a reason the Admin cannot fix (`PROCESSING_FAILED`) |
 | `policy_publish_start_failed` | api | Publishing could not start (Temporal unreachable); the Admin sees `PUBLISH_UNAVAILABLE` and can retry |
+| `coverage_gap_failed` | api | A "not covered" reply's coverage gap could not be recorded (model, embeddings or database); the manager got the reply, this one question is missing from the Insights gaps. Not retried |
 
 Earlier attempts log `<event>_retry` at WARN. The logs reach CloudWatch (`/ecs/compass/<service>`), where any ERROR line of api or workers fires the `compass-<service>-error-logs` alarm to the alerts SNS topic (`infra/terraform/alerts.tf`); search the log group for the event to see which one fired.
 

@@ -59,7 +59,8 @@ data class Insights(
             )
         }
 
-        private fun periodStart(period: Period, today: LocalDate) = today.minusDays(period.days - 1L)
+        /** First day of [period] ending [today]. */
+        fun periodStart(period: Period, today: LocalDate): LocalDate = today.minusDays(period.days - 1L)
 
         private fun firstWeek(period: Period, today: LocalDate) =
             today.with(DayOfWeek.MONDAY).minusWeeks(period.chartWeeks - 1L)

@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "compass"
-version = "0.9.0"
+version = "0.9.1"
 
 kotlin {
     jvmToolchain(25)

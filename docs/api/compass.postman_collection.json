@@ -1040,7 +1040,7 @@
                   "pm.test(\"one bar per week, at least 8\", () => pm.expect(body.weeks.length).to.be.at.least(8));",
                   "pm.test(\"every category listed\", () => pm.expect(body.categories.map((c) => c.category)).to.eql([\"TIME_OFF\", \"SCHEDULING\", \"SICK_LEAVE_AND_RETURN\", \"PERFORMANCE\", \"CONDUCT_AND_HARASSMENT\", \"PAY\", \"OTHER\"]));",
                   "pm.test(\"hidden counts are left out, shown ones are 0 or at least 5\", () => body.categories.filter((c) => c.count !== undefined).forEach((c) => pm.expect(c.count === 0 || c.count >= 5).to.be.true));",
-                  "pm.test(\"no gaps until the manager pipeline reports them\", () => pm.expect(body.gaps).to.eql([]));"
+                  "pm.test(\"at most 3 gaps, most asked first, each with its texts\", () => { pm.expect(body.gaps.length).to.be.at.most(3); body.gaps.forEach((g, i) => { pm.expect(g.title).to.be.a(\"string\").and.not.empty; pm.expect(g.diagnosis).to.be.a(\"string\"); pm.expect(g.impact).to.be.a(\"string\"); pm.expect(g.suggestedAction).to.be.a(\"string\"); if (i > 0) pm.expect(g.count).to.be.at.most(body.gaps[i - 1].count); }); });"
                 ]
               }
             }
@@ -1052,7 +1052,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/admin/insights?country=FR&period=P12W",
+              "raw": "{{baseUrl}}/admin/insights?country=FR&period=P12W&language=fr-FR",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1068,6 +1068,10 @@
                 {
                   "key": "period",
                   "value": "P12W"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
                 }
               ]
             }
@@ -1084,7 +1088,7 @@
                   "pm.test(\"one bar per week, at least 8\", () => pm.expect(body.weeks.length).to.be.at.least(8));",
                   "pm.test(\"every category listed\", () => pm.expect(body.categories.map((c) => c.category)).to.eql([\"TIME_OFF\", \"SCHEDULING\", \"SICK_LEAVE_AND_RETURN\", \"PERFORMANCE\", \"CONDUCT_AND_HARASSMENT\", \"PAY\", \"OTHER\"]));",
                   "pm.test(\"hidden counts are left out, shown ones are 0 or at least 5\", () => body.categories.filter((c) => c.count !== undefined).forEach((c) => pm.expect(c.count === 0 || c.count >= 5).to.be.true));",
-                  "pm.test(\"no gaps until the manager pipeline reports them\", () => pm.expect(body.gaps).to.eql([]));",
+                  "pm.test(\"at most 3 gaps, most asked first, each with its texts\", () => { pm.expect(body.gaps.length).to.be.at.most(3); body.gaps.forEach((g, i) => { pm.expect(g.title).to.be.a(\"string\").and.not.empty; pm.expect(g.diagnosis).to.be.a(\"string\"); pm.expect(g.impact).to.be.a(\"string\"); pm.expect(g.suggestedAction).to.be.a(\"string\"); if (i > 0) pm.expect(g.count).to.be.at.most(body.gaps[i - 1].count); }); });",
                   "pm.test(\"country filter\", () => pm.expect(body.country).to.eql(\"FR\"));"
                 ]
               }

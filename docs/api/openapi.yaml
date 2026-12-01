@@ -285,6 +285,10 @@ paths:
         - name: period
           in: query
           schema: { $ref: '#/components/schemas/InsightsPeriod' }
+        - name: language
+          in: query
+          description: The Admin's UI language for the gap texts (default en-US); a topic without texts in it shows in English
+          schema: { $ref: '#/components/schemas/Language' }
       responses:
         '200':
           description: OK
@@ -1190,14 +1194,14 @@ components:
               count: { type: integer, description: Absent when hidden }
         gaps:
           type: array
-          description: Questions no policy covers, most asked first. Empty until the manager answer pipeline reports them.
+          description: Topics of questions no policy covers in the period, at most 3, most asked first, each from at least 5 distinct managers.
           items: { $ref: '#/components/schemas/Gap' }
 
     Gap:
       type: object
       required: [title, category, count, diagnosis, impact, suggestedAction]
       properties:
-        title: { type: string, example: 'Bereavement leave, France' }
+        title: { type: string, example: 'Leave for blood donation', description: 'Generic topic, in the requested language' }
         category: { $ref: '#/components/schemas/Category' }
         count: { type: integer, description: Questions asked }
         diagnosis: { type: string }

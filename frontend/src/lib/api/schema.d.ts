@@ -920,11 +920,14 @@ export interface components {
                 /** @description Absent when hidden */
                 count?: number;
             }[];
-            /** @description Questions no policy covers, most asked first. Empty until the manager answer pipeline reports them. */
+            /** @description Topics of questions no policy covers in the period, at most 3, most asked first, each from at least 5 distinct managers. */
             gaps: components["schemas"]["Gap"][];
         };
         Gap: {
-            /** @example Bereavement leave, France */
+            /**
+             * @description Generic topic, in the requested language
+             * @example Leave for blood donation
+             */
             title: string;
             category: components["schemas"]["Category"];
             /** @description Questions asked */
@@ -1642,6 +1645,8 @@ export interface operations {
                 /** @description Omit for all countries. */
                 country?: components["schemas"]["Country"];
                 period?: components["schemas"]["InsightsPeriod"];
+                /** @description The Admin's UI language for the gap texts (default en-US); a topic without texts in it shows in English */
+                language?: components["schemas"]["Language"];
             };
             header?: never;
             path?: never;

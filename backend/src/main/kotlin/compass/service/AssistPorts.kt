@@ -5,6 +5,8 @@ import compass.domain.access.Language
 import compass.domain.assist.AnswerDraft
 import compass.domain.assist.Candidate
 import compass.domain.assist.Reading
+import compass.domain.insights.Category
+import compass.domain.insights.Gaps
 import compass.domain.situation.SituationContext
 import java.time.LocalDate
 import java.util.UUID
@@ -59,4 +61,39 @@ fun interface AnswerComposer {
  */
 fun interface Translator {
     fun translate(text: String, language: Language): String
+}
+
+/**
+ * Names the generic topic (3 to 6 words, e.g. "Leave for blood donation") of a question no policy covers, from the
+ * manager's messages with names already replaced; the topic holds no names, dates or case details.
+ */
+fun interface GapTopicNamer {
+    fun name(questions: List<String>, category: Category): String
+}
+
+/** A gap topic's texts in one language. */
+data class GapText(val title: String, val diagnosis: String, val impact: String, val suggestedAction: String) {
+    val complete: Boolean get() = listOf(title, diagnosis, impact, suggestedAction).none { it.isBlank() }
+}
+
+/** A new gap topic's texts in every UI language; a translation the model left out is shown in English. */
+data class GapAdvice(val enUs: GapText, val ptBr: GapText? = null, val frFr: GapText? = null) {
+    /**
+     * The texts to store: English with [englishTitle] (the topic that was embedded), and each complete translation with
+     * its title cleaned like the English one.
+     */
+    fun texts(englishTitle: String): Map<Language, GapText> {
+        check(enUs.copy(title = englishTitle).complete) { "The model returned incomplete English texts" }
+        val translations = mapOf(Language.PT_BR to ptBr, Language.FR_FR to frFr)
+            .mapNotNull { (language, text) -> text?.copy(title = Gaps.topicTitle(text.title))?.takeIf { it.complete }?.let { language to it } }
+        return mapOf(Language.EN_US to enUs.copy(title = englishTitle)) + translations
+    }
+}
+
+/**
+ * Writes a new gap topic's title, diagnosis, impact and suggested action for HR in every UI language (en-US, pt-BR,
+ * fr-FR), from the English topic alone, in one model call.
+ */
+fun interface GapAdvisor {
+    fun advise(topic: String, category: Category): GapAdvice
 }

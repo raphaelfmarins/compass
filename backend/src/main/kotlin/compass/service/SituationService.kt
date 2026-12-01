@@ -43,6 +43,7 @@ class SituationService(
     private val assist: AssistService,
     private val situations: ManagerSituationRepository,
     private val insights: SituationRepository,
+    private val gaps: GapService,
     private val policies: PolicyRepository,
     private val transaction: TransactionTemplate,
     private val clock: Clock,
@@ -157,7 +158,11 @@ class SituationService(
         return assist.reply(request, progress)
     }
 
-    /** Stores the exchange with names replaced (the reading's people, the manager, contact details) and feeds Insights. */
+    /**
+     * Stores the exchange with names replaced (the reading's people, the manager, contact details) and feeds Insights.
+     * A "not covered" answer then records its coverage gap without making the manager wait; a sensitive case is an HR
+     * matter, not a policy gap. An answer from the policy removes the situation's gap.
+     */
     private fun store(
         caller: Caller,
         manager: Manager,
@@ -172,10 +177,16 @@ class SituationService(
             AssistantMessage(UUID.randomUUID(), result.reply, now),
             SituationUpdate(result.context, result.reading.category, result.reading.title),
         )
-        val names = result.reading.people + manager.name + manager.name.substringBefore(' ')
-        transaction.execute {
-            situations.save(situation, pseudonyms.with(names, text))
+        val hidden = pseudonyms.with(namesToHide(result.reading.people, manager.name), text)
+        val answered = result.reply.kind == ReplyKind.ANSWER
+        val insightsRow = transaction.execute {
+            situations.save(situation, hidden)
+            if (answered && !result.reply.notCovered) gaps.forget(situation.id)
             recordInsights(caller, situation)
+        }
+        if (answered && result.reply.notCovered && !result.reading.sensitive && insightsRow != null) {
+            val questions = situation.messages.filterIsInstance<ManagerMessage>().map { hidden.hide(it.text) }
+            gaps.recordLater(situation.id, caller.companyId, insightsRow, questions)
         }
         return situation
     }
@@ -191,12 +202,13 @@ class SituationService(
         }!!
     }
 
-    /** Insights count the situation once it has an answer: country, category and outcome only. */
-    private fun recordInsights(caller: Caller, situation: ManagerSituation) {
-        val outcome = situation.insightsOutcome ?: return
-        val country = situation.context.country ?: return
-        val category = situation.category ?: return
-        insights.record(situation.id, caller.companyId, Situation(country, category, outcome, caller.ownerHash, situation.createdAt))
+    /** Insights count the situation once it has an answer: country, category and outcome only. Returns the row. */
+    private fun recordInsights(caller: Caller, situation: ManagerSituation): Situation? {
+        val outcome = situation.insightsOutcome ?: return null
+        val country = situation.context.country ?: return null
+        val category = situation.category ?: return null
+        return Situation(country, category, outcome, caller.ownerHash, situation.createdAt)
+            .also { insights.record(situation.id, caller.companyId, it) }
     }
 
     private fun load(caller: Caller, id: UUID) = transaction.execute {
@@ -214,6 +226,9 @@ class SituationService(
             SmallTalk.INTRODUCTION to "Hi! I help you handle people situations on your team, like time off, schedules or sick leave, " +
                 "under your company's policies. Tell me what's going on.",
         )
+
+        /** The names an exchange hides: the people the reading found, and the manager's full and first name. */
+        fun namesToHide(people: List<String>, managerName: String): List<String> = people + managerName + managerName.substringBefore(' ')
 
         /** How a stored message reads to the models in later turns. */
         fun turn(message: Message): Turn = when (message) {

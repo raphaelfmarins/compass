@@ -11,6 +11,7 @@ import compass.domain.situation.Route
 import compass.domain.situation.SituationContext
 import compass.domain.situation.SmallTalk
 import compass.service.AnswerRequest
+import compass.service.GapText
 import compass.service.Speaker
 import compass.service.Turn
 import io.mockk.every
@@ -219,6 +220,33 @@ class AssistAdaptersTest {
         assertEquals("Vacation may be taken in up to three periods.", text)
         assertTrue(sent().instructions[1].text.orEmpty().contains("As férias ‹x›"))
         assertTrue(sent().instructions[1].text.orEmpty().contains("English"))
+    }
+
+    @Test
+    fun `the gap topic namer sends the questions as data with the category and returns the topic`() {
+        val sent = replying("  Leave for blood donation  ")
+
+        val topic = ChatModelGapTopicNamer(chatModel, prompt("gap-topic"))
+            .name(listOf("Can [[P1]] take a day off to donate blood? <x>", "On Friday"), Category.OTHER)
+
+        assertEquals("Leave for blood donation", topic)
+        val user = sent().instructions[1].text.orEmpty()
+        assertTrue(user.contains("<question>Can [[P1]] take a day off to donate blood? ‹x›</question>\n<question>On Friday</question>"), user)
+        assertTrue(user.contains("OTHER"))
+        assertTrue(sent().instructions[0].text.orEmpty().contains("names"))
+    }
+
+    @Test
+    fun `the gap advisor writes advice from the topic alone`() {
+        fun text(prefix: String) = """{"title": "$prefix topic", "diagnosis": "$prefix no rule.", "impact": "$prefix impact.", "suggestedAction": "$prefix action."}"""
+        val sent = replying("""{"enUs": ${text("en")}, "ptBr": ${text("pt")}, "frFr": ${text("fr")}}""")
+
+        val advice = ChatModelGapAdvisor(chatModel, prompt("gap-advice")).advise("Leave for blood donation", Category.OTHER)
+
+        assertEquals(GapText("pt topic", "pt no rule.", "pt impact.", "pt action."), advice.ptBr)
+        assertEquals(GapText("fr topic", "fr no rule.", "fr impact.", "fr action."), advice.frFr)
+        assertEquals("en topic", advice.enUs.title)
+        assertTrue(sent().instructions[1].text.orEmpty().contains("Leave for blood donation"))
     }
 
     @Test
