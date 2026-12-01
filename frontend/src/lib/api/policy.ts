@@ -40,8 +40,9 @@ export const listRules = cache((versionId: string, country?: Country, topic?: Ru
 
 export const listFiles = cache((versionId: string) => apiJson<PolicyFile[]>(`${BASE}/versions/${versionId}/files`));
 
-export const listChanges = cache((versionId: string, country?: Country) =>
-  apiJson<ChangeList>(`${BASE}/versions/${versionId}/changes${inCountry(country)}`),
+/** With `language`, the rules of each change written in another language come with their stored translation into it. */
+export const listChanges = cache((versionId: string, country?: Country, language?: Language) =>
+  apiJson<ChangeList>(`${BASE}/versions/${versionId}/changes${inCountry(country, { language })}`),
 );
 
 export const listPreviewLocations = cache((versionId: string) =>

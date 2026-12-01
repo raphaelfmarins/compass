@@ -197,20 +197,29 @@ private fun PolicyVersion.sourceOf(rule: Rule): RuleDto.Source? = when (rule.ori
     RuleOrigin.ADMIN -> null
 }
 
-/** Changes in [country] (every country when absent), each once with the countries it is made in. */
-fun VersionChanges.toDto(country: String?, type: ChangeType?): ChangeListDto {
+/**
+ * Changes in [country] (every country when absent), each once with the countries it is made in; the rules of the
+ * changes listed come with the translations [translationsOf] finds for them.
+ */
+fun VersionChanges.toDto(
+    country: String?,
+    type: ChangeType?,
+    translationsOf: (List<Rule>) -> Map<UUID, RuleTranslation> = { emptyMap() },
+): ChangeListDto {
     val changes = SharedChange.of(byCountry).filter { country == null || country in it.countries }
-    val items = changes.map { change ->
+    val listed = changes.filter { type == null || it.kind.name == type.name }
+    val translations = translationsOf(listed.flatMap { listOfNotNull(it.before, it.after) })
+    val items = listed.map { change ->
         ChangeListDto.Item(
             type = ChangeType.valueOf(change.kind.name),
             topic = change.topic,
-            before = change.before?.let { live.getValue(change.countries.first())!!.toDto(it, change.countries) },
-            after = change.after?.let { version.toDto(it, change.countries) },
+            before = change.before?.let { live.getValue(change.countries.first())!!.toDto(it, change.countries, translations = translations) },
+            after = change.after?.let { version.toDto(it, change.countries, translations = translations) },
         )
     }
     fun count(kind: SharedChange.Kind) = changes.count { it.kind == kind }
     return ChangeListDto(
         counts = ChangeListDto.Counts(count(SharedChange.Kind.ADDED), count(SharedChange.Kind.CHANGED), count(SharedChange.Kind.REMOVED)),
-        items = items.filter { type == null || it.type == type },
+        items = items,
     )
 }

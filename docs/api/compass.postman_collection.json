@@ -1301,6 +1301,29 @@
           }
         },
         {
+          "name": "Changes vs live, translated into the Admin's language",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"translations name their source language and keep the original text\", () => pm.response.json().items",
+                  "  .flatMap((change) => [change.before, change.after].filter(Boolean))",
+                  "  .filter((rule) => rule.translation)",
+                  "  .forEach((rule) => { pm.expect(rule.translation.from).to.be.oneOf([\"pt\", \"fr\"]); pm.expect(rule.text).to.be.a(\"string\"); }));",
+                  "pm.test(\"listing never translates, so it is fast\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/policy/versions/{{versionId}}/changes?country={{country}}&language=en-US"
+          }
+        },
+        {
           "name": "Replace a draft file (413, 415 or 422 FILE_REJECTED when not accepted)",
           "event": [
             {
