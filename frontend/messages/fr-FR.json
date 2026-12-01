@@ -12,7 +12,10 @@
     "signOut": "Se déconnecter",
     "revoked": "Vous n’avez plus accès à Compass. Contactez votre administrateur.",
     "otherAccount": "Se connecter avec un autre compte",
-    "preferences": "Préférences"
+    "preferences": "Préférences",
+    "app": "Application",
+    "admin": "Admin",
+    "manager": "Manager"
   },
   "common": {
     "cancel": "Annuler",
@@ -25,6 +28,7 @@
     "ROLLOUT_IN_PROGRESS": "Un déploiement est en cours. Réessayez une fois qu’il est terminé.",
     "PUBLISH_IN_PROGRESS": "Cette politique est déjà en cours de publication. Elle entre en vigueur dès la fin de la publication.",
     "PUBLISH_UNAVAILABLE": "La publication n’a pas pu démarrer. Réessayez dans un instant.",
+    "DIRECTORY_UNAVAILABLE": "L’annuaire de votre entreprise est injoignable pour le moment. Réessayez dans un instant.",
     "NO_DRAFT": "Le brouillon n’existe plus. Actualisez la page.",
     "BLOCKED_FILES": "Retirez ou remplacez les fichiers bloqués pour publier.",
     "FILES_NOT_PROCESSED": "Attendez que tous les fichiers soient traités, puis publiez.",

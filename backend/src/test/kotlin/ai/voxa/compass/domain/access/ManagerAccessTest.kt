@@ -179,4 +179,43 @@ class ManagerAccessTest {
             assertThrows<IllegalStateException> { access.signIn("eve@acme.com") }
         }
     }
+
+    @Nested
+    inner class SyncMember {
+        @Test
+        fun `a person who joined an enabled group becomes an invited manager`() {
+            access.enableGroup(stores, "Group")
+
+            access.syncMember(Member(" Ana@ACME.com ", "Ana"), setOf(stores.uppercase(), "other@acme.com"))
+
+            val ana = access.manager("ana@acme.com")!!
+            assertEquals("Ana", ana.name)
+            assertEquals(setOf(stores), ana.groups)
+            assertEquals(ManagerStatus.INVITED, ana.status)
+        }
+
+        @Test
+        fun `a person in no enabled group is not added`() {
+            access.enableGroup(stores, "Group")
+
+            access.syncMember(Member("eve@acme.com", "Eve"), setOf("other@acme.com"))
+
+            assertNull(access.manager("eve@acme.com"))
+        }
+
+        @Test
+        fun `a manager who left every enabled group is revoked, and comes back with their profile`() {
+            access.enableGroup(stores, "Group")
+            access.enableGroup(offices, "Group")
+            access.syncMembership(mapOf(stores to members("ana@acme.com")))
+            access.manager("ana@acme.com")!!.updatePreferences(Language.EN_US, HomeLocation("BR-SP"))
+
+            access.syncMember(Member("ana@acme.com", "Ana"), emptySet())
+            assertEquals(ManagerStatus.REVOKED, access.manager("ana@acme.com")!!.status)
+
+            access.syncMember(Member("ana@acme.com", "Ana"), setOf(offices))
+            assertEquals(ManagerStatus.ACTIVE, access.manager("ana@acme.com")!!.status)
+            assertEquals(setOf(offices), access.manager("ana@acme.com")!!.groups)
+        }
+    }
 }

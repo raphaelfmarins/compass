@@ -70,6 +70,7 @@ Each phase is delivered as its own pull request, reviewed and merged before the 
 - Model comparison: [docs/model-comparison.md](docs/model-comparison.md)
 - Cost estimate: [docs/cost-estimate.md](docs/cost-estimate.md)
 - Deploy and release: [docs/deploy.md](docs/deploy.md)
+- Adding a customer (config file, Google sign-in, directory roles): [docs/customer-onboarding.md](docs/customer-onboarding.md)
 - Local run: [docs/local-run.md](docs/local-run.md)
 - User journeys (early draft): https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf
 - Discovery interview guides: [docs/research/](docs/research/)

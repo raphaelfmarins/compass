@@ -1,9 +1,11 @@
 package ai.voxa.compass.service
 
+import ai.voxa.compass.domain.access.Customer
 import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.domain.policy.Section
 import java.io.InputStream
 import java.net.URI
+import java.time.Instant
 import java.util.UUID
 
 /** Original policy files, kept private per company. */
@@ -97,9 +99,40 @@ fun interface PolicyPublishing {
 
 data class DirectoryGroup(val email: String, val name: String, val memberCount: Int)
 
-/** The customer's directory (Google Workspace). */
+/**
+ * Each company's directory: Google Workspace, or the configured demo groups. Fails with
+ * [DirectoryUnavailableException] when the directory cannot be read.
+ */
 interface DirectoryGroups {
     fun search(companyId: String, query: String?): List<DirectoryGroup>
 
     fun members(companyId: String, groupEmail: String): Set<Member>
+
+    /** Whether [email] belongs to the group, also through nested groups. */
+    fun isMember(companyId: String, groupEmail: String, email: String): Boolean
+}
+
+/** The customers' configuration (`config/customers`). */
+interface Customers {
+    fun find(companyId: String): Customer?
+
+    fun all(): List<Customer>
+}
+
+/** The directory service-account key JSON kept in a secret; never logged. */
+fun interface DirectoryCredentials {
+    fun serviceAccountKey(secretName: String): String
+}
+
+/** Directory admins and when each person was last checked against the directory. */
+interface DirectoryRoleStore {
+    fun checkedAt(companyId: String, email: String): Instant?
+
+    fun isAdmin(companyId: String, email: String): Boolean
+
+    /** Stores one person's admin role as just read from the directory. */
+    fun saveCheck(companyId: String, email: String, admin: Boolean, at: Instant)
+
+    /** The company's admins as the access sync read them. */
+    fun replaceAdmins(companyId: String, emails: Set<String>)
 }

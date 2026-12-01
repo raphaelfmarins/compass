@@ -28,16 +28,10 @@ export function expiryOf(token: string): number | undefined {
   return typeof exp === "number" ? exp : undefined;
 }
 
-export type Role = "ADMIN" | "MANAGER";
-const ROLES: Role[] = ["ADMIN", "MANAGER"];
-
-/** Roles from the Cognito groups claim. Only routes the UI; the API enforces them. */
-export function rolesOf(token: string): Role[] {
-  const groups = payloadOf(token)?.["cognito:groups"];
-  return Array.isArray(groups) ? ROLES.filter((role) => groups.includes(role)) : [];
-}
-
-/** Managers land on the Manager app (also when they are admins too); admins who are not managers on /admin. */
+/**
+ * Managers land on the Manager app and admins on /admin. A user with both roles lands on /admin unless they chose the
+ * Manager app in this browser session (see landingRedirect).
+ */
 export const MANAGER_HOME = "/";
 export const ADMIN_HOME = "/admin/policy";
 export const ADMIN_PREFERENCES_PATH = "/admin/preferences";

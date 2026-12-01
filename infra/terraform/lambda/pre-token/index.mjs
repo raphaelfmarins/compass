@@ -1,6 +1,7 @@
 // Cognito pre-token-generation trigger (event V2_0): adds the claims the api reads to access and ID tokens.
-// Roles come natively from Cognito groups (cognito:groups). Throwing with ACCESS_REVOKED fails the
-// sign-in or refresh, which the auth service reports as access_revoked.
+// FEDERATED_COMPANIES (email domain = company id) is built by Terraform from config/customers. Roles are not set here:
+// the api reads them from each company's directory (demo users keep cognito:groups). Throwing with ACCESS_REVOKED
+// fails the sign-in or refresh, which the auth service reports as access_revoked.
 
 const parsePairs = (value) =>
   Object.fromEntries(

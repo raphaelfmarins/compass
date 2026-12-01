@@ -49,6 +49,17 @@ class ManagerAccess(val companyId: String) {
         }
     }
 
+    /**
+     * One person's groups, read from the directory at sign-in: someone who joined an enabled group becomes an invited
+     * manager; a manager in no enabled group any more is revoked. Groups that are not enabled are ignored.
+     */
+    fun syncMember(member: Member, memberGroups: Set<String>) {
+        val email = normalize(member.email)
+        val groups = memberGroups.map(::normalize).filter { it in groupsByEmail }.toSet()
+        val manager = managersByEmail[email] ?: if (groups.isEmpty()) return else Manager(email, member.name).also { managersByEmail[email] = it }
+        manager.groups = groups
+    }
+
     fun signIn(email: String): Manager {
         val manager = manager(email)
         check(manager != null && manager.canSignIn) { "Access denied" }

@@ -3,6 +3,7 @@ package ai.voxa.compass.controller
 import ai.voxa.compass.domain.access.Language
 import ai.voxa.compass.domain.access.Manager
 import ai.voxa.compass.domain.access.ManagerStatus
+import ai.voxa.compass.domain.access.Role
 import ai.voxa.compass.domain.situation.AssistantMessage
 import ai.voxa.compass.domain.situation.ManagerMessage
 import ai.voxa.compass.domain.situation.ManagerSituation
@@ -31,6 +32,8 @@ data class MeDto(
     val language: String?,
     val location: String?,
 )
+
+data class RolesDto(val roles: List<Role>)
 
 data class PreferencesRequest(val language: String, val location: String)
 

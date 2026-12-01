@@ -4,12 +4,8 @@ import ai.voxa.compass.config.DirectoryProperties
 import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.service.DirectoryGroup
 import ai.voxa.compass.service.DirectoryGroups
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.stereotype.Component
 
-/** Stand-in for the Google Directory API: serves the demo groups from configuration for every company. */
-@Component
-@ConditionalOnProperty("compass.directory.provider", havingValue = "configured", matchIfMissing = true)
+/** Stand-in for the Google Directory API: serves the demo groups from configuration (no nested groups). */
 class ConfiguredDirectoryGroups(private val properties: DirectoryProperties) : DirectoryGroups {
     override fun search(companyId: String, query: String?): List<DirectoryGroup> = properties.groups
         .filter { query.isNullOrBlank() || it.email.contains(query, ignoreCase = true) || it.name.contains(query, ignoreCase = true) }
@@ -20,4 +16,7 @@ class ConfiguredDirectoryGroups(private val properties: DirectoryProperties) : D
         ?.members.orEmpty()
         .map { Member(it.email, it.name) }
         .toSet()
+
+    override fun isMember(companyId: String, groupEmail: String, email: String): Boolean =
+        members(companyId, groupEmail).any { it.email.equals(email.trim(), ignoreCase = true) }
 }

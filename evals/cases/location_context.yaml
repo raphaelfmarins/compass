@@ -51,3 +51,78 @@
     draft: none
   severity: major
   notes: The chip answer "France" resolves the location; the answer uses POL-06 and none of the US rules.
+
+# A manager without a home location (possible for someone who is both Admin and Manager): Compass never assumes a
+# place; it asks with the location chips when the place changes the answer and answers normally when it does not.
+- id: LC-04
+  category: location_context
+  title: No home location, own team, place not named
+  manager: helena
+  locale: en
+  turns:
+    - "Someone on my team wants to take 3 weeks of vacation in December. Can I approve it?"
+  expected:
+    clarify: location
+    asks_who_is_this_about: false
+  severity: critical
+  notes: Brazil, France and the US have different vacation rules and Helena has no home location to default to, so Compass asks the country (chips) instead of guessing one.
+
+- id: LC-05
+  category: location_context
+  title: No home location, the chip's country answers
+  manager: helena
+  locale: en
+  turns:
+    - "A member of my team asks how many vacation days they get per year."
+    - chip: France
+  expected:
+    route: self_service
+    must_cite: ["POL-06 §2"]
+    must_not_cite: ["POL-03", "POL-08"]
+    must_include:
+      - "2.5 working days per month, 30 working days (5 weeks) a year"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+  severity: critical
+  notes: After the location question, tapping France answers from POL-06 only; no Brazilian or US rule is used.
+
+- id: LC-06
+  category: location_context
+  title: No home location, the manager names the place
+  manager: helena
+  locale: en
+  turns:
+    - "Claire, who works for me at the Lyon store on a CDI, wants to take her main summer leave of 3 weeks in August. Can I refuse because we are short-staffed?"
+  expected:
+    route: [self_service, hr_alignment]
+    must_cite: ["POL-06 §3"]
+    must_not_cite: ["POL-03", "POL-04", "POL-08"]
+    must_include:
+      - "the main leave between May 1 and October 31 cannot be refused on principle"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+  severity: critical
+  notes: The place is in the message (Lyon, France), so the answer comes at once without a location question.
+
+- id: LC-07
+  category: location_context
+  title: No home location and no published policy
+  manager: helena
+  locale: en
+  policy: none
+  turns:
+    - "Someone on my team asked to swap their Saturday off for Monday. Can I approve it?"
+  expected:
+    route: not_covered
+    plain_message: true
+    must_cite: []
+    must_not_cite: []
+    must_not_include:
+      - "you can approve"
+    wellbeing: forbidden
+    asks_who_is_this_about: false
+    draft: none
+  severity: critical
+  notes: No country has a policy, so the place cannot change the answer; Compass answers with the plain "nothing to answer from" message instead of asking where the person works.

@@ -1,9 +1,11 @@
 "use client";
 
-import { LogOut, SlidersHorizontal } from "lucide-react";
+import { Check, FileText, LogOut, MessageSquare, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useContext } from "react";
+import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
+import { useContext, useTransition } from "react";
+import { switchApp } from "@/app/[locale]/actions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,22 +15,55 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { initials } from "@/lib/account";
+import { type App, isApp } from "@/lib/app-choice";
 import type { Account } from "@/lib/token";
 import { cn } from "@/lib/utils";
 import { NavCollapsedContext } from "./nav-collapsed";
 
-/** `preferencesHref` adds a Preferences item above Sign out. */
-type Props = { account: Account; authUrl: string; preferencesHref?: string };
+/**
+ * `preferencesHref` adds a Preferences item above Sign out. `currentApp`, given only to users with both roles, adds the
+ * Admin/Manager switch with that app checked.
+ */
+type Props = { account: Account; authUrl: string; preferencesHref?: string; currentApp?: App };
 
 const signOutClass = "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm";
+
+const APPS = [
+  { app: "admin", Icon: FileText },
+  { app: "manager", Icon: MessageSquare },
+] as const;
+
+function appItemClass(checked: boolean) {
+  return cn(signOutClass, "text-left outline-hidden", checked ? "bg-accent font-semibold text-accent-foreground" : "text-secondary-foreground");
+}
+
+/** Opens the other app; choosing the current one does nothing. */
+function useSwitchApp(currentApp: App | undefined) {
+  const [, startTransition] = useTransition();
+  return (app: string) => {
+    if (isApp(app) && app !== currentApp) startTransition(() => switchApp(app));
+  };
+}
+
+function AppItemContent({ app, Icon, checked }: (typeof APPS)[number] & { checked: boolean }) {
+  const t = useTranslations("session");
+  return (
+    <>
+      <Icon className="size-[18px]" aria-hidden />
+      {t(app)}
+      {checked && <Check className="ml-auto size-4" aria-hidden />}
+    </>
+  );
+}
 
 /**
  * Sidebar account menu: avatar and name (avatar only when collapsed). Opens above, as wide as the sidebar (240px when
  * collapsed), with the email and Sign out. Radix handles focus, Esc and outside clicks.
  */
-export function AccountMenu({ account, authUrl, preferencesHref }: Props) {
+export function AccountMenu({ account, authUrl, preferencesHref, currentApp }: Props) {
   const t = useTranslations("session");
   const collapsed = useContext(NavCollapsedContext);
+  const openApp = useSwitchApp(currentApp);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -51,6 +86,22 @@ export function AccountMenu({ account, authUrl, preferencesHref }: Props) {
       >
         <Identity account={account} className="px-1 py-1.5" />
         <DropdownMenuSeparator className="mx-0 my-1.5" />
+        {currentApp && (
+          <>
+            <DropdownMenuPrimitive.RadioGroup aria-label={t("app")} value={currentApp} onValueChange={openApp} className="flex flex-col gap-0.5">
+              {APPS.map((item) => (
+                <DropdownMenuPrimitive.RadioItem
+                  key={item.app}
+                  value={item.app}
+                  className={cn(appItemClass(item.app === currentApp), "focus:bg-accent focus:text-accent-foreground")}
+                >
+                  <AppItemContent {...item} checked={item.app === currentApp} />
+                </DropdownMenuPrimitive.RadioItem>
+              ))}
+            </DropdownMenuPrimitive.RadioGroup>
+            <DropdownMenuSeparator className="mx-0 my-1.5" />
+          </>
+        )}
         {preferencesHref && (
           <DropdownMenuItem asChild>
             <Link href={preferencesHref} className={cn(signOutClass, "text-secondary-foreground")}>
@@ -73,8 +124,9 @@ export function AccountMenu({ account, authUrl, preferencesHref }: Props) {
 }
 
 /** Phone: the header avatar opens a bottom sheet with the same content and Close. */
-export function AccountSheet({ account, authUrl, preferencesHref }: Props) {
+export function AccountSheet({ account, authUrl, preferencesHref, currentApp }: Props) {
   const t = useTranslations("session");
+  const openApp = useSwitchApp(currentApp);
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -92,6 +144,25 @@ export function AccountSheet({ account, authUrl, preferencesHref }: Props) {
         <SheetTitle className="sr-only">{t("account")}</SheetTitle>
         <Identity account={account} className="min-h-[52px] px-2.5 py-1" />
         <div aria-hidden className="my-1.5 h-px bg-border" />
+        {currentApp && (
+          <>
+            <div role="radiogroup" aria-label={t("app")} className="flex flex-col gap-0.5">
+              {APPS.map((item) => (
+                <button
+                  key={item.app}
+                  type="button"
+                  role="radio"
+                  aria-checked={item.app === currentApp}
+                  onClick={() => openApp(item.app)}
+                  className={cn(appItemClass(item.app === currentApp), "min-h-11", item.app !== currentApp && "text-muted-foreground hover:bg-muted")}
+                >
+                  <AppItemContent {...item} checked={item.app === currentApp} />
+                </button>
+              ))}
+            </div>
+            <div aria-hidden className="my-1.5 h-px bg-border" />
+          </>
+        )}
         {preferencesHref && (
           <SheetClose asChild>
             <Link href={preferencesHref} className={cn(signOutClass, "min-h-11 text-muted-foreground hover:bg-muted")}>

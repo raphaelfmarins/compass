@@ -136,6 +136,47 @@
           ]
         },
         {
+          "name": "Me · roles (from the company's directory)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "roles"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const { roles } = pm.response.json();",
+                  "pm.test(\"roles are ADMIN and/or MANAGER\", () => roles.forEach((role) => pm.expect([\"ADMIN\", \"MANAGER\"]).to.include(role)));",
+                  "pm.test(\"the manager token has the Manager role\", () => pm.expect(roles).to.include(\"MANAGER\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Welcome / Preferences: language and location",
           "request": {
             "method": "PUT",

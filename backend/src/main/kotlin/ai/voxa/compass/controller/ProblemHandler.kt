@@ -3,10 +3,12 @@ package ai.voxa.compass.controller
 import ai.voxa.compass.domain.StateConflict
 import ai.voxa.compass.domain.assist.AnswerUnavailableException
 import ai.voxa.compass.domain.policy.RejectionReason
+import ai.voxa.compass.service.DirectoryUnavailableException
 import ai.voxa.compass.service.FileRejectedException
 import ai.voxa.compass.service.ForbiddenException
 import ai.voxa.compass.service.NotFoundException
 import ai.voxa.compass.service.PublishUnavailableException
+import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -16,6 +18,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.client.RestClientResponseException
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
 
@@ -32,12 +35,23 @@ fun problemOf(e: Exception): ProblemDetail = when (e) {
     is AccessDeniedException, is ForbiddenException -> problem(HttpStatus.FORBIDDEN, e.message)
     is AnswerUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, "The answer model is unavailable", ANSWER_UNAVAILABLE)
     is PublishUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, e.message, PUBLISH_UNAVAILABLE)
+    is DirectoryUnavailableException -> problem(HttpStatus.SERVICE_UNAVAILABLE, e.message, DIRECTORY_UNAVAILABLE)
     else -> problem(HttpStatus.INTERNAL_SERVER_ERROR, null)
 }
 
 const val FILE_REJECTED = "FILE_REJECTED"
 const val ANSWER_UNAVAILABLE = "ANSWER_UNAVAILABLE"
 const val PUBLISH_UNAVAILABLE = "PUBLISH_UNAVAILABLE"
+const val DIRECTORY_UNAVAILABLE = "DIRECTORY_UNAVAILABLE"
+
+/** Logs an unreadable directory for the team: company, cause type and Google's HTTP status, never personal data. */
+fun logDirectoryUnavailable(log: Logger, e: DirectoryUnavailableException) =
+    log.error(
+        "event=directory_unavailable company={} cause={} status={}",
+        e.companyId,
+        e.cause?.javaClass?.name,
+        (e.cause as? RestClientResponseException)?.statusCode?.value(),
+    )
 
 /** Too large and unsupported types have their own statuses; the other checks reject the content. */
 private fun statusOf(reason: RejectionReason) = when (reason) {
@@ -59,6 +73,13 @@ class ProblemHandler : ResponseEntityExceptionHandler() {
         AccessDeniedException::class, ForbiddenException::class, AnswerUnavailableException::class, PublishUnavailableException::class,
     )
     fun expected(e: Exception) = problemOf(e)
+
+    /** The customer must fix their directory setup (docs/customer-onboarding.md); logged with the cause type only. */
+    @ExceptionHandler
+    fun directoryUnavailable(e: DirectoryUnavailableException): ProblemDetail {
+        logDirectoryUnavailable(log, e)
+        return problemOf(e)
+    }
 
     @ExceptionHandler
     fun unexpected(e: Exception): ProblemDetail {

@@ -1,0 +1,5 @@
+id: beta
+name: Beta
+emailDomains: [beta.io]
+directory:
+  provider: configured
