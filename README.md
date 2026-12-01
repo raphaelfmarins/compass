@@ -9,7 +9,7 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 | Live product (works on a phone) | https://compass.vox-a.ai |
 | Interface prototype (Manager and Admin journeys) | https://claude.ai/artifact/FkrAnjkaeW9jxvHH78Lsk2 |
 | Product and architecture (target customers, modules, phases, monetization) | https://claude.ai/artifact/6AMGzNt22H9eVJiLbxmktW |
-| Strategy brief | [docs/directors-brief.md](docs/directors-brief.md) |
+| Director's brief | [docs/directors-brief.md](docs/directors-brief.md) |
 | Product strategy | [docs/Product Strategy.md](docs/Product%20Strategy.md) |
 | Build story | [docs/build-story.md](docs/build-story.md) |
 | Evaluation report (pass rate and failures explained) | [docs/eval-report.md](docs/eval-report.md) |
@@ -56,7 +56,7 @@ A mobile-first AI copilot for people managers. A manager describes a situation i
 | 1. Walking skeleton | End-to-end answer with source, live on the phone | compass.vox-a.ai answers a real question |
 | 2. Core product | Ingestion and retrieval, answer pipeline, action drafts, wellbeing, eval harness | Full manager flow, evals running in the pipeline |
 | 3. Trust, HR and multi-company | Privacy and history, HR insights, second company onboarding, 40+ evals | All P1 scope covered |
-| 4. Narrative | Strategy brief, build story, demo rehearsal | Brief, build story and demo ready |
+| 4. Narrative | Director's brief, build story, demo rehearsal | Brief, build story and demo ready |
 
 Phases 1–3 run with parallel subagents, each owning one area against the contract defined in Phase 0.
 
