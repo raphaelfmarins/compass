@@ -17,7 +17,7 @@ export function SidebarLink({ href, active, count, children, className }: Props)
     >
       <span className="min-w-0 truncate">{children}</span>
       <span className="text-muted-foreground tabular-nums">{count}</span>
-      <LinkPending />
+      {!active && <LinkPending />}
     </Link>
   );
 }

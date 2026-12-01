@@ -31,8 +31,18 @@ export function LinkPending({ spinner = false }: { spinner?: boolean }) {
   return spinner && pending ? <Loader2 data-pending aria-hidden className="size-3.5 motion-safe:animate-spin" /> : null;
 }
 
-/** Shows `fallback` (the content's skeleton) instead of the content while a policy link navigates. */
+/**
+ * Shows `fallback` (the content's skeleton) while a policy link navigates. The content stays mounted, only hidden, so
+ * a link inside it keeps reporting and its state survives.
+ */
 export function PendingContent({ fallback, children }: { fallback: React.ReactNode; children: React.ReactNode }) {
   const { pending } = useContext(PendingContext);
-  return pending ? fallback : children;
+  return (
+    <>
+      {pending && fallback}
+      <div hidden={pending} className={pending ? undefined : "contents"}>
+        {children}
+      </div>
+    </>
+  );
 }

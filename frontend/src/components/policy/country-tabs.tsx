@@ -86,7 +86,7 @@ function Tab({ href, active, count, children }: { href: string; active: boolean;
           {count}
         </span>
       )}
-      <LinkPending />
+      {!active && <LinkPending />}
     </Link>
   );
 }

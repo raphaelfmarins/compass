@@ -103,7 +103,7 @@ async function Card({ version, selected, tone, label, status, children }: CardPr
         <span className={cn("flex items-center gap-1.5 text-xs tracking-wider uppercase", selected ? "font-bold" : "font-semibold text-muted-foreground")}>
           {label}
           {status && <> · {status}</>}
-          <LinkPending spinner />
+          {!selected && <LinkPending spinner />}
         </span>
         <span className={cn("text-sm", selected && "font-semibold")}>{children}</span>
       </Link>

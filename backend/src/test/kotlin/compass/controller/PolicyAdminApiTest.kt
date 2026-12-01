@@ -129,14 +129,14 @@ class PolicyAdminApiTest : IntegrationTest() {
         fun `reading the policy takes the same queries however many files and versions it has`() {
             uploadProcessed("a.txt", rule("vacation", "BR", "30 days"))
             publish("BR" to null).andExpect(status().isAccepted)
-            val small = statementsOf("/api/admin/policy")
+            val rules = "/api/admin/policy/versions/${versionId(0)}/rules"
+            val small = listOf("/api/admin/policy", rules).map(::statementsOf)
 
             listOf("b.txt", "c.txt", "d.txt").forEach { uploadProcessed(it, rule("vacation", "BR", "$it days")) }
             publish("BR" to null).andExpect(status().isAccepted)
             uploadProcessed("e.txt", rule("overtime", "BR", "paid"))
 
-            assertEquals(small, statementsOf("/api/admin/policy"))
-            assertEquals(small, statementsOf("/api/admin/policy/versions/${versionId(0)}/rules"))
+            assertEquals(small, listOf("/api/admin/policy", rules).map(::statementsOf))
         }
     }
 

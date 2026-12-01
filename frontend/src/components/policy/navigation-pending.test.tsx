@@ -4,14 +4,19 @@ import { LinkPending, NavigationPendingProvider, PendingContent } from "./naviga
 
 vi.mock("next/link", () => ({ useLinkStatus: vi.fn(() => ({ pending: false })) }));
 
-function Screen({ spinner }: { spinner?: boolean }) {
+/** A version card above the content, and a topic link inside it (the sidebar). */
+function Screen({ spinner, linkInside = false }: { spinner?: boolean; linkInside?: boolean }) {
   return (
     <NavigationPendingProvider>
       <a href="#live">
         Live
-        <LinkPending spinner={spinner} />
+        {!linkInside && <LinkPending spinner={spinner} />}
       </a>
       <PendingContent fallback={<p>Loading skeleton</p>}>
+        <a href="#topic">
+          Overtime
+          {linkInside && <LinkPending />}
+        </a>
         <p>Rules of the selected version</p>
       </PendingContent>
     </NavigationPendingProvider>
@@ -25,7 +30,8 @@ describe("navigation pending", () => {
     pending(false);
     const { container } = render(<Screen spinner />);
 
-    expect(screen.getByText("Rules of the selected version")).toBeInTheDocument();
+    expect(screen.getByText("Rules of the selected version")).toBeVisible();
+    expect(screen.queryByText("Loading skeleton")).not.toBeInTheDocument();
     expect(container.querySelector("[data-pending]")).toBeNull();
   });
 
@@ -35,13 +41,14 @@ describe("navigation pending", () => {
 
     expect(screen.getByRole("link", { name: "Live" }).querySelector("[data-pending]")).not.toBeNull();
     expect(screen.getByText("Loading skeleton")).toBeInTheDocument();
-    expect(screen.queryByText("Rules of the selected version")).not.toBeInTheDocument();
+    expect(screen.getByText("Rules of the selected version")).not.toBeVisible();
 
     pending(false);
     rerender(<Screen spinner />);
 
     expect(container.querySelector("[data-pending]")).toBeNull();
-    expect(screen.getByText("Rules of the selected version")).toBeInTheDocument();
+    expect(screen.queryByText("Loading skeleton")).not.toBeInTheDocument();
+    expect(screen.getByText("Rules of the selected version")).toBeVisible();
   });
 
   it("a tab without a spinner still shows the content's skeleton while it navigates", () => {
@@ -50,5 +57,14 @@ describe("navigation pending", () => {
 
     expect(container.querySelector("[data-pending]")).toBeNull();
     expect(screen.getByText("Loading skeleton")).toBeInTheDocument();
+  });
+
+  it("a link inside the content keeps the skeleton for its whole navigation", () => {
+    pending(true);
+    const { rerender } = render(<Screen linkInside />);
+    rerender(<Screen linkInside />);
+
+    expect(screen.getByText("Loading skeleton")).toBeInTheDocument();
+    expect(screen.getByText("Rules of the selected version")).not.toBeVisible();
   });
 });

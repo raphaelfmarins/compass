@@ -36,7 +36,7 @@ export async function ViewTabs({ views, current, counts, params, blockedFiles = 
             {blocked && <TriangleAlert className="size-3.5" aria-hidden />}
             {t(view, { count: counts[view] })}
             {blocked && <span className="sr-only">{t("blockedSuffix", { count: blockedFiles })}</span>}
-            <LinkPending />
+            {view !== current && <LinkPending />}
           </Link>
         );
       })}
