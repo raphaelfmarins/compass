@@ -1,4 +1,4 @@
-# Compass — Strategy Brief
+# Compass — Director's Brief
 
 Status: draft. Author: Director, Compass.
 
