@@ -32,7 +32,7 @@ describe("FileTable", () => {
     await user.click(within(row).getByRole("button", { name: "Show rules from menu.pdf" }));
     expect(screen.getByRole("status")).toHaveTextContent("No policy rules found. Check that this is a policy file, or remove it.");
     expect(screen.queryByText("Rules extracted from this file appear here.")).not.toBeInTheDocument();
-    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-9", expect.anything());
+    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-9", expect.anything(), "en-US");
   });
 
   it("keeps Download but disables Replace and Remove until publishing finishes", async () => {
@@ -88,7 +88,7 @@ describe("FileTable", () => {
 
     await user.click(within(row).getByRole("button", { name: "Show rules from 08-france-travail-dimanche.docx" }));
     expect(screen.getByText("Page 3 has instructions aimed at an AI. For safety, this file can't be used.")).toBeInTheDocument();
-    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-3", expect.anything());
+    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-3", expect.anything(), "en-US");
 
     await user.click(within(row).getByRole("button", { name: "Edit file" }));
     expect(await screen.findByRole("menuitem", { name: "Download" })).toBeInTheDocument();
@@ -106,7 +106,7 @@ describe("FileTable", () => {
     await user.click(screen.getByRole("button", { name: "Show rules from 02-global-time-off.txt" }));
 
     expect(await screen.findByText("Applies to · All countries")).toBeInTheDocument();
-    expect(listFileRules).toHaveBeenCalledWith("v-draft", "f-g", undefined);
+    expect(listFileRules).toHaveBeenCalledWith("v-draft", "f-g", undefined, "en-US");
   });
 
   it("shows a file's rules in the Admin's language, with the original on demand", async () => {

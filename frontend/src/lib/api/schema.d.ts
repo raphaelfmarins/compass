@@ -198,6 +198,8 @@ export interface paths {
         /**
          * Changes of a version against the version live in one country, or in every country (no country)
          * @description The same change made in several countries (a global rule) is one item for all of them.
+         *     With `language`, each rule (`before` and `after`) written in another language comes with its stored
+         *     translation into it (`translation`), as in listRules; listing never translates.
          */
         get: operations["listChanges"];
         put?: never;
@@ -1570,6 +1572,8 @@ export interface operations {
                 /** @description One country; absent means every country */
                 country?: components["parameters"]["countryFilter"];
                 type?: components["schemas"]["ChangeType"];
+                /** @description The Admin's UI language, to translate rules written in another one */
+                language?: components["schemas"]["Language"];
             };
             header?: never;
             path: {

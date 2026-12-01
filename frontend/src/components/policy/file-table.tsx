@@ -121,7 +121,7 @@ function FileRow({ file, versionId, editable, publishing, country, grid, onRemov
 
   const toggle = () => {
     setExpanded(!expanded);
-    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country)));
+    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country, locale)));
   };
 
   const replace = (list: FileList | null) => {

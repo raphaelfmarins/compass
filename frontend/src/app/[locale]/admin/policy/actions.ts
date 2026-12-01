@@ -1,6 +1,5 @@
 "use server";
 
-import { getLocale } from "next-intl/server";
 import { toActionResult, type ActionResult } from "@/lib/action-result";
 import { ApiError } from "@/lib/api/client";
 import * as api from "@/lib/api/policy";
@@ -69,8 +68,10 @@ export async function removeFile(fileId: string) {
   return mutate(() => api.removeFile(fileId));
 }
 
-/** The file's rules in a country, or in every country when there is none; each rule once, in the Admin's language. */
-export async function listFileRules(versionId: string, fileId: string, country?: Country): Promise<Rule[]> {
-  const locale = await getLocale();
+/**
+ * The file's rules in a country, or in every country when there is none; each rule once, in the Admin's [locale]
+ * (passed by the caller: a Server Action cannot read the locale root segment).
+ */
+export async function listFileRules(versionId: string, fileId: string, country: Country | undefined, locale: string): Promise<Rule[]> {
   return api.listRules(versionId, country, undefined, fileId, isLocale(locale) ? locale : undefined);
 }
