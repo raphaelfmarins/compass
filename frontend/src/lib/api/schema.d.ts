@@ -95,8 +95,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Restore a previous version with per-country activation dates
-         * @description Cancels pending activation dates of the current rollout.
+         * Start a draft from a previous version
+         * @description Replaces the draft (if any) with a new draft holding the version's files and rules. Rules keep their ids, so
+         *     their stored embeddings and translations are reused (no reprocessing). Nothing goes live until the draft is
+         *     published (`/admin/policy/draft/publish`). Only a version live in no country can be restored (400);
+         *     409 `DRAFT_CHANGED` when the draft is not the one in `replacing`, `ROLLOUT_IN_PROGRESS` while a rollout is
+         *     pending, `PUBLISH_IN_PROGRESS` while the draft is being published.
          */
         post: operations["restoreVersion"];
         delete?: never;
@@ -218,7 +222,7 @@ export interface paths {
          * @description Checks the draft and starts publishing in the background, then answers at once: a durable workflow
          *     indexes the rules still missing an embedding and then makes the draft live with the requested dates
          *     (a date that passed meanwhile activates when it finishes). Until then the draft shows
-         *     `publishProgress` in the overview, and the draft (files, discard) and the rollout (restore) cannot
+         *     `publishProgress` in the overview, and the draft (files, discard, restore) and the rollout cannot
          *     change. When the draft has a coverage gap (PolicyVersion.coverageGap), `gapFix` is required: it is
          *     applied in the same step.
          */
@@ -959,7 +963,7 @@ export interface components {
             /**
              * @description Stable, machine-readable error code; clients branch and pick copy on it. The status name (BAD_REQUEST,
              *     UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONTENT_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, INTERNAL_SERVER_ERROR…) unless
-             *     the case has its own: 409 ROLLOUT_IN_PROGRESS, PUBLISH_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES,
+             *     the case has its own: 409 ROLLOUT_IN_PROGRESS, PUBLISH_IN_PROGRESS, NO_DRAFT, DRAFT_CHANGED, BLOCKED_FILES,
              *     FILES_NOT_PROCESSED, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN,
              *     SETUP_REQUIRED; 413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE, PUBLISH_UNAVAILABLE,
              *     DIRECTORY_UNAVAILABLE (the company's directory cannot be read; any endpoint, for someone never checked).
@@ -1409,26 +1413,28 @@ export interface operations {
     };
     restoreVersion: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The draft the Admin agreed to discard; omit when there was none. */
+                replacing?: string;
+            };
             header?: never;
             path: {
                 versionId: components["parameters"]["versionId"];
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RolloutRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description Rollout created */
-            204: {
+            /** @description The new draft */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PolicyVersion"];
+                };
             };
+            400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
         };

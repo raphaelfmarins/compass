@@ -69,7 +69,7 @@ class PolicyPublishTest {
         draftWith("extra.pdf", vacation.copy(text = "25 days", sourceFile = "extra.pdf"))
         policy.requestPublish(emptyMap(), null)
 
-        listOf(
+        listOf<() -> Unit>(
             { policy.addFiles(files("more.pdf")) },
             { policy.replaceFile("extra.pdf", file("extra.pdf")) },
             { policy.removeFile("extra.pdf") },
