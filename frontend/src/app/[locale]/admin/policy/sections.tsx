@@ -46,13 +46,13 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
   const { timeline, version, views, view, countries, countryFilter, params } = selection;
   const isDraft = version.status === "DRAFT";
   const language = await adminLanguage();
-  // Publish summarises the draft's changes in every country, each change once (the same list as the All tab).
+  // Publish summarises the draft's changes in every country, each change once: the All tab's list, fetched once.
   const [draftFiles, files, topics, changes, draftChanges] = await Promise.all([
     timeline.draft ? listFiles(timeline.draft.id) : [],
     listFiles(version.id),
     listTopics(version.id, countryFilter),
     views.includes("changes") ? listChanges(version.id, countryFilter, language) : undefined,
-    isDraft ? listChanges(version.id) : undefined,
+    isDraft ? listChanges(version.id, undefined, language) : undefined,
   ]);
   const counts = {
     rules: topics.reduce((sum, item) => sum + item.ruleCount, 0),
