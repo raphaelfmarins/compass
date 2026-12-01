@@ -101,14 +101,13 @@ data class ChangeListDto(val counts: Counts, val items: List<Item>) {
     data class Item(val type: ChangeType, val topic: RuleTopic, val before: RuleDto?, val after: RuleDto?)
 }
 
-data class RolloutRequest(val activations: List<Activation>) {
+data class PublishRequest(val activations: List<Activation>, val gapFix: GapFixDto? = null) {
     data class Activation(val country: Country, val activatesAt: Instant? = null)
 
-    fun toMap(): Map<String, Instant?> = activationsByCountry(activations)
-}
-
-data class PublishRequest(val activations: List<RolloutRequest.Activation>, val gapFix: GapFixDto? = null) {
-    fun toMap(): Map<String, Instant?> = activationsByCountry(activations)
+    fun toMap(): Map<String, Instant?> {
+        require(activations.isNotEmpty()) { "At least one activation is required" }
+        return activations.associate { it.country.name to it.activatesAt }
+    }
 }
 
 data class GapFixDto(val type: Type, val contact: String? = null) {
@@ -120,34 +119,31 @@ data class GapFixDto(val type: Type, val contact: String? = null) {
     }
 }
 
-private fun activationsByCountry(activations: List<RolloutRequest.Activation>): Map<String, Instant?> {
-    require(activations.isNotEmpty()) { "At least one activation is required" }
-    return activations.associate { it.country.name to it.activatesAt }
-}
-
 fun Policy.toOverviewDto() = PolicyOverviewDto(
-    versions = allVersions.reversed().map { version ->
-        val state = stateOf(version)
-        PolicyVersionDto(
-            id = version.id,
-            number = version.number,
-            status = state,
-            createdAt = version.createdAt,
-            publishedAt = version.publishedAt,
-            publishedBy = version.publishedBy,
-            changeCounts = version.countries.sorted().map { country ->
-                val changes = changesAgainstLive(country, version)
-                ChangeCountsDto(country, changes.added.size, changes.changed.size, changes.removed.size)
-            }.takeIf { state == VersionState.DRAFT || state == VersionState.ROLLING_OUT },
-            progress = version.progress.takeIf { state == VersionState.DRAFT },
-            coverageGap = coverageGap()?.takeIf { state == VersionState.DRAFT }
-                ?.let { CoverageGapDto(it.missingCountries.sorted(), it.previousContact) },
-            countries = rolloutOf(version).map { CountryRolloutDto(it.country, it.state, it.activatesAt) },
-            publishProgress = version.publishRequest?.progress,
-        )
-    },
+    versions = allVersions.reversed().map(::toVersionDto),
     rolloutPending = hasPendingRollout(),
 )
+
+fun Policy.toVersionDto(version: PolicyVersion): PolicyVersionDto {
+    val state = stateOf(version)
+    return PolicyVersionDto(
+        id = version.id,
+        number = version.number,
+        status = state,
+        createdAt = version.createdAt,
+        publishedAt = version.publishedAt,
+        publishedBy = version.publishedBy,
+        changeCounts = version.countries.sorted().map { country ->
+            val changes = changesAgainstLive(country, version)
+            ChangeCountsDto(country, changes.added.size, changes.changed.size, changes.removed.size)
+        }.takeIf { state == VersionState.DRAFT || state == VersionState.ROLLING_OUT },
+        progress = version.progress.takeIf { state == VersionState.DRAFT },
+        coverageGap = coverageGap()?.takeIf { state == VersionState.DRAFT }
+            ?.let { CoverageGapDto(it.missingCountries.sorted(), it.previousContact) },
+        countries = rolloutOf(version).map { CountryRolloutDto(it.country, it.state, it.activatesAt) },
+        publishProgress = version.publishRequest?.progress,
+    )
+}
 
 fun UploadResult.toDto() = UploadResultDto(
     accepted = accepted.map { it.toDto() },

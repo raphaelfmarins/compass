@@ -67,10 +67,14 @@ class PolicyAdminController(private val service: PolicyAdminService, private val
     fun files(@CompanyId companyId: String, @PathVariable versionId: UUID) =
         service.version(companyId, versionId).files.map { it.toDto() }
 
+    /**
+     * Replaces the draft the Admin saw ([replacing], absent when there was none) with a copy of a previous version and
+     * returns it; it goes live when published.
+     */
     @PostMapping("/versions/{versionId}/restore")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun restore(@CompanyId companyId: String, @PathVariable versionId: UUID, @RequestBody request: RolloutRequest) =
-        service.restore(companyId, versionId, request.toMap())
+    @ResponseStatus(HttpStatus.CREATED)
+    fun restore(@CompanyId companyId: String, @PathVariable versionId: UUID, @RequestParam(required = false) replacing: UUID?) =
+        service.restore(companyId, versionId, replacing).run { toVersionDto(checkNotNull(draft)) }
 
     @GetMapping("/files/{fileId}/download")
     fun download(@CompanyId companyId: String, @PathVariable fileId: UUID): ResponseEntity<Void> =

@@ -30,6 +30,7 @@
     "PUBLISH_UNAVAILABLE": "La publication n’a pas pu démarrer. Réessayez dans un instant.",
     "DIRECTORY_UNAVAILABLE": "L’annuaire de votre entreprise est injoignable pour le moment. Réessayez dans un instant.",
     "NO_DRAFT": "Le brouillon n’existe plus. Actualisez la page.",
+    "DRAFT_CHANGED": "Le brouillon a changé. Actualisez la page et réessayez.",
     "BLOCKED_FILES": "Retirez ou remplacez les fichiers bloqués pour publier.",
     "FILES_NOT_PROCESSED": "Attendez que tous les fichiers soient traités, puis publiez.",
     "GAP_FIX_REQUIRED": "Choisissez comment les managers joignent les RH pour les cas sensibles, puis publiez.",
@@ -390,10 +391,9 @@
     },
     "restore": {
       "action": "Restaurer",
-      "title": "Restaurer cette politique ?",
-      "description": "Elle servira immédiatement à répondre aux managers. La politique en vigueur devient la version précédente.",
-      "rolloutNote": "Les dates par pays encore en attente du déploiement actuel sont annulées.",
-      "confirm": "Restaurer la politique",
+      "title": "Remplacer le brouillon ?",
+      "description": "Le brouillon actuel est supprimé et un nouveau part de cette version. Les managers gardent la politique en vigueur jusqu’à la publication.",
+      "confirm": "Remplacer le brouillon",
       "restoring": "Restauration…"
     },
     "gap": {
