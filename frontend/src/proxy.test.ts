@@ -19,13 +19,17 @@ function respondRoles(...roles: string[]) {
 
 const signedIn = { compass_access_token: "token" };
 
+let timeoutSpy: ReturnType<typeof vi.spyOn>;
+
 describe("proxy", () => {
   beforeEach(() => {
+    timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     vi.stubEnv("AUTH_COOKIE_NAME", "compass_access_token");
     vi.stubEnv("API_BASE_URL", "http://api");
     vi.stubGlobal("fetch", fetchRoles);
     fetchRoles.mockReset();
     vi.spyOn(logger, "warn").mockImplementation(() => {});
+    vi.spyOn(logger, "info").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -95,12 +99,47 @@ describe("proxy", () => {
         () => fetchRoles.mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError")),
         expect.stringContaining("timed out"),
       ],
-      ["answers without roles", () => fetchRoles.mockResolvedValue(Response.json({})), expect.any(String)],
+      ["answers without roles", () => fetchRoles.mockResolvedValue(Response.json({})), "API answered without roles"],
     ])("serves the page and warns when the API is %s", async (_, answer, err) => {
       answer();
 
       expectRewriteTo(await proxy(request("/", signedIn)), "/en-US");
       expect(logger.warn).toHaveBeenCalledWith({ err }, "Landing redirect skipped");
+    });
+
+    it("gives up on the roles after one second", async () => {
+      respondRoles("ADMIN");
+
+      await proxy(request("/", signedIn));
+
+      const signal = fetchRoles.mock.calls[0][1]?.signal;
+      expect(signal).toBeInstanceOf(AbortSignal);
+      expect(timeoutSpy).toHaveBeenCalledWith(1000);
+    });
+
+    it.each([
+      ["ok", () => respondRoles("MANAGER")],
+      ["unauthorized", () => fetchRoles.mockResolvedValue(new Response(null, { status: 401 }))],
+      ["failed", () => fetchRoles.mockResolvedValue(new Response(null, { status: 503 }))],
+      [
+        "timeout",
+        () => fetchRoles.mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError")),
+      ],
+    ])("logs how long the roles took with outcome %s and nothing else", async (outcome, answer) => {
+      answer();
+
+      await proxy(request("/", signedIn));
+
+      expect(logger.info).toHaveBeenCalledExactlyOnceWith(
+        { durationMs: expect.any(Number), outcome },
+        "Landing roles lookup",
+      );
+    });
+
+    it("does not log a roles lookup without a token", async () => {
+      await proxy(request("/"));
+
+      expect(logger.info).not.toHaveBeenCalled();
     });
 
     it("serves the page and warns when the API URL is not configured", async () => {
