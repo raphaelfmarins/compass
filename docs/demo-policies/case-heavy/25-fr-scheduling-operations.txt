@@ -1,0 +1,225 @@
+# Northwind Retail — Scheduling and Overtime: Distribution, Delivery and Head Office (France)
+
+Scope: France only. Applies to CDI employees, freelance contractors, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Schedule publication
+
+1.1 **Warehouse schedule publication.** Schedules for the distribution center warehouse staff are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the distribution center warehouse staff affected.
+
+1.2 **Forklift schedule publication.** Schedules for the forklift operator staff are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the forklift operator staff affected.
+
+1.3 **Delivery driver schedule publication.** Schedules for the home delivery driver staff are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the home delivery driver staff affected.
+
+1.4 **Overnight replenishment schedule publication.** Schedules for the overnight replenishment staff are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the overnight replenishment staff affected.
+
+1.5 **E-commerce picking schedule publication.** Schedules for the e-commerce picking staff are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the e-commerce picking staff affected.
+
+1.6 **Finance office schedule publication.** The manager publishes the schedule of the head office finance staff 14 days ahead; any later change needs the consent of the person in the head office finance staff it affects.
+
+1.7 **IT support schedule publication.** The manager publishes the schedule of the IT support desk staff 14 days ahead; any later change needs the consent of the person in the IT support desk staff it affects.
+
+1.8 **Buying office schedule publication.** The manager publishes the schedule of the buying office staff 10 days ahead; any later change needs the consent of the person in the buying office staff it affects.
+
+1.9 **Contact center schedule publication.** The manager publishes the schedule of the customer contact center staff 7 days ahead; any later change needs the consent of the person in the customer contact center staff it affects.
+
+1.10 **Field management schedule publication.** The manager publishes the schedule of the regional field management staff 14 days ahead; any later change needs the consent of the person in the regional field management staff it affects.
+
+## 2. Overtime approval
+
+2.1 **Warehouse overtime approval.** Overtime by CDI employees in the distribution center warehouse staff needs advance approval from the operations director and is capped at 3 hours a day; the distribution center warehouse staff receive a 25% premium on it.
+
+2.2 **Forklift overtime approval.** Overtime by CDI employees in the forklift operator staff needs advance approval from the department head and is capped at 2 hours a day; the forklift operator staff receive a 25% premium on it.
+
+2.3 **Delivery driver overtime approval.** Members of the home delivery driver staff work overtime only with prior approval from the area manager, up to 2 hours a day. Overtime in the home delivery driver staff is paid with a 25% premium.
+
+2.4 **Overnight replenishment overtime approval.** Overtime by temporary agency workers in the overnight replenishment staff needs advance approval from the area manager and is capped at 3 hours a day; the overnight replenishment staff receive a 25% premium on it.
+
+2.5 **E-commerce picking overtime approval.** Temporary agency workers in the e-commerce picking staff work overtime only with prior approval from the store manager, up to 2 hours a day. Overtime in the e-commerce picking staff is paid with a 25% premium.
+
+2.6 **Finance office overtime approval.** Members of the head office finance staff work overtime only with prior approval from the HR business partner in Lyon, up to 2 hours a day. Overtime in the head office finance staff is paid with a 50% premium.
+
+2.7 **IT support overtime approval.** Overtime by part-time employees in the IT support desk staff needs advance approval from the HR business partner in Lyon and is capped at 3 hours a day; the IT support desk staff receive a 25% premium on it.
+
+2.8 **Buying office overtime approval.** Overtime by members of the buying office staff needs advance approval from the operations director and is capped at 3 hours a day; the buying office staff receive a 50% premium on it.
+
+2.9 **Contact center overtime approval.** Members of the customer contact center staff work overtime only with prior approval from the department head, up to 3 hours a day. Overtime in the customer contact center staff is paid with a 25% premium.
+
+2.10 **Field management overtime approval.** Overtime by temporary agency workers in the regional field management staff needs advance approval from the area manager and is capped at 3 hours a day; the regional field management staff receive a 50% premium on it.
+
+## 3. Weekly overtime cap
+
+3.1 **Warehouse weekly overtime cap.** Overtime for members of the distribution center warehouse staff may not exceed 6 hours a week. Above that cap, the HR business partner in Lyon approves in writing for the distribution center warehouse staff.
+
+3.2 **Forklift weekly overtime cap.** Temporary agency workers in the forklift operator staff work no more than 10 hours of overtime a week; a higher figure for the forklift operator staff needs written approval from the operations director.
+
+3.3 **Delivery driver weekly overtime cap.** Overtime for members of the home delivery driver staff may not exceed 6 hours a week. Above that cap, the department head approves in writing for the home delivery driver staff.
+
+3.4 **Overnight replenishment weekly overtime cap.** Members of the overnight replenishment staff work no more than 8 hours of overtime a week; a higher figure for the overnight replenishment staff needs written approval from the HR business partner in Lyon.
+
+3.5 **E-commerce picking weekly overtime cap.** Members of the e-commerce picking staff work no more than 6 hours of overtime a week; a higher figure for the e-commerce picking staff needs written approval from the operations director.
+
+3.6 **Finance office weekly overtime cap.** CDI employees in the head office finance staff work no more than 8 hours of overtime a week; a higher figure for the head office finance staff needs written approval from the operations director.
+
+3.7 **IT support weekly overtime cap.** Overtime for temporary agency workers in the IT support desk staff may not exceed 10 hours a week. Above that cap, the operations director approves in writing for the IT support desk staff.
+
+3.8 **Buying office weekly overtime cap.** Temporary agency workers in the buying office staff work no more than 8 hours of overtime a week; a higher figure for the buying office staff needs written approval from the department head.
+
+3.9 **Contact center weekly overtime cap.** Overtime for members of the customer contact center staff may not exceed 8 hours a week. Above that cap, the department head approves in writing for the customer contact center staff.
+
+3.10 **Field management weekly overtime cap.** Overtime for members of the regional field management staff may not exceed 10 hours a week. Above that cap, the department head approves in writing for the regional field management staff.
+
+## 4. Rest between shifts
+
+4.1 **Warehouse rest between shifts.** CDI employees in the distribution center warehouse staff have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the distribution center warehouse staff is blocked in the HR app.
+
+4.2 **Forklift rest between shifts.** There are at least 11 hours of rest between the shifts of members of the forklift operator staff; the HR app rejects rosters of the forklift operator staff that break it.
+
+4.3 **Delivery driver rest between shifts.** Members of the home delivery driver staff have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the home delivery driver staff is blocked in the HR app.
+
+4.4 **Overnight replenishment rest between shifts.** There are at least 11 hours of rest between the shifts of members of the overnight replenishment staff; the HR app rejects rosters of the overnight replenishment staff that break it.
+
+4.5 **E-commerce picking rest between shifts.** There are at least 11 hours of rest between the shifts of part-time employees in the e-commerce picking staff; the HR app rejects rosters of the e-commerce picking staff that break it.
+
+4.6 **Finance office rest between shifts.** Temporary agency workers in the head office finance staff have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the head office finance staff is blocked in the HR app.
+
+4.7 **IT support rest between shifts.** There are at least 11 hours of rest between the shifts of part-time employees in the IT support desk staff; the HR app rejects rosters of the IT support desk staff that break it.
+
+4.8 **Buying office rest between shifts.** There are at least 11 hours of rest between the shifts of CDI employees in the buying office staff; the HR app rejects rosters of the buying office staff that break it.
+
+4.9 **Contact center rest between shifts.** There are at least 11 hours of rest between the shifts of CDI employees in the customer contact center staff; the HR app rejects rosters of the customer contact center staff that break it.
+
+4.10 **Field management rest between shifts.** Temporary agency workers in the regional field management staff have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the regional field management staff is blocked in the HR app.
+
+## 5. Meal breaks
+
+5.1 **Warehouse meal breaks.** A meal break of 60 minutes or more is taken by CDI employees in the distribution center warehouse staff on shifts over 6 hours; the manager of the distribution center warehouse staff staggers the breaks.
+
+5.2 **Forklift meal breaks.** A meal break of 60 minutes or more is taken by members of the forklift operator staff on shifts over 6 hours; the manager of the forklift operator staff staggers the breaks.
+
+5.3 **Delivery driver meal breaks.** Temporary agency workers in the home delivery driver staff on shifts longer than 6 hours take a meal break of at least 60 minutes. Breaks in the home delivery driver staff are staggered so the area is never left unattended.
+
+5.4 **Overnight replenishment meal breaks.** Members of the overnight replenishment staff on shifts longer than 5 hours take a meal break of at least 60 minutes. Breaks in the overnight replenishment staff are staggered so the area is never left unattended.
+
+5.5 **E-commerce picking meal breaks.** Members of the e-commerce picking staff on shifts longer than 6 hours take a meal break of at least 60 minutes. Breaks in the e-commerce picking staff are staggered so the area is never left unattended.
+
+5.6 **Finance office meal breaks.** Temporary agency workers in the head office finance staff on shifts longer than 5 hours take a meal break of at least 45 minutes. Breaks in the head office finance staff are staggered so the area is never left unattended.
+
+5.7 **IT support meal breaks.** Members of the IT support desk staff on shifts longer than 6 hours take a meal break of at least 30 minutes. Breaks in the IT support desk staff are staggered so the area is never left unattended.
+
+5.8 **Buying office meal breaks.** A meal break of 60 minutes or more is taken by part-time employees in the buying office staff on shifts over 5 hours; the manager of the buying office staff staggers the breaks.
+
+5.9 **Contact center meal breaks.** A meal break of 45 minutes or more is taken by members of the customer contact center staff on shifts over 6 hours; the manager of the customer contact center staff staggers the breaks.
+
+5.10 **Field management meal breaks.** Members of the regional field management staff on shifts longer than 5 hours take a meal break of at least 30 minutes. Breaks in the regional field management staff are staggered so the area is never left unattended.
+
+## 6. Shift swaps
+
+6.1 **Warehouse shift swaps.** Up to 2 shift swaps a month are allowed within the distribution center warehouse staff, approved by the operations director 24 hours before the shift starts.
+
+6.2 **Forklift shift swaps.** Members of the forklift operator staff may swap up to 2 shifts a month with a colleague in the same role, approved by the area manager at least 24 hours before the shift. Swaps outside the forklift operator staff are not allowed.
+
+6.3 **Delivery driver shift swaps.** Members of the home delivery driver staff may swap up to 2 shifts a month with a colleague in the same role, approved by the HR business partner in Lyon at least 48 hours before the shift. Swaps outside the home delivery driver staff are not allowed.
+
+6.4 **Overnight replenishment shift swaps.** Up to 2 shift swaps a month are allowed within the overnight replenishment staff, approved by the operations director 24 hours before the shift starts.
+
+6.5 **E-commerce picking shift swaps.** Members of the e-commerce picking staff may swap up to 2 shifts a month with a colleague in the same role, approved by the department head at least 48 hours before the shift. Swaps outside the e-commerce picking staff are not allowed.
+
+6.6 **Finance office shift swaps.** Up to 2 shift swaps a month are allowed within the head office finance staff, approved by the department head 48 hours before the shift starts.
+
+6.7 **IT support shift swaps.** Part-time employees in the IT support desk staff may swap up to 3 shifts a month with a colleague in the same role, approved by the HR business partner in Lyon at least 48 hours before the shift. Swaps outside the IT support desk staff are not allowed.
+
+6.8 **Buying office shift swaps.** Up to 3 shift swaps a month are allowed within the buying office staff, approved by the department head 24 hours before the shift starts.
+
+6.9 **Contact center shift swaps.** Members of the customer contact center staff may swap up to 4 shifts a month with a colleague in the same role, approved by the department head at least 48 hours before the shift. Swaps outside the customer contact center staff are not allowed.
+
+6.10 **Field management shift swaps.** Members of the regional field management staff may swap up to 2 shifts a month with a colleague in the same role, approved by the store manager at least 48 hours before the shift. Swaps outside the regional field management staff are not allowed.
+
+## 7. Time clock corrections
+
+7.1 **Warehouse time clock corrections.** The manager of the distribution center warehouse staff fixes a missed clock-in within 2 days; a member of the distribution center warehouse staff with over 4 corrections in a month is referred to the area manager.
+
+7.2 **Forklift time clock corrections.** Missed clock-ins in the forklift operator staff are corrected by the manager within 5 days with a reason recorded. More than 3 corrections a month for one person in the forklift operator staff go to the HR business partner in Lyon.
+
+7.3 **Delivery driver time clock corrections.** The manager of the home delivery driver staff fixes a missed clock-in within 5 days; a member of the home delivery driver staff with over 3 corrections in a month is referred to the department head.
+
+7.4 **Overnight replenishment time clock corrections.** Missed clock-ins in the overnight replenishment staff are corrected by the manager within 5 days with a reason recorded. More than 3 corrections a month for one person in the overnight replenishment staff go to the department head.
+
+7.5 **E-commerce picking time clock corrections.** Missed clock-ins in the e-commerce picking staff are corrected by the manager within 2 days with a reason recorded. More than 4 corrections a month for one person in the e-commerce picking staff go to the area manager.
+
+7.6 **Finance office time clock corrections.** The manager of the head office finance staff fixes a missed clock-in within 5 days; a member of the head office finance staff with over 3 corrections in a month is referred to the store manager.
+
+7.7 **IT support time clock corrections.** Missed clock-ins in the IT support desk staff are corrected by the manager within 3 days with a reason recorded. More than 4 corrections a month for one person in the IT support desk staff go to the store manager.
+
+7.8 **Buying office time clock corrections.** Missed clock-ins in the buying office staff are corrected by the manager within 5 days with a reason recorded. More than 4 corrections a month for one person in the buying office staff go to the HR business partner in Lyon.
+
+7.9 **Contact center time clock corrections.** Missed clock-ins in the customer contact center staff are corrected by the manager within 2 days with a reason recorded. More than 3 corrections a month for one person in the customer contact center staff go to the department head.
+
+7.10 **Field management time clock corrections.** Missed clock-ins in the regional field management staff are corrected by the manager within 5 days with a reason recorded. More than 4 corrections a month for one person in the regional field management staff go to the area manager.
+
+## 8. Split shifts
+
+8.1 **Warehouse split shifts.** Members of the distribution center warehouse staff may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 4 hours. Split shifts in the distribution center warehouse staff need the employee's written agreement.
+
+8.2 **Forklift split shifts.** Part-time employees in the forklift operator staff may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 3 hours. Split shifts in the forklift operator staff need the employee's written agreement.
+
+8.3 **Delivery driver split shifts.** Part-time employees in the home delivery driver staff may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 2 hours. Split shifts in the home delivery driver staff need the employee's written agreement.
+
+8.4 **Overnight replenishment split shifts.** Split shifts for CDI employees in the overnight replenishment staff are limited to 3 a week with a gap of 4 hours or less, and only with the written consent of the member of the overnight replenishment staff.
+
+8.5 **E-commerce picking split shifts.** Members of the e-commerce picking staff may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 4 hours. Split shifts in the e-commerce picking staff need the employee's written agreement.
+
+8.6 **Finance office split shifts.** Split shifts for members of the head office finance staff are limited to 3 a week with a gap of 3 hours or less, and only with the written consent of the member of the head office finance staff.
+
+8.7 **IT support split shifts.** Split shifts for members of the IT support desk staff are limited to 2 a week with a gap of 2 hours or less, and only with the written consent of the member of the IT support desk staff.
+
+8.8 **Buying office split shifts.** Members of the buying office staff may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 3 hours. Split shifts in the buying office staff need the employee's written agreement.
+
+8.9 **Contact center split shifts.** Split shifts for members of the customer contact center staff are limited to 3 a week with a gap of 4 hours or less, and only with the written consent of the member of the customer contact center staff.
+
+8.10 **Field management split shifts.** Temporary agency workers in the regional field management staff may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 4 hours. Split shifts in the regional field management staff need the employee's written agreement.
+
+## 9. Sunday work
+
+9.1 **Warehouse Sunday work.** Sunday work by members of the distribution center warehouse staff is limited to 3 a month; the distribution center warehouse staff receive a 100% premium or a day off within 15 days.
+
+9.2 **Forklift Sunday work.** Members of the forklift operator staff work no more than 1 Sunday(s) a month. Each Sunday worked in the forklift operator staff is paid at a 50% premium or compensated with a day off within 15 days.
+
+9.3 **Delivery driver Sunday work.** CDI employees in the home delivery driver staff work no more than 2 Sunday(s) a month. Each Sunday worked in the home delivery driver staff is paid at a 50% premium or compensated with a day off within 7 days.
+
+9.4 **Overnight replenishment Sunday work.** Sunday work by members of the overnight replenishment staff is limited to 3 a month; the overnight replenishment staff receive a 50% premium or a day off within 15 days.
+
+9.5 **E-commerce picking Sunday work.** Sunday work by part-time employees in the e-commerce picking staff is limited to 3 a month; the e-commerce picking staff receive a 100% premium or a day off within 7 days.
+
+9.6 **Finance office Sunday work.** Temporary agency workers in the head office finance staff work no more than 3 Sunday(s) a month. Each Sunday worked in the head office finance staff is paid at a 100% premium or compensated with a day off within 15 days.
+
+9.7 **IT support Sunday work.** CDI employees in the IT support desk staff work no more than 1 Sunday(s) a month. Each Sunday worked in the IT support desk staff is paid at a 50% premium or compensated with a day off within 15 days.
+
+9.8 **Buying office Sunday work.** Sunday work by CDI employees in the buying office staff is limited to 1 a month; the buying office staff receive a 100% premium or a day off within 7 days.
+
+9.9 **Contact center Sunday work.** Sunday work by part-time employees in the customer contact center staff is limited to 2 a month; the customer contact center staff receive a 100% premium or a day off within 15 days.
+
+9.10 **Field management Sunday work.** Sunday work by CDI employees in the regional field management staff is limited to 1 a month; the regional field management staff receive a 50% premium or a day off within 15 days.
+
+## 10. On-call duty
+
+10.1 **Warehouse on-call duty.** An on-call week pays members of the distribution center warehouse staff EUR 50; no member of the distribution center warehouse staff is on call for more than 1 week(s) a month.
+
+10.2 **Forklift on-call duty.** Temporary agency workers in the forklift operator staff placed on call receive EUR 45 per on-call week, and call-outs are paid as overtime. On-call duty in the forklift operator staff is limited to 2 week(s) a month.
+
+10.3 **Delivery driver on-call duty.** An on-call week pays CDI employees in the home delivery driver staff EUR 50; no member of the home delivery driver staff is on call for more than 1 week(s) a month.
+
+10.4 **Overnight replenishment on-call duty.** An on-call week pays CDI employees in the overnight replenishment staff EUR 60; no member of the overnight replenishment staff is on call for more than 2 week(s) a month.
+
+10.5 **E-commerce picking on-call duty.** Freelance contractors in the e-commerce picking staff placed on call receive EUR 50 per on-call week, and call-outs are paid as overtime. On-call duty in the e-commerce picking staff is limited to 1 week(s) a month.
+
+10.6 **Finance office on-call duty.** An on-call week pays CDI employees in the head office finance staff EUR 45; no member of the head office finance staff is on call for more than 2 week(s) a month.
+
+10.7 **IT support on-call duty.** Part-time employees in the IT support desk staff placed on call receive EUR 35 per on-call week, and call-outs are paid as overtime. On-call duty in the IT support desk staff is limited to 1 week(s) a month.
+
+10.8 **Buying office on-call duty.** Members of the buying office staff placed on call receive EUR 45 per on-call week, and call-outs are paid as overtime. On-call duty in the buying office staff is limited to 2 week(s) a month.
+
+10.9 **Contact center on-call duty.** An on-call week pays CDI employees in the customer contact center staff EUR 60; no member of the customer contact center staff is on call for more than 1 week(s) a month.
+
+10.10 **Field management on-call duty.** An on-call week pays freelance contractors in the regional field management staff EUR 60; no member of the regional field management staff is on call for more than 2 week(s) a month.

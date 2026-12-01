@@ -1,0 +1,225 @@
+# Northwind Retail — Scheduling and Overtime: Distribution, Delivery and Head Office (United States)
+
+Scope: The United States only. Applies to full-time employees, independent contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Schedule publication
+
+1.1 **Warehouse schedule publication.** Schedules for the distribution center warehouse crew are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the distribution center warehouse crew affected.
+
+1.2 **Forklift schedule publication.** The manager publishes the schedule of the forklift operator crew 7 days ahead; any later change needs the consent of the person in the forklift operator crew it affects.
+
+1.3 **Delivery driver schedule publication.** Schedules for the home delivery driver crew are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the home delivery driver crew affected.
+
+1.4 **Overnight replenishment schedule publication.** Schedules for the overnight replenishment crew are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the overnight replenishment crew affected.
+
+1.5 **E-commerce picking schedule publication.** Schedules for the e-commerce picking crew are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the e-commerce picking crew affected.
+
+1.6 **Finance office schedule publication.** Schedules for the head office finance crew are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the head office finance crew affected.
+
+1.7 **IT support schedule publication.** The manager publishes the schedule of the IT support desk crew 10 days ahead; any later change needs the consent of the person in the IT support desk crew it affects.
+
+1.8 **Buying office schedule publication.** Schedules for the buying office crew are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the buying office crew affected.
+
+1.9 **Contact center schedule publication.** The manager publishes the schedule of the customer contact center crew 7 days ahead; any later change needs the consent of the person in the customer contact center crew it affects.
+
+1.10 **Field management schedule publication.** Schedules for the regional field management crew are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the regional field management crew affected.
+
+## 2. Overtime approval
+
+2.1 **Warehouse overtime approval.** Overtime by members of the distribution center warehouse crew needs advance approval from the HR business partner in Austin and is capped at 4 hours a day; the distribution center warehouse crew receive a 50% premium on it.
+
+2.2 **Forklift overtime approval.** Overtime by members of the forklift operator crew needs advance approval from the department head and is capped at 3 hours a day; the forklift operator crew receive a 50% premium on it.
+
+2.3 **Delivery driver overtime approval.** Members of the home delivery driver crew work overtime only with prior approval from the department head, up to 3 hours a day. Overtime in the home delivery driver crew is paid with a 50% premium.
+
+2.4 **Overnight replenishment overtime approval.** Overtime by part-time employees in the overnight replenishment crew needs advance approval from the department head and is capped at 4 hours a day; the overnight replenishment crew receive a 50% premium on it.
+
+2.5 **E-commerce picking overtime approval.** Part-time employees in the e-commerce picking crew work overtime only with prior approval from the area manager, up to 4 hours a day. Overtime in the e-commerce picking crew is paid with a 50% premium.
+
+2.6 **Finance office overtime approval.** Overtime by temporary workers in the head office finance crew needs advance approval from the department head and is capped at 3 hours a day; the head office finance crew receive a 50% premium on it.
+
+2.7 **IT support overtime approval.** Overtime by temporary workers in the IT support desk crew needs advance approval from the area manager and is capped at 4 hours a day; the IT support desk crew receive a 50% premium on it.
+
+2.8 **Buying office overtime approval.** Full-time employees in the buying office crew work overtime only with prior approval from the store manager, up to 3 hours a day. Overtime in the buying office crew is paid with a 50% premium.
+
+2.9 **Contact center overtime approval.** Overtime by full-time employees in the customer contact center crew needs advance approval from the store manager and is capped at 3 hours a day; the customer contact center crew receive a 50% premium on it.
+
+2.10 **Field management overtime approval.** Part-time employees in the regional field management crew work overtime only with prior approval from the operations director, up to 4 hours a day. Overtime in the regional field management crew is paid with a 50% premium.
+
+## 3. Weekly overtime cap
+
+3.1 **Warehouse weekly overtime cap.** Temporary workers in the distribution center warehouse crew work no more than 8 hours of overtime a week; a higher figure for the distribution center warehouse crew needs written approval from the store manager.
+
+3.2 **Forklift weekly overtime cap.** Overtime for temporary workers in the forklift operator crew may not exceed 10 hours a week. Above that cap, the operations director approves in writing for the forklift operator crew.
+
+3.3 **Delivery driver weekly overtime cap.** Part-time employees in the home delivery driver crew work no more than 12 hours of overtime a week; a higher figure for the home delivery driver crew needs written approval from the store manager.
+
+3.4 **Overnight replenishment weekly overtime cap.** Members of the overnight replenishment crew work no more than 8 hours of overtime a week; a higher figure for the overnight replenishment crew needs written approval from the department head.
+
+3.5 **E-commerce picking weekly overtime cap.** Full-time employees in the e-commerce picking crew work no more than 10 hours of overtime a week; a higher figure for the e-commerce picking crew needs written approval from the operations director.
+
+3.6 **Finance office weekly overtime cap.** Overtime for members of the head office finance crew may not exceed 8 hours a week. Above that cap, the operations director approves in writing for the head office finance crew.
+
+3.7 **IT support weekly overtime cap.** Overtime for members of the IT support desk crew may not exceed 12 hours a week. Above that cap, the area manager approves in writing for the IT support desk crew.
+
+3.8 **Buying office weekly overtime cap.** Overtime for full-time employees in the buying office crew may not exceed 12 hours a week. Above that cap, the department head approves in writing for the buying office crew.
+
+3.9 **Contact center weekly overtime cap.** Overtime for temporary workers in the customer contact center crew may not exceed 8 hours a week. Above that cap, the department head approves in writing for the customer contact center crew.
+
+3.10 **Field management weekly overtime cap.** Overtime for temporary workers in the regional field management crew may not exceed 12 hours a week. Above that cap, the operations director approves in writing for the regional field management crew.
+
+## 4. Rest between shifts
+
+4.1 **Warehouse rest between shifts.** There are at least 8 hours of rest between the shifts of part-time employees in the distribution center warehouse crew; the HR app rejects rosters of the distribution center warehouse crew that break it.
+
+4.2 **Forklift rest between shifts.** There are at least 10 hours of rest between the shifts of members of the forklift operator crew; the HR app rejects rosters of the forklift operator crew that break it.
+
+4.3 **Delivery driver rest between shifts.** There are at least 10 hours of rest between the shifts of temporary workers in the home delivery driver crew; the HR app rejects rosters of the home delivery driver crew that break it.
+
+4.4 **Overnight replenishment rest between shifts.** There are at least 10 hours of rest between the shifts of members of the overnight replenishment crew; the HR app rejects rosters of the overnight replenishment crew that break it.
+
+4.5 **E-commerce picking rest between shifts.** There are at least 10 hours of rest between the shifts of part-time employees in the e-commerce picking crew; the HR app rejects rosters of the e-commerce picking crew that break it.
+
+4.6 **Finance office rest between shifts.** There are at least 8 hours of rest between the shifts of full-time employees in the head office finance crew; the HR app rejects rosters of the head office finance crew that break it.
+
+4.7 **IT support rest between shifts.** Full-time employees in the IT support desk crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the IT support desk crew is blocked in the HR app.
+
+4.8 **Buying office rest between shifts.** Temporary workers in the buying office crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the buying office crew is blocked in the HR app.
+
+4.9 **Contact center rest between shifts.** Full-time employees in the customer contact center crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the customer contact center crew is blocked in the HR app.
+
+4.10 **Field management rest between shifts.** There are at least 8 hours of rest between the shifts of full-time employees in the regional field management crew; the HR app rejects rosters of the regional field management crew that break it.
+
+## 5. Meal breaks
+
+5.1 **Warehouse meal breaks.** Part-time employees in the distribution center warehouse crew on shifts longer than 6 hours take a meal break of at least 45 minutes. Breaks in the distribution center warehouse crew are staggered so the area is never left unattended.
+
+5.2 **Forklift meal breaks.** A meal break of 60 minutes or more is taken by members of the forklift operator crew on shifts over 5 hours; the manager of the forklift operator crew staggers the breaks.
+
+5.3 **Delivery driver meal breaks.** A meal break of 60 minutes or more is taken by members of the home delivery driver crew on shifts over 6 hours; the manager of the home delivery driver crew staggers the breaks.
+
+5.4 **Overnight replenishment meal breaks.** A meal break of 60 minutes or more is taken by full-time employees in the overnight replenishment crew on shifts over 6 hours; the manager of the overnight replenishment crew staggers the breaks.
+
+5.5 **E-commerce picking meal breaks.** Full-time employees in the e-commerce picking crew on shifts longer than 6 hours take a meal break of at least 30 minutes. Breaks in the e-commerce picking crew are staggered so the area is never left unattended.
+
+5.6 **Finance office meal breaks.** A meal break of 30 minutes or more is taken by members of the head office finance crew on shifts over 5 hours; the manager of the head office finance crew staggers the breaks.
+
+5.7 **IT support meal breaks.** A meal break of 60 minutes or more is taken by members of the IT support desk crew on shifts over 6 hours; the manager of the IT support desk crew staggers the breaks.
+
+5.8 **Buying office meal breaks.** A meal break of 30 minutes or more is taken by part-time employees in the buying office crew on shifts over 5 hours; the manager of the buying office crew staggers the breaks.
+
+5.9 **Contact center meal breaks.** Members of the customer contact center crew on shifts longer than 6 hours take a meal break of at least 30 minutes. Breaks in the customer contact center crew are staggered so the area is never left unattended.
+
+5.10 **Field management meal breaks.** A meal break of 60 minutes or more is taken by members of the regional field management crew on shifts over 6 hours; the manager of the regional field management crew staggers the breaks.
+
+## 6. Shift swaps
+
+6.1 **Warehouse shift swaps.** Up to 3 shift swaps a month are allowed within the distribution center warehouse crew, approved by the department head 24 hours before the shift starts.
+
+6.2 **Forklift shift swaps.** Up to 2 shift swaps a month are allowed within the forklift operator crew, approved by the operations director 48 hours before the shift starts.
+
+6.3 **Delivery driver shift swaps.** Part-time employees in the home delivery driver crew may swap up to 3 shifts a month with a colleague in the same role, approved by the operations director at least 24 hours before the shift. Swaps outside the home delivery driver crew are not allowed.
+
+6.4 **Overnight replenishment shift swaps.** Members of the overnight replenishment crew may swap up to 3 shifts a month with a colleague in the same role, approved by the operations director at least 48 hours before the shift. Swaps outside the overnight replenishment crew are not allowed.
+
+6.5 **E-commerce picking shift swaps.** Members of the e-commerce picking crew may swap up to 2 shifts a month with a colleague in the same role, approved by the department head at least 48 hours before the shift. Swaps outside the e-commerce picking crew are not allowed.
+
+6.6 **Finance office shift swaps.** Members of the head office finance crew may swap up to 3 shifts a month with a colleague in the same role, approved by the store manager at least 48 hours before the shift. Swaps outside the head office finance crew are not allowed.
+
+6.7 **IT support shift swaps.** Up to 3 shift swaps a month are allowed within the IT support desk crew, approved by the department head 48 hours before the shift starts.
+
+6.8 **Buying office shift swaps.** Members of the buying office crew may swap up to 4 shifts a month with a colleague in the same role, approved by the area manager at least 24 hours before the shift. Swaps outside the buying office crew are not allowed.
+
+6.9 **Contact center shift swaps.** Part-time employees in the customer contact center crew may swap up to 2 shifts a month with a colleague in the same role, approved by the HR business partner in Austin at least 24 hours before the shift. Swaps outside the customer contact center crew are not allowed.
+
+6.10 **Field management shift swaps.** Up to 2 shift swaps a month are allowed within the regional field management crew, approved by the HR business partner in Austin 48 hours before the shift starts.
+
+## 7. Time clock corrections
+
+7.1 **Warehouse time clock corrections.** Missed clock-ins in the distribution center warehouse crew are corrected by the manager within 5 days with a reason recorded. More than 3 corrections a month for one person in the distribution center warehouse crew go to the store manager.
+
+7.2 **Forklift time clock corrections.** The manager of the forklift operator crew fixes a missed clock-in within 3 days; a member of the forklift operator crew with over 3 corrections in a month is referred to the department head.
+
+7.3 **Delivery driver time clock corrections.** The manager of the home delivery driver crew fixes a missed clock-in within 3 days; a member of the home delivery driver crew with over 4 corrections in a month is referred to the area manager.
+
+7.4 **Overnight replenishment time clock corrections.** Missed clock-ins in the overnight replenishment crew are corrected by the manager within 5 days with a reason recorded. More than 3 corrections a month for one person in the overnight replenishment crew go to the area manager.
+
+7.5 **E-commerce picking time clock corrections.** The manager of the e-commerce picking crew fixes a missed clock-in within 3 days; a member of the e-commerce picking crew with over 3 corrections in a month is referred to the area manager.
+
+7.6 **Finance office time clock corrections.** Missed clock-ins in the head office finance crew are corrected by the manager within 2 days with a reason recorded. More than 4 corrections a month for one person in the head office finance crew go to the area manager.
+
+7.7 **IT support time clock corrections.** The manager of the IT support desk crew fixes a missed clock-in within 5 days; a member of the IT support desk crew with over 4 corrections in a month is referred to the area manager.
+
+7.8 **Buying office time clock corrections.** Missed clock-ins in the buying office crew are corrected by the manager within 5 days with a reason recorded. More than 4 corrections a month for one person in the buying office crew go to the HR business partner in Austin.
+
+7.9 **Contact center time clock corrections.** Missed clock-ins in the customer contact center crew are corrected by the manager within 3 days with a reason recorded. More than 4 corrections a month for one person in the customer contact center crew go to the operations director.
+
+7.10 **Field management time clock corrections.** Missed clock-ins in the regional field management crew are corrected by the manager within 2 days with a reason recorded. More than 3 corrections a month for one person in the regional field management crew go to the operations director.
+
+## 8. Split shifts
+
+8.1 **Warehouse split shifts.** Temporary workers in the distribution center warehouse crew may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 3 hours. Split shifts in the distribution center warehouse crew need the employee's written agreement.
+
+8.2 **Forklift split shifts.** Split shifts for members of the forklift operator crew are limited to 1 a week with a gap of 2 hours or less, and only with the written consent of the member of the forklift operator crew.
+
+8.3 **Delivery driver split shifts.** Members of the home delivery driver crew may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 3 hours. Split shifts in the home delivery driver crew need the employee's written agreement.
+
+8.4 **Overnight replenishment split shifts.** Full-time employees in the overnight replenishment crew may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 4 hours. Split shifts in the overnight replenishment crew need the employee's written agreement.
+
+8.5 **E-commerce picking split shifts.** Split shifts for part-time employees in the e-commerce picking crew are limited to 3 a week with a gap of 2 hours or less, and only with the written consent of the member of the e-commerce picking crew.
+
+8.6 **Finance office split shifts.** Full-time employees in the head office finance crew may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 2 hours. Split shifts in the head office finance crew need the employee's written agreement.
+
+8.7 **IT support split shifts.** Split shifts for members of the IT support desk crew are limited to 1 a week with a gap of 3 hours or less, and only with the written consent of the member of the IT support desk crew.
+
+8.8 **Buying office split shifts.** Split shifts for temporary workers in the buying office crew are limited to 2 a week with a gap of 2 hours or less, and only with the written consent of the member of the buying office crew.
+
+8.9 **Contact center split shifts.** Split shifts for members of the customer contact center crew are limited to 1 a week with a gap of 4 hours or less, and only with the written consent of the member of the customer contact center crew.
+
+8.10 **Field management split shifts.** Temporary workers in the regional field management crew may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 4 hours. Split shifts in the regional field management crew need the employee's written agreement.
+
+## 9. Sunday work
+
+9.1 **Warehouse Sunday work.** Sunday work by part-time employees in the distribution center warehouse crew is limited to 2 a month; the distribution center warehouse crew receive a 100% premium or a day off within 7 days.
+
+9.2 **Forklift Sunday work.** Sunday work by members of the forklift operator crew is limited to 1 a month; the forklift operator crew receive a 100% premium or a day off within 7 days.
+
+9.3 **Delivery driver Sunday work.** Sunday work by members of the home delivery driver crew is limited to 3 a month; the home delivery driver crew receive a 100% premium or a day off within 7 days.
+
+9.4 **Overnight replenishment Sunday work.** Full-time employees in the overnight replenishment crew work no more than 2 Sunday(s) a month. Each Sunday worked in the overnight replenishment crew is paid at a 100% premium or compensated with a day off within 15 days.
+
+9.5 **E-commerce picking Sunday work.** Temporary workers in the e-commerce picking crew work no more than 3 Sunday(s) a month. Each Sunday worked in the e-commerce picking crew is paid at a 50% premium or compensated with a day off within 7 days.
+
+9.6 **Finance office Sunday work.** Members of the head office finance crew work no more than 1 Sunday(s) a month. Each Sunday worked in the head office finance crew is paid at a 100% premium or compensated with a day off within 7 days.
+
+9.7 **IT support Sunday work.** Full-time employees in the IT support desk crew work no more than 3 Sunday(s) a month. Each Sunday worked in the IT support desk crew is paid at a 100% premium or compensated with a day off within 7 days.
+
+9.8 **Buying office Sunday work.** Members of the buying office crew work no more than 3 Sunday(s) a month. Each Sunday worked in the buying office crew is paid at a 50% premium or compensated with a day off within 7 days.
+
+9.9 **Contact center Sunday work.** Members of the customer contact center crew work no more than 3 Sunday(s) a month. Each Sunday worked in the customer contact center crew is paid at a 100% premium or compensated with a day off within 15 days.
+
+9.10 **Field management Sunday work.** Sunday work by members of the regional field management crew is limited to 3 a month; the regional field management crew receive a 50% premium or a day off within 15 days.
+
+## 10. On-call duty
+
+10.1 **Warehouse on-call duty.** An on-call week pays temporary workers in the distribution center warehouse crew USD 75; no member of the distribution center warehouse crew is on call for more than 2 week(s) a month.
+
+10.2 **Forklift on-call duty.** Temporary workers in the forklift operator crew placed on call receive USD 60 per on-call week, and call-outs are paid as overtime. On-call duty in the forklift operator crew is limited to 1 week(s) a month.
+
+10.3 **Delivery driver on-call duty.** An on-call week pays part-time employees in the home delivery driver crew USD 40; no member of the home delivery driver crew is on call for more than 1 week(s) a month.
+
+10.4 **Overnight replenishment on-call duty.** An on-call week pays part-time employees in the overnight replenishment crew USD 60; no member of the overnight replenishment crew is on call for more than 2 week(s) a month.
+
+10.5 **E-commerce picking on-call duty.** Full-time employees in the e-commerce picking crew placed on call receive USD 75 per on-call week, and call-outs are paid as overtime. On-call duty in the e-commerce picking crew is limited to 2 week(s) a month.
+
+10.6 **Finance office on-call duty.** Members of the head office finance crew placed on call receive USD 60 per on-call week, and call-outs are paid as overtime. On-call duty in the head office finance crew is limited to 1 week(s) a month.
+
+10.7 **IT support on-call duty.** Independent contractors in the IT support desk crew placed on call receive USD 40 per on-call week, and call-outs are paid as overtime. On-call duty in the IT support desk crew is limited to 2 week(s) a month.
+
+10.8 **Buying office on-call duty.** An on-call week pays members of the buying office crew USD 75; no member of the buying office crew is on call for more than 1 week(s) a month.
+
+10.9 **Contact center on-call duty.** An on-call week pays members of the customer contact center crew USD 50; no member of the customer contact center crew is on call for more than 1 week(s) a month.
+
+10.10 **Field management on-call duty.** An on-call week pays members of the regional field management crew USD 75; no member of the regional field management crew is on call for more than 2 week(s) a month.

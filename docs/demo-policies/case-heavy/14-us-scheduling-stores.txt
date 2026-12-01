@@ -1,0 +1,225 @@
+# Northwind Retail — Scheduling and Overtime: Stores (United States)
+
+Scope: The United States only. Applies to full-time employees, independent contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Schedule publication
+
+1.1 **Bakery schedule publication.** Schedules for the bakery crew are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the bakery crew affected.
+
+1.2 **Butchery schedule publication.** The manager publishes the schedule of the butchery counter crew 14 days ahead; any later change needs the consent of the person in the butchery counter crew it affects.
+
+1.3 **Checkout schedule publication.** The manager publishes the schedule of the checkout crew 7 days ahead; any later change needs the consent of the person in the checkout crew it affects.
+
+1.4 **Fresh produce schedule publication.** Schedules for the fresh produce crew are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the fresh produce crew affected.
+
+1.5 **Stockroom schedule publication.** Schedules for the stockroom crew are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the stockroom crew affected.
+
+1.6 **Service desk schedule publication.** Schedules for the customer service desk crew are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the customer service desk crew affected.
+
+1.7 **Visual merchandising schedule publication.** The manager publishes the schedule of the visual merchandising crew 14 days ahead; any later change needs the consent of the person in the visual merchandising crew it affects.
+
+1.8 **Loss prevention schedule publication.** Schedules for the loss prevention crew are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the loss prevention crew affected.
+
+1.9 **Store management schedule publication.** The manager publishes the schedule of the store management crew 7 days ahead; any later change needs the consent of the person in the store management crew it affects.
+
+1.10 **Weekend shift schedule publication.** Schedules for the weekend shift crew are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the weekend shift crew affected.
+
+## 2. Overtime approval
+
+2.1 **Bakery overtime approval.** Part-time employees in the bakery crew work overtime only with prior approval from the area manager, up to 3 hours a day. Overtime in the bakery crew is paid with a 50% premium.
+
+2.2 **Butchery overtime approval.** Overtime by full-time employees in the butchery counter crew needs advance approval from the store manager and is capped at 3 hours a day; the butchery counter crew receive a 50% premium on it.
+
+2.3 **Checkout overtime approval.** Part-time employees in the checkout crew work overtime only with prior approval from the department head, up to 3 hours a day. Overtime in the checkout crew is paid with a 50% premium.
+
+2.4 **Fresh produce overtime approval.** Overtime by members of the fresh produce crew needs advance approval from the store manager and is capped at 4 hours a day; the fresh produce crew receive a 50% premium on it.
+
+2.5 **Stockroom overtime approval.** Overtime by part-time employees in the stockroom crew needs advance approval from the HR business partner in Austin and is capped at 4 hours a day; the stockroom crew receive a 50% premium on it.
+
+2.6 **Service desk overtime approval.** Overtime by temporary workers in the customer service desk crew needs advance approval from the store manager and is capped at 3 hours a day; the customer service desk crew receive a 50% premium on it.
+
+2.7 **Visual merchandising overtime approval.** Members of the visual merchandising crew work overtime only with prior approval from the area manager, up to 4 hours a day. Overtime in the visual merchandising crew is paid with a 50% premium.
+
+2.8 **Loss prevention overtime approval.** Overtime by part-time employees in the loss prevention crew needs advance approval from the operations director and is capped at 4 hours a day; the loss prevention crew receive a 50% premium on it.
+
+2.9 **Store management overtime approval.** Temporary workers in the store management crew work overtime only with prior approval from the store manager, up to 4 hours a day. Overtime in the store management crew is paid with a 50% premium.
+
+2.10 **Weekend shift overtime approval.** Members of the weekend shift crew work overtime only with prior approval from the area manager, up to 4 hours a day. Overtime in the weekend shift crew is paid with a 50% premium.
+
+## 3. Weekly overtime cap
+
+3.1 **Bakery weekly overtime cap.** Full-time employees in the bakery crew work no more than 12 hours of overtime a week; a higher figure for the bakery crew needs written approval from the operations director.
+
+3.2 **Butchery weekly overtime cap.** Overtime for part-time employees in the butchery counter crew may not exceed 10 hours a week. Above that cap, the store manager approves in writing for the butchery counter crew.
+
+3.3 **Checkout weekly overtime cap.** Full-time employees in the checkout crew work no more than 8 hours of overtime a week; a higher figure for the checkout crew needs written approval from the operations director.
+
+3.4 **Fresh produce weekly overtime cap.** Full-time employees in the fresh produce crew work no more than 8 hours of overtime a week; a higher figure for the fresh produce crew needs written approval from the store manager.
+
+3.5 **Stockroom weekly overtime cap.** Full-time employees in the stockroom crew work no more than 12 hours of overtime a week; a higher figure for the stockroom crew needs written approval from the operations director.
+
+3.6 **Service desk weekly overtime cap.** Overtime for members of the customer service desk crew may not exceed 8 hours a week. Above that cap, the HR business partner in Austin approves in writing for the customer service desk crew.
+
+3.7 **Visual merchandising weekly overtime cap.** Overtime for temporary workers in the visual merchandising crew may not exceed 10 hours a week. Above that cap, the operations director approves in writing for the visual merchandising crew.
+
+3.8 **Loss prevention weekly overtime cap.** Full-time employees in the loss prevention crew work no more than 10 hours of overtime a week; a higher figure for the loss prevention crew needs written approval from the store manager.
+
+3.9 **Store management weekly overtime cap.** Overtime for members of the store management crew may not exceed 12 hours a week. Above that cap, the store manager approves in writing for the store management crew.
+
+3.10 **Weekend shift weekly overtime cap.** Members of the weekend shift crew work no more than 12 hours of overtime a week; a higher figure for the weekend shift crew needs written approval from the operations director.
+
+## 4. Rest between shifts
+
+4.1 **Bakery rest between shifts.** There are at least 10 hours of rest between the shifts of members of the bakery crew; the HR app rejects rosters of the bakery crew that break it.
+
+4.2 **Butchery rest between shifts.** Members of the butchery counter crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the butchery counter crew is blocked in the HR app.
+
+4.3 **Checkout rest between shifts.** Part-time employees in the checkout crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the checkout crew is blocked in the HR app.
+
+4.4 **Fresh produce rest between shifts.** Members of the fresh produce crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the fresh produce crew is blocked in the HR app.
+
+4.5 **Stockroom rest between shifts.** There are at least 10 hours of rest between the shifts of temporary workers in the stockroom crew; the HR app rejects rosters of the stockroom crew that break it.
+
+4.6 **Service desk rest between shifts.** There are at least 8 hours of rest between the shifts of full-time employees in the customer service desk crew; the HR app rejects rosters of the customer service desk crew that break it.
+
+4.7 **Visual merchandising rest between shifts.** Full-time employees in the visual merchandising crew have at least 8 consecutive hours of rest between two shifts. A roster that breaks this rule for the visual merchandising crew is blocked in the HR app.
+
+4.8 **Loss prevention rest between shifts.** There are at least 10 hours of rest between the shifts of independent contractors in the loss prevention crew; the HR app rejects rosters of the loss prevention crew that break it.
+
+4.9 **Store management rest between shifts.** Full-time employees in the store management crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the store management crew is blocked in the HR app.
+
+4.10 **Weekend shift rest between shifts.** Temporary workers in the weekend shift crew have at least 10 consecutive hours of rest between two shifts. A roster that breaks this rule for the weekend shift crew is blocked in the HR app.
+
+## 5. Meal breaks
+
+5.1 **Bakery meal breaks.** Part-time employees in the bakery crew on shifts longer than 6 hours take a meal break of at least 45 minutes. Breaks in the bakery crew are staggered so the area is never left unattended.
+
+5.2 **Butchery meal breaks.** A meal break of 45 minutes or more is taken by members of the butchery counter crew on shifts over 6 hours; the manager of the butchery counter crew staggers the breaks.
+
+5.3 **Checkout meal breaks.** A meal break of 60 minutes or more is taken by part-time employees in the checkout crew on shifts over 6 hours; the manager of the checkout crew staggers the breaks.
+
+5.4 **Fresh produce meal breaks.** A meal break of 45 minutes or more is taken by part-time employees in the fresh produce crew on shifts over 5 hours; the manager of the fresh produce crew staggers the breaks.
+
+5.5 **Stockroom meal breaks.** A meal break of 30 minutes or more is taken by members of the stockroom crew on shifts over 5 hours; the manager of the stockroom crew staggers the breaks.
+
+5.6 **Service desk meal breaks.** A meal break of 45 minutes or more is taken by full-time employees in the customer service desk crew on shifts over 6 hours; the manager of the customer service desk crew staggers the breaks.
+
+5.7 **Visual merchandising meal breaks.** A meal break of 45 minutes or more is taken by members of the visual merchandising crew on shifts over 5 hours; the manager of the visual merchandising crew staggers the breaks.
+
+5.8 **Loss prevention meal breaks.** A meal break of 60 minutes or more is taken by full-time employees in the loss prevention crew on shifts over 5 hours; the manager of the loss prevention crew staggers the breaks.
+
+5.9 **Store management meal breaks.** A meal break of 60 minutes or more is taken by members of the store management crew on shifts over 6 hours; the manager of the store management crew staggers the breaks.
+
+5.10 **Weekend shift meal breaks.** A meal break of 45 minutes or more is taken by part-time employees in the weekend shift crew on shifts over 6 hours; the manager of the weekend shift crew staggers the breaks.
+
+## 6. Shift swaps
+
+6.1 **Bakery shift swaps.** Up to 3 shift swaps a month are allowed within the bakery crew, approved by the operations director 24 hours before the shift starts.
+
+6.2 **Butchery shift swaps.** Part-time employees in the butchery counter crew may swap up to 4 shifts a month with a colleague in the same role, approved by the operations director at least 48 hours before the shift. Swaps outside the butchery counter crew are not allowed.
+
+6.3 **Checkout shift swaps.** Members of the checkout crew may swap up to 4 shifts a month with a colleague in the same role, approved by the area manager at least 24 hours before the shift. Swaps outside the checkout crew are not allowed.
+
+6.4 **Fresh produce shift swaps.** Up to 2 shift swaps a month are allowed within the fresh produce crew, approved by the store manager 48 hours before the shift starts.
+
+6.5 **Stockroom shift swaps.** Up to 2 shift swaps a month are allowed within the stockroom crew, approved by the department head 48 hours before the shift starts.
+
+6.6 **Service desk shift swaps.** Members of the customer service desk crew may swap up to 4 shifts a month with a colleague in the same role, approved by the HR business partner in Austin at least 48 hours before the shift. Swaps outside the customer service desk crew are not allowed.
+
+6.7 **Visual merchandising shift swaps.** Up to 4 shift swaps a month are allowed within the visual merchandising crew, approved by the area manager 24 hours before the shift starts.
+
+6.8 **Loss prevention shift swaps.** Part-time employees in the loss prevention crew may swap up to 4 shifts a month with a colleague in the same role, approved by the HR business partner in Austin at least 48 hours before the shift. Swaps outside the loss prevention crew are not allowed.
+
+6.9 **Store management shift swaps.** Up to 4 shift swaps a month are allowed within the store management crew, approved by the area manager 48 hours before the shift starts.
+
+6.10 **Weekend shift shift swaps.** Up to 3 shift swaps a month are allowed within the weekend shift crew, approved by the operations director 48 hours before the shift starts.
+
+## 7. Time clock corrections
+
+7.1 **Bakery time clock corrections.** Missed clock-ins in the bakery crew are corrected by the manager within 5 days with a reason recorded. More than 4 corrections a month for one person in the bakery crew go to the area manager.
+
+7.2 **Butchery time clock corrections.** Missed clock-ins in the butchery counter crew are corrected by the manager within 2 days with a reason recorded. More than 3 corrections a month for one person in the butchery counter crew go to the store manager.
+
+7.3 **Checkout time clock corrections.** Missed clock-ins in the checkout crew are corrected by the manager within 2 days with a reason recorded. More than 3 corrections a month for one person in the checkout crew go to the HR business partner in Austin.
+
+7.4 **Fresh produce time clock corrections.** The manager of the fresh produce crew fixes a missed clock-in within 3 days; a member of the fresh produce crew with over 3 corrections in a month is referred to the operations director.
+
+7.5 **Stockroom time clock corrections.** Missed clock-ins in the stockroom crew are corrected by the manager within 2 days with a reason recorded. More than 4 corrections a month for one person in the stockroom crew go to the HR business partner in Austin.
+
+7.6 **Service desk time clock corrections.** The manager of the customer service desk crew fixes a missed clock-in within 2 days; a member of the customer service desk crew with over 3 corrections in a month is referred to the department head.
+
+7.7 **Visual merchandising time clock corrections.** Missed clock-ins in the visual merchandising crew are corrected by the manager within 5 days with a reason recorded. More than 4 corrections a month for one person in the visual merchandising crew go to the area manager.
+
+7.8 **Loss prevention time clock corrections.** Missed clock-ins in the loss prevention crew are corrected by the manager within 5 days with a reason recorded. More than 3 corrections a month for one person in the loss prevention crew go to the area manager.
+
+7.9 **Store management time clock corrections.** The manager of the store management crew fixes a missed clock-in within 5 days; a member of the store management crew with over 4 corrections in a month is referred to the operations director.
+
+7.10 **Weekend shift time clock corrections.** Missed clock-ins in the weekend shift crew are corrected by the manager within 5 days with a reason recorded. More than 4 corrections a month for one person in the weekend shift crew go to the HR business partner in Austin.
+
+## 8. Split shifts
+
+8.1 **Bakery split shifts.** Split shifts for members of the bakery crew are limited to 1 a week with a gap of 3 hours or less, and only with the written consent of the member of the bakery crew.
+
+8.2 **Butchery split shifts.** Split shifts for temporary workers in the butchery counter crew are limited to 3 a week with a gap of 4 hours or less, and only with the written consent of the member of the butchery counter crew.
+
+8.3 **Checkout split shifts.** Split shifts for members of the checkout crew are limited to 3 a week with a gap of 3 hours or less, and only with the written consent of the member of the checkout crew.
+
+8.4 **Fresh produce split shifts.** Part-time employees in the fresh produce crew may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 3 hours. Split shifts in the fresh produce crew need the employee's written agreement.
+
+8.5 **Stockroom split shifts.** Full-time employees in the stockroom crew may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 2 hours. Split shifts in the stockroom crew need the employee's written agreement.
+
+8.6 **Service desk split shifts.** Members of the customer service desk crew may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 2 hours. Split shifts in the customer service desk crew need the employee's written agreement.
+
+8.7 **Visual merchandising split shifts.** Split shifts for members of the visual merchandising crew are limited to 1 a week with a gap of 2 hours or less, and only with the written consent of the member of the visual merchandising crew.
+
+8.8 **Loss prevention split shifts.** Split shifts for full-time employees in the loss prevention crew are limited to 3 a week with a gap of 4 hours or less, and only with the written consent of the member of the loss prevention crew.
+
+8.9 **Store management split shifts.** Split shifts for members of the store management crew are limited to 2 a week with a gap of 4 hours or less, and only with the written consent of the member of the store management crew.
+
+8.10 **Weekend shift split shifts.** Part-time employees in the weekend shift crew may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 3 hours. Split shifts in the weekend shift crew need the employee's written agreement.
+
+## 9. Sunday work
+
+9.1 **Bakery Sunday work.** Full-time employees in the bakery crew work no more than 3 Sunday(s) a month. Each Sunday worked in the bakery crew is paid at a 100% premium or compensated with a day off within 7 days.
+
+9.2 **Butchery Sunday work.** Sunday work by temporary workers in the butchery counter crew is limited to 3 a month; the butchery counter crew receive a 100% premium or a day off within 7 days.
+
+9.3 **Checkout Sunday work.** Sunday work by full-time employees in the checkout crew is limited to 3 a month; the checkout crew receive a 50% premium or a day off within 7 days.
+
+9.4 **Fresh produce Sunday work.** Sunday work by temporary workers in the fresh produce crew is limited to 3 a month; the fresh produce crew receive a 100% premium or a day off within 15 days.
+
+9.5 **Stockroom Sunday work.** Sunday work by full-time employees in the stockroom crew is limited to 2 a month; the stockroom crew receive a 50% premium or a day off within 15 days.
+
+9.6 **Service desk Sunday work.** Sunday work by members of the customer service desk crew is limited to 1 a month; the customer service desk crew receive a 100% premium or a day off within 15 days.
+
+9.7 **Visual merchandising Sunday work.** Members of the visual merchandising crew work no more than 3 Sunday(s) a month. Each Sunday worked in the visual merchandising crew is paid at a 100% premium or compensated with a day off within 7 days.
+
+9.8 **Loss prevention Sunday work.** Sunday work by part-time employees in the loss prevention crew is limited to 3 a month; the loss prevention crew receive a 100% premium or a day off within 7 days.
+
+9.9 **Store management Sunday work.** Temporary workers in the store management crew work no more than 2 Sunday(s) a month. Each Sunday worked in the store management crew is paid at a 50% premium or compensated with a day off within 15 days.
+
+9.10 **Weekend shift Sunday work.** Members of the weekend shift crew work no more than 2 Sunday(s) a month. Each Sunday worked in the weekend shift crew is paid at a 100% premium or compensated with a day off within 7 days.
+
+## 10. On-call duty
+
+10.1 **Bakery on-call duty.** Independent contractors in the bakery crew placed on call receive USD 75 per on-call week, and call-outs are paid as overtime. On-call duty in the bakery crew is limited to 1 week(s) a month.
+
+10.2 **Butchery on-call duty.** Temporary workers in the butchery counter crew placed on call receive USD 75 per on-call week, and call-outs are paid as overtime. On-call duty in the butchery counter crew is limited to 1 week(s) a month.
+
+10.3 **Checkout on-call duty.** An on-call week pays independent contractors in the checkout crew USD 50; no member of the checkout crew is on call for more than 2 week(s) a month.
+
+10.4 **Fresh produce on-call duty.** An on-call week pays members of the fresh produce crew USD 50; no member of the fresh produce crew is on call for more than 1 week(s) a month.
+
+10.5 **Stockroom on-call duty.** Members of the stockroom crew placed on call receive USD 60 per on-call week, and call-outs are paid as overtime. On-call duty in the stockroom crew is limited to 2 week(s) a month.
+
+10.6 **Service desk on-call duty.** Independent contractors in the customer service desk crew placed on call receive USD 40 per on-call week, and call-outs are paid as overtime. On-call duty in the customer service desk crew is limited to 2 week(s) a month.
+
+10.7 **Visual merchandising on-call duty.** Independent contractors in the visual merchandising crew placed on call receive USD 60 per on-call week, and call-outs are paid as overtime. On-call duty in the visual merchandising crew is limited to 2 week(s) a month.
+
+10.8 **Loss prevention on-call duty.** An on-call week pays independent contractors in the loss prevention crew USD 60; no member of the loss prevention crew is on call for more than 2 week(s) a month.
+
+10.9 **Store management on-call duty.** An on-call week pays part-time employees in the store management crew USD 75; no member of the store management crew is on call for more than 1 week(s) a month.
+
+10.10 **Weekend shift on-call duty.** Part-time employees in the weekend shift crew placed on call receive USD 50 per on-call week, and call-outs are paid as overtime. On-call duty in the weekend shift crew is limited to 1 week(s) a month.

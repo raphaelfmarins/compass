@@ -1,0 +1,225 @@
+# Northwind Retail — Sickness Absence and Return to Work (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, PJ contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Sickness notification
+
+1.1 **Field management sickness notification.** Members of the regional field management team who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the regional field management team.
+
+1.2 **Contact center sickness notification.** Members of the customer contact center team who are sick inform their manager before the start of the shift and no later than 4 hours after it. A text message to the manager on duty is enough for the customer contact center team.
+
+1.3 **Forklift sickness notification.** Sickness absence in the forklift operator team is reported by members of the forklift operator team to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.4 **Visual merchandising sickness notification.** Sickness absence in the visual merchandising team is reported by part-time employees in the visual merchandising team to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.5 **Checkout sickness notification.** Sickness absence in the checkout team is reported by members of the checkout team to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.6 **Service desk sickness notification.** Part-time employees in the customer service desk team who are sick inform their manager before the start of the shift and no later than 4 hours after it. A text message to the manager on duty is enough for the customer service desk team.
+
+1.7 **Stockroom sickness notification.** Members of the stockroom team who are sick inform their manager before the start of the shift and no later than 4 hours after it. A text message to the manager on duty is enough for the stockroom team.
+
+1.8 **Warehouse sickness notification.** Temporary workers in the distribution center warehouse team who are sick inform their manager before the start of the shift and no later than 4 hours after it. A text message to the manager on duty is enough for the distribution center warehouse team.
+
+1.9 **Overnight replenishment sickness notification.** Part-time employees in the overnight replenishment team who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the overnight replenishment team.
+
+1.10 **IT support sickness notification.** Sickness absence in the IT support desk team is reported by CLT employees in the IT support desk team to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+## 2. Medical certificate deadline
+
+2.1 **Finance office medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of temporary workers in the head office finance team; HR may accept a justified delay from the head office finance team.
+
+2.2 **Field management medical certificate deadline.** Part-time employees in the regional field management team send the medical certificate through the HR app within 2 days of the first day of absence. Late certificates from the regional field management team are accepted when the delay is justified.
+
+2.3 **Warehouse medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of part-time employees in the distribution center warehouse team; HR may accept a justified delay from the distribution center warehouse team.
+
+2.4 **Buying office medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of temporary workers in the buying office team; HR may accept a justified delay from the buying office team.
+
+2.5 **Weekend shift medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of members of the weekend shift team; HR may accept a justified delay from the weekend shift team.
+
+2.6 **Butchery medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of CLT employees in the butchery counter team; HR may accept a justified delay from the butchery counter team.
+
+2.7 **Store management medical certificate deadline.** CLT employees in the store management team send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the store management team are accepted when the delay is justified.
+
+2.8 **Forklift medical certificate deadline.** Temporary workers in the forklift operator team send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the forklift operator team are accepted when the delay is justified.
+
+2.9 **Contact center medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of temporary workers in the customer contact center team; HR may accept a justified delay from the customer contact center team.
+
+2.10 **Loss prevention medical certificate deadline.** A medical certificate reaches HR within 2 days of the first sick day of temporary workers in the loss prevention team; HR may accept a justified delay from the loss prevention team.
+
+## 3. Self-certified absence
+
+3.1 **Bakery self-certified absence.** Members of the bakery team may be absent for up to 1 day(s) in a row without a certificate, no more than 2 times a year. Beyond that, the bakery team provide a certificate from the first day.
+
+3.2 **Visual merchandising self-certified absence.** Members of the visual merchandising team may be absent for up to 1 day(s) in a row without a certificate, no more than 2 times a year. Beyond that, the visual merchandising team provide a certificate from the first day.
+
+3.3 **Store management self-certified absence.** Members of the store management team may be absent for up to 1 day(s) in a row without a certificate, no more than 4 times a year. Beyond that, the store management team provide a certificate from the first day.
+
+3.4 **Fresh produce self-certified absence.** Members of the fresh produce team may be absent for up to 2 day(s) in a row without a certificate, no more than 4 times a year. Beyond that, the fresh produce team provide a certificate from the first day.
+
+3.5 **Loss prevention self-certified absence.** Part-time employees in the loss prevention team may be absent for up to 3 day(s) in a row without a certificate, no more than 3 times a year. Beyond that, the loss prevention team provide a certificate from the first day.
+
+3.6 **Field management self-certified absence.** Self-certified sickness of up to 3 day(s) is allowed 2 times a year for members of the regional field management team; after that, the regional field management team need a certificate from day one.
+
+3.7 **Buying office self-certified absence.** Self-certified sickness of up to 3 day(s) is allowed 2 times a year for members of the buying office team; after that, the buying office team need a certificate from day one.
+
+3.8 **E-commerce picking self-certified absence.** Self-certified sickness of up to 3 day(s) is allowed 4 times a year for part-time employees in the e-commerce picking team; after that, the e-commerce picking team need a certificate from day one.
+
+3.9 **Checkout self-certified absence.** Part-time employees in the checkout team may be absent for up to 3 day(s) in a row without a certificate, no more than 2 times a year. Beyond that, the checkout team provide a certificate from the first day.
+
+3.10 **IT support self-certified absence.** Self-certified sickness of up to 3 day(s) is allowed 2 times a year for part-time employees in the IT support desk team; after that, the IT support desk team need a certificate from day one.
+
+## 4. Company sick pay
+
+4.1 **Bakery company sick pay.** Temporary workers in the bakery team receive full pay for the first 15 days of each sickness absence. After that, pay for the bakery team follows the statutory scheme of Brazil.
+
+4.2 **Finance office company sick pay.** Northwind pays members of the head office finance team in full for 15 days of each sickness absence; later days for the head office finance team follow the statutory rules of Brazil.
+
+4.3 **IT support company sick pay.** Members of the IT support desk team receive full pay for the first 15 days of each sickness absence. After that, pay for the IT support desk team follows the statutory scheme of Brazil.
+
+4.4 **Service desk company sick pay.** Members of the customer service desk team receive full pay for the first 15 days of each sickness absence. After that, pay for the customer service desk team follows the statutory scheme of Brazil.
+
+4.5 **Contact center company sick pay.** Northwind pays members of the customer contact center team in full for 15 days of each sickness absence; later days for the customer contact center team follow the statutory rules of Brazil.
+
+4.6 **Warehouse company sick pay.** Northwind pays CLT employees in the distribution center warehouse team in full for 15 days of each sickness absence; later days for the distribution center warehouse team follow the statutory rules of Brazil.
+
+4.7 **Loss prevention company sick pay.** Northwind pays CLT employees in the loss prevention team in full for 15 days of each sickness absence; later days for the loss prevention team follow the statutory rules of Brazil.
+
+4.8 **Fresh produce company sick pay.** Part-time employees in the fresh produce team receive full pay for the first 15 days of each sickness absence. After that, pay for the fresh produce team follows the statutory scheme of Brazil.
+
+4.9 **Field management company sick pay.** Northwind pays CLT employees in the regional field management team in full for 15 days of each sickness absence; later days for the regional field management team follow the statutory rules of Brazil.
+
+4.10 **E-commerce picking company sick pay.** Members of the e-commerce picking team receive full pay for the first 15 days of each sickness absence. After that, pay for the e-commerce picking team follows the statutory scheme of Brazil.
+
+## 5. Medical privacy
+
+5.1 **Service desk medical privacy.** No manager of the customer service desk team asks for a diagnosis or keeps certificates; HR holds the certificates of the customer service desk team for 5 years.
+
+5.2 **Stockroom medical privacy.** Managers of the stockroom team may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the stockroom team, for 5 years.
+
+5.3 **Store management medical privacy.** No manager of the store management team asks for a diagnosis or keeps certificates; HR holds the certificates of the store management team for 5 years.
+
+5.4 **Weekend shift medical privacy.** Managers of the weekend shift team may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the weekend shift team, for 5 years.
+
+5.5 **Field management medical privacy.** Managers of the regional field management team may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the regional field management team, for 5 years.
+
+5.6 **IT support medical privacy.** Managers of the IT support desk team may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the IT support desk team, for 5 years.
+
+5.7 **Overnight replenishment medical privacy.** No manager of the overnight replenishment team asks for a diagnosis or keeps certificates; HR holds the certificates of the overnight replenishment team for 5 years.
+
+5.8 **Contact center medical privacy.** Managers of the customer contact center team may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the customer contact center team, for 5 years.
+
+5.9 **Butchery medical privacy.** No manager of the butchery counter team asks for a diagnosis or keeps certificates; HR holds the certificates of the butchery counter team for 5 years.
+
+5.10 **Loss prevention medical privacy.** No manager of the loss prevention team asks for a diagnosis or keeps certificates; HR holds the certificates of the loss prevention team for 10 years.
+
+## 6. Return-to-work meeting
+
+6.1 **Store management return-to-work meeting.** After a sickness absence longer than 7 days, the manager of the store management team holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.2 **Finance office return-to-work meeting.** Members of the head office finance team back from more than 7 days of sickness meet the manager of the head office finance team within 2 working days to agree adjustments.
+
+6.3 **Contact center return-to-work meeting.** After a sickness absence longer than 10 days, the manager of the customer contact center team holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.4 **Service desk return-to-work meeting.** After a sickness absence longer than 5 days, the manager of the customer service desk team holds a return-to-work meeting within 3 working days, covering workload and adjustments and never the diagnosis.
+
+6.5 **IT support return-to-work meeting.** Members of the IT support desk team back from more than 14 days of sickness meet the manager of the IT support desk team within 2 working days to agree adjustments.
+
+6.6 **E-commerce picking return-to-work meeting.** After a sickness absence longer than 7 days, the manager of the e-commerce picking team holds a return-to-work meeting within 3 working days, covering workload and adjustments and never the diagnosis.
+
+6.7 **Forklift return-to-work meeting.** CLT employees in the forklift operator team back from more than 14 days of sickness meet the manager of the forklift operator team within 3 working days to agree adjustments.
+
+6.8 **Overnight replenishment return-to-work meeting.** After a sickness absence longer than 14 days, the manager of the overnight replenishment team holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.9 **Weekend shift return-to-work meeting.** After a sickness absence longer than 5 days, the manager of the weekend shift team holds a return-to-work meeting within 3 working days, covering workload and adjustments and never the diagnosis.
+
+6.10 **Bakery return-to-work meeting.** CLT employees in the bakery team back from more than 7 days of sickness meet the manager of the bakery team within 2 working days to agree adjustments.
+
+## 7. Fitness for work
+
+7.1 **Store management fitness for work.** A fitness-for-work note is required before members of the store management team resume work after 60 days of absence; HR asks the store management team for it.
+
+7.2 **Finance office fitness for work.** CLT employees in the head office finance team returning from an absence of 21 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the head office finance team, requests the note.
+
+7.3 **Contact center fitness for work.** Part-time employees in the customer contact center team returning from an absence of 21 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the customer contact center team, requests the note.
+
+7.4 **Butchery fitness for work.** A fitness-for-work note is required before part-time employees in the butchery counter team resume work after 21 days of absence; HR asks the butchery counter team for it.
+
+7.5 **Weekend shift fitness for work.** Members of the weekend shift team returning from an absence of 21 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the weekend shift team, requests the note.
+
+7.6 **Field management fitness for work.** Members of the regional field management team returning from an absence of 30 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the regional field management team, requests the note.
+
+7.7 **E-commerce picking fitness for work.** A fitness-for-work note is required before CLT employees in the e-commerce picking team resume work after 60 days of absence; HR asks the e-commerce picking team for it.
+
+7.8 **Loss prevention fitness for work.** Temporary workers in the loss prevention team returning from an absence of 21 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the loss prevention team, requests the note.
+
+7.9 **Fresh produce fitness for work.** A fitness-for-work note is required before members of the fresh produce team resume work after 30 days of absence; HR asks the fresh produce team for it.
+
+7.10 **Overnight replenishment fitness for work.** A fitness-for-work note is required before members of the overnight replenishment team resume work after 21 days of absence; HR asks the overnight replenishment team for it.
+
+## 8. Phased return
+
+8.1 **Store management phased return.** A phased return of up to 4 weeks at 60% or more of contracted hours is open to CLT employees in the store management team; the operations director signs the plan for the store management team.
+
+8.2 **IT support phased return.** A phased return of up to 6 weeks at 50% or more of contracted hours is open to part-time employees in the IT support desk team; the department head signs the plan for the IT support desk team.
+
+8.3 **Overnight replenishment phased return.** A phased return of up to 2 weeks at 60% or more of contracted hours is open to temporary workers in the overnight replenishment team; the HR business partner in São Paulo signs the plan for the overnight replenishment team.
+
+8.4 **Service desk phased return.** Temporary workers in the customer service desk team may return on reduced hours for up to 2 weeks after a long absence, at no less than 60% of contracted hours. The area manager approves the plan for the customer service desk team.
+
+8.5 **Delivery driver phased return.** Part-time employees in the home delivery driver team may return on reduced hours for up to 2 weeks after a long absence, at no less than 50% of contracted hours. The operations director approves the plan for the home delivery driver team.
+
+8.6 **Stockroom phased return.** Members of the stockroom team may return on reduced hours for up to 6 weeks after a long absence, at no less than 60% of contracted hours. The area manager approves the plan for the stockroom team.
+
+8.7 **Visual merchandising phased return.** A phased return of up to 6 weeks at 50% or more of contracted hours is open to temporary workers in the visual merchandising team; the HR business partner in São Paulo signs the plan for the visual merchandising team.
+
+8.8 **Bakery phased return.** A phased return of up to 2 weeks at 50% or more of contracted hours is open to temporary workers in the bakery team; the HR business partner in São Paulo signs the plan for the bakery team.
+
+8.9 **Forklift phased return.** Members of the forklift operator team may return on reduced hours for up to 6 weeks after a long absence, at no less than 50% of contracted hours. The department head approves the plan for the forklift operator team.
+
+8.10 **Field management phased return.** CLT employees in the regional field management team may return on reduced hours for up to 4 weeks after a long absence, at no less than 60% of contracted hours. The store manager approves the plan for the regional field management team.
+
+## 9. Sickness during vacation
+
+9.1 **Weekend shift sickness during vacation.** Vacation days lost to certified sickness are given back to members of the weekend shift team if HR receives the certificate within 5 days; the weekend shift team reschedule them with their manager.
+
+9.2 **Visual merchandising sickness during vacation.** Vacation days lost to certified sickness are given back to part-time employees in the visual merchandising team if HR receives the certificate within 7 days; the visual merchandising team reschedule them with their manager.
+
+9.3 **Bakery sickness during vacation.** Vacation days lost to certified sickness are given back to part-time employees in the bakery team if HR receives the certificate within 3 days; the bakery team reschedule them with their manager.
+
+9.4 **Fresh produce sickness during vacation.** Vacation days lost to certified sickness are given back to CLT employees in the fresh produce team if HR receives the certificate within 3 days; the fresh produce team reschedule them with their manager.
+
+9.5 **E-commerce picking sickness during vacation.** Vacation days lost to certified sickness are given back to CLT employees in the e-commerce picking team if HR receives the certificate within 3 days; the e-commerce picking team reschedule them with their manager.
+
+9.6 **Overnight replenishment sickness during vacation.** Members of the overnight replenishment team who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the overnight replenishment team.
+
+9.7 **Warehouse sickness during vacation.** Members of the distribution center warehouse team who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the distribution center warehouse team.
+
+9.8 **Buying office sickness during vacation.** Vacation days lost to certified sickness are given back to CLT employees in the buying office team if HR receives the certificate within 7 days; the buying office team reschedule them with their manager.
+
+9.9 **Butchery sickness during vacation.** Vacation days lost to certified sickness are given back to part-time employees in the butchery counter team if HR receives the certificate within 5 days; the butchery counter team reschedule them with their manager.
+
+9.10 **Loss prevention sickness during vacation.** CLT employees in the loss prevention team who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the loss prevention team.
+
+## 10. Medical appointments
+
+10.1 **IT support medical appointments.** Paid time of up to 2 hours a month covers medical appointments of members of the IT support desk team; the IT support desk team give their manager 2 days' notice.
+
+10.2 **Contact center medical appointments.** Paid time of up to 4 hours a month covers medical appointments of part-time employees in the customer contact center team; the customer contact center team give their manager 2 days' notice.
+
+10.3 **Field management medical appointments.** Paid time of up to 4 hours a month covers medical appointments of part-time employees in the regional field management team; the regional field management team give their manager 2 days' notice.
+
+10.4 **E-commerce picking medical appointments.** Members of the e-commerce picking team receive up to 4 hours of paid time a month for medical appointments that cannot be held outside working hours, with 2 days' notice to the manager of the e-commerce picking team.
+
+10.5 **Visual merchandising medical appointments.** Paid time of up to 2 hours a month covers medical appointments of temporary workers in the visual merchandising team; the visual merchandising team give their manager 3 days' notice.
+
+10.6 **Delivery driver medical appointments.** Part-time employees in the home delivery driver team receive up to 3 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the home delivery driver team.
+
+10.7 **Forklift medical appointments.** Paid time of up to 4 hours a month covers medical appointments of part-time employees in the forklift operator team; the forklift operator team give their manager 2 days' notice.
+
+10.8 **Overnight replenishment medical appointments.** Temporary workers in the overnight replenishment team receive up to 3 hours of paid time a month for medical appointments that cannot be held outside working hours, with 2 days' notice to the manager of the overnight replenishment team.
+
+10.9 **Fresh produce medical appointments.** Paid time of up to 4 hours a month covers medical appointments of temporary workers in the fresh produce team; the fresh produce team give their manager 2 days' notice.
+
+10.10 **Checkout medical appointments.** Members of the checkout team receive up to 2 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the checkout team.

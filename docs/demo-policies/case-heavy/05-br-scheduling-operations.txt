@@ -1,0 +1,225 @@
+# Northwind Retail — Scheduling and Overtime: Distribution, Delivery and Head Office (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, PJ contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Schedule publication
+
+1.1 **Warehouse schedule publication.** Schedules for the distribution center warehouse team are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the distribution center warehouse team affected.
+
+1.2 **Forklift schedule publication.** The manager publishes the schedule of the forklift operator team 14 days ahead; any later change needs the consent of the person in the forklift operator team it affects.
+
+1.3 **Delivery driver schedule publication.** Schedules for the home delivery driver team are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the home delivery driver team affected.
+
+1.4 **Overnight replenishment schedule publication.** Schedules for the overnight replenishment team are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the overnight replenishment team affected.
+
+1.5 **E-commerce picking schedule publication.** Schedules for the e-commerce picking team are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the e-commerce picking team affected.
+
+1.6 **Finance office schedule publication.** Schedules for the head office finance team are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the head office finance team affected.
+
+1.7 **IT support schedule publication.** The manager publishes the schedule of the IT support desk team 10 days ahead; any later change needs the consent of the person in the IT support desk team it affects.
+
+1.8 **Buying office schedule publication.** Schedules for the buying office team are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the buying office team affected.
+
+1.9 **Contact center schedule publication.** The manager publishes the schedule of the customer contact center team 14 days ahead; any later change needs the consent of the person in the customer contact center team it affects.
+
+1.10 **Field management schedule publication.** Schedules for the regional field management team are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the regional field management team affected.
+
+## 2. Overtime approval
+
+2.1 **Warehouse overtime approval.** Part-time employees in the distribution center warehouse team work overtime only with prior approval from the department head, up to 2 hours a day. Overtime in the distribution center warehouse team is paid with a 70% premium.
+
+2.2 **Forklift overtime approval.** Overtime by members of the forklift operator team needs advance approval from the area manager and is capped at 2 hours a day; the forklift operator team receive a 70% premium on it.
+
+2.3 **Delivery driver overtime approval.** Part-time employees in the home delivery driver team work overtime only with prior approval from the store manager, up to 2 hours a day. Overtime in the home delivery driver team is paid with a 60% premium.
+
+2.4 **Overnight replenishment overtime approval.** Overtime by members of the overnight replenishment team needs advance approval from the store manager and is capped at 2 hours a day; the overnight replenishment team receive a 60% premium on it.
+
+2.5 **E-commerce picking overtime approval.** CLT employees in the e-commerce picking team work overtime only with prior approval from the store manager, up to 2 hours a day. Overtime in the e-commerce picking team is paid with a 60% premium.
+
+2.6 **Finance office overtime approval.** Temporary workers in the head office finance team work overtime only with prior approval from the store manager, up to 2 hours a day. Overtime in the head office finance team is paid with a 60% premium.
+
+2.7 **IT support overtime approval.** Members of the IT support desk team work overtime only with prior approval from the operations director, up to 2 hours a day. Overtime in the IT support desk team is paid with a 50% premium.
+
+2.8 **Buying office overtime approval.** CLT employees in the buying office team work overtime only with prior approval from the area manager, up to 2 hours a day. Overtime in the buying office team is paid with a 70% premium.
+
+2.9 **Contact center overtime approval.** Overtime by CLT employees in the customer contact center team needs advance approval from the store manager and is capped at 2 hours a day; the customer contact center team receive a 50% premium on it.
+
+2.10 **Field management overtime approval.** Overtime by part-time employees in the regional field management team needs advance approval from the store manager and is capped at 2 hours a day; the regional field management team receive a 50% premium on it.
+
+## 3. Weekly overtime cap
+
+3.1 **Warehouse weekly overtime cap.** Overtime for members of the distribution center warehouse team may not exceed 12 hours a week. Above that cap, the area manager approves in writing for the distribution center warehouse team.
+
+3.2 **Forklift weekly overtime cap.** CLT employees in the forklift operator team work no more than 8 hours of overtime a week; a higher figure for the forklift operator team needs written approval from the department head.
+
+3.3 **Delivery driver weekly overtime cap.** Members of the home delivery driver team work no more than 12 hours of overtime a week; a higher figure for the home delivery driver team needs written approval from the department head.
+
+3.4 **Overnight replenishment weekly overtime cap.** Overtime for CLT employees in the overnight replenishment team may not exceed 8 hours a week. Above that cap, the HR business partner in São Paulo approves in writing for the overnight replenishment team.
+
+3.5 **E-commerce picking weekly overtime cap.** Overtime for CLT employees in the e-commerce picking team may not exceed 8 hours a week. Above that cap, the department head approves in writing for the e-commerce picking team.
+
+3.6 **Finance office weekly overtime cap.** Overtime for part-time employees in the head office finance team may not exceed 8 hours a week. Above that cap, the operations director approves in writing for the head office finance team.
+
+3.7 **IT support weekly overtime cap.** Members of the IT support desk team work no more than 8 hours of overtime a week; a higher figure for the IT support desk team needs written approval from the department head.
+
+3.8 **Buying office weekly overtime cap.** Temporary workers in the buying office team work no more than 12 hours of overtime a week; a higher figure for the buying office team needs written approval from the area manager.
+
+3.9 **Contact center weekly overtime cap.** Overtime for members of the customer contact center team may not exceed 12 hours a week. Above that cap, the HR business partner in São Paulo approves in writing for the customer contact center team.
+
+3.10 **Field management weekly overtime cap.** Temporary workers in the regional field management team work no more than 8 hours of overtime a week; a higher figure for the regional field management team needs written approval from the department head.
+
+## 4. Rest between shifts
+
+4.1 **Warehouse rest between shifts.** There are at least 11 hours of rest between the shifts of part-time employees in the distribution center warehouse team; the HR app rejects rosters of the distribution center warehouse team that break it.
+
+4.2 **Forklift rest between shifts.** There are at least 11 hours of rest between the shifts of part-time employees in the forklift operator team; the HR app rejects rosters of the forklift operator team that break it.
+
+4.3 **Delivery driver rest between shifts.** There are at least 11 hours of rest between the shifts of temporary workers in the home delivery driver team; the HR app rejects rosters of the home delivery driver team that break it.
+
+4.4 **Overnight replenishment rest between shifts.** There are at least 11 hours of rest between the shifts of members of the overnight replenishment team; the HR app rejects rosters of the overnight replenishment team that break it.
+
+4.5 **E-commerce picking rest between shifts.** There are at least 11 hours of rest between the shifts of PJ contractors in the e-commerce picking team; the HR app rejects rosters of the e-commerce picking team that break it.
+
+4.6 **Finance office rest between shifts.** There are at least 11 hours of rest between the shifts of CLT employees in the head office finance team; the HR app rejects rosters of the head office finance team that break it.
+
+4.7 **IT support rest between shifts.** There are at least 11 hours of rest between the shifts of PJ contractors in the IT support desk team; the HR app rejects rosters of the IT support desk team that break it.
+
+4.8 **Buying office rest between shifts.** Part-time employees in the buying office team have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the buying office team is blocked in the HR app.
+
+4.9 **Contact center rest between shifts.** There are at least 11 hours of rest between the shifts of members of the customer contact center team; the HR app rejects rosters of the customer contact center team that break it.
+
+4.10 **Field management rest between shifts.** There are at least 11 hours of rest between the shifts of members of the regional field management team; the HR app rejects rosters of the regional field management team that break it.
+
+## 5. Meal breaks
+
+5.1 **Warehouse meal breaks.** A meal break of 45 minutes or more is taken by CLT employees in the distribution center warehouse team on shifts over 5 hours; the manager of the distribution center warehouse team staggers the breaks.
+
+5.2 **Forklift meal breaks.** A meal break of 60 minutes or more is taken by temporary workers in the forklift operator team on shifts over 6 hours; the manager of the forklift operator team staggers the breaks.
+
+5.3 **Delivery driver meal breaks.** CLT employees in the home delivery driver team on shifts longer than 5 hours take a meal break of at least 60 minutes. Breaks in the home delivery driver team are staggered so the area is never left unattended.
+
+5.4 **Overnight replenishment meal breaks.** A meal break of 60 minutes or more is taken by members of the overnight replenishment team on shifts over 5 hours; the manager of the overnight replenishment team staggers the breaks.
+
+5.5 **E-commerce picking meal breaks.** Part-time employees in the e-commerce picking team on shifts longer than 5 hours take a meal break of at least 60 minutes. Breaks in the e-commerce picking team are staggered so the area is never left unattended.
+
+5.6 **Finance office meal breaks.** Part-time employees in the head office finance team on shifts longer than 6 hours take a meal break of at least 45 minutes. Breaks in the head office finance team are staggered so the area is never left unattended.
+
+5.7 **IT support meal breaks.** A meal break of 30 minutes or more is taken by part-time employees in the IT support desk team on shifts over 5 hours; the manager of the IT support desk team staggers the breaks.
+
+5.8 **Buying office meal breaks.** A meal break of 45 minutes or more is taken by part-time employees in the buying office team on shifts over 5 hours; the manager of the buying office team staggers the breaks.
+
+5.9 **Contact center meal breaks.** A meal break of 60 minutes or more is taken by temporary workers in the customer contact center team on shifts over 6 hours; the manager of the customer contact center team staggers the breaks.
+
+5.10 **Field management meal breaks.** A meal break of 45 minutes or more is taken by members of the regional field management team on shifts over 6 hours; the manager of the regional field management team staggers the breaks.
+
+## 6. Shift swaps
+
+6.1 **Warehouse shift swaps.** Up to 3 shift swaps a month are allowed within the distribution center warehouse team, approved by the HR business partner in São Paulo 24 hours before the shift starts.
+
+6.2 **Forklift shift swaps.** Part-time employees in the forklift operator team may swap up to 3 shifts a month with a colleague in the same role, approved by the area manager at least 48 hours before the shift. Swaps outside the forklift operator team are not allowed.
+
+6.3 **Delivery driver shift swaps.** Up to 4 shift swaps a month are allowed within the home delivery driver team, approved by the area manager 24 hours before the shift starts.
+
+6.4 **Overnight replenishment shift swaps.** Up to 4 shift swaps a month are allowed within the overnight replenishment team, approved by the store manager 24 hours before the shift starts.
+
+6.5 **E-commerce picking shift swaps.** Up to 3 shift swaps a month are allowed within the e-commerce picking team, approved by the HR business partner in São Paulo 24 hours before the shift starts.
+
+6.6 **Finance office shift swaps.** Up to 4 shift swaps a month are allowed within the head office finance team, approved by the department head 24 hours before the shift starts.
+
+6.7 **IT support shift swaps.** CLT employees in the IT support desk team may swap up to 3 shifts a month with a colleague in the same role, approved by the store manager at least 48 hours before the shift. Swaps outside the IT support desk team are not allowed.
+
+6.8 **Buying office shift swaps.** CLT employees in the buying office team may swap up to 3 shifts a month with a colleague in the same role, approved by the department head at least 24 hours before the shift. Swaps outside the buying office team are not allowed.
+
+6.9 **Contact center shift swaps.** Members of the customer contact center team may swap up to 4 shifts a month with a colleague in the same role, approved by the department head at least 48 hours before the shift. Swaps outside the customer contact center team are not allowed.
+
+6.10 **Field management shift swaps.** Up to 2 shift swaps a month are allowed within the regional field management team, approved by the area manager 48 hours before the shift starts.
+
+## 7. Time clock corrections
+
+7.1 **Warehouse time clock corrections.** The manager of the distribution center warehouse team fixes a missed clock-in within 2 days; a member of the distribution center warehouse team with over 3 corrections in a month is referred to the area manager.
+
+7.2 **Forklift time clock corrections.** The manager of the forklift operator team fixes a missed clock-in within 2 days; a member of the forklift operator team with over 3 corrections in a month is referred to the operations director.
+
+7.3 **Delivery driver time clock corrections.** Missed clock-ins in the home delivery driver team are corrected by the manager within 3 days with a reason recorded. More than 3 corrections a month for one person in the home delivery driver team go to the area manager.
+
+7.4 **Overnight replenishment time clock corrections.** Missed clock-ins in the overnight replenishment team are corrected by the manager within 3 days with a reason recorded. More than 3 corrections a month for one person in the overnight replenishment team go to the HR business partner in São Paulo.
+
+7.5 **E-commerce picking time clock corrections.** The manager of the e-commerce picking team fixes a missed clock-in within 5 days; a member of the e-commerce picking team with over 4 corrections in a month is referred to the store manager.
+
+7.6 **Finance office time clock corrections.** The manager of the head office finance team fixes a missed clock-in within 3 days; a member of the head office finance team with over 4 corrections in a month is referred to the store manager.
+
+7.7 **IT support time clock corrections.** The manager of the IT support desk team fixes a missed clock-in within 2 days; a member of the IT support desk team with over 4 corrections in a month is referred to the store manager.
+
+7.8 **Buying office time clock corrections.** Missed clock-ins in the buying office team are corrected by the manager within 2 days with a reason recorded. More than 4 corrections a month for one person in the buying office team go to the operations director.
+
+7.9 **Contact center time clock corrections.** Missed clock-ins in the customer contact center team are corrected by the manager within 2 days with a reason recorded. More than 3 corrections a month for one person in the customer contact center team go to the store manager.
+
+7.10 **Field management time clock corrections.** The manager of the regional field management team fixes a missed clock-in within 5 days; a member of the regional field management team with over 4 corrections in a month is referred to the department head.
+
+## 8. Split shifts
+
+8.1 **Warehouse split shifts.** Members of the distribution center warehouse team may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 4 hours. Split shifts in the distribution center warehouse team need the employee's written agreement.
+
+8.2 **Forklift split shifts.** Part-time employees in the forklift operator team may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 3 hours. Split shifts in the forklift operator team need the employee's written agreement.
+
+8.3 **Delivery driver split shifts.** Members of the home delivery driver team may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 2 hours. Split shifts in the home delivery driver team need the employee's written agreement.
+
+8.4 **Overnight replenishment split shifts.** Split shifts for members of the overnight replenishment team are limited to 1 a week with a gap of 3 hours or less, and only with the written consent of the member of the overnight replenishment team.
+
+8.5 **E-commerce picking split shifts.** Split shifts for part-time employees in the e-commerce picking team are limited to 3 a week with a gap of 4 hours or less, and only with the written consent of the member of the e-commerce picking team.
+
+8.6 **Finance office split shifts.** CLT employees in the head office finance team may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 4 hours. Split shifts in the head office finance team need the employee's written agreement.
+
+8.7 **IT support split shifts.** Part-time employees in the IT support desk team may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 4 hours. Split shifts in the IT support desk team need the employee's written agreement.
+
+8.8 **Buying office split shifts.** Split shifts for CLT employees in the buying office team are limited to 1 a week with a gap of 4 hours or less, and only with the written consent of the member of the buying office team.
+
+8.9 **Contact center split shifts.** Members of the customer contact center team may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 4 hours. Split shifts in the customer contact center team need the employee's written agreement.
+
+8.10 **Field management split shifts.** Temporary workers in the regional field management team may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 4 hours. Split shifts in the regional field management team need the employee's written agreement.
+
+## 9. Sunday work
+
+9.1 **Warehouse Sunday work.** Sunday work by CLT employees in the distribution center warehouse team is limited to 1 a month; the distribution center warehouse team receive a 100% premium or a day off within 15 days.
+
+9.2 **Forklift Sunday work.** Sunday work by part-time employees in the forklift operator team is limited to 2 a month; the forklift operator team receive a 100% premium or a day off within 7 days.
+
+9.3 **Delivery driver Sunday work.** Members of the home delivery driver team work no more than 1 Sunday(s) a month. Each Sunday worked in the home delivery driver team is paid at a 50% premium or compensated with a day off within 7 days.
+
+9.4 **Overnight replenishment Sunday work.** Sunday work by members of the overnight replenishment team is limited to 3 a month; the overnight replenishment team receive a 100% premium or a day off within 15 days.
+
+9.5 **E-commerce picking Sunday work.** Sunday work by part-time employees in the e-commerce picking team is limited to 2 a month; the e-commerce picking team receive a 100% premium or a day off within 7 days.
+
+9.6 **Finance office Sunday work.** Sunday work by CLT employees in the head office finance team is limited to 3 a month; the head office finance team receive a 50% premium or a day off within 7 days.
+
+9.7 **IT support Sunday work.** Part-time employees in the IT support desk team work no more than 3 Sunday(s) a month. Each Sunday worked in the IT support desk team is paid at a 50% premium or compensated with a day off within 15 days.
+
+9.8 **Buying office Sunday work.** Sunday work by part-time employees in the buying office team is limited to 2 a month; the buying office team receive a 50% premium or a day off within 15 days.
+
+9.9 **Contact center Sunday work.** Part-time employees in the customer contact center team work no more than 2 Sunday(s) a month. Each Sunday worked in the customer contact center team is paid at a 100% premium or compensated with a day off within 15 days.
+
+9.10 **Field management Sunday work.** CLT employees in the regional field management team work no more than 3 Sunday(s) a month. Each Sunday worked in the regional field management team is paid at a 50% premium or compensated with a day off within 7 days.
+
+## 10. On-call duty
+
+10.1 **Warehouse on-call duty.** Part-time employees in the distribution center warehouse team placed on call receive BRL 250 per on-call week, and call-outs are paid as overtime. On-call duty in the distribution center warehouse team is limited to 1 week(s) a month.
+
+10.2 **Forklift on-call duty.** PJ contractors in the forklift operator team placed on call receive BRL 300 per on-call week, and call-outs are paid as overtime. On-call duty in the forklift operator team is limited to 1 week(s) a month.
+
+10.3 **Delivery driver on-call duty.** Part-time employees in the home delivery driver team placed on call receive BRL 200 per on-call week, and call-outs are paid as overtime. On-call duty in the home delivery driver team is limited to 1 week(s) a month.
+
+10.4 **Overnight replenishment on-call duty.** Members of the overnight replenishment team placed on call receive BRL 200 per on-call week, and call-outs are paid as overtime. On-call duty in the overnight replenishment team is limited to 2 week(s) a month.
+
+10.5 **E-commerce picking on-call duty.** An on-call week pays members of the e-commerce picking team BRL 300; no member of the e-commerce picking team is on call for more than 2 week(s) a month.
+
+10.6 **Finance office on-call duty.** Part-time employees in the head office finance team placed on call receive BRL 200 per on-call week, and call-outs are paid as overtime. On-call duty in the head office finance team is limited to 1 week(s) a month.
+
+10.7 **IT support on-call duty.** An on-call week pays temporary workers in the IT support desk team BRL 250; no member of the IT support desk team is on call for more than 1 week(s) a month.
+
+10.8 **Buying office on-call duty.** Temporary workers in the buying office team placed on call receive BRL 150 per on-call week, and call-outs are paid as overtime. On-call duty in the buying office team is limited to 2 week(s) a month.
+
+10.9 **Contact center on-call duty.** An on-call week pays CLT employees in the customer contact center team BRL 150; no member of the customer contact center team is on call for more than 1 week(s) a month.
+
+10.10 **Field management on-call duty.** An on-call week pays members of the regional field management team BRL 150; no member of the regional field management team is on call for more than 1 week(s) a month.

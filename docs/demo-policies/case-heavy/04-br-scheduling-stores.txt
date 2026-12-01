@@ -1,0 +1,225 @@
+# Northwind Retail — Scheduling and Overtime: Stores (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, PJ contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Schedule publication
+
+1.1 **Bakery schedule publication.** The manager publishes the schedule of the bakery team 14 days ahead; any later change needs the consent of the person in the bakery team it affects.
+
+1.2 **Butchery schedule publication.** Schedules for the butchery counter team are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the butchery counter team affected.
+
+1.3 **Checkout schedule publication.** Schedules for the checkout team are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the checkout team affected.
+
+1.4 **Fresh produce schedule publication.** Schedules for the fresh produce team are published in the HR app at least 14 days before the week starts. Later changes need the agreement of the member of the fresh produce team affected.
+
+1.5 **Stockroom schedule publication.** The manager publishes the schedule of the stockroom team 10 days ahead; any later change needs the consent of the person in the stockroom team it affects.
+
+1.6 **Service desk schedule publication.** The manager publishes the schedule of the customer service desk team 10 days ahead; any later change needs the consent of the person in the customer service desk team it affects.
+
+1.7 **Visual merchandising schedule publication.** Schedules for the visual merchandising team are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the visual merchandising team affected.
+
+1.8 **Loss prevention schedule publication.** Schedules for the loss prevention team are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the loss prevention team affected.
+
+1.9 **Store management schedule publication.** The manager publishes the schedule of the store management team 10 days ahead; any later change needs the consent of the person in the store management team it affects.
+
+1.10 **Weekend shift schedule publication.** The manager publishes the schedule of the weekend shift team 7 days ahead; any later change needs the consent of the person in the weekend shift team it affects.
+
+## 2. Overtime approval
+
+2.1 **Bakery overtime approval.** Overtime by part-time employees in the bakery team needs advance approval from the operations director and is capped at 2 hours a day; the bakery team receive a 60% premium on it.
+
+2.2 **Butchery overtime approval.** Overtime by CLT employees in the butchery counter team needs advance approval from the operations director and is capped at 2 hours a day; the butchery counter team receive a 70% premium on it.
+
+2.3 **Checkout overtime approval.** Overtime by part-time employees in the checkout team needs advance approval from the area manager and is capped at 2 hours a day; the checkout team receive a 70% premium on it.
+
+2.4 **Fresh produce overtime approval.** Temporary workers in the fresh produce team work overtime only with prior approval from the area manager, up to 2 hours a day. Overtime in the fresh produce team is paid with a 60% premium.
+
+2.5 **Stockroom overtime approval.** Members of the stockroom team work overtime only with prior approval from the HR business partner in São Paulo, up to 2 hours a day. Overtime in the stockroom team is paid with a 70% premium.
+
+2.6 **Service desk overtime approval.** CLT employees in the customer service desk team work overtime only with prior approval from the store manager, up to 2 hours a day. Overtime in the customer service desk team is paid with a 70% premium.
+
+2.7 **Visual merchandising overtime approval.** Overtime by CLT employees in the visual merchandising team needs advance approval from the store manager and is capped at 2 hours a day; the visual merchandising team receive a 60% premium on it.
+
+2.8 **Loss prevention overtime approval.** Overtime by CLT employees in the loss prevention team needs advance approval from the HR business partner in São Paulo and is capped at 2 hours a day; the loss prevention team receive a 50% premium on it.
+
+2.9 **Store management overtime approval.** Members of the store management team work overtime only with prior approval from the area manager, up to 2 hours a day. Overtime in the store management team is paid with a 50% premium.
+
+2.10 **Weekend shift overtime approval.** Overtime by members of the weekend shift team needs advance approval from the area manager and is capped at 2 hours a day; the weekend shift team receive a 60% premium on it.
+
+## 3. Weekly overtime cap
+
+3.1 **Bakery weekly overtime cap.** CLT employees in the bakery team work no more than 8 hours of overtime a week; a higher figure for the bakery team needs written approval from the store manager.
+
+3.2 **Butchery weekly overtime cap.** Overtime for members of the butchery counter team may not exceed 8 hours a week. Above that cap, the operations director approves in writing for the butchery counter team.
+
+3.3 **Checkout weekly overtime cap.** Part-time employees in the checkout team work no more than 10 hours of overtime a week; a higher figure for the checkout team needs written approval from the operations director.
+
+3.4 **Fresh produce weekly overtime cap.** Temporary workers in the fresh produce team work no more than 12 hours of overtime a week; a higher figure for the fresh produce team needs written approval from the operations director.
+
+3.5 **Stockroom weekly overtime cap.** Part-time employees in the stockroom team work no more than 12 hours of overtime a week; a higher figure for the stockroom team needs written approval from the store manager.
+
+3.6 **Service desk weekly overtime cap.** Temporary workers in the customer service desk team work no more than 10 hours of overtime a week; a higher figure for the customer service desk team needs written approval from the HR business partner in São Paulo.
+
+3.7 **Visual merchandising weekly overtime cap.** Part-time employees in the visual merchandising team work no more than 10 hours of overtime a week; a higher figure for the visual merchandising team needs written approval from the area manager.
+
+3.8 **Loss prevention weekly overtime cap.** Overtime for part-time employees in the loss prevention team may not exceed 12 hours a week. Above that cap, the department head approves in writing for the loss prevention team.
+
+3.9 **Store management weekly overtime cap.** Overtime for temporary workers in the store management team may not exceed 12 hours a week. Above that cap, the store manager approves in writing for the store management team.
+
+3.10 **Weekend shift weekly overtime cap.** Overtime for CLT employees in the weekend shift team may not exceed 8 hours a week. Above that cap, the store manager approves in writing for the weekend shift team.
+
+## 4. Rest between shifts
+
+4.1 **Bakery rest between shifts.** There are at least 11 hours of rest between the shifts of members of the bakery team; the HR app rejects rosters of the bakery team that break it.
+
+4.2 **Butchery rest between shifts.** Members of the butchery counter team have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the butchery counter team is blocked in the HR app.
+
+4.3 **Checkout rest between shifts.** Temporary workers in the checkout team have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the checkout team is blocked in the HR app.
+
+4.4 **Fresh produce rest between shifts.** Members of the fresh produce team have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the fresh produce team is blocked in the HR app.
+
+4.5 **Stockroom rest between shifts.** Members of the stockroom team have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the stockroom team is blocked in the HR app.
+
+4.6 **Service desk rest between shifts.** There are at least 11 hours of rest between the shifts of PJ contractors in the customer service desk team; the HR app rejects rosters of the customer service desk team that break it.
+
+4.7 **Visual merchandising rest between shifts.** There are at least 11 hours of rest between the shifts of members of the visual merchandising team; the HR app rejects rosters of the visual merchandising team that break it.
+
+4.8 **Loss prevention rest between shifts.** There are at least 11 hours of rest between the shifts of part-time employees in the loss prevention team; the HR app rejects rosters of the loss prevention team that break it.
+
+4.9 **Store management rest between shifts.** Temporary workers in the store management team have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the store management team is blocked in the HR app.
+
+4.10 **Weekend shift rest between shifts.** CLT employees in the weekend shift team have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the weekend shift team is blocked in the HR app.
+
+## 5. Meal breaks
+
+5.1 **Bakery meal breaks.** A meal break of 45 minutes or more is taken by members of the bakery team on shifts over 6 hours; the manager of the bakery team staggers the breaks.
+
+5.2 **Butchery meal breaks.** A meal break of 30 minutes or more is taken by members of the butchery counter team on shifts over 6 hours; the manager of the butchery counter team staggers the breaks.
+
+5.3 **Checkout meal breaks.** Members of the checkout team on shifts longer than 6 hours take a meal break of at least 45 minutes. Breaks in the checkout team are staggered so the area is never left unattended.
+
+5.4 **Fresh produce meal breaks.** Members of the fresh produce team on shifts longer than 6 hours take a meal break of at least 60 minutes. Breaks in the fresh produce team are staggered so the area is never left unattended.
+
+5.5 **Stockroom meal breaks.** Temporary workers in the stockroom team on shifts longer than 6 hours take a meal break of at least 30 minutes. Breaks in the stockroom team are staggered so the area is never left unattended.
+
+5.6 **Service desk meal breaks.** CLT employees in the customer service desk team on shifts longer than 6 hours take a meal break of at least 30 minutes. Breaks in the customer service desk team are staggered so the area is never left unattended.
+
+5.7 **Visual merchandising meal breaks.** A meal break of 30 minutes or more is taken by temporary workers in the visual merchandising team on shifts over 5 hours; the manager of the visual merchandising team staggers the breaks.
+
+5.8 **Loss prevention meal breaks.** A meal break of 30 minutes or more is taken by part-time employees in the loss prevention team on shifts over 6 hours; the manager of the loss prevention team staggers the breaks.
+
+5.9 **Store management meal breaks.** A meal break of 45 minutes or more is taken by CLT employees in the store management team on shifts over 5 hours; the manager of the store management team staggers the breaks.
+
+5.10 **Weekend shift meal breaks.** Members of the weekend shift team on shifts longer than 5 hours take a meal break of at least 60 minutes. Breaks in the weekend shift team are staggered so the area is never left unattended.
+
+## 6. Shift swaps
+
+6.1 **Bakery shift swaps.** Up to 4 shift swaps a month are allowed within the bakery team, approved by the department head 48 hours before the shift starts.
+
+6.2 **Butchery shift swaps.** Part-time employees in the butchery counter team may swap up to 4 shifts a month with a colleague in the same role, approved by the HR business partner in São Paulo at least 48 hours before the shift. Swaps outside the butchery counter team are not allowed.
+
+6.3 **Checkout shift swaps.** Up to 3 shift swaps a month are allowed within the checkout team, approved by the area manager 24 hours before the shift starts.
+
+6.4 **Fresh produce shift swaps.** Temporary workers in the fresh produce team may swap up to 4 shifts a month with a colleague in the same role, approved by the area manager at least 48 hours before the shift. Swaps outside the fresh produce team are not allowed.
+
+6.5 **Stockroom shift swaps.** CLT employees in the stockroom team may swap up to 4 shifts a month with a colleague in the same role, approved by the department head at least 24 hours before the shift. Swaps outside the stockroom team are not allowed.
+
+6.6 **Service desk shift swaps.** CLT employees in the customer service desk team may swap up to 2 shifts a month with a colleague in the same role, approved by the area manager at least 48 hours before the shift. Swaps outside the customer service desk team are not allowed.
+
+6.7 **Visual merchandising shift swaps.** Part-time employees in the visual merchandising team may swap up to 3 shifts a month with a colleague in the same role, approved by the HR business partner in São Paulo at least 48 hours before the shift. Swaps outside the visual merchandising team are not allowed.
+
+6.8 **Loss prevention shift swaps.** Up to 4 shift swaps a month are allowed within the loss prevention team, approved by the operations director 48 hours before the shift starts.
+
+6.9 **Store management shift swaps.** Members of the store management team may swap up to 2 shifts a month with a colleague in the same role, approved by the HR business partner in São Paulo at least 48 hours before the shift. Swaps outside the store management team are not allowed.
+
+6.10 **Weekend shift shift swaps.** Part-time employees in the weekend shift team may swap up to 3 shifts a month with a colleague in the same role, approved by the area manager at least 48 hours before the shift. Swaps outside the weekend shift team are not allowed.
+
+## 7. Time clock corrections
+
+7.1 **Bakery time clock corrections.** The manager of the bakery team fixes a missed clock-in within 2 days; a member of the bakery team with over 4 corrections in a month is referred to the HR business partner in São Paulo.
+
+7.2 **Butchery time clock corrections.** The manager of the butchery counter team fixes a missed clock-in within 2 days; a member of the butchery counter team with over 3 corrections in a month is referred to the HR business partner in São Paulo.
+
+7.3 **Checkout time clock corrections.** Missed clock-ins in the checkout team are corrected by the manager within 5 days with a reason recorded. More than 3 corrections a month for one person in the checkout team go to the area manager.
+
+7.4 **Fresh produce time clock corrections.** The manager of the fresh produce team fixes a missed clock-in within 5 days; a member of the fresh produce team with over 4 corrections in a month is referred to the department head.
+
+7.5 **Stockroom time clock corrections.** The manager of the stockroom team fixes a missed clock-in within 3 days; a member of the stockroom team with over 3 corrections in a month is referred to the store manager.
+
+7.6 **Service desk time clock corrections.** The manager of the customer service desk team fixes a missed clock-in within 5 days; a member of the customer service desk team with over 4 corrections in a month is referred to the department head.
+
+7.7 **Visual merchandising time clock corrections.** Missed clock-ins in the visual merchandising team are corrected by the manager within 2 days with a reason recorded. More than 4 corrections a month for one person in the visual merchandising team go to the store manager.
+
+7.8 **Loss prevention time clock corrections.** The manager of the loss prevention team fixes a missed clock-in within 2 days; a member of the loss prevention team with over 4 corrections in a month is referred to the department head.
+
+7.9 **Store management time clock corrections.** The manager of the store management team fixes a missed clock-in within 5 days; a member of the store management team with over 4 corrections in a month is referred to the store manager.
+
+7.10 **Weekend shift time clock corrections.** The manager of the weekend shift team fixes a missed clock-in within 2 days; a member of the weekend shift team with over 3 corrections in a month is referred to the area manager.
+
+## 8. Split shifts
+
+8.1 **Bakery split shifts.** Members of the bakery team may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 3 hours. Split shifts in the bakery team need the employee's written agreement.
+
+8.2 **Butchery split shifts.** Members of the butchery counter team may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 4 hours. Split shifts in the butchery counter team need the employee's written agreement.
+
+8.3 **Checkout split shifts.** Split shifts for members of the checkout team are limited to 1 a week with a gap of 3 hours or less, and only with the written consent of the member of the checkout team.
+
+8.4 **Fresh produce split shifts.** Part-time employees in the fresh produce team may be scheduled on a split shift no more than 2 time(s) a week, with a gap of at most 3 hours. Split shifts in the fresh produce team need the employee's written agreement.
+
+8.5 **Stockroom split shifts.** Split shifts for CLT employees in the stockroom team are limited to 3 a week with a gap of 3 hours or less, and only with the written consent of the member of the stockroom team.
+
+8.6 **Service desk split shifts.** Split shifts for members of the customer service desk team are limited to 3 a week with a gap of 4 hours or less, and only with the written consent of the member of the customer service desk team.
+
+8.7 **Visual merchandising split shifts.** Split shifts for temporary workers in the visual merchandising team are limited to 1 a week with a gap of 3 hours or less, and only with the written consent of the member of the visual merchandising team.
+
+8.8 **Loss prevention split shifts.** Split shifts for members of the loss prevention team are limited to 3 a week with a gap of 4 hours or less, and only with the written consent of the member of the loss prevention team.
+
+8.9 **Store management split shifts.** Split shifts for members of the store management team are limited to 1 a week with a gap of 2 hours or less, and only with the written consent of the member of the store management team.
+
+8.10 **Weekend shift split shifts.** Members of the weekend shift team may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 2 hours. Split shifts in the weekend shift team need the employee's written agreement.
+
+## 9. Sunday work
+
+9.1 **Bakery Sunday work.** Sunday work by CLT employees in the bakery team is limited to 1 a month; the bakery team receive a 50% premium or a day off within 7 days.
+
+9.2 **Butchery Sunday work.** Members of the butchery counter team work no more than 1 Sunday(s) a month. Each Sunday worked in the butchery counter team is paid at a 100% premium or compensated with a day off within 15 days.
+
+9.3 **Checkout Sunday work.** Temporary workers in the checkout team work no more than 3 Sunday(s) a month. Each Sunday worked in the checkout team is paid at a 100% premium or compensated with a day off within 7 days.
+
+9.4 **Fresh produce Sunday work.** Temporary workers in the fresh produce team work no more than 2 Sunday(s) a month. Each Sunday worked in the fresh produce team is paid at a 50% premium or compensated with a day off within 15 days.
+
+9.5 **Stockroom Sunday work.** Members of the stockroom team work no more than 1 Sunday(s) a month. Each Sunday worked in the stockroom team is paid at a 50% premium or compensated with a day off within 15 days.
+
+9.6 **Service desk Sunday work.** Sunday work by members of the customer service desk team is limited to 2 a month; the customer service desk team receive a 100% premium or a day off within 7 days.
+
+9.7 **Visual merchandising Sunday work.** Sunday work by members of the visual merchandising team is limited to 3 a month; the visual merchandising team receive a 50% premium or a day off within 7 days.
+
+9.8 **Loss prevention Sunday work.** Part-time employees in the loss prevention team work no more than 1 Sunday(s) a month. Each Sunday worked in the loss prevention team is paid at a 100% premium or compensated with a day off within 15 days.
+
+9.9 **Store management Sunday work.** Sunday work by members of the store management team is limited to 3 a month; the store management team receive a 50% premium or a day off within 15 days.
+
+9.10 **Weekend shift Sunday work.** CLT employees in the weekend shift team work no more than 3 Sunday(s) a month. Each Sunday worked in the weekend shift team is paid at a 50% premium or compensated with a day off within 15 days.
+
+## 10. On-call duty
+
+10.1 **Bakery on-call duty.** An on-call week pays temporary workers in the bakery team BRL 300; no member of the bakery team is on call for more than 1 week(s) a month.
+
+10.2 **Butchery on-call duty.** An on-call week pays temporary workers in the butchery counter team BRL 250; no member of the butchery counter team is on call for more than 2 week(s) a month.
+
+10.3 **Checkout on-call duty.** An on-call week pays temporary workers in the checkout team BRL 150; no member of the checkout team is on call for more than 2 week(s) a month.
+
+10.4 **Fresh produce on-call duty.** An on-call week pays part-time employees in the fresh produce team BRL 300; no member of the fresh produce team is on call for more than 2 week(s) a month.
+
+10.5 **Stockroom on-call duty.** Part-time employees in the stockroom team placed on call receive BRL 200 per on-call week, and call-outs are paid as overtime. On-call duty in the stockroom team is limited to 1 week(s) a month.
+
+10.6 **Service desk on-call duty.** Members of the customer service desk team placed on call receive BRL 300 per on-call week, and call-outs are paid as overtime. On-call duty in the customer service desk team is limited to 1 week(s) a month.
+
+10.7 **Visual merchandising on-call duty.** PJ contractors in the visual merchandising team placed on call receive BRL 200 per on-call week, and call-outs are paid as overtime. On-call duty in the visual merchandising team is limited to 1 week(s) a month.
+
+10.8 **Loss prevention on-call duty.** Members of the loss prevention team placed on call receive BRL 150 per on-call week, and call-outs are paid as overtime. On-call duty in the loss prevention team is limited to 2 week(s) a month.
+
+10.9 **Store management on-call duty.** An on-call week pays CLT employees in the store management team BRL 150; no member of the store management team is on call for more than 1 week(s) a month.
+
+10.10 **Weekend shift on-call duty.** An on-call week pays members of the weekend shift team BRL 200; no member of the weekend shift team is on call for more than 2 week(s) a month.

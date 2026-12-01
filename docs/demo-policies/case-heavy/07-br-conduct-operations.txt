@@ -1,0 +1,225 @@
+# Northwind Retail — Code of Conduct: Distribution, Delivery and Head Office (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, PJ contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Dress code
+
+1.1 **Warehouse dress code.** PJ contractors in the distribution center warehouse team wear the Northwind uniform and a visible name badge during working hours at the Campinas distribution center. Exceptions for the distribution center warehouse team on religious or medical grounds are agreed with the operations director.
+
+1.2 **Forklift dress code.** CLT employees in the forklift operator team wear the Northwind uniform and a visible name badge during working hours at the Campinas distribution center. Exceptions for the forklift operator team on religious or medical grounds are agreed with the operations director.
+
+1.3 **Delivery driver dress code.** The uniform and name badge are worn by members of the home delivery driver team on every shift; the operations director agrees religious or medical exceptions for the home delivery driver team.
+
+1.4 **Overnight replenishment dress code.** Members of the overnight replenishment team wear the Northwind uniform and a visible name badge during working hours at the Curitiba Batel store. Exceptions for the overnight replenishment team on religious or medical grounds are agreed with the store manager.
+
+1.5 **E-commerce picking dress code.** The uniform and name badge are worn by members of the e-commerce picking team on every shift; the store manager agrees religious or medical exceptions for the e-commerce picking team.
+
+1.6 **Finance office dress code.** The uniform and name badge are worn by members of the head office finance team on every shift; the department head agrees religious or medical exceptions for the head office finance team.
+
+1.7 **IT support dress code.** Temporary workers in the IT support desk team wear the Northwind uniform and a visible name badge during working hours at the Recife Boa Viagem store. Exceptions for the IT support desk team on religious or medical grounds are agreed with the HR business partner in São Paulo.
+
+1.8 **Buying office dress code.** The uniform and name badge are worn by members of the buying office team on every shift; the store manager agrees religious or medical exceptions for the buying office team.
+
+1.9 **Contact center dress code.** CLT employees in the customer contact center team wear the Northwind uniform and a visible name badge during working hours at the Curitiba Batel store. Exceptions for the customer contact center team on religious or medical grounds are agreed with the store manager.
+
+1.10 **Field management dress code.** The uniform and name badge are worn by PJ contractors in the regional field management team on every shift; the operations director agrees religious or medical exceptions for the regional field management team.
+
+## 2. Supplier gifts
+
+2.1 **Warehouse supplier gifts.** Supplier gifts over BRL 150 a year are refused by PJ contractors in the distribution center warehouse team; any such offer to the distribution center warehouse team is declared within 10 days.
+
+2.2 **Forklift supplier gifts.** Supplier gifts over BRL 150 a year are refused by CLT employees in the forklift operator team; any such offer to the forklift operator team is declared within 7 days.
+
+2.3 **Delivery driver supplier gifts.** Supplier gifts over BRL 250 a year are refused by members of the home delivery driver team; any such offer to the home delivery driver team is declared within 7 days.
+
+2.4 **Overnight replenishment supplier gifts.** Members of the overnight replenishment team may not accept gifts from suppliers worth more than BRL 150 a year. Gifts above that value offered to the overnight replenishment team are declared in the HR app within 10 days.
+
+2.5 **E-commerce picking supplier gifts.** Supplier gifts over BRL 150 a year are refused by members of the e-commerce picking team; any such offer to the e-commerce picking team is declared within 10 days.
+
+2.6 **Finance office supplier gifts.** PJ contractors in the head office finance team may not accept gifts from suppliers worth more than BRL 300 a year. Gifts above that value offered to the head office finance team are declared in the HR app within 7 days.
+
+2.7 **IT support supplier gifts.** Supplier gifts over BRL 150 a year are refused by part-time employees in the IT support desk team; any such offer to the IT support desk team is declared within 5 days.
+
+2.8 **Buying office supplier gifts.** PJ contractors in the buying office team may not accept gifts from suppliers worth more than BRL 150 a year. Gifts above that value offered to the buying office team are declared in the HR app within 5 days.
+
+2.9 **Contact center supplier gifts.** Supplier gifts over BRL 150 a year are refused by members of the customer contact center team; any such offer to the customer contact center team is declared within 10 days.
+
+2.10 **Field management supplier gifts.** Members of the regional field management team may not accept gifts from suppliers worth more than BRL 200 a year. Gifts above that value offered to the regional field management team are declared in the HR app within 5 days.
+
+## 3. Personal phone use
+
+3.1 **Warehouse personal phone use.** Members of the distribution center warehouse team keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the distribution center warehouse team may take a call of up to 5 minutes after telling the manager on duty.
+
+3.2 **Forklift personal phone use.** Personal phones of CLT employees in the forklift operator team stay in the locker during shifts; urgent calls of up to 10 minutes in the forklift operator team are allowed with the manager's consent.
+
+3.3 **Delivery driver personal phone use.** Members of the home delivery driver team keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the home delivery driver team may take a call of up to 5 minutes after telling the manager on duty.
+
+3.4 **Overnight replenishment personal phone use.** Personal phones of temporary workers in the overnight replenishment team stay in the locker during shifts; urgent calls of up to 5 minutes in the overnight replenishment team are allowed with the manager's consent.
+
+3.5 **E-commerce picking personal phone use.** Personal phones of CLT employees in the e-commerce picking team stay in the locker during shifts; urgent calls of up to 10 minutes in the e-commerce picking team are allowed with the manager's consent.
+
+3.6 **Finance office personal phone use.** Members of the head office finance team keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the head office finance team may take a call of up to 5 minutes after telling the manager on duty.
+
+3.7 **IT support personal phone use.** Personal phones of temporary workers in the IT support desk team stay in the locker during shifts; urgent calls of up to 5 minutes in the IT support desk team are allowed with the manager's consent.
+
+3.8 **Buying office personal phone use.** PJ contractors in the buying office team keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the buying office team may take a call of up to 5 minutes after telling the manager on duty.
+
+3.9 **Contact center personal phone use.** Temporary workers in the customer contact center team keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the customer contact center team may take a call of up to 10 minutes after telling the manager on duty.
+
+3.10 **Field management personal phone use.** CLT employees in the regional field management team keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the regional field management team may take a call of up to 5 minutes after telling the manager on duty.
+
+## 4. Conflict of interest
+
+4.1 **Warehouse conflict of interest.** Members of the distribution center warehouse team declare any family relationship with a colleague in their reporting line or with a supplier within 15 days of becoming aware of it. The area manager decides on the measures for the distribution center warehouse team.
+
+4.2 **Forklift conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by members of the forklift operator team within 15 days; the area manager sets the measures for the forklift operator team.
+
+4.3 **Delivery driver conflict of interest.** Part-time employees in the home delivery driver team declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The store manager decides on the measures for the home delivery driver team.
+
+4.4 **Overnight replenishment conflict of interest.** CLT employees in the overnight replenishment team declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The department head decides on the measures for the overnight replenishment team.
+
+4.5 **E-commerce picking conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by members of the e-commerce picking team within 30 days; the HR business partner in São Paulo sets the measures for the e-commerce picking team.
+
+4.6 **Finance office conflict of interest.** Members of the head office finance team declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The department head decides on the measures for the head office finance team.
+
+4.7 **IT support conflict of interest.** Members of the IT support desk team declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The area manager decides on the measures for the IT support desk team.
+
+4.8 **Buying office conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by members of the buying office team within 30 days; the department head sets the measures for the buying office team.
+
+4.9 **Contact center conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by members of the customer contact center team within 30 days; the store manager sets the measures for the customer contact center team.
+
+4.10 **Field management conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by members of the regional field management team within 10 days; the HR business partner in São Paulo sets the measures for the regional field management team.
+
+## 5. Confidential information
+
+5.1 **Warehouse confidential information.** Sales figures, unreleased prices and customer data handled by the distribution center warehouse team stay inside Northwind, and a suspected leak is reported to the area manager within 48 hours.
+
+5.2 **Forklift confidential information.** Members of the forklift operator team may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the forklift operator team is reported to the department head within 48 hours.
+
+5.3 **Delivery driver confidential information.** Members of the home delivery driver team may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the home delivery driver team is reported to the store manager within 24 hours.
+
+5.4 **Overnight replenishment confidential information.** Members of the overnight replenishment team may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the overnight replenishment team is reported to the store manager within 24 hours.
+
+5.5 **E-commerce picking confidential information.** CLT employees in the e-commerce picking team may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the e-commerce picking team is reported to the HR business partner in São Paulo within 48 hours.
+
+5.6 **Finance office confidential information.** Sales figures, unreleased prices and customer data handled by the head office finance team stay inside Northwind, and a suspected leak is reported to the store manager within 48 hours.
+
+5.7 **IT support confidential information.** Members of the IT support desk team may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the IT support desk team is reported to the area manager within 24 hours.
+
+5.8 **Buying office confidential information.** Members of the buying office team may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the buying office team is reported to the department head within 24 hours.
+
+5.9 **Contact center confidential information.** Temporary workers in the customer contact center team may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the customer contact center team is reported to the department head within 48 hours.
+
+5.10 **Field management confidential information.** Sales figures, unreleased prices and customer data handled by the regional field management team stay inside Northwind, and a suspected leak is reported to the area manager within 48 hours.
+
+## 6. Harassment response
+
+6.1 **Warehouse harassment response.** Unwanted comments, contact or intimidation are forbidden in the distribution center warehouse team, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.2 **Forklift harassment response.** Harassment of any kind is forbidden in the forklift operator team, and a manager who witnesses it stops the behaviour at once and records the facts within 24 hours.
+
+6.3 **Delivery driver harassment response.** Unwanted comments, contact or intimidation are forbidden in the home delivery driver team, and a manager who sees them intervenes and writes down the facts within 24 hours.
+
+6.4 **Overnight replenishment harassment response.** Unwanted comments, contact or intimidation are forbidden in the overnight replenishment team, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.5 **E-commerce picking harassment response.** Unwanted comments, contact or intimidation are forbidden in the e-commerce picking team, and a manager who sees them intervenes and writes down the facts within 24 hours.
+
+6.6 **Finance office harassment response.** Unwanted comments, contact or intimidation are forbidden in the head office finance team, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.7 **IT support harassment response.** Harassment of any kind is forbidden in the IT support desk team, and a manager who witnesses it stops the behaviour at once and records the facts within 24 hours.
+
+6.8 **Buying office harassment response.** Harassment of any kind is forbidden in the buying office team, and a manager who witnesses it stops the behaviour at once and records the facts within 24 hours.
+
+6.9 **Contact center harassment response.** Unwanted comments, contact or intimidation are forbidden in the customer contact center team, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.10 **Field management harassment response.** Harassment of any kind is forbidden in the regional field management team, and a manager who witnesses it stops the behaviour at once and records the facts within 24 hours.
+
+## 7. Fair decisions
+
+7.1 **Warehouse fair decisions.** Decisions about shifts, training and promotion in the distribution center warehouse team are based only on job-related criteria. The manager keeps the reason for each decision about the distribution center warehouse team for 24 months.
+
+7.2 **Forklift fair decisions.** Only job-related criteria count when part-time employees in the forklift operator team are given shifts, training or promotion; reasons for decisions in the forklift operator team are kept for 24 months.
+
+7.3 **Delivery driver fair decisions.** Decisions about shifts, training and promotion in the home delivery driver team are based only on job-related criteria. The manager keeps the reason for each decision about the home delivery driver team for 24 months.
+
+7.4 **Overnight replenishment fair decisions.** Only job-related criteria count when members of the overnight replenishment team are given shifts, training or promotion; reasons for decisions in the overnight replenishment team are kept for 12 months.
+
+7.5 **E-commerce picking fair decisions.** Only job-related criteria count when members of the e-commerce picking team are given shifts, training or promotion; reasons for decisions in the e-commerce picking team are kept for 24 months.
+
+7.6 **Finance office fair decisions.** Decisions about shifts, training and promotion in the head office finance team are based only on job-related criteria. The manager keeps the reason for each decision about the head office finance team for 12 months.
+
+7.7 **IT support fair decisions.** Only job-related criteria count when members of the IT support desk team are given shifts, training or promotion; reasons for decisions in the IT support desk team are kept for 24 months.
+
+7.8 **Buying office fair decisions.** Decisions about shifts, training and promotion in the buying office team are based only on job-related criteria. The manager keeps the reason for each decision about the buying office team for 12 months.
+
+7.9 **Contact center fair decisions.** Decisions about shifts, training and promotion in the customer contact center team are based only on job-related criteria. The manager keeps the reason for each decision about the customer contact center team for 24 months.
+
+7.10 **Field management fair decisions.** Only job-related criteria count when part-time employees in the regional field management team are given shifts, training or promotion; reasons for decisions in the regional field management team are kept for 24 months.
+
+## 8. Investigation confidentiality
+
+8.1 **Warehouse investigation confidentiality.** An investigation in the distribution center warehouse team is known only to the investigator, the area manager and the witnesses; witness statements from the distribution center warehouse team are kept for 10 years.
+
+8.2 **Forklift investigation confidentiality.** During an investigation involving the forklift operator team, only the investigator, the HR business partner in São Paulo and the people interviewed know about the case. Statements from the forklift operator team are kept for 10 years.
+
+8.3 **Delivery driver investigation confidentiality.** An investigation in the home delivery driver team is known only to the investigator, the operations director and the witnesses; witness statements from the home delivery driver team are kept for 10 years.
+
+8.4 **Overnight replenishment investigation confidentiality.** During an investigation involving the overnight replenishment team, only the investigator, the store manager and the people interviewed know about the case. Statements from the overnight replenishment team are kept for 10 years.
+
+8.5 **E-commerce picking investigation confidentiality.** During an investigation involving the e-commerce picking team, only the investigator, the HR business partner in São Paulo and the people interviewed know about the case. Statements from the e-commerce picking team are kept for 5 years.
+
+8.6 **Finance office investigation confidentiality.** During an investigation involving the head office finance team, only the investigator, the department head and the people interviewed know about the case. Statements from the head office finance team are kept for 5 years.
+
+8.7 **IT support investigation confidentiality.** During an investigation involving the IT support desk team, only the investigator, the area manager and the people interviewed know about the case. Statements from the IT support desk team are kept for 10 years.
+
+8.8 **Buying office investigation confidentiality.** An investigation in the buying office team is known only to the investigator, the department head and the witnesses; witness statements from the buying office team are kept for 5 years.
+
+8.9 **Contact center investigation confidentiality.** During an investigation involving the customer contact center team, only the investigator, the store manager and the people interviewed know about the case. Statements from the customer contact center team are kept for 10 years.
+
+8.10 **Field management investigation confidentiality.** An investigation in the regional field management team is known only to the investigator, the store manager and the witnesses; witness statements from the regional field management team are kept for 10 years.
+
+## 9. Social media
+
+9.1 **Warehouse social media.** Temporary workers in the distribution center warehouse team may not post photos of back-office areas, customers or colleagues taken at the Belo Horizonte Savassi store. Posts about Northwind by the distribution center warehouse team state that the views are personal.
+
+9.2 **Forklift social media.** PJ contractors in the forklift operator team may not post photos of back-office areas, customers or colleagues taken at the Curitiba Batel store. Posts about Northwind by the forklift operator team state that the views are personal.
+
+9.3 **Delivery driver social media.** CLT employees in the home delivery driver team may not post photos of back-office areas, customers or colleagues taken at the Campinas distribution center. Posts about Northwind by the home delivery driver team state that the views are personal.
+
+9.4 **Overnight replenishment social media.** Photos of customers, colleagues or back-office areas at the Recife Boa Viagem store are not posted by part-time employees in the overnight replenishment team; online comments by the overnight replenishment team about Northwind are clearly personal.
+
+9.5 **E-commerce picking social media.** PJ contractors in the e-commerce picking team may not post photos of back-office areas, customers or colleagues taken at the Curitiba Batel store. Posts about Northwind by the e-commerce picking team state that the views are personal.
+
+9.6 **Finance office social media.** Photos of customers, colleagues or back-office areas at the Campinas distribution center are not posted by members of the head office finance team; online comments by the head office finance team about Northwind are clearly personal.
+
+9.7 **IT support social media.** CLT employees in the IT support desk team may not post photos of back-office areas, customers or colleagues taken at the Curitiba Batel store. Posts about Northwind by the IT support desk team state that the views are personal.
+
+9.8 **Buying office social media.** Part-time employees in the buying office team may not post photos of back-office areas, customers or colleagues taken at the São Paulo Paulista store. Posts about Northwind by the buying office team state that the views are personal.
+
+9.9 **Contact center social media.** Photos of customers, colleagues or back-office areas at the Porto Alegre Moinhos store are not posted by members of the customer contact center team; online comments by the customer contact center team about Northwind are clearly personal.
+
+9.10 **Field management social media.** Members of the regional field management team may not post photos of back-office areas, customers or colleagues taken at the Porto Alegre Moinhos store. Posts about Northwind by the regional field management team state that the views are personal.
+
+## 10. Alcohol and drugs
+
+10.1 **Warehouse alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for CLT employees in the distribution center warehouse team; a suspected case in the distribution center warehouse team is sent home on full pay and reported to the area manager that day.
+
+10.2 **Forklift alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for members of the forklift operator team; a suspected case in the forklift operator team is sent home on full pay and reported to the department head that day.
+
+10.3 **Delivery driver alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for PJ contractors in the home delivery driver team; a suspected case in the home delivery driver team is sent home on full pay and reported to the area manager that day.
+
+10.4 **Overnight replenishment alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for PJ contractors in the overnight replenishment team; a suspected case in the overnight replenishment team is sent home on full pay and reported to the store manager that day.
+
+10.5 **E-commerce picking alcohol and drugs.** PJ contractors in the e-commerce picking team may not work under the influence of alcohol or drugs. A manager of the e-commerce picking team who suspects impairment removes the person from duty with pay for the rest of the shift and informs the operations director the same day.
+
+10.6 **Finance office alcohol and drugs.** Members of the head office finance team may not work under the influence of alcohol or drugs. A manager of the head office finance team who suspects impairment removes the person from duty with pay for the rest of the shift and informs the store manager the same day.
+
+10.7 **IT support alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for members of the IT support desk team; a suspected case in the IT support desk team is sent home on full pay and reported to the area manager that day.
+
+10.8 **Buying office alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for members of the buying office team; a suspected case in the buying office team is sent home on full pay and reported to the department head that day.
+
+10.9 **Contact center alcohol and drugs.** Members of the customer contact center team may not work under the influence of alcohol or drugs. A manager of the customer contact center team who suspects impairment removes the person from duty with pay for the rest of the shift and informs the HR business partner in São Paulo the same day.
+
+10.10 **Field management alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for temporary workers in the regional field management team; a suspected case in the regional field management team is sent home on full pay and reported to the store manager that day.

@@ -1,0 +1,225 @@
+# Northwind Retail — Policy Scope, Precedence and General Benefits (United States)
+
+Scope: The United States only. Applies to full-time employees, independent contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Policy scope
+
+1.1 **Finance office policy scope.** Members of the head office finance crew in the United States, the Raleigh Crabtree store included, are covered by this policy; better terms in a collective agreement for the head office finance crew prevail.
+
+1.2 **Bakery policy scope.** Independent contractors in the bakery crew in the United States, the Austin Domain store included, are covered by this policy; better terms in a collective agreement for the bakery crew prevail.
+
+1.3 **Warehouse policy scope.** Independent contractors in the distribution center warehouse crew in the United States, the Portland Pearl store included, are covered by this policy; better terms in a collective agreement for the distribution center warehouse crew prevail.
+
+1.4 **Checkout policy scope.** Part-time employees in the checkout crew in the United States, the Phoenix Biltmore store included, are covered by this policy; better terms in a collective agreement for the checkout crew prevail.
+
+1.5 **Overnight replenishment policy scope.** Temporary workers in the overnight replenishment crew in the United States, the Columbus Easton store included, are covered by this policy; better terms in a collective agreement for the overnight replenishment crew prevail.
+
+1.6 **Service desk policy scope.** Independent contractors in the customer service desk crew in the United States, the Austin Domain store included, are covered by this policy; better terms in a collective agreement for the customer service desk crew prevail.
+
+1.7 **IT support policy scope.** Part-time employees in the IT support desk crew in the United States, the Portland Pearl store included, are covered by this policy; better terms in a collective agreement for the IT support desk crew prevail.
+
+1.8 **Visual merchandising policy scope.** This policy applies to members of the visual merchandising crew at every site in the United States, including the Phoenix Biltmore store. Where a collective agreement gives the visual merchandising crew better terms, the agreement prevails.
+
+1.9 **Forklift policy scope.** Temporary workers in the forklift operator crew in the United States, the Phoenix Biltmore store included, are covered by this policy; better terms in a collective agreement for the forklift operator crew prevail.
+
+1.10 **Field management policy scope.** Temporary workers in the regional field management crew in the United States, the Columbus Easton store included, are covered by this policy; better terms in a collective agreement for the regional field management crew prevail.
+
+## 2. Policy precedence
+
+2.1 **Store management policy precedence.** When this document and an older Northwind policy disagree on a rule for the store management crew, this document prevails from 1 January 2027. Earlier versions for the store management crew are kept for 7 years.
+
+2.2 **Fresh produce policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the fresh produce crew; previous versions for the fresh produce crew are archived for 3 years.
+
+2.3 **Finance office policy precedence.** When this document and an older Northwind policy disagree on a rule for the head office finance crew, this document prevails from 1 January 2027. Earlier versions for the head office finance crew are kept for 7 years.
+
+2.4 **Butchery policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the butchery counter crew; previous versions for the butchery counter crew are archived for 3 years.
+
+2.5 **Contact center policy precedence.** When this document and an older Northwind policy disagree on a rule for the customer contact center crew, this document prevails from 1 January 2027. Earlier versions for the customer contact center crew are kept for 7 years.
+
+2.6 **Stockroom policy precedence.** When this document and an older Northwind policy disagree on a rule for the stockroom crew, this document prevails from 1 January 2027. Earlier versions for the stockroom crew are kept for 7 years.
+
+2.7 **Buying office policy precedence.** When this document and an older Northwind policy disagree on a rule for the buying office crew, this document prevails from 1 January 2027. Earlier versions for the buying office crew are kept for 3 years.
+
+2.8 **Checkout policy precedence.** When this document and an older Northwind policy disagree on a rule for the checkout crew, this document prevails from 1 January 2027. Earlier versions for the checkout crew are kept for 4 years.
+
+2.9 **Service desk policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the customer service desk crew; previous versions for the customer service desk crew are archived for 3 years.
+
+2.10 **Bakery policy precedence.** When this document and an older Northwind policy disagree on a rule for the bakery crew, this document prevails from 1 January 2027. Earlier versions for the bakery crew are kept for 7 years.
+
+## 3. Unlisted cases
+
+3.1 **Delivery driver unlisted cases.** Cases for the home delivery driver crew that this policy does not cover are decided case by case by the store manager, who records the decision within 10 days.
+
+3.2 **Weekend shift unlisted cases.** The area manager decides any situation of the weekend shift crew this policy does not list and writes the decision down within 10 days.
+
+3.3 **Bakery unlisted cases.** The operations director decides any situation of the bakery crew this policy does not list and writes the decision down within 5 days.
+
+3.4 **Field management unlisted cases.** Cases for the regional field management crew that this policy does not cover are decided case by case by the store manager, who records the decision within 5 days.
+
+3.5 **Fresh produce unlisted cases.** The store manager decides any situation of the fresh produce crew this policy does not list and writes the decision down within 10 days.
+
+3.6 **Butchery unlisted cases.** Cases for the butchery counter crew that this policy does not cover are decided case by case by the store manager, who records the decision within 10 days.
+
+3.7 **Contact center unlisted cases.** The department head decides any situation of the customer contact center crew this policy does not list and writes the decision down within 5 days.
+
+3.8 **IT support unlisted cases.** The area manager decides any situation of the IT support desk crew this policy does not list and writes the decision down within 5 days.
+
+3.9 **Warehouse unlisted cases.** Cases for the distribution center warehouse crew that this policy does not cover are decided case by case by the department head, who records the decision within 5 days.
+
+3.10 **Finance office unlisted cases.** The operations director decides any situation of the head office finance crew this policy does not list and writes the decision down within 10 days.
+
+## 4. Employee discount
+
+4.1 **Fresh produce employee discount.** A personal 15% discount on up to USD 500 of purchases a month applies to part-time employees in the fresh produce crew; the fresh produce crew may not pass it on.
+
+4.2 **Loss prevention employee discount.** Members of the loss prevention crew receive a 15% discount on Northwind products, up to USD 500 of purchases a month. The discount for the loss prevention crew is personal and may not be shared.
+
+4.3 **Field management employee discount.** A personal 20% discount on up to USD 500 of purchases a month applies to temporary workers in the regional field management crew; the regional field management crew may not pass it on.
+
+4.4 **Butchery employee discount.** A personal 10% discount on up to USD 400 of purchases a month applies to temporary workers in the butchery counter crew; the butchery counter crew may not pass it on.
+
+4.5 **Delivery driver employee discount.** A personal 10% discount on up to USD 400 of purchases a month applies to members of the home delivery driver crew; the home delivery driver crew may not pass it on.
+
+4.6 **IT support employee discount.** Members of the IT support desk crew receive a 10% discount on Northwind products, up to USD 400 of purchases a month. The discount for the IT support desk crew is personal and may not be shared.
+
+4.7 **E-commerce picking employee discount.** Full-time employees in the e-commerce picking crew receive a 20% discount on Northwind products, up to USD 300 of purchases a month. The discount for the e-commerce picking crew is personal and may not be shared.
+
+4.8 **Buying office employee discount.** A personal 10% discount on up to USD 300 of purchases a month applies to members of the buying office crew; the buying office crew may not pass it on.
+
+4.9 **Forklift employee discount.** Members of the forklift operator crew receive a 20% discount on Northwind products, up to USD 400 of purchases a month. The discount for the forklift operator crew is personal and may not be shared.
+
+4.10 **Finance office employee discount.** Temporary workers in the head office finance crew receive a 10% discount on Northwind products, up to USD 500 of purchases a month. The discount for the head office finance crew is personal and may not be shared.
+
+## 5. Uniform allowance
+
+5.1 **IT support uniform allowance.** Members of the IT support desk crew receive 2 uniform sets a year at no cost. Extra uniforms for the IT support desk crew are charged at cost unless damaged at work.
+
+5.2 **Buying office uniform allowance.** Members of the buying office crew receive 3 uniform sets a year at no cost. Extra uniforms for the buying office crew are charged at cost unless damaged at work.
+
+5.3 **Forklift uniform allowance.** Northwind provides part-time employees in the forklift operator crew with 2 free uniform sets a year; extra sets for the forklift operator crew are paid at cost unless worn out by work.
+
+5.4 **Fresh produce uniform allowance.** Northwind provides members of the fresh produce crew with 2 free uniform sets a year; extra sets for the fresh produce crew are paid at cost unless worn out by work.
+
+5.5 **Warehouse uniform allowance.** Part-time employees in the distribution center warehouse crew receive 4 uniform sets a year at no cost. Extra uniforms for the distribution center warehouse crew are charged at cost unless damaged at work.
+
+5.6 **Service desk uniform allowance.** Northwind provides temporary workers in the customer service desk crew with 4 free uniform sets a year; extra sets for the customer service desk crew are paid at cost unless worn out by work.
+
+5.7 **Overnight replenishment uniform allowance.** Northwind provides part-time employees in the overnight replenishment crew with 4 free uniform sets a year; extra sets for the overnight replenishment crew are paid at cost unless worn out by work.
+
+5.8 **Field management uniform allowance.** Northwind provides members of the regional field management crew with 3 free uniform sets a year; extra sets for the regional field management crew are paid at cost unless worn out by work.
+
+5.9 **Checkout uniform allowance.** Part-time employees in the checkout crew receive 2 uniform sets a year at no cost. Extra uniforms for the checkout crew are charged at cost unless damaged at work.
+
+5.10 **Weekend shift uniform allowance.** Northwind provides members of the weekend shift crew with 2 free uniform sets a year; extra sets for the weekend shift crew are paid at cost unless worn out by work.
+
+## 6. Meal benefit
+
+6.1 **Overnight replenishment meal benefit.** Full-time employees in the overnight replenishment crew receive a meal benefit of USD 10 per working day, credited monthly. The benefit for the overnight replenishment crew is not paid for days of absence.
+
+6.2 **Contact center meal benefit.** Members of the customer contact center crew receive a meal benefit of USD 10 per working day, credited monthly. The benefit for the customer contact center crew is not paid for days of absence.
+
+6.3 **Store management meal benefit.** A meal benefit of USD 15 per day worked is credited monthly to full-time employees in the store management crew; the store management crew do not receive it for absent days.
+
+6.4 **Buying office meal benefit.** Temporary workers in the buying office crew receive a meal benefit of USD 10 per working day, credited monthly. The benefit for the buying office crew is not paid for days of absence.
+
+6.5 **Bakery meal benefit.** Part-time employees in the bakery crew receive a meal benefit of USD 10 per working day, credited monthly. The benefit for the bakery crew is not paid for days of absence.
+
+6.6 **Loss prevention meal benefit.** A meal benefit of USD 10 per day worked is credited monthly to members of the loss prevention crew; the loss prevention crew do not receive it for absent days.
+
+6.7 **Weekend shift meal benefit.** Part-time employees in the weekend shift crew receive a meal benefit of USD 15 per working day, credited monthly. The benefit for the weekend shift crew is not paid for days of absence.
+
+6.8 **Visual merchandising meal benefit.** A meal benefit of USD 15 per day worked is credited monthly to part-time employees in the visual merchandising crew; the visual merchandising crew do not receive it for absent days.
+
+6.9 **Field management meal benefit.** Part-time employees in the regional field management crew receive a meal benefit of USD 15 per working day, credited monthly. The benefit for the regional field management crew is not paid for days of absence.
+
+6.10 **Checkout meal benefit.** Part-time employees in the checkout crew receive a meal benefit of USD 10 per working day, credited monthly. The benefit for the checkout crew is not paid for days of absence.
+
+## 7. Training budget
+
+7.1 **Overnight replenishment training budget.** Each member of the overnight replenishment crew has a training budget of USD 300 a year, approved by the operations director. Courses for the overnight replenishment crew longer than 5 days need a written learning plan.
+
+7.2 **Checkout training budget.** Members of the checkout crew may use USD 400 a year on training approved by the operations director; courses over 3 days for the checkout crew need a learning plan.
+
+7.3 **Service desk training budget.** Temporary workers in the customer service desk crew may use USD 300 a year on training approved by the HR business partner in Austin; courses over 3 days for the customer service desk crew need a learning plan.
+
+7.4 **Store management training budget.** Temporary workers in the store management crew may use USD 500 a year on training approved by the HR business partner in Austin; courses over 3 days for the store management crew need a learning plan.
+
+7.5 **Visual merchandising training budget.** Each member of the visual merchandising crew has a training budget of USD 500 a year, approved by the area manager. Courses for the visual merchandising crew longer than 5 days need a written learning plan.
+
+7.6 **Bakery training budget.** Each member of the bakery crew has a training budget of USD 300 a year, approved by the operations director. Courses for the bakery crew longer than 5 days need a written learning plan.
+
+7.7 **Weekend shift training budget.** Temporary workers in the weekend shift crew may use USD 300 a year on training approved by the store manager; courses over 3 days for the weekend shift crew need a learning plan.
+
+7.8 **IT support training budget.** Part-time employees in the IT support desk crew may use USD 300 a year on training approved by the HR business partner in Austin; courses over 3 days for the IT support desk crew need a learning plan.
+
+7.9 **Stockroom training budget.** Each member of the stockroom crew has a training budget of USD 300 a year, approved by the area manager. Courses for the stockroom crew longer than 5 days need a written learning plan.
+
+7.10 **Fresh produce training budget.** Each member of the fresh produce crew has a training budget of USD 300 a year, approved by the department head. Courses for the fresh produce crew longer than 3 days need a written learning plan.
+
+## 8. Travel expenses
+
+8.1 **Stockroom travel expenses.** Travel claims of members of the stockroom crew are filed within 15 days with receipts; hotel spend by the stockroom crew over USD 300 per trip needs the HR business partner in Austin's approval.
+
+8.2 **Finance office travel expenses.** Members of the head office finance crew claim travel expenses with receipts within 30 days of the trip. Hotel costs for the head office finance crew above USD 400 for a whole trip need approval from the area manager.
+
+8.3 **Contact center travel expenses.** Independent contractors in the customer contact center crew claim travel expenses with receipts within 30 days of the trip. Hotel costs for the customer contact center crew above USD 400 for a whole trip need approval from the operations director.
+
+8.4 **Delivery driver travel expenses.** Part-time employees in the home delivery driver crew claim travel expenses with receipts within 30 days of the trip. Hotel costs for the home delivery driver crew above USD 400 for a whole trip need approval from the department head.
+
+8.5 **Butchery travel expenses.** Travel claims of members of the butchery counter crew are filed within 15 days with receipts; hotel spend by the butchery counter crew over USD 400 per trip needs the store manager's approval.
+
+8.6 **Fresh produce travel expenses.** Part-time employees in the fresh produce crew claim travel expenses with receipts within 30 days of the trip. Hotel costs for the fresh produce crew above USD 500 for a whole trip need approval from the area manager.
+
+8.7 **E-commerce picking travel expenses.** Travel claims of full-time employees in the e-commerce picking crew are filed within 30 days with receipts; hotel spend by the e-commerce picking crew over USD 300 per trip needs the department head's approval.
+
+8.8 **Field management travel expenses.** Members of the regional field management crew claim travel expenses with receipts within 30 days of the trip. Hotel costs for the regional field management crew above USD 300 for a whole trip need approval from the area manager.
+
+8.9 **Weekend shift travel expenses.** Travel claims of full-time employees in the weekend shift crew are filed within 30 days with receipts; hotel spend by the weekend shift crew over USD 400 per trip needs the area manager's approval.
+
+8.10 **Checkout travel expenses.** Travel claims of members of the checkout crew are filed within 30 days with receipts; hotel spend by the checkout crew over USD 500 per trip needs the operations director's approval.
+
+## 9. Company devices
+
+9.1 **Service desk company devices.** Company phones and laptops issued to the customer service desk crew are for work, with limited personal use outside working hours. A lost device of the customer service desk crew is reported within 24 hours.
+
+9.2 **Checkout company devices.** Company phones and laptops issued to the checkout crew are for work, with limited personal use outside working hours. A lost device of the checkout crew is reported within 4 hours.
+
+9.3 **Butchery company devices.** Company phones and laptops issued to the butchery counter crew are for work, with limited personal use outside working hours. A lost device of the butchery counter crew is reported within 24 hours.
+
+9.4 **Delivery driver company devices.** Devices given to members of the home delivery driver crew are for work use; the home delivery driver crew report a lost or stolen device within 4 hours.
+
+9.5 **Buying office company devices.** Devices given to members of the buying office crew are for work use; the buying office crew report a lost or stolen device within 12 hours.
+
+9.6 **Visual merchandising company devices.** Devices given to part-time employees in the visual merchandising crew are for work use; the visual merchandising crew report a lost or stolen device within 24 hours.
+
+9.7 **Warehouse company devices.** Company phones and laptops issued to the distribution center warehouse crew are for work, with limited personal use outside working hours. A lost device of the distribution center warehouse crew is reported within 12 hours.
+
+9.8 **Forklift company devices.** Company phones and laptops issued to the forklift operator crew are for work, with limited personal use outside working hours. A lost device of the forklift operator crew is reported within 4 hours.
+
+9.9 **Bakery company devices.** Company phones and laptops issued to the bakery crew are for work, with limited personal use outside working hours. A lost device of the bakery crew is reported within 12 hours.
+
+9.10 **E-commerce picking company devices.** Devices given to members of the e-commerce picking crew are for work use; the e-commerce picking crew report a lost or stolen device within 24 hours.
+
+## 10. Personnel file retention
+
+10.1 **Store management personnel file retention.** Personnel files for temporary workers in the store management crew are kept for 3 years after the contract ends and then deleted. Managers of the store management crew keep no personal copies of HR documents.
+
+10.2 **Buying office personnel file retention.** HR deletes the personnel files of part-time employees in the buying office crew 3 years after they leave; managers of the buying office crew hold no private copies.
+
+10.3 **Forklift personnel file retention.** HR deletes the personnel files of members of the forklift operator crew 3 years after they leave; managers of the forklift operator crew hold no private copies.
+
+10.4 **Stockroom personnel file retention.** Personnel files for members of the stockroom crew are kept for 3 years after the contract ends and then deleted. Managers of the stockroom crew keep no personal copies of HR documents.
+
+10.5 **Service desk personnel file retention.** HR deletes the personnel files of temporary workers in the customer service desk crew 7 years after they leave; managers of the customer service desk crew hold no private copies.
+
+10.6 **Field management personnel file retention.** HR deletes the personnel files of part-time employees in the regional field management crew 7 years after they leave; managers of the regional field management crew hold no private copies.
+
+10.7 **Checkout personnel file retention.** Personnel files for members of the checkout crew are kept for 4 years after the contract ends and then deleted. Managers of the checkout crew keep no personal copies of HR documents.
+
+10.8 **IT support personnel file retention.** Personnel files for members of the IT support desk crew are kept for 7 years after the contract ends and then deleted. Managers of the IT support desk crew keep no personal copies of HR documents.
+
+10.9 **Loss prevention personnel file retention.** HR deletes the personnel files of members of the loss prevention crew 3 years after they leave; managers of the loss prevention crew hold no private copies.
+
+10.10 **Delivery driver personnel file retention.** Personnel files for members of the home delivery driver crew are kept for 3 years after the contract ends and then deleted. Managers of the home delivery driver crew keep no personal copies of HR documents.

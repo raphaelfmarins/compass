@@ -1,0 +1,225 @@
+# Northwind Retail — Sickness Absence and Return to Work (France)
+
+Scope: France only. Applies to CDI employees, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Sickness notification
+
+1.1 **Finance office sickness notification.** CDI employees in the head office finance staff who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the head office finance staff.
+
+1.2 **Store management sickness notification.** Temporary agency workers in the store management staff who are sick inform their manager before the start of the shift and no later than 4 hours after it. A text message to the manager on duty is enough for the store management staff.
+
+1.3 **Weekend shift sickness notification.** Sickness absence in the weekend shift staff is reported by members of the weekend shift staff to the manager on duty before the shift, or within 4 hours of its start at the latest.
+
+1.4 **Butchery sickness notification.** Sickness absence in the butchery counter staff is reported by temporary agency workers in the butchery counter staff to the manager on duty before the shift, or within 4 hours of its start at the latest.
+
+1.5 **Stockroom sickness notification.** Sickness absence in the stockroom staff is reported by part-time employees in the stockroom staff to the manager on duty before the shift, or within 4 hours of its start at the latest.
+
+1.6 **IT support sickness notification.** CDI employees in the IT support desk staff who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the IT support desk staff.
+
+1.7 **Fresh produce sickness notification.** Members of the fresh produce staff who are sick inform their manager before the start of the shift and no later than 4 hours after it. A text message to the manager on duty is enough for the fresh produce staff.
+
+1.8 **Overnight replenishment sickness notification.** CDI employees in the overnight replenishment staff who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the overnight replenishment staff.
+
+1.9 **E-commerce picking sickness notification.** Part-time employees in the e-commerce picking staff who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the e-commerce picking staff.
+
+1.10 **Buying office sickness notification.** CDI employees in the buying office staff who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the buying office staff.
+
+## 2. Medical certificate deadline
+
+2.1 **Delivery driver medical certificate deadline.** CDI employees in the home delivery driver staff send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the home delivery driver staff are accepted when the delay is justified.
+
+2.2 **Stockroom medical certificate deadline.** Part-time employees in the stockroom staff send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the stockroom staff are accepted when the delay is justified.
+
+2.3 **Service desk medical certificate deadline.** Members of the customer service desk staff send the medical certificate through the HR app within 2 days of the first day of absence. Late certificates from the customer service desk staff are accepted when the delay is justified.
+
+2.4 **Butchery medical certificate deadline.** A medical certificate reaches HR within 2 days of the first sick day of members of the butchery counter staff; HR may accept a justified delay from the butchery counter staff.
+
+2.5 **Weekend shift medical certificate deadline.** Part-time employees in the weekend shift staff send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the weekend shift staff are accepted when the delay is justified.
+
+2.6 **Contact center medical certificate deadline.** A medical certificate reaches HR within 2 days of the first sick day of part-time employees in the customer contact center staff; HR may accept a justified delay from the customer contact center staff.
+
+2.7 **Loss prevention medical certificate deadline.** Members of the loss prevention staff send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the loss prevention staff are accepted when the delay is justified.
+
+2.8 **Field management medical certificate deadline.** A medical certificate reaches HR within 2 days of the first sick day of temporary agency workers in the regional field management staff; HR may accept a justified delay from the regional field management staff.
+
+2.9 **Buying office medical certificate deadline.** A medical certificate reaches HR within 2 days of the first sick day of CDI employees in the buying office staff; HR may accept a justified delay from the buying office staff.
+
+2.10 **Finance office medical certificate deadline.** Members of the head office finance staff send the medical certificate through the HR app within 2 days of the first day of absence. Late certificates from the head office finance staff are accepted when the delay is justified.
+
+## 3. Self-certified absence
+
+3.1 **Forklift self-certified absence.** Self-certified sickness of up to 3 day(s) is allowed 4 times a year for members of the forklift operator staff; after that, the forklift operator staff need a certificate from day one.
+
+3.2 **E-commerce picking self-certified absence.** Members of the e-commerce picking staff may be absent for up to 1 day(s) in a row without a certificate, no more than 3 times a year. Beyond that, the e-commerce picking staff provide a certificate from the first day.
+
+3.3 **Visual merchandising self-certified absence.** Part-time employees in the visual merchandising staff may be absent for up to 1 day(s) in a row without a certificate, no more than 4 times a year. Beyond that, the visual merchandising staff provide a certificate from the first day.
+
+3.4 **Contact center self-certified absence.** Temporary agency workers in the customer contact center staff may be absent for up to 3 day(s) in a row without a certificate, no more than 2 times a year. Beyond that, the customer contact center staff provide a certificate from the first day.
+
+3.5 **Weekend shift self-certified absence.** Part-time employees in the weekend shift staff may be absent for up to 2 day(s) in a row without a certificate, no more than 3 times a year. Beyond that, the weekend shift staff provide a certificate from the first day.
+
+3.6 **Buying office self-certified absence.** Temporary agency workers in the buying office staff may be absent for up to 1 day(s) in a row without a certificate, no more than 4 times a year. Beyond that, the buying office staff provide a certificate from the first day.
+
+3.7 **Delivery driver self-certified absence.** Self-certified sickness of up to 2 day(s) is allowed 3 times a year for members of the home delivery driver staff; after that, the home delivery driver staff need a certificate from day one.
+
+3.8 **Stockroom self-certified absence.** Self-certified sickness of up to 1 day(s) is allowed 2 times a year for part-time employees in the stockroom staff; after that, the stockroom staff need a certificate from day one.
+
+3.9 **Overnight replenishment self-certified absence.** Self-certified sickness of up to 2 day(s) is allowed 3 times a year for CDI employees in the overnight replenishment staff; after that, the overnight replenishment staff need a certificate from day one.
+
+3.10 **IT support self-certified absence.** Members of the IT support desk staff may be absent for up to 2 day(s) in a row without a certificate, no more than 3 times a year. Beyond that, the IT support desk staff provide a certificate from the first day.
+
+## 4. Company sick pay
+
+4.1 **Overnight replenishment company sick pay.** Northwind pays members of the overnight replenishment staff in full for 10 days of each sickness absence; later days for the overnight replenishment staff follow the statutory rules of France.
+
+4.2 **Finance office company sick pay.** Northwind pays temporary agency workers in the head office finance staff in full for 7 days of each sickness absence; later days for the head office finance staff follow the statutory rules of France.
+
+4.3 **Delivery driver company sick pay.** Northwind pays members of the home delivery driver staff in full for 7 days of each sickness absence; later days for the home delivery driver staff follow the statutory rules of France.
+
+4.4 **IT support company sick pay.** Members of the IT support desk staff receive full pay for the first 7 days of each sickness absence. After that, pay for the IT support desk staff follows the statutory scheme of France.
+
+4.5 **Checkout company sick pay.** Northwind pays members of the checkout staff in full for 7 days of each sickness absence; later days for the checkout staff follow the statutory rules of France.
+
+4.6 **Service desk company sick pay.** Members of the customer service desk staff receive full pay for the first 3 days of each sickness absence. After that, pay for the customer service desk staff follows the statutory scheme of France.
+
+4.7 **Visual merchandising company sick pay.** Northwind pays temporary agency workers in the visual merchandising staff in full for 7 days of each sickness absence; later days for the visual merchandising staff follow the statutory rules of France.
+
+4.8 **Buying office company sick pay.** Northwind pays members of the buying office staff in full for 10 days of each sickness absence; later days for the buying office staff follow the statutory rules of France.
+
+4.9 **Butchery company sick pay.** Part-time employees in the butchery counter staff receive full pay for the first 10 days of each sickness absence. After that, pay for the butchery counter staff follows the statutory scheme of France.
+
+4.10 **Contact center company sick pay.** Northwind pays CDI employees in the customer contact center staff in full for 7 days of each sickness absence; later days for the customer contact center staff follow the statutory rules of France.
+
+## 5. Medical privacy
+
+5.1 **Finance office medical privacy.** No manager of the head office finance staff asks for a diagnosis or keeps certificates; HR holds the certificates of the head office finance staff for 6 years.
+
+5.2 **Overnight replenishment medical privacy.** No manager of the overnight replenishment staff asks for a diagnosis or keeps certificates; HR holds the certificates of the overnight replenishment staff for 6 years.
+
+5.3 **Fresh produce medical privacy.** Managers of the fresh produce staff may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the fresh produce staff, for 5 years.
+
+5.4 **Service desk medical privacy.** Managers of the customer service desk staff may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the customer service desk staff, for 5 years.
+
+5.5 **Stockroom medical privacy.** Managers of the stockroom staff may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the stockroom staff, for 5 years.
+
+5.6 **Warehouse medical privacy.** No manager of the distribution center warehouse staff asks for a diagnosis or keeps certificates; HR holds the certificates of the distribution center warehouse staff for 5 years.
+
+5.7 **Weekend shift medical privacy.** Managers of the weekend shift staff may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the weekend shift staff, for 5 years.
+
+5.8 **Contact center medical privacy.** Managers of the customer contact center staff may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the customer contact center staff, for 6 years.
+
+5.9 **E-commerce picking medical privacy.** Managers of the e-commerce picking staff may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the e-commerce picking staff, for 6 years.
+
+5.10 **Loss prevention medical privacy.** Managers of the loss prevention staff may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the loss prevention staff, for 5 years.
+
+## 6. Return-to-work meeting
+
+6.1 **Buying office return-to-work meeting.** After a sickness absence longer than 5 days, the manager of the buying office staff holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.2 **Finance office return-to-work meeting.** After a sickness absence longer than 14 days, the manager of the head office finance staff holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.3 **Butchery return-to-work meeting.** CDI employees in the butchery counter staff back from more than 5 days of sickness meet the manager of the butchery counter staff within 2 working days to agree adjustments.
+
+6.4 **Warehouse return-to-work meeting.** After a sickness absence longer than 14 days, the manager of the distribution center warehouse staff holds a return-to-work meeting within 3 working days, covering workload and adjustments and never the diagnosis.
+
+6.5 **Contact center return-to-work meeting.** CDI employees in the customer contact center staff back from more than 10 days of sickness meet the manager of the customer contact center staff within 3 working days to agree adjustments.
+
+6.6 **Forklift return-to-work meeting.** After a sickness absence longer than 5 days, the manager of the forklift operator staff holds a return-to-work meeting within 3 working days, covering workload and adjustments and never the diagnosis.
+
+6.7 **Weekend shift return-to-work meeting.** After a sickness absence longer than 14 days, the manager of the weekend shift staff holds a return-to-work meeting within 3 working days, covering workload and adjustments and never the diagnosis.
+
+6.8 **E-commerce picking return-to-work meeting.** Temporary agency workers in the e-commerce picking staff back from more than 14 days of sickness meet the manager of the e-commerce picking staff within 2 working days to agree adjustments.
+
+6.9 **Loss prevention return-to-work meeting.** Temporary agency workers in the loss prevention staff back from more than 7 days of sickness meet the manager of the loss prevention staff within 3 working days to agree adjustments.
+
+6.10 **Fresh produce return-to-work meeting.** After a sickness absence longer than 10 days, the manager of the fresh produce staff holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+## 7. Fitness for work
+
+7.1 **IT support fitness for work.** Members of the IT support desk staff returning from an absence of 30 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the IT support desk staff, requests the note.
+
+7.2 **Bakery fitness for work.** Members of the bakery staff returning from an absence of 60 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the bakery staff, requests the note.
+
+7.3 **Overnight replenishment fitness for work.** Temporary agency workers in the overnight replenishment staff returning from an absence of 30 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the overnight replenishment staff, requests the note.
+
+7.4 **Finance office fitness for work.** A fitness-for-work note is required before part-time employees in the head office finance staff resume work after 30 days of absence; HR asks the head office finance staff for it.
+
+7.5 **Loss prevention fitness for work.** A fitness-for-work note is required before members of the loss prevention staff resume work after 21 days of absence; HR asks the loss prevention staff for it.
+
+7.6 **Forklift fitness for work.** CDI employees in the forklift operator staff returning from an absence of 30 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the forklift operator staff, requests the note.
+
+7.7 **Fresh produce fitness for work.** A fitness-for-work note is required before members of the fresh produce staff resume work after 30 days of absence; HR asks the fresh produce staff for it.
+
+7.8 **Field management fitness for work.** A fitness-for-work note is required before CDI employees in the regional field management staff resume work after 21 days of absence; HR asks the regional field management staff for it.
+
+7.9 **Service desk fitness for work.** A fitness-for-work note is required before temporary agency workers in the customer service desk staff resume work after 21 days of absence; HR asks the customer service desk staff for it.
+
+7.10 **Contact center fitness for work.** A fitness-for-work note is required before CDI employees in the customer contact center staff resume work after 60 days of absence; HR asks the customer contact center staff for it.
+
+## 8. Phased return
+
+8.1 **Butchery phased return.** A phased return of up to 6 weeks at 50% or more of contracted hours is open to CDI employees in the butchery counter staff; the HR business partner in Lyon signs the plan for the butchery counter staff.
+
+8.2 **E-commerce picking phased return.** CDI employees in the e-commerce picking staff may return on reduced hours for up to 4 weeks after a long absence, at no less than 50% of contracted hours. The store manager approves the plan for the e-commerce picking staff.
+
+8.3 **Checkout phased return.** A phased return of up to 6 weeks at 50% or more of contracted hours is open to members of the checkout staff; the HR business partner in Lyon signs the plan for the checkout staff.
+
+8.4 **Fresh produce phased return.** A phased return of up to 4 weeks at 50% or more of contracted hours is open to CDI employees in the fresh produce staff; the HR business partner in Lyon signs the plan for the fresh produce staff.
+
+8.5 **IT support phased return.** Members of the IT support desk staff may return on reduced hours for up to 6 weeks after a long absence, at no less than 50% of contracted hours. The area manager approves the plan for the IT support desk staff.
+
+8.6 **Service desk phased return.** A phased return of up to 2 weeks at 50% or more of contracted hours is open to CDI employees in the customer service desk staff; the HR business partner in Lyon signs the plan for the customer service desk staff.
+
+8.7 **Loss prevention phased return.** CDI employees in the loss prevention staff may return on reduced hours for up to 6 weeks after a long absence, at no less than 50% of contracted hours. The department head approves the plan for the loss prevention staff.
+
+8.8 **Weekend shift phased return.** A phased return of up to 4 weeks at 50% or more of contracted hours is open to CDI employees in the weekend shift staff; the department head signs the plan for the weekend shift staff.
+
+8.9 **Warehouse phased return.** A phased return of up to 6 weeks at 50% or more of contracted hours is open to members of the distribution center warehouse staff; the department head signs the plan for the distribution center warehouse staff.
+
+8.10 **Stockroom phased return.** Temporary agency workers in the stockroom staff may return on reduced hours for up to 2 weeks after a long absence, at no less than 60% of contracted hours. The department head approves the plan for the stockroom staff.
+
+## 9. Sickness during vacation
+
+9.1 **Stockroom sickness during vacation.** Vacation days lost to certified sickness are given back to CDI employees in the stockroom staff if HR receives the certificate within 5 days; the stockroom staff reschedule them with their manager.
+
+9.2 **Loss prevention sickness during vacation.** Vacation days lost to certified sickness are given back to part-time employees in the loss prevention staff if HR receives the certificate within 7 days; the loss prevention staff reschedule them with their manager.
+
+9.3 **Buying office sickness during vacation.** Vacation days lost to certified sickness are given back to temporary agency workers in the buying office staff if HR receives the certificate within 5 days; the buying office staff reschedule them with their manager.
+
+9.4 **Forklift sickness during vacation.** Members of the forklift operator staff who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the forklift operator staff.
+
+9.5 **Service desk sickness during vacation.** Temporary agency workers in the customer service desk staff who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the customer service desk staff.
+
+9.6 **Store management sickness during vacation.** CDI employees in the store management staff who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the store management staff.
+
+9.7 **Overnight replenishment sickness during vacation.** Vacation days lost to certified sickness are given back to CDI employees in the overnight replenishment staff if HR receives the certificate within 3 days; the overnight replenishment staff reschedule them with their manager.
+
+9.8 **Delivery driver sickness during vacation.** Members of the home delivery driver staff who fall sick during vacation keep the vacation days covered by a medical certificate sent within 7 days. The days are rescheduled with the manager of the home delivery driver staff.
+
+9.9 **IT support sickness during vacation.** Vacation days lost to certified sickness are given back to members of the IT support desk staff if HR receives the certificate within 3 days; the IT support desk staff reschedule them with their manager.
+
+9.10 **Finance office sickness during vacation.** CDI employees in the head office finance staff who fall sick during vacation keep the vacation days covered by a medical certificate sent within 7 days. The days are rescheduled with the manager of the head office finance staff.
+
+## 10. Medical appointments
+
+10.1 **Warehouse medical appointments.** Part-time employees in the distribution center warehouse staff receive up to 2 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the distribution center warehouse staff.
+
+10.2 **IT support medical appointments.** Part-time employees in the IT support desk staff receive up to 3 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the IT support desk staff.
+
+10.3 **Stockroom medical appointments.** Paid time of up to 3 hours a month covers medical appointments of temporary agency workers in the stockroom staff; the stockroom staff give their manager 2 days' notice.
+
+10.4 **E-commerce picking medical appointments.** Paid time of up to 3 hours a month covers medical appointments of members of the e-commerce picking staff; the e-commerce picking staff give their manager 2 days' notice.
+
+10.5 **Field management medical appointments.** Temporary agency workers in the regional field management staff receive up to 2 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the regional field management staff.
+
+10.6 **Weekend shift medical appointments.** Members of the weekend shift staff receive up to 2 hours of paid time a month for medical appointments that cannot be held outside working hours, with 2 days' notice to the manager of the weekend shift staff.
+
+10.7 **Fresh produce medical appointments.** Paid time of up to 2 hours a month covers medical appointments of temporary agency workers in the fresh produce staff; the fresh produce staff give their manager 3 days' notice.
+
+10.8 **Forklift medical appointments.** Temporary agency workers in the forklift operator staff receive up to 2 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the forklift operator staff.
+
+10.9 **Buying office medical appointments.** Members of the buying office staff receive up to 4 hours of paid time a month for medical appointments that cannot be held outside working hours, with 2 days' notice to the manager of the buying office staff.
+
+10.10 **Finance office medical appointments.** Paid time of up to 2 hours a month covers medical appointments of temporary agency workers in the head office finance staff; the head office finance staff give their manager 2 days' notice.

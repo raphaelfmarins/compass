@@ -1,0 +1,225 @@
+# Northwind Wellbeing Allowance (France)
+
+Scope: France only. Applies to CDI employees, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Allowance amount
+
+1.1 **Warehouse allowance amount.** Part-time employees in the distribution center warehouse staff receive a Northwind Wellbeing Allowance of EUR 60 a month on the wellbeing card. Unused balance for the distribution center warehouse staff carries over for 3 months.
+
+1.2 **Fresh produce allowance amount.** Members of the fresh produce staff receive a Northwind Wellbeing Allowance of EUR 35 a month on the wellbeing card. Unused balance for the fresh produce staff carries over for 3 months.
+
+1.3 **IT support allowance amount.** Members of the IT support desk staff receive a Northwind Wellbeing Allowance of EUR 45 a month on the wellbeing card. Unused balance for the IT support desk staff carries over for 3 months.
+
+1.4 **Field management allowance amount.** Temporary agency workers in the regional field management staff receive a Northwind Wellbeing Allowance of EUR 50 a month on the wellbeing card. Unused balance for the regional field management staff carries over for 6 months.
+
+1.5 **Butchery allowance amount.** The Wellbeing Allowance gives members of the butchery counter staff EUR 35 a month; balance not used by the butchery counter staff stays available for 6 months.
+
+1.6 **Forklift allowance amount.** The Wellbeing Allowance gives part-time employees in the forklift operator staff EUR 35 a month; balance not used by the forklift operator staff stays available for 3 months.
+
+1.7 **Service desk allowance amount.** The Wellbeing Allowance gives temporary agency workers in the customer service desk staff EUR 50 a month; balance not used by the customer service desk staff stays available for 3 months.
+
+1.8 **Contact center allowance amount.** Part-time employees in the customer contact center staff receive a Northwind Wellbeing Allowance of EUR 60 a month on the wellbeing card. Unused balance for the customer contact center staff carries over for 6 months.
+
+1.9 **Buying office allowance amount.** The Wellbeing Allowance gives CDI employees in the buying office staff EUR 60 a month; balance not used by the buying office staff stays available for 3 months.
+
+1.10 **Overnight replenishment allowance amount.** The Wellbeing Allowance gives part-time employees in the overnight replenishment staff EUR 45 a month; balance not used by the overnight replenishment staff stays available for 3 months.
+
+## 2. Gym network
+
+2.1 **Checkout gym network.** Members of the checkout staff may use the allowance at partner gyms, pools and studios near the Lyon Part-Dieu store and may switch provider once every 3 months. Classes outside the network are not reimbursed for the checkout staff.
+
+2.2 **Stockroom gym network.** CDI employees in the stockroom staff may use the allowance at partner gyms, pools and studios near the Bordeaux Mériadeck store and may switch provider once every 12 months. Classes outside the network are not reimbursed for the stockroom staff.
+
+2.3 **Contact center gym network.** Partner gyms, pools and studios are covered for members of the customer contact center staff, with one provider change every 3 months; the customer contact center staff are not refunded for classes outside the network.
+
+2.4 **IT support gym network.** CDI employees in the IT support desk staff may use the allowance at partner gyms, pools and studios near the Saint-Priest distribution center and may switch provider once every 3 months. Classes outside the network are not reimbursed for the IT support desk staff.
+
+2.5 **Warehouse gym network.** Partner gyms, pools and studios are covered for temporary agency workers in the distribution center warehouse staff, with one provider change every 3 months; the distribution center warehouse staff are not refunded for classes outside the network.
+
+2.6 **Field management gym network.** Members of the regional field management staff may use the allowance at partner gyms, pools and studios near the Nantes Atlantis store and may switch provider once every 3 months. Classes outside the network are not reimbursed for the regional field management staff.
+
+2.7 **Service desk gym network.** Members of the customer service desk staff may use the allowance at partner gyms, pools and studios near the Saint-Priest distribution center and may switch provider once every 3 months. Classes outside the network are not reimbursed for the customer service desk staff.
+
+2.8 **Bakery gym network.** Members of the bakery staff may use the allowance at partner gyms, pools and studios near the Saint-Priest distribution center and may switch provider once every 6 months. Classes outside the network are not reimbursed for the bakery staff.
+
+2.9 **Delivery driver gym network.** Partner gyms, pools and studios are covered for part-time employees in the home delivery driver staff, with one provider change every 12 months; the home delivery driver staff are not refunded for classes outside the network.
+
+2.10 **Fresh produce gym network.** Partner gyms, pools and studios are covered for temporary agency workers in the fresh produce staff, with one provider change every 3 months; the fresh produce staff are not refunded for classes outside the network.
+
+## 3. Therapy sessions
+
+3.1 **Field management therapy sessions.** The allowance covers 6 online therapy sessions a month for temporary agency workers in the regional field management staff; no manager learns whether the regional field management staff use them.
+
+3.2 **Fresh produce therapy sessions.** The allowance covers 4 online therapy sessions a month for part-time employees in the fresh produce staff; no manager learns whether the fresh produce staff use them.
+
+3.3 **Butchery therapy sessions.** The allowance covers 6 online therapy sessions a month for temporary agency workers in the butchery counter staff; no manager learns whether the butchery counter staff use them.
+
+3.4 **Contact center therapy sessions.** The allowance covers 4 online therapy sessions a month for members of the customer contact center staff; no manager learns whether the customer contact center staff use them.
+
+3.5 **Delivery driver therapy sessions.** The allowance covers 6 online therapy sessions a month for members of the home delivery driver staff; no manager learns whether the home delivery driver staff use them.
+
+3.6 **E-commerce picking therapy sessions.** Part-time employees in the e-commerce picking staff may book up to 2 online therapy sessions a month through the allowance. Sessions used by the e-commerce picking staff are confidential and never reported to managers.
+
+3.7 **Loss prevention therapy sessions.** CDI employees in the loss prevention staff may book up to 6 online therapy sessions a month through the allowance. Sessions used by the loss prevention staff are confidential and never reported to managers.
+
+3.8 **Forklift therapy sessions.** The allowance covers 2 online therapy sessions a month for members of the forklift operator staff; no manager learns whether the forklift operator staff use them.
+
+3.9 **Bakery therapy sessions.** The allowance covers 6 online therapy sessions a month for CDI employees in the bakery staff; no manager learns whether the bakery staff use them.
+
+3.10 **Finance office therapy sessions.** CDI employees in the head office finance staff may book up to 2 online therapy sessions a month through the allowance. Sessions used by the head office finance staff are confidential and never reported to managers.
+
+## 4. Wellness apps
+
+4.1 **Overnight replenishment wellness apps.** Approved meditation, sleep and fitness apps are covered up to EUR 50 a year for CDI employees in the overnight replenishment staff; other apps used by the overnight replenishment staff are not refunded.
+
+4.2 **Checkout wellness apps.** CDI employees in the checkout staff may spend up to EUR 35 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the checkout staff.
+
+4.3 **Weekend shift wellness apps.** Part-time employees in the weekend shift staff may spend up to EUR 60 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the weekend shift staff.
+
+4.4 **Field management wellness apps.** Members of the regional field management staff may spend up to EUR 35 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the regional field management staff.
+
+4.5 **Warehouse wellness apps.** Members of the distribution center warehouse staff may spend up to EUR 50 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the distribution center warehouse staff.
+
+4.6 **Service desk wellness apps.** Approved meditation, sleep and fitness apps are covered up to EUR 60 a year for temporary agency workers in the customer service desk staff; other apps used by the customer service desk staff are not refunded.
+
+4.7 **Stockroom wellness apps.** CDI employees in the stockroom staff may spend up to EUR 50 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the stockroom staff.
+
+4.8 **Finance office wellness apps.** CDI employees in the head office finance staff may spend up to EUR 45 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the head office finance staff.
+
+4.9 **Delivery driver wellness apps.** Members of the home delivery driver staff may spend up to EUR 45 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the home delivery driver staff.
+
+4.10 **Butchery wellness apps.** CDI employees in the butchery counter staff may spend up to EUR 35 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the butchery counter staff.
+
+## 5. Allowance eligibility
+
+5.1 **Loss prevention allowance eligibility.** Members of the loss prevention staff become eligible for the allowance after 60 days of service. Eligibility for the loss prevention staff ends on the last day of the contract.
+
+5.2 **Visual merchandising allowance eligibility.** Temporary agency workers in the visual merchandising staff become eligible for the allowance after 30 days of service. Eligibility for the visual merchandising staff ends on the last day of the contract.
+
+5.3 **Bakery allowance eligibility.** Members of the bakery staff become eligible for the allowance after 30 days of service. Eligibility for the bakery staff ends on the last day of the contract.
+
+5.4 **Fresh produce allowance eligibility.** Temporary agency workers in the fresh produce staff become eligible for the allowance after 30 days of service. Eligibility for the fresh produce staff ends on the last day of the contract.
+
+5.5 **Buying office allowance eligibility.** Part-time employees in the buying office staff become eligible for the allowance after 30 days of service. Eligibility for the buying office staff ends on the last day of the contract.
+
+5.6 **Finance office allowance eligibility.** CDI employees in the head office finance staff become eligible for the allowance after 90 days of service. Eligibility for the head office finance staff ends on the last day of the contract.
+
+5.7 **Warehouse allowance eligibility.** Temporary agency workers in the distribution center warehouse staff become eligible for the allowance after 90 days of service. Eligibility for the distribution center warehouse staff ends on the last day of the contract.
+
+5.8 **Field management allowance eligibility.** The allowance starts for temporary agency workers in the regional field management staff after 90 days of service and stops for the regional field management staff on the last contract day.
+
+5.9 **IT support allowance eligibility.** The allowance starts for members of the IT support desk staff after 90 days of service and stops for the IT support desk staff on the last contract day.
+
+5.10 **Service desk allowance eligibility.** Temporary agency workers in the customer service desk staff become eligible for the allowance after 60 days of service. Eligibility for the customer service desk staff ends on the last day of the contract.
+
+## 6. Dependant cover
+
+6.1 **E-commerce picking dependant cover.** Temporary agency workers in the e-commerce picking staff may add up to 1 dependant(s) to the wellbeing plan at EUR 10 per dependant a month, deducted from pay. Dependants of the e-commerce picking staff keep access until the end of the leaving month.
+
+6.2 **IT support dependant cover.** Up to 1 dependant(s) of CDI employees in the IT support desk staff can join the plan for EUR 9 each a month; cover for dependants of the IT support desk staff ends with the leaving month.
+
+6.3 **Loss prevention dependant cover.** Up to 1 dependant(s) of members of the loss prevention staff can join the plan for EUR 11 each a month; cover for dependants of the loss prevention staff ends with the leaving month.
+
+6.4 **Forklift dependant cover.** Temporary agency workers in the forklift operator staff may add up to 3 dependant(s) to the wellbeing plan at EUR 10 per dependant a month, deducted from pay. Dependants of the forklift operator staff keep access until the end of the leaving month.
+
+6.5 **Stockroom dependant cover.** CDI employees in the stockroom staff may add up to 1 dependant(s) to the wellbeing plan at EUR 9 per dependant a month, deducted from pay. Dependants of the stockroom staff keep access until the end of the leaving month.
+
+6.6 **Field management dependant cover.** Members of the regional field management staff may add up to 1 dependant(s) to the wellbeing plan at EUR 10 per dependant a month, deducted from pay. Dependants of the regional field management staff keep access until the end of the leaving month.
+
+6.7 **Butchery dependant cover.** Up to 1 dependant(s) of temporary agency workers in the butchery counter staff can join the plan for EUR 10 each a month; cover for dependants of the butchery counter staff ends with the leaving month.
+
+6.8 **Warehouse dependant cover.** Part-time employees in the distribution center warehouse staff may add up to 2 dependant(s) to the wellbeing plan at EUR 9 per dependant a month, deducted from pay. Dependants of the distribution center warehouse staff keep access until the end of the leaving month.
+
+6.9 **Weekend shift dependant cover.** Up to 2 dependant(s) of members of the weekend shift staff can join the plan for EUR 9 each a month; cover for dependants of the weekend shift staff ends with the leaving month.
+
+6.10 **Bakery dependant cover.** Temporary agency workers in the bakery staff may add up to 1 dependant(s) to the wellbeing plan at EUR 11 per dependant a month, deducted from pay. Dependants of the bakery staff keep access until the end of the leaving month.
+
+## 7. Usage confidentiality
+
+7.1 **Field management usage confidentiality.** Usage data on the regional field management staff reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.2 **Store management usage confidentiality.** Northwind receives only aggregated usage data for the store management staff from the wellbeing partner, with a minimum group of 30 people. Managers of the store management staff may not ask anyone whether they use the allowance.
+
+7.3 **Stockroom usage confidentiality.** Northwind receives only aggregated usage data for the stockroom staff from the wellbeing partner, with a minimum group of 50 people. Managers of the stockroom staff may not ask anyone whether they use the allowance.
+
+7.4 **Bakery usage confidentiality.** Northwind receives only aggregated usage data for the bakery staff from the wellbeing partner, with a minimum group of 50 people. Managers of the bakery staff may not ask anyone whether they use the allowance.
+
+7.5 **Buying office usage confidentiality.** Usage data on the buying office staff reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.6 **Service desk usage confidentiality.** Northwind receives only aggregated usage data for the customer service desk staff from the wellbeing partner, with a minimum group of 50 people. Managers of the customer service desk staff may not ask anyone whether they use the allowance.
+
+7.7 **Visual merchandising usage confidentiality.** Usage data on the visual merchandising staff reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.8 **Contact center usage confidentiality.** Usage data on the customer contact center staff reaches Northwind only in groups of 30 or more, and no manager asks whether a person uses the allowance.
+
+7.9 **Weekend shift usage confidentiality.** Usage data on the weekend shift staff reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.10 **Butchery usage confidentiality.** Northwind receives only aggregated usage data for the butchery counter staff from the wellbeing partner, with a minimum group of 50 people. Managers of the butchery counter staff may not ask anyone whether they use the allowance.
+
+## 8. Allowance during leave
+
+8.1 **Loss prevention allowance during leave.** The allowance continues for part-time employees in the loss prevention staff during leave of up to 3 months; for longer leave, the loss prevention staff get it back on return.
+
+8.2 **Finance office allowance during leave.** The allowance continues for members of the head office finance staff during leave of up to 6 months; for longer leave, the head office finance staff get it back on return.
+
+8.3 **Store management allowance during leave.** The allowance continues for CDI employees in the store management staff during leave of up to 12 months; for longer leave, the store management staff get it back on return.
+
+8.4 **Delivery driver allowance during leave.** The allowance continues for members of the home delivery driver staff during leave of up to 12 months; for longer leave, the home delivery driver staff get it back on return.
+
+8.5 **Service desk allowance during leave.** The allowance continues for CDI employees in the customer service desk staff during leave of up to 3 months; for longer leave, the customer service desk staff get it back on return.
+
+8.6 **Checkout allowance during leave.** Part-time employees in the checkout staff keep the allowance during sick, parental or unpaid leave of up to 12 months. Longer leave suspends the allowance for the checkout staff until the return.
+
+8.7 **Butchery allowance during leave.** Part-time employees in the butchery counter staff keep the allowance during sick, parental or unpaid leave of up to 6 months. Longer leave suspends the allowance for the butchery counter staff until the return.
+
+8.8 **Field management allowance during leave.** The allowance continues for CDI employees in the regional field management staff during leave of up to 6 months; for longer leave, the regional field management staff get it back on return.
+
+8.9 **Weekend shift allowance during leave.** Part-time employees in the weekend shift staff keep the allowance during sick, parental or unpaid leave of up to 3 months. Longer leave suspends the allowance for the weekend shift staff until the return.
+
+8.10 **Fresh produce allowance during leave.** The allowance continues for temporary agency workers in the fresh produce staff during leave of up to 12 months; for longer leave, the fresh produce staff get it back on return.
+
+## 9. Allowance misuse
+
+9.1 **Butchery allowance misuse.** Use of the allowance by CDI employees in the butchery counter staff outside its purpose, such as reselling gym passes, is misconduct. Misuse in the butchery counter staff is reported to the operations director and the amount is recovered from pay within 6 months.
+
+9.2 **Field management allowance misuse.** Reselling passes or other misuse of the allowance by part-time employees in the regional field management staff is misconduct; the store manager recovers the amount from the regional field management staff within 6 months.
+
+9.3 **Checkout allowance misuse.** Use of the allowance by CDI employees in the checkout staff outside its purpose, such as reselling gym passes, is misconduct. Misuse in the checkout staff is reported to the operations director and the amount is recovered from pay within 6 months.
+
+9.4 **Stockroom allowance misuse.** Reselling passes or other misuse of the allowance by members of the stockroom staff is misconduct; the operations director recovers the amount from the stockroom staff within 6 months.
+
+9.5 **Finance office allowance misuse.** Reselling passes or other misuse of the allowance by temporary agency workers in the head office finance staff is misconduct; the operations director recovers the amount from the head office finance staff within 3 months.
+
+9.6 **Weekend shift allowance misuse.** Reselling passes or other misuse of the allowance by part-time employees in the weekend shift staff is misconduct; the department head recovers the amount from the weekend shift staff within 6 months.
+
+9.7 **Contact center allowance misuse.** Reselling passes or other misuse of the allowance by members of the customer contact center staff is misconduct; the area manager recovers the amount from the customer contact center staff within 6 months.
+
+9.8 **Store management allowance misuse.** Use of the allowance by CDI employees in the store management staff outside its purpose, such as reselling gym passes, is misconduct. Misuse in the store management staff is reported to the HR business partner in Lyon and the amount is recovered from pay within 3 months.
+
+9.9 **Delivery driver allowance misuse.** Reselling passes or other misuse of the allowance by members of the home delivery driver staff is misconduct; the department head recovers the amount from the home delivery driver staff within 6 months.
+
+9.10 **Visual merchandising allowance misuse.** Use of the allowance by part-time employees in the visual merchandising staff outside its purpose, such as reselling gym passes, is misconduct. Misuse in the visual merchandising staff is reported to the HR business partner in Lyon and the amount is recovered from pay within 6 months.
+
+## 10. Manager mentions
+
+10.1 **Service desk manager mentions.** The allowance may be mentioned to temporary agency workers in the customer service desk staff at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the customer service desk staff.
+
+10.2 **IT support manager mentions.** The allowance may be mentioned to members of the IT support desk staff at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the IT support desk staff.
+
+10.3 **Store management manager mentions.** The allowance may be mentioned to part-time employees in the store management staff at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the store management staff.
+
+10.4 **Forklift manager mentions.** Managers of the forklift operator staff may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the forklift operator staff.
+
+10.5 **Loss prevention manager mentions.** The allowance may be mentioned to part-time employees in the loss prevention staff at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the loss prevention staff.
+
+10.6 **E-commerce picking manager mentions.** The allowance may be mentioned to members of the e-commerce picking staff at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the e-commerce picking staff.
+
+10.7 **Weekend shift manager mentions.** Managers of the weekend shift staff may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the weekend shift staff.
+
+10.8 **Overnight replenishment manager mentions.** The allowance may be mentioned to part-time employees in the overnight replenishment staff at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the overnight replenishment staff.
+
+10.9 **Visual merchandising manager mentions.** Managers of the visual merchandising staff may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the visual merchandising staff.
+
+10.10 **Buying office manager mentions.** Managers of the buying office staff may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the buying office staff.

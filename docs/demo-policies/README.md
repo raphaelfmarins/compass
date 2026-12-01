@@ -1,13 +1,10 @@
-# Demo policies — Varanda Retail Group
+# Demo policies
 
-SYNTHETIC DATA — fictional company for the Compass demo. Not legal advice.
+SYNTHETIC DATA — fictional companies. Not legal advice.
 
-The 14 policy files of the fictional Varanda Retail Group (São Paulo, Lyon, Austin), ready to upload in Admin · Policy · Add files. They are `.txt` because the upload accepts PDF, DOCX or TXT.
+Policy files ready to upload in Admin · Policy · Add files (`.txt`, which the upload accepts).
 
-The source of truth is [`evals/fixtures/varanda/policies`](../../evals/fixtures/varanda/policies) (the eval set uses the same documents; its README lists each policy, the deliberate conflicts and gaps). Do not edit these copies: change the fixture and run `scripts/build-demo-policies.sh`. Superseded versions are left out.
-
-## Try it
-
-1. Sign in as `admin`, open Policy and add all 14 files.
-2. Wait until every file is processed, preview as a manager, then publish.
-3. In Settings, enable the "Demo managers" group, then sign in as `manager`.
+| Case | What it is for | Files | Rules | Upload to |
+|---|---|---|---|---|
+| [`case-varanda`](case-varanda/README.md) | The Compass demo: Varanda Retail Group, with deliberate conflicts and gaps | 14 | about 250 | The Varanda demo company |
+| [`case-heavy`](case-heavy/README.md) | Load test: Northwind Retail, about 3,000 distinct rules | 30 | about 3,000 | A separate test company |
