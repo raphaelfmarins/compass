@@ -75,3 +75,7 @@ Each phase is delivered as its own pull request, reviewed and merged before the 
 - User journeys (early draft): https://claude.ai/artifact/WqnukSHfj1epSnzZ2neHrf
 - Discovery interview guides: [docs/research/](docs/research/)
 - Discovery interviews (notes and what changed): [docs/research/interviews.md](docs/research/interviews.md)
+
+## License
+
+All rights reserved. Public for viewing and evaluation only; see [LICENSE](LICENSE).
