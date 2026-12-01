@@ -1,6 +1,7 @@
 import { Clock, Eye } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { LinkPending } from "@/components/policy/navigation-pending";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { PolicyFile, PolicyVersion } from "@/lib/api/types";
 import { countryName, formatDay } from "@/lib/format";
@@ -102,6 +103,7 @@ async function Card({ version, selected, tone, label, status, children }: CardPr
         <span className={cn("flex items-center gap-1.5 text-xs tracking-wider uppercase", selected ? "font-bold" : "font-semibold text-muted-foreground")}>
           {label}
           {status && <> · {status}</>}
+          {!selected && <LinkPending spinner />}
         </span>
         <span className={cn("text-sm", selected && "font-semibold")}>{children}</span>
       </Link>

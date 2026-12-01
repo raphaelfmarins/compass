@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { LinkPending } from "./navigation-pending";
 
 type Props = { href: string; active: boolean; count: number; children: React.ReactNode; className?: string };
 
@@ -16,6 +17,7 @@ export function SidebarLink({ href, active, count, children, className }: Props)
     >
       <span className="min-w-0 truncate">{children}</span>
       <span className="text-muted-foreground tabular-nums">{count}</span>
+      {!active && <LinkPending />}
     </Link>
   );
 }

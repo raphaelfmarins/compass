@@ -138,6 +138,22 @@ class PolicyTest {
         }
 
         @Test
+        fun `rules read before a change follow every later change of the draft`() {
+            uploadProcessed("a.pdf", rule("vacation", "BR", "30 days", "a.pdf"))
+            val draft = policy.draft!!
+            assertEquals(listOf("vacation"), draft.rules.active.map { it.subject })
+
+            uploadProcessed("b.pdf", rule("parking", "BR", "free", "b.pdf"))
+            assertEquals(listOf("vacation", "parking"), draft.rules.active.map { it.subject })
+
+            policy.removeFile("a.pdf")
+            assertEquals(listOf("parking"), draft.rules.active.map { it.subject })
+
+            policy.publish(gapFix = CONTACT)
+            assertEquals(listOf("parking", CoverageGap.HR_CONTACT_SUBJECT), draft.rules.active.map { it.subject })
+        }
+
+        @Test
         fun `removing an unknown file is rejected`() {
             policy.addFiles(files("a.pdf"))
 
