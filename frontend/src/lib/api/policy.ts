@@ -62,9 +62,10 @@ export async function publishDraft(request: PublishRequest) {
   await apiFetch(`${BASE}/draft/publish`, { method: "POST", body: JSON.stringify(request) });
 }
 
-/** Replaces the draft with a copy of a previous version; returns the new draft. */
-export async function restoreVersion(versionId: string) {
-  return apiJson<PolicyVersion>(`${BASE}/versions/${versionId}/restore`, { method: "POST" });
+/** Replaces the draft the Admin saw (`replacing`, none when absent) with a copy of a previous version; returns the new draft. */
+export async function restoreVersion(versionId: string, replacing?: string) {
+  const query = replacing ? `?${new URLSearchParams({ replacing })}` : "";
+  return apiJson<PolicyVersion>(`${BASE}/versions/${versionId}/restore${query}`, { method: "POST" });
 }
 
 export async function discardDraft() {

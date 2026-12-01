@@ -15,10 +15,10 @@ import { policyHref } from "@/lib/policy-url";
 const loadRestoreDialog = () => import("./restore-dialog");
 const RestoreDialog = dynamic(() => loadRestoreDialog().then((m) => m.RestoreDialog));
 
-type Props = { versionId: string; hasDraft: boolean; rolloutPending: boolean; publishing: boolean };
+type Props = { versionId: string; draftId?: string; rolloutPending: boolean; publishing: boolean };
 
 /** Starts a draft from this version and opens its changes vs live; an existing draft is replaced after confirmation. */
-export function RestoreButton({ versionId, hasDraft, rolloutPending, publishing }: Props) {
+export function RestoreButton({ versionId, draftId, rolloutPending, publishing }: Props) {
   const t = useTranslations("policy");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -43,11 +43,11 @@ export function RestoreButton({ versionId, hasDraft, rolloutPending, publishing 
 
   const run = () =>
     restore.run(async () => {
-      const result = await restoreVersion(versionId);
+      const result = await restoreVersion(versionId, draftId);
       if (result.draftId) router.push(policyHref({}, { v: result.draftId, view: "changes" }));
       return result;
     });
-  const preload = hasDraft ? loadRestoreDialog : undefined;
+  const preload = draftId ? loadRestoreDialog : undefined;
 
   return (
     <div className="flex flex-col items-end gap-1">
@@ -57,7 +57,7 @@ export function RestoreButton({ versionId, hasDraft, rolloutPending, publishing 
         onPointerEnter={preload}
         onFocus={preload}
         onClick={() => {
-          if (!hasDraft) return run();
+          if (!draftId) return run();
           setOpened(true);
           setOpen(true);
         }}

@@ -1436,7 +1436,7 @@
         },
         {
           "name": "Restore version (as a draft)",
-          "description": "Replaces the draft with a copy of a version live in no country; publish it to make it live. 400 for the live version or the draft, 409 while a rollout is pending or the draft is being published.",
+          "description": "Replaces the draft with a copy of a version live in no country; publish it to make it live. When a draft exists, add ?replacing={draft id} (409 DRAFT_CHANGED otherwise). 400 for the live version or the draft, 409 while a rollout is pending or the draft is being published.",
           "event": [
             {
               "listen": "test",

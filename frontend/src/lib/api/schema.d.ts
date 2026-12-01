@@ -99,7 +99,8 @@ export interface paths {
          * @description Replaces the draft (if any) with a new draft holding the version's files and rules. Rules keep their ids, so
          *     their stored embeddings and translations are reused (no reprocessing). Nothing goes live until the draft is
          *     published (`/admin/policy/draft/publish`). Only a version live in no country can be restored (400);
-         *     409 `ROLLOUT_IN_PROGRESS` while a rollout is pending, `PUBLISH_IN_PROGRESS` while the draft is being published.
+         *     409 `DRAFT_CHANGED` when the draft is not the one in `replacing`, `ROLLOUT_IN_PROGRESS` while a rollout is
+         *     pending, `PUBLISH_IN_PROGRESS` while the draft is being published.
          */
         post: operations["restoreVersion"];
         delete?: never;
@@ -962,7 +963,7 @@ export interface components {
             /**
              * @description Stable, machine-readable error code; clients branch and pick copy on it. The status name (BAD_REQUEST,
              *     UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONTENT_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, INTERNAL_SERVER_ERROR…) unless
-             *     the case has its own: 409 ROLLOUT_IN_PROGRESS, PUBLISH_IN_PROGRESS, NO_DRAFT, BLOCKED_FILES,
+             *     the case has its own: 409 ROLLOUT_IN_PROGRESS, PUBLISH_IN_PROGRESS, NO_DRAFT, DRAFT_CHANGED, BLOCKED_FILES,
              *     FILES_NOT_PROCESSED, GAP_FIX_REQUIRED, NO_PREVIOUS_CONTACT, SITUATION_DONE, SITUATION_OPEN,
              *     SETUP_REQUIRED; 413/415/422 FILE_REJECTED (with `reason`); 503 ANSWER_UNAVAILABLE, PUBLISH_UNAVAILABLE,
              *     DIRECTORY_UNAVAILABLE (the company's directory cannot be read; any endpoint, for someone never checked).
@@ -1412,7 +1413,10 @@ export interface operations {
     };
     restoreVersion: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The draft the Admin agreed to discard; omit when there was none. */
+                replacing?: string;
+            };
             header?: never;
             path: {
                 versionId: components["parameters"]["versionId"];

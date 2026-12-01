@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.time.Duration
 import java.time.Instant
+import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -391,11 +392,38 @@ class PolicyTest {
             publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
             uploadProcessed("benefits.pdf", rule("benefits", "BR", "meal card", "benefits.pdf"))
 
-            policy.restore(1)
+            val replaced = policy.draft!!.id
+
+            policy.restore(1, replacing = replaced)
 
             assertEquals(3, policy.draft!!.number)
             assertEquals(policy.publishedVersions.first().files.map { it.id }, policy.draft!!.files.map { it.id })
             assertEquals(3, policy.allVersions.size)
+        }
+
+        @Test
+        fun `restoring keeps a draft other than the one the Admin saw`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
+            policy.addFiles(files("benefits.pdf"))
+            val draft = policy.draft
+
+            val conflict = assertThrows<StateConflict> { policy.restore(1) }
+
+            assertEquals(StateConflict.Code.DRAFT_CHANGED, conflict.code)
+            assertEquals(draft, policy.draft)
+            assertEquals(StateConflict.Code.DRAFT_CHANGED, assertThrows<StateConflict> { policy.restore(1, replacing = UUID.randomUUID()) }.code)
+        }
+
+        @Test
+        fun `restoring expecting a draft that is gone is refused`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
+
+            val conflict = assertThrows<StateConflict> { policy.restore(1, replacing = UUID.randomUUID()) }
+
+            assertEquals(StateConflict.Code.DRAFT_CHANGED, conflict.code)
+            assertNull(policy.draft)
         }
 
         @Test

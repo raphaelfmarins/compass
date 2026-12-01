@@ -81,7 +81,7 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
             />
           )}
           {version.status === "PREVIOUS" && (
-            <RestoreButton versionId={version.id} hasDraft={!!timeline.draft} rolloutPending={overview.rolloutPending} publishing={publishing} />
+            <RestoreButton versionId={version.id} draftId={timeline.draft?.id} rolloutPending={overview.rolloutPending} publishing={publishing} />
           )}
         </div>
       </div>

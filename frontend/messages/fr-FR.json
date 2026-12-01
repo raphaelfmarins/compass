@@ -30,6 +30,7 @@
     "PUBLISH_UNAVAILABLE": "La publication n’a pas pu démarrer. Réessayez dans un instant.",
     "DIRECTORY_UNAVAILABLE": "L’annuaire de votre entreprise est injoignable pour le moment. Réessayez dans un instant.",
     "NO_DRAFT": "Le brouillon n’existe plus. Actualisez la page.",
+    "DRAFT_CHANGED": "Le brouillon a changé. Actualisez la page et réessayez.",
     "BLOCKED_FILES": "Retirez ou remplacez les fichiers bloqués pour publier.",
     "FILES_NOT_PROCESSED": "Attendez que tous les fichiers soient traités, puis publiez.",
     "GAP_FIX_REQUIRED": "Choisissez comment les managers joignent les RH pour les cas sensibles, puis publiez.",

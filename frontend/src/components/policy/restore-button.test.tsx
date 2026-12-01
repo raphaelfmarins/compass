@@ -10,7 +10,7 @@ vi.mock("@/app/[locale]/admin/policy/actions", () => ({
   restoreVersion: vi.fn(async () => ({ draftId: "v-draft" })),
 }));
 
-const props = { versionId: "v-1", hasDraft: false, rolloutPending: false, publishing: false };
+const props = { versionId: "v-1", rolloutPending: false, publishing: false };
 
 describe("RestoreButton", () => {
   beforeEach(() => {
@@ -24,26 +24,26 @@ describe("RestoreButton", () => {
 
     await user.click(screen.getByRole("button", { name: "Restore" }));
 
-    expect(restoreVersion).toHaveBeenCalledWith("v-1");
+    expect(restoreVersion).toHaveBeenCalledWith("v-1", undefined);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(push).toHaveBeenCalledWith("/admin/policy?v=v-draft&view=changes");
   });
 
-  it("with a draft, asks before replacing it", async () => {
+  it("with a draft, asks before replacing that draft", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<RestoreButton {...props} hasDraft />);
+    renderWithIntl(<RestoreButton {...props} draftId="v-old-draft" />);
 
     await user.click(screen.getByRole("button", { name: "Restore" }));
     const dialog = await screen.findByRole("dialog", { name: "Replace the draft?" });
     expect(restoreVersion).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole("button", { name: "Replace draft" }));
-    expect(restoreVersion).toHaveBeenCalledWith("v-1");
+    expect(restoreVersion).toHaveBeenCalledWith("v-1", "v-old-draft");
   });
 
   it("keeps the draft when the replacement is cancelled", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<RestoreButton {...props} hasDraft />);
+    renderWithIntl(<RestoreButton {...props} draftId="v-old-draft" />);
 
     await user.click(screen.getByRole("button", { name: "Restore" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));

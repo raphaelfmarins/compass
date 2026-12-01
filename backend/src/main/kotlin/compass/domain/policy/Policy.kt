@@ -83,8 +83,8 @@ class Policy(val companyId: String, private val clock: Clock) {
     fun recordUnsafeLinks(name: String, links: List<String>) = requireDraft().updateFile(name) { it.withUnsafeLinks(links) }
 
     /**
-     * The draft's coverage gap, checked once no file is queued or processing; the previous version is the one
-     * the draft started from.
+     * The draft's coverage gap, checked once no file is queued or processing; the previous version is the current one
+     * (the latest rollout), also for a restored draft.
      */
     fun coverageGap(): CoverageGap? {
         val draft = draft?.takeIf { it.isSettled } ?: return null
@@ -155,16 +155,17 @@ class Policy(val companyId: String, private val clock: Clock) {
         currentVersion?.files?.firstOrNull { it.name == rule.sourceFile }?.id
 
     /**
-     * Starts a draft from a version that left production, replacing the current draft. It copies the version's files
-     * and own rules, ids included, so their stored embeddings and translations are reused; it goes live only when
-     * published like any draft.
+     * Starts a draft from a version that left production, replacing the draft the Admin saw ([replacing], null when
+     * there was none). It copies the version's files and own rules, ids included, so their stored embeddings and
+     * translations are reused; it goes live only when published like any draft.
      */
-    fun restore(versionNumber: Int): PolicyVersion {
+    fun restore(versionNumber: Int, replacing: UUID? = null): PolicyVersion {
         checkNotPublishing()
         checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
         val version = requireNotNull(publishedVersions.firstOrNull { it.number == versionNumber && stateOf(it) == VersionState.PREVIOUS }) {
             "Version $versionNumber is not a previous version"
         }
+        checkState(draft?.id == replacing, StateConflict.Code.DRAFT_CHANGED) { "The draft changed; refresh and try again" }
         draft?.let(versions::remove)
         return createDraft(from = version)
     }

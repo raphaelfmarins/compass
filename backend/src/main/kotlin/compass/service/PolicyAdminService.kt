@@ -110,12 +110,12 @@ class PolicyAdminService(
         return draft
     }
 
-    /** Replaces the draft with a copy of a previous version; returns the policy holding the new draft. */
-    fun restore(companyId: String, versionId: UUID): Policy {
+    /** Replaces the draft the Admin saw with a copy of a previous version; returns the policy holding the new draft. */
+    fun restore(companyId: String, versionId: UUID, replacing: UUID?): Policy {
         lateinit var restored: Policy
         change(companyId) { policy ->
             val version = policy.version(versionId) ?: throw NotFoundException("Version not found")
-            policy.restore(version.number)
+            policy.restore(version.number, replacing)
             restored = policy
         }
         return restored

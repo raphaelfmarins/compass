@@ -7,7 +7,8 @@ import java.util.UUID
 
 /**
  * Rule embeddings in pgvector, on the rule rows themselves (file rules and rules kept or set at publish). A rule id
- * can appear in several rows (the same kept rule in later versions); they share one embedding.
+ * can appear in several rows (the same kept rule in later versions, or a restored version); they share one embedding,
+ * so a rule with an embedding in any row is indexed.
  */
 @Repository
 class PgVectorRuleIndex(private val jdbc: JdbcClient) : RuleIndex {
@@ -15,8 +16,12 @@ class PgVectorRuleIndex(private val jdbc: JdbcClient) : RuleIndex {
         if (ruleIds.isEmpty()) return emptySet()
         return jdbc.sql(
             """
-            SELECT id FROM policy_rule WHERE id IN (:ids) AND embedding IS NULL
-            UNION SELECT id FROM policy_version_rule WHERE id IN (:ids) AND embedding IS NULL
+            SELECT id FROM (
+                SELECT id, embedding FROM policy_rule WHERE id IN (:ids)
+                UNION ALL SELECT id, embedding FROM policy_version_rule WHERE id IN (:ids)
+            ) rules
+            GROUP BY id
+            HAVING COUNT(embedding) = 0
             """.trimIndent(),
         )
             .param("ids", ruleIds.distinct())

@@ -6,6 +6,7 @@ class StateConflict(val code: Code, message: String) : IllegalStateException(mes
         ROLLOUT_IN_PROGRESS,
         PUBLISH_IN_PROGRESS,
         NO_DRAFT,
+        DRAFT_CHANGED,
         BLOCKED_FILES,
         FILES_NOT_PROCESSED,
         GAP_FIX_REQUIRED,

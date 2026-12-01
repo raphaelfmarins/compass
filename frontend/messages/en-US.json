@@ -30,6 +30,7 @@
     "PUBLISH_UNAVAILABLE": "Publishing couldn't start. Try again in a moment.",
     "DIRECTORY_UNAVAILABLE": "Your company's directory can't be reached right now. Try again in a moment.",
     "NO_DRAFT": "There's no draft anymore. Refresh the page.",
+    "DRAFT_CHANGED": "The draft changed. Refresh the page and try again.",
     "BLOCKED_FILES": "Remove or replace blocked files to publish.",
     "FILES_NOT_PROCESSED": "Wait until every file is processed, then publish.",
     "GAP_FIX_REQUIRED": "Choose how managers reach HR for sensitive cases, then publish.",

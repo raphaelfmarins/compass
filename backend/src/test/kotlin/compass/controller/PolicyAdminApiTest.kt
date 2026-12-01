@@ -12,6 +12,7 @@ import compass.service.ExtractedRule
 import compass.service.NotFoundException
 import compass.service.PolicyProcessingService
 import compass.service.PolicyPublishService
+import compass.service.RuleIndex
 import compass.service.TranslationIncompleteException
 import org.springframework.jdbc.core.simple.JdbcClient
 import com.jayway.jsonpath.JsonPath
@@ -57,6 +58,9 @@ class PolicyAdminApiTest : IntegrationTest() {
     @Autowired
     private lateinit var jdbc: JdbcClient
 
+    @Autowired
+    private lateinit var ruleIndex: RuleIndex
+
     private fun missingEmbeddings(): Long = jdbc.sql("SELECT count(*) FROM policy_rule WHERE company_id = :c AND embedding IS NULL")
         .param("c", companyId).query(Long::class.java).single()
 
@@ -85,7 +89,9 @@ class PolicyAdminApiTest : IntegrationTest() {
     private fun activations(vararg activations: Pair<String, Instant?>) =
         activations.joinToString { (country, at) -> if (at == null) """{"country":"$country"}""" else """{"country":"$country","activatesAt":"$at"}""" }
 
-    private fun restore(versionId: String) = mvc.perform(post("/api/admin/policy/versions/$versionId/restore").asAdmin())
+    private fun restore(versionId: String, replacing: String? = null) = mvc.perform(
+        post("/api/admin/policy/versions/$versionId/restore").apply { replacing?.let { param("replacing", it) } }.asAdmin(),
+    )
 
     private fun ruleIds(versionId: String): List<String> =
         JsonPath.read(mvc.perform(get("/api/admin/policy/versions/$versionId/rules").asAdmin()).andReturn().response.contentAsString, "$[*].id")
@@ -641,7 +647,7 @@ class PolicyAdminApiTest : IntegrationTest() {
             uploadIds("benefits.txt")
             val first = versionId(2)
 
-            restore(first)
+            restore(first, replacing = versionId(0))
                 .andExpect(status().isCreated)
                 .andExpect(jsonPath("$.number").value(3))
                 .andExpect(jsonPath("$.status").value("DRAFT"))
@@ -651,6 +657,7 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.versions", hasSize<Any>(3)))
                 .andExpect(jsonPath("$.versions[1].status").value("LIVE"))
             assertEquals(ruleIds(first), ruleIds(draft))
+            assertEquals(emptySet(), ruleIndex.missing(ruleIds(draft).map(UUID::fromString)), "embeddings are reused")
             mvc.perform(get("/api/admin/policy/versions/$draft/changes").param("country", "BR").param("type", "CHANGED").asAdmin())
                 .andExpect(jsonPath("$.items[0].before.text").value("20 days"))
                 .andExpect(jsonPath("$.items[0].after.text").value("30 days"))
@@ -661,6 +668,20 @@ class PolicyAdminApiTest : IntegrationTest() {
                 .andExpect(jsonPath("$.versions[0].number").value(3))
                 .andExpect(jsonPath("$.versions[0].status").value("LIVE"))
                 .andExpect(jsonPath("$.versions[1].status").value("PREVIOUS"))
+        }
+
+        @Test
+        fun `restoring over a draft the Admin did not see is a conflict`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            publish("BR" to null)
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "20 days"))
+            publish("BR" to null)
+            uploadIds("benefits.txt")
+
+            restore(versionId(2))
+                .andExpect(status().isConflict)
+                .andExpect(jsonPath("$.code").value("DRAFT_CHANGED"))
+            filesOf(0).andExpect(jsonPath("$[*].name", contains("handbook.txt", "benefits.txt")))
         }
 
         @Test
