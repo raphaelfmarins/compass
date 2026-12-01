@@ -19,7 +19,7 @@ class DirectoryRoleServiceTest {
     private val now = Instant.parse("2026-11-30T10:00:00Z")
     private val mawe = Customer(
         "mawe", "Mawe", listOf("mawe.io"), listOf("admin@mawe.io"),
-        DirectorySettings(DirectoryProvider.GOOGLE, "it@mawe.io", credentialsSecret = "compass/directory/mawe"),
+        DirectorySettings(DirectoryProvider.GOOGLE, credentialsSecret = "compass/directory/mawe"),
     )
     private val varanda = Customer("varanda", "Varanda", listOf("varanda.example"), emptyList(), DirectorySettings(DirectoryProvider.CONFIGURED))
     private val customers = object : Customers {

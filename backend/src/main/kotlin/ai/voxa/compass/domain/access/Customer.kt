@@ -16,8 +16,9 @@ enum class DirectoryProvider {
 }
 
 /**
- * A company's directory. For Google: the Workspace admin the service account acts as ([adminSubject]), the Workspace
- * [customer] and the Secrets Manager name of the service-account key ([credentialsSecret]).
+ * A company's directory. For Google: the Workspace [customer] and the Secrets Manager name ([credentialsSecret]) of the
+ * secret holding the service-account key and the Workspace admin it acts as. [adminSubject] is the legacy place for
+ * that admin, used only when the secret has none.
  */
 data class DirectorySettings(
     val provider: DirectoryProvider,
@@ -27,7 +28,7 @@ data class DirectorySettings(
 ) {
     init {
         if (provider == DirectoryProvider.GOOGLE) {
-            require(EMAIL.matches(adminSubject)) { "A Google directory needs the email of a Workspace admin as adminSubject" }
+            require(adminSubject.isEmpty() || isEmail(adminSubject)) { "A Google directory's adminSubject must be an email" }
             require(credentialsSecret.isNotBlank()) { "A Google directory needs credentialsSecret" }
         }
     }
@@ -66,4 +67,7 @@ fun needsDirectoryCheck(checkedAt: Instant?, signedInAt: Instant?): Boolean =
     checkedAt == null || (signedInAt != null && checkedAt.isBefore(signedInAt))
 
 private val ID = Regex("^[a-z0-9][a-z0-9-]{0,63}$")
+/** A plausible email address, nothing more. */
+fun isEmail(value: String): Boolean = EMAIL.matches(value)
+
 private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")

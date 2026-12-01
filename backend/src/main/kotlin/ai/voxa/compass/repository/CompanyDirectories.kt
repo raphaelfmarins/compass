@@ -14,7 +14,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Routes each company to its own directory: Google Workspace when its customer file says `provider: google` (with the
- * key from that customer's secret, read once per process: restart the services after changing it), else the
+ * key and admin subject from that customer's secret, [DirectorySecret], read once per process: restart the services
+ * after changing it), else the
  * configured demo groups. Any failure reading a Google directory becomes [DirectoryUnavailableException].
  */
 @Component
@@ -39,7 +40,8 @@ class CompanyDirectories(
         if (directory?.provider != DirectoryProvider.GOOGLE) return configured.call()
         return try {
             google.computeIfAbsent(companyId) {
-                GoogleDirectoryGroups(directory, credentials.serviceAccountKey(directory.credentialsSecret), properties.googleApiUrl, json)
+                val secret = DirectorySecret.parse(credentials.secret(directory.credentialsSecret), directory.adminSubject, json)
+                GoogleDirectoryGroups(directory.customer, secret, properties.googleApiUrl, json)
             }.call()
         } catch (e: Exception) {
             throw DirectoryUnavailableException(companyId, e)

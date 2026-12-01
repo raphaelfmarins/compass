@@ -1,7 +1,5 @@
 package ai.voxa.compass.repository
 
-import ai.voxa.compass.domain.access.DirectoryProvider
-import ai.voxa.compass.domain.access.DirectorySettings
 import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.service.DirectoryGroup
 import mockwebserver3.Dispatcher
@@ -27,8 +25,8 @@ class GoogleDirectoryGroupsTest {
     private val json = JsonMapper.builder().addModule(KotlinModule.Builder().build()).build()
 
     private val directory = GoogleDirectoryGroups(
-        DirectorySettings(DirectoryProvider.GOOGLE, "admin@varanda.example", credentialsSecret = "compass/directory/varanda"),
-        serviceAccountKey(tokenUri = server.url("/token").toString()),
+        "my_customer",
+        DirectorySecret.parse(directorySecret("admin@varanda.example", tokenUri = server.url("/token").toString()), "", json),
         server.url("/").toString().removeSuffix("/"),
         json,
     )
@@ -127,6 +125,18 @@ class GoogleDirectoryGroupsTest {
         assertThrows<HttpServerErrorException> { directory.isMember("company-1", "broken@varanda.example", "ana@varanda.example") }
     }
 
+    @Test
+    fun `a plain service-account key with a top-level admin subject delegates to that admin`() {
+        val plainKey = serviceAccountKey(tokenUri = server.url("/token").toString())
+            .replaceFirst("{", "{\"adminSubject\": \"legacy-admin@varanda.example\", ")
+        val legacy = GoogleDirectoryGroups("my_customer", DirectorySecret.parse(plainKey, "", json), server.url("/").toString().removeSuffix("/"), json)
+
+        legacy.search("company-1", null)
+
+        val tokenRequest = requests.first { it.url.encodedPath == "/token" }.body!!.utf8()
+        assertTrue(assertion(tokenRequest).contains("\"sub\":\"legacy-admin@varanda.example\""))
+    }
+
     private fun assertion(tokenRequest: String): String {
         val jwt = tokenRequest.substringAfter("assertion=").substringBefore('&')
         return String(Base64.getUrlDecoder().decode(jwt.split('.')[1]))
@@ -134,6 +144,9 @@ class GoogleDirectoryGroupsTest {
 }
 
 /** A throwaway service-account key whose tokens come from [tokenUri] (unreachable by default). */
+fun directorySecret(adminSubject: String, tokenUri: String = "http://127.0.0.1:1/token") =
+    """{"adminSubject": "$adminSubject", "serviceAccountKey": ${serviceAccountKey(tokenUri)}}"""
+
 fun serviceAccountKey(tokenUri: String = "http://127.0.0.1:1/token"): String {
     val key = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair().private
     val pem = "-----BEGIN PRIVATE KEY-----\n${Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(key.encoded)}\n-----END PRIVATE KEY-----\n"

@@ -85,7 +85,7 @@ class DirectoryRoleService(
         } catch (e: DirectoryUnavailableException) {
             failedAt[key] = now
             if (firstCheck) throw e // logged where the request fails
-            log.error("event=directory_role_check_failed company={} cause={}", user.companyId, e.cause?.javaClass?.name)
+            log.error("event=directory_role_check_failed company={} cause={} problem={}", user.companyId, e.cause?.javaClass?.name, e.secretProblem)
         }
     }
 

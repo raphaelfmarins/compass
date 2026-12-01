@@ -44,13 +44,17 @@ const val ANSWER_UNAVAILABLE = "ANSWER_UNAVAILABLE"
 const val PUBLISH_UNAVAILABLE = "PUBLISH_UNAVAILABLE"
 const val DIRECTORY_UNAVAILABLE = "DIRECTORY_UNAVAILABLE"
 
-/** Logs an unreadable directory for the team: company, cause type and Google's HTTP status, never personal data. */
+/**
+ * Logs an unreadable directory for the team: company, cause type, Google's HTTP status and what is wrong with the
+ * directory secret, never personal data or the secret's content.
+ */
 fun logDirectoryUnavailable(log: Logger, e: DirectoryUnavailableException) =
     log.error(
-        "event=directory_unavailable company={} cause={} status={}",
+        "event=directory_unavailable company={} cause={} status={} problem={}",
         e.companyId,
         e.cause?.javaClass?.name,
         (e.cause as? RestClientResponseException)?.statusCode?.value(),
+        e.secretProblem,
     )
 
 /** Too large and unsupported types have their own statuses; the other checks reject the content. */

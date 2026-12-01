@@ -8,8 +8,7 @@ adminGroups:
   - admin@mawe.io
 directory:
   provider: google
-  # Workspace super admin the service account acts as (domain-wide delegation, read-only group scopes).
-  adminSubject: rmarins@mawe.io
   customer: my_customer
-  # Secrets Manager secret with the directory service-account key JSON; Terraform creates it empty.
+  # Secrets Manager secret (Terraform creates it empty) holding the service-account key and the Workspace admin it
+  # acts as (adminSubject): docs/customer-onboarding.md.
   credentialsSecret: compass/directory/mawe

@@ -18,4 +18,10 @@ class PublishUnavailableException(cause: Throwable) : RuntimeException("The publ
 class ForbiddenException(message: String) : RuntimeException(message)
 
 /** The company's directory could not be read (Google unreachable, key or admin subject not set or rejected). */
-class DirectoryUnavailableException(val companyId: String, cause: Throwable) : RuntimeException("The directory is unavailable", cause)
+class DirectoryUnavailableException(val companyId: String, cause: Throwable) : RuntimeException("The directory is unavailable", cause) {
+    /** Why the directory secret was rejected, safe to log; null for other causes, whose messages may carry data. */
+    val secretProblem: String? get() = (cause as? InvalidDirectorySecretException)?.message
+}
+
+/** The customer's directory secret is malformed; the message names the problem, never the secret's content. */
+class InvalidDirectorySecretException(problem: String) : IllegalStateException("The directory secret $problem")

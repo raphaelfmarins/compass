@@ -119,9 +119,9 @@ interface Customers {
     fun all(): List<Customer>
 }
 
-/** The directory service-account key JSON kept in a secret; never logged. */
+/** A customer's directory secret (service-account key and admin subject, JSON); never logged. */
 fun interface DirectoryCredentials {
-    fun serviceAccountKey(secretName: String): String
+    fun secret(secretName: String): String
 }
 
 /** Directory admins and when each person was last checked against the directory. */
