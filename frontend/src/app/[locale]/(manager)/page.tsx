@@ -28,7 +28,7 @@ export default function AskPage() {
   );
 }
 
-/** Only the landing page: a user with both roles starts in Admin unless they chose Manager this session. */
+/** Fallback for the proxy's landing redirect (e.g. the API failed there): admins start in Admin unless they chose Manager. */
 async function LandingGate() {
   const [roles, cookieStore] = await Promise.all([getRoles(), cookies()]);
   const target = landingRedirect(roles, cookieStore.get(APP_COOKIE)?.value);
