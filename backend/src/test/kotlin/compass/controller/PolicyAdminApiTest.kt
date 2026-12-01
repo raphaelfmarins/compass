@@ -12,6 +12,7 @@ import compass.service.ExtractedRule
 import compass.service.NotFoundException
 import compass.service.PolicyProcessingService
 import compass.service.PolicyPublishService
+import compass.service.RuleIndex
 import compass.service.TranslationIncompleteException
 import org.springframework.jdbc.core.simple.JdbcClient
 import com.jayway.jsonpath.JsonPath
@@ -57,6 +58,9 @@ class PolicyAdminApiTest : IntegrationTest() {
     @Autowired
     private lateinit var jdbc: JdbcClient
 
+    @Autowired
+    private lateinit var ruleIndex: RuleIndex
+
     private fun missingEmbeddings(): Long = jdbc.sql("SELECT count(*) FROM policy_rule WHERE company_id = :c AND embedding IS NULL")
         .param("c", companyId).query(Long::class.java).single()
 
@@ -85,7 +89,12 @@ class PolicyAdminApiTest : IntegrationTest() {
     private fun activations(vararg activations: Pair<String, Instant?>) =
         activations.joinToString { (country, at) -> if (at == null) """{"country":"$country"}""" else """{"country":"$country","activatesAt":"$at"}""" }
 
-    private fun rollout(vararg activations: Pair<String, Instant?>) = """{"activations": [${activations(*activations)}]}"""
+    private fun restore(versionId: String, replacing: String? = null) = mvc.perform(
+        post("/api/admin/policy/versions/$versionId/restore").apply { replacing?.let { param("replacing", it) } }.asAdmin(),
+    )
+
+    private fun ruleIds(versionId: String): List<String> =
+        JsonPath.read(mvc.perform(get("/api/admin/policy/versions/$versionId/rules").asAdmin()).andReturn().response.contentAsString, "$[*].id")
 
     /** Publishes with a "Set it here" gap fix by default, which is ignored when the draft has no gap. */
     private fun publish(vararg activations: Pair<String, Instant?>, gapFix: String? = SET_HERE) = mvc.perform(
@@ -630,40 +639,69 @@ class PolicyAdminApiTest : IntegrationTest() {
         }
 
         @Test
-        fun `restoring a previous version makes it live again`() {
+        fun `restoring a previous version replaces the draft with a copy of it, published like any draft`() {
             uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
             publish("BR" to null)
             uploadProcessed("handbook.txt", rule("vacation", "BR", "20 days"))
             publish("BR" to null)
-            val first = versionId(1)
+            uploadIds("benefits.txt")
+            val first = versionId(2)
 
-            mvc.perform(
-                post("/api/admin/policy/versions/$first/restore").asAdmin()
-                    .contentType(MediaType.APPLICATION_JSON).content(rollout("BR" to null)),
-            ).andExpect(status().isNoContent)
+            restore(first, replacing = versionId(0))
+                .andExpect(status().isCreated)
+                .andExpect(jsonPath("$.number").value(3))
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+            val draft = versionId(0)
 
             overview()
-                .andExpect(jsonPath("$.versions[0].number").value(2))
-                .andExpect(jsonPath("$.versions[0].status").value("PREVIOUS"))
+                .andExpect(jsonPath("$.versions", hasSize<Any>(3)))
                 .andExpect(jsonPath("$.versions[1].status").value("LIVE"))
+            assertEquals(ruleIds(first), ruleIds(draft))
+            assertEquals(emptySet(), ruleIndex.missing(ruleIds(draft).map(UUID::fromString)), "embeddings are reused")
+            mvc.perform(get("/api/admin/policy/versions/$draft/changes").param("country", "BR").param("type", "CHANGED").asAdmin())
+                .andExpect(jsonPath("$.items[0].before.text").value("20 days"))
+                .andExpect(jsonPath("$.items[0].after.text").value("30 days"))
+
+            publish("BR" to null).andExpect(status().isAccepted)
+
+            overview()
+                .andExpect(jsonPath("$.versions[0].number").value(3))
+                .andExpect(jsonPath("$.versions[0].status").value("LIVE"))
+                .andExpect(jsonPath("$.versions[1].status").value("PREVIOUS"))
+        }
+
+        @Test
+        fun `restoring over a draft the Admin did not see is a conflict`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            publish("BR" to null)
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "20 days"))
+            publish("BR" to null)
+            uploadIds("benefits.txt")
+
+            restore(versionId(2))
+                .andExpect(status().isConflict)
+                .andExpect(jsonPath("$.code").value("DRAFT_CHANGED"))
+            filesOf(0).andExpect(jsonPath("$[*].name", contains("handbook.txt", "benefits.txt")))
+        }
+
+        @Test
+        fun `restoring the live version is a bad request`() {
+            uploadProcessed("handbook.txt", rule("vacation", "BR", "30 days"))
+            publish("BR" to null)
+
+            restore(versionId(0)).andExpect(status().isBadRequest)
         }
 
         @Test
         fun `restoring an unknown version is not found`() {
-            mvc.perform(
-                post("/api/admin/policy/versions/${UUID.randomUUID()}/restore").asAdmin()
-                    .contentType(MediaType.APPLICATION_JSON).content(rollout("BR" to null)),
-            ).andExpect(status().isNotFound)
+            restore(UUID.randomUUID().toString()).andExpect(status().isNotFound)
         }
 
         @Test
         fun `restoring the draft is a bad request`() {
             uploadIds("handbook.txt")
 
-            mvc.perform(
-                post("/api/admin/policy/versions/${versionId(0)}/restore").asAdmin()
-                    .contentType(MediaType.APPLICATION_JSON).content(rollout("BR" to null)),
-            ).andExpect(status().isBadRequest)
+            restore(versionId(0)).andExpect(status().isBadRequest)
         }
     }
 

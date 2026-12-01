@@ -16,7 +16,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
-  note?: string;
   /** Shown right after the description, e.g. the coverage gap fixes. */
   extra?: React.ReactNode;
   summary?: React.ReactNode;
@@ -27,9 +26,9 @@ type Props = {
   onConfirm: (dates: RolloutDates) => void;
 };
 
-/** Confirmation with one activation date per country (default "Now"); shared by Publish and Restore. */
+/** Publish confirmation with one activation date per country (default "Now"). */
 export function RolloutDialog(props: Props) {
-  const { open, onOpenChange, title, description, note, extra, summary, confirmLabel, confirmDisabled, countries, onConfirm } = props;
+  const { open, onOpenChange, title, description, extra, summary, confirmLabel, confirmDisabled, countries, onConfirm } = props;
   const t = useTranslations("policy.rollout");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -53,7 +52,6 @@ export function RolloutDialog(props: Props) {
         <DialogDescription className="text-[15px] leading-[22px] text-secondary-foreground">{description}</DialogDescription>
         {extra}
         {summary}
-        {note && <p className="text-sm text-muted-foreground">{note}</p>}
         <div role="group" aria-labelledby="rollout-when" className="flex flex-col">
           <span className="flex items-center gap-1.5 pb-1.5 text-sm font-semibold">
             <span id="rollout-when">{t("when")}</span>

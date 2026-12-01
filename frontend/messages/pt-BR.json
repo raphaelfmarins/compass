@@ -30,6 +30,7 @@
     "PUBLISH_UNAVAILABLE": "Não foi possível iniciar a publicação. Tente de novo em instantes.",
     "DIRECTORY_UNAVAILABLE": "Não foi possível consultar o diretório da sua empresa agora. Tente de novo em instantes.",
     "NO_DRAFT": "O rascunho não existe mais. Atualize a página.",
+    "DRAFT_CHANGED": "O rascunho mudou. Atualize a página e tente de novo.",
     "BLOCKED_FILES": "Remova ou substitua os arquivos bloqueados para publicar.",
     "FILES_NOT_PROCESSED": "Espere todos os arquivos serem processados e publique.",
     "GAP_FIX_REQUIRED": "Escolha como os gestores falam com o RH em casos sensíveis e publique.",
@@ -390,10 +391,9 @@
     },
     "restore": {
       "action": "Restaurar",
-      "title": "Restaurar esta política?",
-      "description": "As respostas aos gestores passam a usar esta política na hora. A política em vigor vira a anterior.",
-      "rolloutNote": "As datas pendentes por país da implantação atual serão canceladas.",
-      "confirm": "Restaurar política",
+      "title": "Substituir o rascunho?",
+      "description": "O rascunho atual é descartado e um novo começa a partir desta versão. Os gestores seguem com a política em vigor até você publicar.",
+      "confirm": "Substituir rascunho",
       "restoring": "Restaurando…"
     },
     "gap": {

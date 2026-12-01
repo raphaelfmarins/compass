@@ -2,57 +2,75 @@
 
 import { RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { restoreVersion } from "@/app/[locale]/admin/policy/actions";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOptimisticAction } from "@/hooks/use-optimistic-action";
-import type { Country } from "@/lib/api/types";
+import { policyHref } from "@/lib/policy-url";
 
 /** The dialog chunk loads on hover/focus of the button, so it is ready when clicked. */
-const loadRolloutDialog = () => import("./rollout-dialog");
-const RolloutDialog = dynamic(() => loadRolloutDialog().then((m) => m.RolloutDialog));
+const loadRestoreDialog = () => import("./restore-dialog");
+const RestoreDialog = dynamic(() => loadRestoreDialog().then((m) => m.RestoreDialog));
 
-type Props = { versionId: string; countries: Country[]; rolloutPending: boolean };
+type Props = { versionId: string; draftId?: string; rolloutPending: boolean; publishing: boolean };
 
-export function RestoreButton({ versionId, countries, rolloutPending }: Props) {
-  const t = useTranslations("policy.restore");
+/** Starts a draft from this version and opens its changes vs live; an existing draft is replaced after confirmation. */
+export function RestoreButton({ versionId, draftId, rolloutPending, publishing }: Props) {
+  const t = useTranslations("policy");
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
   const restore = useOptimisticAction();
+
+  if (rolloutPending || publishing) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="inline-flex">
+            <Button disabled className="h-10 rounded-[10px]">
+              <RotateCcw aria-hidden />
+              {t("restore.action")}
+            </Button>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{publishing ? t("publish.afterPublishing") : t("upload.blocked")}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  const run = () =>
+    restore.run(async () => {
+      const result = await restoreVersion(versionId, draftId);
+      if (result.draftId) router.push(policyHref({}, { v: result.draftId, view: "changes" }));
+      return result;
+    });
+  const preload = draftId ? loadRestoreDialog : undefined;
 
   return (
     <div className="flex flex-col items-end gap-1">
       <Button
         className="h-10 rounded-[10px]"
         disabled={restore.running}
-        onPointerEnter={loadRolloutDialog}
-        onFocus={loadRolloutDialog}
+        onPointerEnter={preload}
+        onFocus={preload}
         onClick={() => {
+          if (!draftId) return run();
           setOpened(true);
           setOpen(true);
         }}
       >
         <RotateCcw aria-hidden />
-        {restore.running ? t("restoring") : t("action")}
+        {restore.running ? t("restore.restoring") : t("restore.action")}
       </Button>
       {restore.error && (
         <p role="alert" className="text-sm text-removed-foreground">
           {restore.error}
         </p>
       )}
-      {opened && (
-        <RolloutDialog
-          open={open}
-          onOpenChange={setOpen}
-          title={t("title")}
-          description={t("description")}
-          note={rolloutPending ? t("rolloutNote") : undefined}
-          confirmLabel={t("confirm")}
-          countries={countries}
-          onConfirm={(dates) => restore.run(() => restoreVersion(versionId, dates))}
-        />
-      )}
+      {opened && <RestoreDialog open={open} onOpenChange={setOpen} onConfirm={run} />}
     </div>
   );
 }
