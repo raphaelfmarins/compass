@@ -1,9 +1,11 @@
 "use server";
 
+import { getLocale } from "next-intl/server";
 import { toActionResult, type ActionResult } from "@/lib/action-result";
 import { ApiError } from "@/lib/api/client";
 import * as api from "@/lib/api/policy";
 import type { Country, GapFix, RejectedFile, RejectionProblem, RejectionReason, Rule } from "@/lib/api/types";
+import { isLocale } from "@/lib/locale";
 import { revalidateScreens } from "@/lib/revalidate";
 import { toRolloutRequest, type RolloutDates } from "@/lib/rollout";
 
@@ -67,7 +69,8 @@ export async function removeFile(fileId: string) {
   return mutate(() => api.removeFile(fileId));
 }
 
-/** The file's rules in a country, or in every country when there is none; each rule once. */
+/** The file's rules in a country, or in every country when there is none; each rule once, in the Admin's language. */
 export async function listFileRules(versionId: string, fileId: string, country?: Country): Promise<Rule[]> {
-  return api.listRules(versionId, country, undefined, fileId);
+  const locale = await getLocale();
+  return api.listRules(versionId, country, undefined, fileId, isLocale(locale) ? locale : undefined);
 }
