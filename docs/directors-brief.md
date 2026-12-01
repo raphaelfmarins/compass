@@ -25,7 +25,7 @@ Three problems for the first 90 days, in priority order:
 - **Wellbeing lift as the headline goal.** The 2x benefit-use figure is a correlation. We measure it from day 30 (section 5) and do not pitch it.
 - **Connect, Insights, MCP channels, native app, more countries, leadership development.** On the board for P3/P4 or later; all depend on problems 1–3.
 - **Added to the framing: the quality of the customer's own policies.** Gaps, conflicts and stale versions cap answer quality. Handled inside problem 1: HR reviews extracted rules before publishing and sees what is not covered.
-- **Added to the framing: policy changes as the trigger for demand.** Questions spike when the rules change. Used as the pilot scenario below.
+- **Added to the framing: policy changes as the trigger for demand.** Questions spike when the rules change.
 - **Privacy** is a constraint, not a priority to trade: names replaced before the model, history visible to that manager only, HR sees groups of 5+.
 
 ## 2. Depth across horizons
@@ -55,8 +55,6 @@ Horizons follow the board's "How we get there": P1 MVP, P2 pilot at one company 
 - **Evidence before committing builders:** where and when managers ask today (interviews, pilot logs). No channel is built on opinion, including WhatsApp.
 - **Trade-offs:** one channel (mobile web) for the first pilot, so adoption is slower where managers live in chat. No HR mandate, no nudges for usage numbers.
 - **Non-negotiables:** the manager decides; HR never sees who asked what; a correct answer beats a fast one.
-
-> **Pilot scenario (proposal, removable).** Brazil's move from a 44-hour to a 40-hour work week as the first pilot's live policy change. HR publishes the new policy version with its start date; managers get a wave of scheduling and overtime questions; Compass answers from the version in force and shows what changed. It tests all three problems when demand is highest. It is an adoption scenario, not the wellbeing experiment. **Assumption:** the change takes effect inside the pilot window; if not, any real revision (for example a new union agreement) plays the same role.
 
 ## 3. Selling to HR
 
