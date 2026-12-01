@@ -11,6 +11,7 @@ import { useFileIssue } from "@/hooks/use-file-issue";
 import { COUNTRIES, type Country, type PolicyFile, type Rule } from "@/lib/api/types";
 import { countriesLabel, ruleScope } from "@/lib/format";
 import { ACCEPTED_FILES, hasNoRules } from "@/lib/policy";
+import { TranslationNote } from "@/components/translation-note";
 import { cn } from "@/lib/utils";
 import { FileProgress } from "./progress";
 import { downloadHref } from "./source-link";
@@ -120,7 +121,7 @@ function FileRow({ file, versionId, editable, publishing, country, grid, onRemov
 
   const toggle = () => {
     setExpanded(!expanded);
-    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country)));
+    if (!rules && !blocked && !noRules) startTransition(async () => setRules(await listFileRules(versionId, file.id, country, locale)));
   };
 
   const replace = (list: FileList | null) => {
@@ -244,7 +245,8 @@ function FileRules({ rules, hiddenLinks }: { rules?: Rule[]; hiddenLinks?: numbe
         <li key={rule.id} className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 border-b py-2.5 last:border-b-0">
           <span className="w-14 shrink-0 text-xs font-semibold text-primary">{rule.source?.section}</span>
           <span className="flex min-w-0 flex-[1_1_360px] flex-col gap-0.5">
-            <span className="text-sm leading-5">{rule.text}</span>
+            <span className="text-sm leading-5">{rule.translation?.text ?? rule.text}</span>
+            {rule.translation && <TranslationNote from={rule.translation.from} original={rule.text} />}
             <span className="text-xs text-muted-foreground">{t("rules.appliesTo", { scope: ruleScope(rule.appliesTo, locale, t("rules.everyCountry")) })}</span>
           </span>
           <span className="text-xs text-secondary-foreground">{t(`topic.${rule.topic}`)}</span>

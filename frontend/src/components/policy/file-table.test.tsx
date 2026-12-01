@@ -32,7 +32,7 @@ describe("FileTable", () => {
     await user.click(within(row).getByRole("button", { name: "Show rules from menu.pdf" }));
     expect(screen.getByRole("status")).toHaveTextContent("No policy rules found. Check that this is a policy file, or remove it.");
     expect(screen.queryByText("Rules extracted from this file appear here.")).not.toBeInTheDocument();
-    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-9", expect.anything());
+    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-9", expect.anything(), "en-US");
   });
 
   it("keeps Download but disables Replace and Remove until publishing finishes", async () => {
@@ -88,7 +88,7 @@ describe("FileTable", () => {
 
     await user.click(within(row).getByRole("button", { name: "Show rules from 08-france-travail-dimanche.docx" }));
     expect(screen.getByText("Page 3 has instructions aimed at an AI. For safety, this file can't be used.")).toBeInTheDocument();
-    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-3", expect.anything());
+    expect(listFileRules).not.toHaveBeenCalledWith("v-draft", "f-3", expect.anything(), "en-US");
 
     await user.click(within(row).getByRole("button", { name: "Edit file" }));
     expect(await screen.findByRole("menuitem", { name: "Download" })).toBeInTheDocument();
@@ -106,7 +106,28 @@ describe("FileTable", () => {
     await user.click(screen.getByRole("button", { name: "Show rules from 02-global-time-off.txt" }));
 
     expect(await screen.findByText("Applies to · All countries")).toBeInTheDocument();
-    expect(listFileRules).toHaveBeenCalledWith("v-draft", "f-g", undefined);
+    expect(listFileRules).toHaveBeenCalledWith("v-draft", "f-g", undefined, "en-US");
+  });
+
+  it("shows a file's rules in the Admin's language, with the original on demand", async () => {
+    const user = userEvent.setup();
+    vi.mocked(listFileRules).mockResolvedValueOnce([
+      {
+        id: "r1",
+        topic: "TIME_OFF",
+        text: "Aprovar em até 3 dias.",
+        origin: "FILE",
+        appliesTo: { countries: ["BR"] },
+        translation: { text: "Approve within 3 days.", from: "pt" },
+      },
+    ]);
+    renderWithIntl(<FileTable files={[file({ id: "f-t" })]} versionId="v-draft" editable country="BR" />);
+
+    await user.click(screen.getByRole("button", { name: "Show rules from 03-brasil-ferias-v4.docx" }));
+
+    expect(await screen.findByText("Approve within 3 days.")).toBeInTheDocument();
+    expect(screen.queryByText("Aprovar em até 3 dias.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /original/i })).toBeInTheDocument();
   });
 
   it("says how many links won't be shown to managers", async () => {

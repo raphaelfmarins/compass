@@ -54,14 +54,19 @@ class PolicyAdminController(private val service: PolicyAdminService, private val
         return rules.map { (rule, replaced) -> version.toDto(rule.rule, rule.countries, replaced, translations) }
     }
 
-    /** Changes against live; without a country, of every country, each change once. */
+    /** Changes against live; without a country, of every country, each change once; with a language, their stored translations. */
     @GetMapping("/versions/{versionId}/changes")
     fun changes(
         @CompanyId companyId: String,
         @PathVariable versionId: UUID,
         @RequestParam(required = false) country: Country?,
         @RequestParam(required = false) type: ChangeType?,
-    ) = service.changes(companyId, versionId, Country.entries.map { it.name }).toDto(country?.name, type)
+        @RequestParam(required = false) language: String?,
+    ): ChangeListDto {
+        val into = language?.let(Language::fromTag)
+        return service.changes(companyId, versionId, Country.entries.map { it.name })
+            .toDto(country?.name, type) { rules -> into?.let { translations.stored(rules, it) }.orEmpty() }
+    }
 
     @GetMapping("/versions/{versionId}/files")
     fun files(@CompanyId companyId: String, @PathVariable versionId: UUID) =
