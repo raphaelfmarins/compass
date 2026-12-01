@@ -26,3 +26,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 .venv/
+
+# Cloud service-account keys (stored in Secrets Manager, never in the repo)
+*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json
+*service-account*.json
+*credentials*.json

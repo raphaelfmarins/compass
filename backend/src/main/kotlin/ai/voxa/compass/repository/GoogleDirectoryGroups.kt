@@ -1,6 +1,5 @@
 package ai.voxa.compass.repository
 
-import ai.voxa.compass.domain.access.DirectorySettings
 import ai.voxa.compass.domain.access.Member
 import ai.voxa.compass.service.DirectoryGroup
 import ai.voxa.compass.service.DirectoryGroups
@@ -19,20 +18,20 @@ import java.net.http.HttpClient
 import java.time.Duration
 
 /**
- * One customer's Google Workspace groups through the Admin SDK Directory API, read-only. The customer's service
- * account ([serviceAccountKey], JSON) acts as their Workspace admin ([DirectorySettings.adminSubject]) through
- * domain-wide delegation. Created per company by [CompanyDirectories].
+ * One customer's Google Workspace groups ([customer]) through the Admin SDK Directory API, read-only. The
+ * customer's service account acts as their Workspace admin, both from their [DirectorySecret], through domain-wide
+ * delegation. Created per company by [CompanyDirectories].
  */
 class GoogleDirectoryGroups(
-    private val settings: DirectorySettings,
-    serviceAccountKey: String,
+    private val customer: String,
+    secret: DirectorySecret,
     private val apiUrl: String,
     private val json: JsonMapper,
 ) : DirectoryGroups {
     private val credentials: GoogleCredentials = ServiceAccountCredentials
-        .fromStream(serviceAccountKey.byteInputStream())
+        .fromStream(secret.serviceAccountKey.byteInputStream())
         .createScoped(SCOPES)
-        .createDelegated(settings.adminSubject)
+        .createDelegated(secret.adminSubject)
     /** Bounded calls: a stalled directory fails the request instead of holding it (and the sign-in) open. */
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -44,7 +43,7 @@ class GoogleDirectoryGroups(
         .build()
 
     override fun search(companyId: String, query: String?): List<DirectoryGroup> =
-        pages(GroupsPage::class.java, { it.path("/admin/directory/v1/groups").queryParam("customer", settings.customer) })
+        pages(GroupsPage::class.java, { it.path("/admin/directory/v1/groups").queryParam("customer", customer) })
             .filter { query.isNullOrBlank() || it.email.contains(query, ignoreCase = true) || it.name.contains(query, ignoreCase = true) }
             .map { DirectoryGroup(it.email, it.name, it.directMembersCount.toInt()) }
 

@@ -8,9 +8,7 @@ adminGroups:
   - admin@mawe.io
 directory:
   provider: google
-  # PLACEHOLDER: replace with the email of a Mawe Workspace admin the service account acts as
-  # (docs/customer-onboarding.md, "Set the admin subject"). Until then the directory answers with errors.
-  adminSubject: replace-with-workspace-admin@mawe.io
   customer: my_customer
-  # Secrets Manager secret with the directory service-account key JSON; Terraform creates it empty.
+  # Secrets Manager secret (Terraform creates it empty) holding the service-account key and the Workspace admin it
+  # acts as (adminSubject): docs/customer-onboarding.md.
   credentialsSecret: compass/directory/mawe

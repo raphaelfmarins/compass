@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CustomerTest {
-    private val google = DirectorySettings(DirectoryProvider.GOOGLE, "admin@mawe.io", credentialsSecret = "compass/directory/mawe")
+    private val google = DirectorySettings(DirectoryProvider.GOOGLE, credentialsSecret = "compass/directory/mawe")
 
     private fun customer(
         id: String = "mawe",
@@ -49,9 +49,14 @@ class CustomerTest {
         }
 
         @Test
-        fun `a Google directory needs an admin subject and a credentials secret`() {
-            assertThrows<IllegalArgumentException> { DirectorySettings(DirectoryProvider.GOOGLE, "", credentialsSecret = "s") }
+        fun `a Google directory needs a credentials secret`() {
             assertThrows<IllegalArgumentException> { DirectorySettings(DirectoryProvider.GOOGLE, "admin@mawe.io") }
+        }
+
+        @Test
+        fun `a Google directory's admin subject is optional (it lives in the secret), but an email when set`() {
+            assertEquals("", DirectorySettings(DirectoryProvider.GOOGLE, credentialsSecret = "s").adminSubject)
+            assertThrows<IllegalArgumentException> { DirectorySettings(DirectoryProvider.GOOGLE, "admins", credentialsSecret = "s") }
         }
     }
 

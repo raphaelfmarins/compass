@@ -1,0 +1,7 @@
+id: acme
+name: Acme
+emailDomains: [acme.example]
+directory:
+  provider: google
+  adminSubject: legacy-admin@acme.example
+  credentialsSecret: compass/directory/acme
