@@ -154,13 +154,19 @@ class Policy(val companyId: String, private val clock: Clock) {
     private fun fileIdOf(rule: Rule): UUID? =
         currentVersion?.files?.firstOrNull { it.name == rule.sourceFile }?.id
 
-    /** Rolls out a published version again, cancelling pending activations of the current rollout. */
-    fun restore(versionNumber: Int, scheduled: Map<String, Instant> = emptyMap()) {
+    /**
+     * Starts a draft from a version that left production, replacing the current draft. It copies the version's files
+     * and own rules, ids included, so their stored embeddings and translations are reused; it goes live only when
+     * published like any draft.
+     */
+    fun restore(versionNumber: Int): PolicyVersion {
         checkNotPublishing()
-        val version = requireNotNull(publishedVersions.firstOrNull { it.number == versionNumber }) {
-            "Version $versionNumber is not published"
+        checkState(!hasPendingRollout(), StateConflict.Code.ROLLOUT_IN_PROGRESS) { "A rollout is in progress" }
+        val version = requireNotNull(publishedVersions.firstOrNull { it.number == versionNumber && stateOf(it) == VersionState.PREVIOUS }) {
+            "Version $versionNumber is not a previous version"
         }
-        rollOut(version, scheduled)
+        draft?.let(versions::remove)
+        return createDraft(from = version)
     }
 
     /** Per-country state of a version: live, scheduled, superseded by another version, or never published. */
@@ -209,18 +215,16 @@ class Policy(val companyId: String, private val clock: Clock) {
         requireValidRollout(version, scheduled)
         val countries = version.countries
         val now = clock.instant()
-        rollout.removeIf { it.activatesAt.isAfter(now) }
         countries.forEach { rollout.add(Activation(it, version.number, scheduled[it] ?: now)) }
         currentVersion = version
     }
 
-    /** A new draft starts from the current version's files and its kept or Admin-set rules. */
-    private fun createDraft(): PolicyVersion {
+    /** A new draft starts from a version's files and its kept or Admin-set rules: the current version by default. */
+    private fun createDraft(from: PolicyVersion? = currentVersion): PolicyVersion {
         val number = (versions.maxOfOrNull { it.number } ?: 0) + 1
-        val current = currentVersion
         return PolicyVersion(
-            UUID.randomUUID(), number, clock.instant(), current?.files.orEmpty(),
-            versionRules = current?.versionRules.orEmpty(),
+            UUID.randomUUID(), number, clock.instant(), from?.files.orEmpty(),
+            versionRules = from?.versionRules.orEmpty(),
         ).also(versions::add)
     }
 

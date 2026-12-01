@@ -24,8 +24,13 @@ export async function publishDraft(dates: RolloutDates, gapFix?: GapFix) {
   return mutate(() => api.publishDraft({ ...toRolloutRequest(dates), gapFix }));
 }
 
-export async function restoreVersion(versionId: string, dates: RolloutDates) {
-  return mutate(() => api.restoreVersion(versionId, toRolloutRequest(dates)));
+/** The new draft's id lets the caller open it. */
+export async function restoreVersion(versionId: string): Promise<ActionResult & { draftId?: string }> {
+  let draftId: string | undefined;
+  const result = await mutate(async () => {
+    draftId = (await api.restoreVersion(versionId)).id;
+  });
+  return { ...result, draftId };
 }
 
 export async function discardDraft() {

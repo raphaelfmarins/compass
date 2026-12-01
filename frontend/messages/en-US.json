@@ -390,10 +390,9 @@
     },
     "restore": {
       "action": "Restore",
-      "title": "Restore this policy?",
-      "description": "Managers will get answers from it right away. The current live policy becomes the previous one.",
-      "rolloutNote": "Pending country dates of the current rollout are cancelled.",
-      "confirm": "Restore policy",
+      "title": "Replace the draft?",
+      "description": "The current draft is discarded and a new one starts from this version. Managers keep the live policy until you publish.",
+      "confirm": "Replace draft",
       "restoring": "Restoring…"
     },
     "gap": {

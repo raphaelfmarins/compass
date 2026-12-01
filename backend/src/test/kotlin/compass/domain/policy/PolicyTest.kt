@@ -1,5 +1,6 @@
 package compass.domain.policy
 
+import compass.domain.StateConflict
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -31,6 +32,13 @@ class PolicyTest {
     private fun publishVersion(vararg rules: Rule, scheduled: Map<String, Instant> = emptyMap()) {
         uploadProcessed("handbook.pdf", *rules)
         policy.publish(scheduled, gapFix = CONTACT)
+    }
+
+    /** A draft alongside a pending activation, as rollouts stored before restore became a draft can leave it. */
+    private fun draftWithPendingRollout(): Policy {
+        publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+        policy.addFiles(files("benefits.pdf"))
+        return Policy.rehydrate("acme", clock, policy.allVersions, policy.activations + Activation("BR", 1, nextWeek), 1)
     }
 
     @Nested
@@ -304,9 +312,7 @@ class PolicyTest {
 
         @Test
         fun `files cannot be added to an existing draft while an activation is pending`() {
-            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
-            policy.addFiles(files("benefits.pdf"))
-            policy.restore(1, mapOf("BR" to nextWeek))
+            val policy = draftWithPendingRollout()
 
             assertThrows<IllegalStateException> { policy.addFiles(files("other.pdf")) }
             assertThrows<IllegalStateException> { policy.publish() }
@@ -326,66 +332,78 @@ class PolicyTest {
     @Nested
     inner class Restore {
         @Test
-        fun `restoring a previous version makes it live again`() {
+        fun `restoring starts a draft with the version's files and own rules, keeping their ids`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
+            val first = policy.publishedVersions.first()
+
+            val draft = policy.restore(1)
+
+            assertEquals(draft, policy.draft)
+            assertEquals(3, draft.number)
+            assertEquals(first.files.map { it.id }, draft.files.map { it.id })
+            assertEquals(first.versionRules.map { it.id }, draft.versionRules.map { it.id })
+            assertEquals(first.rules.active.map { it.id }, draft.rules.active.map { it.id })
+        }
+
+        @Test
+        fun `nothing goes live until the restored draft is published`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
             publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
 
             policy.restore(1)
 
-            assertEquals(1, policy.liveVersion("BR")!!.number)
+            assertEquals(2, policy.liveVersion("BR")!!.number)
+            assertEquals(listOf("30 days"), policy.changesAgainstLive("BR").changed.map { it.after.text })
         }
 
         @Test
-        fun `restore can be scheduled per country`() {
-            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"), rule("vacation", "US", "15 days", "handbook.pdf"))
-            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"), rule("vacation", "US", "10 days", "handbook.pdf"))
-            val activation = nextWeek
+        fun `publishing the restored draft makes the former live version previous`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
+            policy.restore(1)
 
-            policy.restore(1, mapOf("US" to activation))
+            policy.publish()
 
-            assertEquals(1, policy.liveVersion("BR")!!.number)
-            assertEquals(2, policy.liveVersion("US")!!.number)
-            clock.now = activation
-            assertEquals(1, policy.liveVersion("US")!!.number)
-        }
-
-        @Test
-        fun `restore cancels pending activations of the current rollout`() {
-            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"), rule("vacation", "FR", "25 jours", "handbook.pdf"))
-            publishVersion(
-                rule("vacation", "BR", "20 days", "handbook.pdf"),
-                rule("vacation", "FR", "20 jours", "handbook.pdf"),
-                scheduled = mapOf("FR" to nextWeek),
+            assertEquals(3, policy.liveVersion("BR")!!.number)
+            assertEquals(
+                listOf(VersionState.PREVIOUS, VersionState.PREVIOUS, VersionState.LIVE),
+                policy.allVersions.map(policy::stateOf),
             )
-
-            policy.restore(1)
-
-            clock.advance(Duration.ofDays(30))
-            assertEquals(1, policy.liveVersion("BR")!!.number)
-            assertEquals(1, policy.liveVersion("FR")!!.number)
-            assertFalse(policy.hasPendingRollout())
         }
 
         @Test
-        fun `invalid restore keeps the pending rollout`() {
-            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
-            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"), scheduled = mapOf("BR" to nextWeek))
-
-            assertThrows<IllegalArgumentException> { policy.restore(1, mapOf("FR" to nextWeek)) }
-
-            assertTrue(policy.hasPendingRollout())
-        }
-
-        @Test
-        fun `next draft starts from the restored version`() {
+        fun `next draft starts from the published restored version`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
             publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
             policy.restore(1)
+            policy.publish()
 
             policy.addFiles(files("benefits.pdf"))
 
-            assertEquals(3, policy.draft!!.number)
+            assertEquals(4, policy.draft!!.number)
             assertEquals(listOf("30 days"), policy.draft!!.rules.active.filter { it.origin == RuleOrigin.FILE }.map { it.text })
+        }
+
+        @Test
+        fun `restoring replaces the current draft`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
+            uploadProcessed("benefits.pdf", rule("benefits", "BR", "meal card", "benefits.pdf"))
+
+            policy.restore(1)
+
+            assertEquals(3, policy.draft!!.number)
+            assertEquals(policy.publishedVersions.first().files.map { it.id }, policy.draft!!.files.map { it.id })
+            assertEquals(3, policy.allVersions.size)
+        }
+
+        @Test
+        fun `a version live in any country cannot be restored`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+
+            assertThrows<IllegalArgumentException> { policy.restore(1) }
+            assertNull(policy.draft)
         }
 
         @Test
@@ -394,6 +412,18 @@ class PolicyTest {
 
             assertThrows<IllegalArgumentException> { policy.restore(1) }
             assertThrows<IllegalArgumentException> { policy.restore(99) }
+        }
+
+        @Test
+        fun `restoring is refused while a rollout is pending`() {
+            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
+            publishVersion(rule("vacation", "BR", "10 days", "handbook.pdf"), scheduled = mapOf("BR" to nextWeek))
+
+            val conflict = assertThrows<StateConflict> { policy.restore(1) }
+
+            assertEquals(StateConflict.Code.ROLLOUT_IN_PROGRESS, conflict.code)
+            assertNull(policy.draft)
         }
 
         @Test
@@ -422,9 +452,7 @@ class PolicyTest {
 
         @Test
         fun `replacing is blocked while a rollout is pending`() {
-            publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
-            policy.addFiles(files("benefits.pdf"))
-            policy.restore(1, mapOf("BR" to nextWeek))
+            val policy = draftWithPendingRollout()
 
             assertThrows<IllegalStateException> { policy.replaceFile("benefits.pdf", file("benefits-v2.pdf")) }
         }
@@ -516,16 +544,15 @@ class PolicyTest {
         fun `rehydrated policy keeps versions, activations and the current version`() {
             publishVersion(rule("vacation", "BR", "30 days", "handbook.pdf"))
             publishVersion(rule("vacation", "BR", "20 days", "handbook.pdf"))
-            policy.restore(1)
 
             val stored = Policy.rehydrate(
                 "acme", clock, policy.allVersions, policy.activations, policy.currentVersionNumber,
             )
 
-            assertEquals(1, stored.currentVersionNumber)
-            assertEquals(1, stored.liveVersion("BR")!!.number)
+            assertEquals(2, stored.currentVersionNumber)
+            assertEquals(2, stored.liveVersion("BR")!!.number)
             stored.addFiles(files("benefits.pdf"))
-            assertEquals(listOf("30 days"), stored.draft!!.rules.active.filter { it.origin == RuleOrigin.FILE }.map { it.text })
+            assertEquals(listOf("20 days"), stored.draft!!.rules.active.filter { it.origin == RuleOrigin.FILE }.map { it.text })
         }
     }
 }

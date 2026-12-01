@@ -110,9 +110,15 @@ class PolicyAdminService(
         return draft
     }
 
-    fun restore(companyId: String, versionId: UUID, activations: Map<String, Instant?>) = change(companyId) { policy ->
-        val version = policy.version(versionId) ?: throw NotFoundException("Version not found")
-        policy.restore(version.number, scheduled(activations))
+    /** Replaces the draft with a copy of a previous version; returns the policy holding the new draft. */
+    fun restore(companyId: String, versionId: UUID): Policy {
+        lateinit var restored: Policy
+        change(companyId) { policy ->
+            val version = policy.version(versionId) ?: throw NotFoundException("Version not found")
+            policy.restore(version.number)
+            restored = policy
+        }
+        return restored
     }
 
     fun downloadUrl(companyId: String, fileId: UUID): URI {

@@ -390,10 +390,9 @@
     },
     "restore": {
       "action": "Restaurar",
-      "title": "Restaurar esta política?",
-      "description": "As respostas aos gestores passam a usar esta política na hora. A política em vigor vira a anterior.",
-      "rolloutNote": "As datas pendentes por país da implantação atual serão canceladas.",
-      "confirm": "Restaurar política",
+      "title": "Substituir o rascunho?",
+      "description": "O rascunho atual é descartado e um novo começa a partir desta versão. Os gestores seguem com a política em vigor até você publicar.",
+      "confirm": "Substituir rascunho",
       "restoring": "Restaurando…"
     },
     "gap": {

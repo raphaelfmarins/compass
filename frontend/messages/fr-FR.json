@@ -390,10 +390,9 @@
     },
     "restore": {
       "action": "Restaurer",
-      "title": "Restaurer cette politique ?",
-      "description": "Elle servira immédiatement à répondre aux managers. La politique en vigueur devient la version précédente.",
-      "rolloutNote": "Les dates par pays encore en attente du déploiement actuel sont annulées.",
-      "confirm": "Restaurer la politique",
+      "title": "Remplacer le brouillon ?",
+      "description": "Le brouillon actuel est supprimé et un nouveau part de cette version. Les managers gardent la politique en vigueur jusqu’à la publication.",
+      "confirm": "Remplacer le brouillon",
       "restoring": "Restauration…"
     },
     "gap": {

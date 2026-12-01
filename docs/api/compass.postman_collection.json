@@ -1435,15 +1435,23 @@
           }
         },
         {
-          "name": "Restore version",
+          "name": "Restore version (as a draft)",
+          "description": "Replaces the draft with a copy of a version live in no country; publish it to make it live. 400 for the live version or the draft, 409 while a rollout is pending or the draft is being published.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('a previous version comes back as the new draft', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().status).to.eql('DRAFT');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
             "url": {
               "raw": "{{baseUrl}}/admin/policy/versions/{{versionId}}/restore",
               "host": [
@@ -1456,10 +1464,6 @@
                 "{{versionId}}",
                 "restore"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"activations\": [\n    {\n      \"country\": \"BR\"\n    },\n    {\n      \"country\": \"FR\"\n    },\n    {\n      \"country\": \"US\"\n    }\n  ]\n}"
             }
           }
         },

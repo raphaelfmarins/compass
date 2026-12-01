@@ -7,9 +7,9 @@ import type {
   Language,
   PolicyFile,
   PolicyOverview,
+  PolicyVersion,
   PreviewLocation,
   PublishRequest,
-  RolloutRequest,
   Rule,
   RuleTopic,
   SourceDocument,
@@ -62,8 +62,9 @@ export async function publishDraft(request: PublishRequest) {
   await apiFetch(`${BASE}/draft/publish`, { method: "POST", body: JSON.stringify(request) });
 }
 
-export async function restoreVersion(versionId: string, request: RolloutRequest) {
-  await apiFetch(`${BASE}/versions/${versionId}/restore`, { method: "POST", body: JSON.stringify(request) });
+/** Replaces the draft with a copy of a previous version; returns the new draft. */
+export async function restoreVersion(versionId: string) {
+  return apiJson<PolicyVersion>(`${BASE}/versions/${versionId}/restore`, { method: "POST" });
 }
 
 export async function discardDraft() {
