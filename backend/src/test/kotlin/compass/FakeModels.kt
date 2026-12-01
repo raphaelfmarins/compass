@@ -10,6 +10,7 @@ import compass.service.AnswerComposer
 import compass.service.AnswerRequest
 import compass.service.Embeddings
 import compass.service.GapAdvice
+import compass.service.GapText
 import compass.service.GapAdvisor
 import compass.service.GapTopicNamer
 import compass.service.SituationReader
@@ -44,8 +45,11 @@ class FakeModels : SituationReader, AnswerComposer, Translator, GapTopicNamer, G
 
     override fun name(questions: List<String>, category: Category) = topic(questions.also(topicQuestions::add))
 
-    override fun advise(topic: String, category: Category) =
-        GapAdvice("No policy covers $topic.", "Managers ask HR every time.", "Add a rule on $topic.")
+    override fun advise(topic: String, category: Category) = GapAdvice(
+        GapText(topic, "No policy covers $topic.", "Managers ask HR every time.", "Add a rule on $topic."),
+        GapText("[pt-BR] $topic", "[pt-BR] Nenhuma política cobre $topic.", "[pt-BR] Gestores perguntam ao RH.", "[pt-BR] Adicione uma regra."),
+        GapText("[fr-FR] $topic", "[fr-FR] Aucune politique ne couvre $topic.", "[fr-FR] Les managers demandent aux RH.", "[fr-FR] Ajoutez une règle."),
+    )
 
     fun reset() {
         reading = FakeModels().reading

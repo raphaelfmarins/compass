@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Categories } from "@/components/insights/categories";
 import { InsightsFilters } from "@/components/insights/filters";
@@ -8,6 +8,7 @@ import { OutcomeChart } from "@/components/insights/outcome-chart";
 import { Bone, Skeleton } from "@/components/skeleton";
 import { getInsights } from "@/lib/api/insights";
 import { parseInsightsQuery, type InsightsQuery } from "@/lib/insights";
+import { isLocale } from "@/lib/locale";
 
 type SearchParams = Promise<InsightsQuery>;
 
@@ -39,7 +40,8 @@ async function Filters({ searchParams }: { searchParams: SearchParams }) {
 
 async function Body({ searchParams }: { searchParams: SearchParams }) {
   const { country, period } = parseInsightsQuery(await searchParams);
-  const insights = await getInsights(country, period);
+  const locale = await getLocale();
+  const insights = await getInsights(country, period, isLocale(locale) ? locale : undefined);
   return (
     <div data-insights={country ?? "all"} className="flex flex-col gap-4 md:gap-6">
       <Kpis insights={insights} />

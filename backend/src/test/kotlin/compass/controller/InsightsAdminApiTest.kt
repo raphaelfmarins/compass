@@ -1,12 +1,13 @@
 package compass.controller
 
 import compass.IntegrationTest
+import compass.domain.access.Language
 import compass.domain.insights.Category
 import compass.domain.insights.Outcome
 import compass.domain.insights.Situation
 import compass.domain.insights.GapQuestion
-import compass.domain.insights.GapTopic
 import compass.repository.GapRepository
+import compass.service.GapText
 import compass.repository.SituationRepository
 import org.hamcrest.Matchers.hasSize
 import org.hamcrest.Matchers.matchesPattern
@@ -26,17 +27,20 @@ class InsightsAdminApiTest : IntegrationTest() {
     @Autowired
     private lateinit var gaps: GapRepository
 
-    private fun topic(title: String, company: String = companyId) =
-        GapTopic(UUID.randomUUID(), title, "No rule on $title.", "Managers ask HR.", "Add a rule on $title.")
-            .also { gaps.createTopic(company, it, FloatArray(1024) { 1f / 32 }, Instant.now()) }
+    /** A topic with English texts, and French ones when [french] is set. */
+    private fun topic(title: String, company: String = companyId, french: String? = null): UUID = UUID.randomUUID().also {
+        val texts = mapOf(Language.EN_US to GapText(title, "No rule on $title.", "Managers ask HR.", "Add a rule on $title.")) +
+            listOfNotNull(french?.let { Language.FR_FR to GapText(it, "Aucune règle.", "Les managers demandent aux RH.", "Ajoutez une règle.") })
+        gaps.createTopic(company, it, texts, FloatArray(1024) { 1f / 32 }, Instant.now())
+    }
 
     /** [questions] questions on [topic] from [managers] distinct managers. */
-    private fun ask(topic: GapTopic, managers: Int, questions: Int = managers, country: String = "BR", daysAgo: Long = 1, company: String = companyId) =
+    private fun ask(topic: UUID, managers: Int, questions: Int = managers, country: String = "BR", daysAgo: Long = 1, company: String = companyId) =
         repeat(questions) {
             gaps.record(
                 UUID.randomUUID(),
                 company,
-                GapQuestion(topic.id, country, Category.OTHER, "manager-${it % managers}", Instant.now().minus(Duration.ofDays(daysAgo))),
+                GapQuestion(topic, country, Category.OTHER, "manager-${it % managers}", Instant.now().minus(Duration.ofDays(daysAgo))),
             )
         }
 
@@ -140,6 +144,22 @@ class InsightsAdminApiTest : IntegrationTest() {
         mvc.perform(get("/api/admin/insights").param("period", "P12W").asAdmin())
             .andExpect(jsonPath("$.gaps[1].title").value("Pet adoption leave"))
             .andExpect(jsonPath("$.gaps[2].title").value("Remote work abroad"))
+    }
+
+    @Test
+    fun `gap texts come in the Admin's language, else in English`() {
+        ask(topic("Leave for blood donation", french = "Congé pour don du sang"), 5)
+        ask(topic("Remote work abroad"), 6)
+
+        mvc.perform(get("/api/admin/insights").param("language", "fr-FR").asAdmin())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.gaps[0].title").value("Remote work abroad"))
+            .andExpect(jsonPath("$.gaps[1].title").value("Congé pour don du sang"))
+            .andExpect(jsonPath("$.gaps[1].diagnosis").value("Aucune règle."))
+            .andExpect(jsonPath("$.gaps[1].suggestedAction").value("Ajoutez une règle."))
+        mvc.perform(get("/api/admin/insights").param("language", "pt-BR").asAdmin())
+            .andExpect(jsonPath("$.gaps[1].title").value("Leave for blood donation"))
+        mvc.perform(get("/api/admin/insights").param("language", "de-DE").asAdmin()).andExpect(status().isBadRequest)
     }
 
     @Test

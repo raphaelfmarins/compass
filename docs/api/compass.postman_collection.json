@@ -1052,7 +1052,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/admin/insights?country=FR&period=P12W",
+              "raw": "{{baseUrl}}/admin/insights?country=FR&period=P12W&language=fr-FR",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1068,6 +1068,10 @@
                 {
                   "key": "period",
                   "value": "P12W"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
                 }
               ]
             }

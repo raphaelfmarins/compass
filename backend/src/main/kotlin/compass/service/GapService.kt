@@ -1,7 +1,7 @@
 package compass.service
 
+import compass.domain.access.Language
 import compass.domain.insights.GapQuestion
-import compass.domain.insights.GapTopic
 import compass.domain.insights.Gaps
 import compass.domain.insights.Situation
 import compass.repository.CompanyLock
@@ -70,15 +70,16 @@ class GapService(
         gaps.nearestTopic(companyId, embedding)?.takeIf { Gaps.sameTopic(it.similarity) }?.id
 
     /**
-     * Writes the advice outside any transaction, then creates the topic under the company's lock, unless a similar
-     * question created one meanwhile (two at once would otherwise split their count between two topics).
+     * Writes the texts in every UI language outside any transaction (the English title stays the one that was
+     * embedded), then creates the topic under the company's lock, unless a similar question created one meanwhile (two
+     * at once would otherwise split their count between two topics).
      */
     private fun newTopic(companyId: String, title: String, situation: Situation, embedding: FloatArray): UUID {
         val advice = advisor.advise(title, situation.category)
+        val texts = advice.byLanguage + (Language.EN_US to advice.enUs.copy(title = title))
         return transaction.execute {
             lock.acquire(TOPICS_LOCK, companyId)
-            similarTopic(companyId, embedding) ?: GapTopic(UUID.randomUUID(), title, advice.diagnosis, advice.impact, advice.suggestedAction)
-                .also { gaps.createTopic(companyId, it, embedding, clock.instant()) }.id
+            similarTopic(companyId, embedding) ?: UUID.randomUUID().also { gaps.createTopic(companyId, it, texts, embedding, clock.instant()) }
         }!!
     }
 

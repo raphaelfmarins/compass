@@ -1,8 +1,8 @@
 package compass.service
 
+import compass.domain.access.Language
 import compass.domain.insights.Category
 import compass.domain.insights.GapQuestion
-import compass.domain.insights.GapTopic
 import compass.domain.insights.Outcome
 import compass.domain.insights.Situation
 import compass.repository.CompanyLock
@@ -45,7 +45,11 @@ class GapServiceTest {
     init {
         every { namer.name(questions, Category.OTHER) } returns "Leave for blood donation."
         every { embeddings.documents(listOf("Leave for blood donation")) } returns listOf(vector)
-        every { advisor.advise("Leave for blood donation", Category.OTHER) } returns GapAdvice("No rule.", "Managers ask HR.", "Add a rule.")
+        every { advisor.advise("Leave for blood donation", Category.OTHER) } returns GapAdvice(
+            GapText("Blood donation leave", "No rule.", "Managers ask HR.", "Add a rule."),
+            GapText("Licença para doação de sangue", "Sem regra.", "Gestores perguntam ao RH.", "Adicione uma regra."),
+            GapText("Congé pour don du sang", "Aucune règle.", "Les managers demandent aux RH.", "Ajoutez une règle."),
+        )
     }
 
     @Test
@@ -57,20 +61,29 @@ class GapServiceTest {
 
         verify { gaps.record(situationId, "varanda", GapQuestion(existing, "BR", Category.OTHER, "manager-1", situation.createdAt)) }
         verify(exactly = 0) { advisor.advise(any(), any()) }
-        verify(exactly = 0) { gaps.createTopic(any(), any(), any(), any()) }
+        verify(exactly = 0) { gaps.createTopic(any(), any(), any(), any(), any()) }
     }
 
     @Test
     fun `otherwise a new topic is created with its advice, written once`() {
         every { gaps.nearestTopic("varanda", vector) } returns NearestTopic(UUID.randomUUID(), 0.8)
-        val created = slot<GapTopic>()
+        val id = slot<UUID>()
+        val texts = slot<Map<Language, GapText>>()
 
         service.recordLater(situationId, "varanda", situation, questions)
 
         verify { lock.acquire("gap-topics", "varanda") }
-        verify { gaps.createTopic("varanda", capture(created), vector, now) }
-        assertEquals(GapTopic(created.captured.id, "Leave for blood donation", "No rule.", "Managers ask HR.", "Add a rule."), created.captured)
-        verify { gaps.record(situationId, "varanda", GapQuestion(created.captured.id, "BR", Category.OTHER, "manager-1", situation.createdAt)) }
+        verify { gaps.createTopic("varanda", capture(id), capture(texts), vector, now) }
+        assertEquals(
+            mapOf(
+                Language.EN_US to GapText("Leave for blood donation", "No rule.", "Managers ask HR.", "Add a rule."),
+                Language.PT_BR to GapText("Licença para doação de sangue", "Sem regra.", "Gestores perguntam ao RH.", "Adicione uma regra."),
+                Language.FR_FR to GapText("Congé pour don du sang", "Aucune règle.", "Les managers demandent aux RH.", "Ajoutez une règle."),
+            ),
+            texts.captured,
+            "every UI language, with the English title that was embedded",
+        )
+        verify { gaps.record(situationId, "varanda", GapQuestion(id.captured, "BR", Category.OTHER, "manager-1", situation.createdAt)) }
     }
 
     @Test
@@ -79,7 +92,7 @@ class GapServiceTest {
 
         service.recordLater(situationId, "varanda", situation, questions)
 
-        verify { gaps.createTopic("varanda", any(), vector, now) }
+        verify { gaps.createTopic("varanda", any(), any(), vector, now) }
     }
 
     @Test
@@ -89,7 +102,7 @@ class GapServiceTest {
 
         service.recordLater(situationId, "varanda", situation, questions)
 
-        verify(exactly = 0) { gaps.createTopic(any(), any(), any(), any()) }
+        verify(exactly = 0) { gaps.createTopic(any(), any(), any(), any(), any()) }
         verify { gaps.record(situationId, "varanda", GapQuestion(meanwhile, "BR", Category.OTHER, "manager-1", situation.createdAt)) }
     }
 

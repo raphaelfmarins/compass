@@ -199,7 +199,8 @@ class ManagerJourneyApiTest : IntegrationTest() {
             fun gap(id: UUID) = eventually {
                 jdbc.sql(
                     """
-                    SELECT t.title, t.diagnosis, q.country, q.category, q.manager_hash FROM gap_question q JOIN gap_topic t ON t.id = q.topic_id
+                    SELECT t.title, t.diagnosis, q.country, q.category, q.manager_hash
+                    FROM gap_question q JOIN gap_topic_text t ON t.topic_id = q.topic_id AND t.language = 'en-US'
                     WHERE q.id = :id
                     """.trimIndent(),
                 ).param("id", id).query { rs, _ -> (1..5).map(rs::getString) }.optional().orElse(null)

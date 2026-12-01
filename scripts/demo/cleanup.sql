@@ -5,7 +5,7 @@
 DELETE FROM manager_situation WHERE company_id = 'varanda'; -- messages are removed with their situation (cascade)
 DELETE FROM situation WHERE company_id = 'varanda';
 DELETE FROM gap_question WHERE company_id = 'varanda';
-DELETE FROM gap_topic WHERE company_id = 'varanda';
+DELETE FROM gap_topic WHERE company_id = 'varanda'; -- with their texts (cascade)
 
 SELECT
     (SELECT count(*) FROM manager_situation WHERE company_id = 'varanda') AS manager_situations_left,

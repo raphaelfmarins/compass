@@ -11,7 +11,7 @@ import compass.domain.situation.Route
 import compass.domain.situation.SituationContext
 import compass.domain.situation.SmallTalk
 import compass.service.AnswerRequest
-import compass.service.GapAdvice
+import compass.service.GapText
 import compass.service.Speaker
 import compass.service.Turn
 import io.mockk.every
@@ -238,11 +238,14 @@ class AssistAdaptersTest {
 
     @Test
     fun `the gap advisor writes advice from the topic alone`() {
-        val sent = replying("""{"diagnosis": "No rule covers it.", "impact": "Managers ask HR.", "suggestedAction": "Add a rule."}""")
+        fun text(prefix: String) = """{"title": "$prefix topic", "diagnosis": "$prefix no rule.", "impact": "$prefix impact.", "suggestedAction": "$prefix action."}"""
+        val sent = replying("""{"enUs": ${text("en")}, "ptBr": ${text("pt")}, "frFr": ${text("fr")}}""")
 
         val advice = ChatModelGapAdvisor(chatModel, prompt("gap-advice")).advise("Leave for blood donation", Category.OTHER)
 
-        assertEquals(GapAdvice("No rule covers it.", "Managers ask HR.", "Add a rule."), advice)
+        assertEquals(GapText("pt topic", "pt no rule.", "pt impact.", "pt action."), advice.byLanguage.getValue(Language.PT_BR))
+        assertEquals(GapText("fr topic", "fr no rule.", "fr impact.", "fr action."), advice.frFr)
+        assertEquals("en topic", advice.enUs.title)
         assertTrue(sent().instructions[1].text.orEmpty().contains("Leave for blood donation"))
     }
 

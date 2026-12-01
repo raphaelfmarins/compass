@@ -70,9 +70,18 @@ fun interface GapTopicNamer {
     fun name(questions: List<String>, category: Category): String
 }
 
-data class GapAdvice(val diagnosis: String, val impact: String, val suggestedAction: String)
+/** A gap topic's texts in one language. */
+data class GapText(val title: String, val diagnosis: String, val impact: String, val suggestedAction: String)
 
-/** Writes a new gap topic's diagnosis, impact and suggested action for HR, in English, from the topic alone. */
+/** A new gap topic's texts in every UI language. */
+data class GapAdvice(val enUs: GapText, val ptBr: GapText, val frFr: GapText) {
+    val byLanguage: Map<Language, GapText> get() = mapOf(Language.EN_US to enUs, Language.PT_BR to ptBr, Language.FR_FR to frFr)
+}
+
+/**
+ * Writes a new gap topic's title, diagnosis, impact and suggested action for HR in every UI language (en-US, pt-BR,
+ * fr-FR), from the English topic alone, in one model call.
+ */
 fun interface GapAdvisor {
     fun advise(topic: String, category: Category): GapAdvice
 }

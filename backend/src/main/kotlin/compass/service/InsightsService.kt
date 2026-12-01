@@ -1,5 +1,6 @@
 package compass.service
 
+import compass.domain.access.Language
 import compass.domain.insights.Gap
 import compass.domain.insights.Gaps
 import compass.domain.insights.Insights
@@ -23,12 +24,12 @@ class InsightsService(private val situations: SituationRepository, private val g
         return Insights.of(situations.find(companyId, country, from), period, today)
     }
 
-    /** The most asked coverage gaps of the period, in one country or (null) all of them. */
+    /** The most asked coverage gaps of the period, in one country or (null) all of them, with texts in [language]. */
     @Transactional(readOnly = true)
-    fun gaps(companyId: String, country: String?, period: Period): List<Gap> {
+    fun gaps(companyId: String, country: String?, period: Period, language: Language): List<Gap> {
         val from = Insights.periodStart(period, today()).atStartOfDay(ZoneOffset.UTC).toInstant()
         val questions = gaps.questions(companyId, country, from)
-        return Gaps.top(questions, gaps.topics(companyId, questions.map { it.topicId }))
+        return Gaps.top(questions, gaps.topics(companyId, questions.map { it.topicId }, language))
     }
 
     private fun today() = LocalDate.now(clock.withZone(ZoneOffset.UTC))

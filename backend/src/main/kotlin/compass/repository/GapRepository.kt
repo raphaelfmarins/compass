@@ -1,8 +1,10 @@
 package compass.repository
 
+import compass.domain.access.Language
 import compass.domain.insights.Category
 import compass.domain.insights.GapQuestion
 import compass.domain.insights.GapTopic
+import compass.service.GapText
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.Timestamp
@@ -29,22 +31,29 @@ class GapRepository(private val jdbc: JdbcClient) {
         .query { rs, _ -> NearestTopic(rs.getObject("id", UUID::class.java), rs.getDouble("similarity")) }
         .optional().orElse(null)
 
-    fun createTopic(companyId: String, topic: GapTopic, embedding: FloatArray, createdAt: Instant) {
-        jdbc.sql(
-            """
-            INSERT INTO gap_topic (id, company_id, title, diagnosis, impact, suggested_action, embedding, created_at)
-            VALUES (:id, :companyId, :title, :diagnosis, :impact, :suggestedAction, CAST(:embedding AS vector), :createdAt)
-            """.trimIndent(),
-        )
-            .param("id", topic.id)
+    /** A new topic with its texts per language (en-US among them). */
+    fun createTopic(companyId: String, id: UUID, texts: Map<Language, GapText>, embedding: FloatArray, createdAt: Instant) {
+        jdbc.sql("INSERT INTO gap_topic (id, company_id, embedding, created_at) VALUES (:id, :companyId, CAST(:embedding AS vector), :createdAt)")
+            .param("id", id)
             .param("companyId", companyId)
-            .param("title", topic.title)
-            .param("diagnosis", topic.diagnosis)
-            .param("impact", topic.impact)
-            .param("suggestedAction", topic.suggestedAction)
             .param("embedding", literal(embedding))
             .param("createdAt", Timestamp.from(createdAt))
             .update()
+        texts.forEach { (language, text) ->
+            jdbc.sql(
+                """
+                INSERT INTO gap_topic_text (topic_id, language, title, diagnosis, impact, suggested_action)
+                VALUES (:id, :language, :title, :diagnosis, :impact, :suggestedAction)
+                """.trimIndent(),
+            )
+                .param("id", id)
+                .param("language", language.tag)
+                .param("title", text.title)
+                .param("diagnosis", text.diagnosis)
+                .param("impact", text.impact)
+                .param("suggestedAction", text.suggestedAction)
+                .update()
+        }
     }
 
     /** Records or updates the gap of a situation (same id as the situation). */
@@ -95,11 +104,22 @@ class GapRepository(private val jdbc: JdbcClient) {
         }
         .list()
 
-    fun topics(companyId: String, ids: Collection<UUID>): List<GapTopic> {
+    /** Topics with their texts in [language], else in English. */
+    fun topics(companyId: String, ids: Collection<UUID>, language: Language): List<GapTopic> {
         if (ids.isEmpty()) return emptyList()
-        return jdbc.sql("SELECT id, title, diagnosis, impact, suggested_action FROM gap_topic WHERE company_id = :companyId AND id IN (:ids)")
+        return jdbc.sql(
+            """
+            SELECT t.id, COALESCE(l.title, e.title) AS title, COALESCE(l.diagnosis, e.diagnosis) AS diagnosis,
+                   COALESCE(l.impact, e.impact) AS impact, COALESCE(l.suggested_action, e.suggested_action) AS suggested_action
+            FROM gap_topic t
+            JOIN gap_topic_text e ON e.topic_id = t.id AND e.language = 'en-US'
+            LEFT JOIN gap_topic_text l ON l.topic_id = t.id AND l.language = :language
+            WHERE t.company_id = :companyId AND t.id IN (:ids)
+            """.trimIndent(),
+        )
             .param("companyId", companyId)
             .param("ids", ids.distinct())
+            .param("language", language.tag)
             .query { rs, _ ->
                 GapTopic(
                     rs.getObject("id", UUID::class.java),

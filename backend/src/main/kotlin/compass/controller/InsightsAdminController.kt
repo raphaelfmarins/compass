@@ -1,5 +1,6 @@
 package compass.controller
 
+import compass.domain.access.Language
 import compass.domain.insights.Category
 import compass.domain.insights.Outcome
 import compass.domain.insights.Period
@@ -46,6 +47,8 @@ class InsightsAdminController(private val service: InsightsService) {
         @CompanyId companyId: String,
         @RequestParam(required = false) country: Country?,
         @RequestParam(defaultValue = "P4W") period: Period,
+        /** The Admin's UI language for the gap texts; English when a topic has none in it. */
+        @RequestParam(defaultValue = "en-US") language: String,
     ): InsightsDto {
         val insights = service.insights(companyId, country?.name, period)
         return InsightsDto(
@@ -56,7 +59,7 @@ class InsightsAdminController(private val service: InsightsService) {
             outcomes = insights.outcomes.toDto(),
             weeks = insights.weeks.map { WeekDto(isoWeek(it.start), it.total, it.outcomes.toDto()) },
             categories = insights.categories.map { (category, count) -> CategoryCountDto(category, count) },
-            gaps = service.gaps(companyId, country?.name, period).map {
+            gaps = service.gaps(companyId, country?.name, period, Language.fromTag(language)).map {
                 GapDto(it.topic.title, it.category, it.count, it.topic.diagnosis, it.topic.impact, it.topic.suggestedAction)
             },
         )

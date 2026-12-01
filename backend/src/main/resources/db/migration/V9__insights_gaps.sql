@@ -2,19 +2,27 @@
 -- a "not covered" answer. No conversation content and no personal data: a topic is a generic title written by the
 -- model without names, dates or case details; the manager is an opaque hash, used only to count distinct managers.
 
--- Diagnosis, impact and suggested action are written once, when the topic is created. The embedding groups similar
--- topics; it may be NULL (demo topics), and such a topic is then never matched.
+-- The embedding (of the English title) groups similar topics; it may be NULL (demo topics), and such a topic is then
+-- never matched.
 CREATE TABLE gap_topic (
-    id               uuid PRIMARY KEY,
-    company_id       text        NOT NULL,
-    title            text        NOT NULL,
-    diagnosis        text        NOT NULL,
-    impact           text        NOT NULL,
-    suggested_action text        NOT NULL,
-    embedding        vector(1024),
-    created_at       timestamptz NOT NULL
+    id         uuid PRIMARY KEY,
+    company_id text        NOT NULL,
+    embedding  vector(1024),
+    created_at timestamptz NOT NULL
 );
 CREATE INDEX gap_topic_company_idx ON gap_topic (company_id);
+
+-- A topic's title, diagnosis, impact and suggested action in each UI language (en-US, pt-BR, fr-FR), written once
+-- when the topic is created. en-US is always there and is the fallback.
+CREATE TABLE gap_topic_text (
+    topic_id         uuid NOT NULL REFERENCES gap_topic (id) ON DELETE CASCADE,
+    language         text NOT NULL,
+    title            text NOT NULL,
+    diagnosis        text NOT NULL,
+    impact           text NOT NULL,
+    suggested_action text NOT NULL,
+    PRIMARY KEY (topic_id, language)
+);
 
 -- Same id as the situation (and its Insights row).
 CREATE TABLE gap_question (
