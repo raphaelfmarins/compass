@@ -37,8 +37,8 @@ A change to a customer file is a backend and infra change: bump the backend vers
 
 ### 1. Add the customer file (pull request)
 
-1. Create `config/customers/mawe.yml` (above). Until step 5, `adminSubject` holds the placeholder
-   `replace-with-workspace-admin@mawe.io`: the directory answers with errors and nobody at Mawe gets a role.
+1. Create `config/customers/mawe.yml` (above). Until step 5, `adminSubject` holds a placeholder: the directory
+   answers with errors and nobody at Mawe gets a role.
 2. Bump `version` in `backend/build.gradle.kts`.
 3. Merge. On `main`, Terraform creates the empty secret `compass/directory/mawe`, maps `mawe.io` to `mawe` and sends
    `mawe.io` users to Google sign-in; the backend redeploys with the file.
@@ -50,13 +50,21 @@ Mawe's people sign in through the Compass Google OAuth client (`compass/google-o
 1. Google Cloud console → **APIs & Services → OAuth consent screen**: user type **External**.
 2. While the app is in **Testing**, add each Mawe person who will sign in as a **test user** (up to 100). Publish the
    app (In production) to let everyone at `mawe.io` in.
-3. The client's authorized redirect URI is already set (`terraform output -raw google_redirect_uri`).
+3. The OAuth client (Web application) must list the Cognito domain as an authorized JavaScript origin and its
+   `/oauth2/idpresponse` URL as an authorized redirect URI (`terraform output -raw google_redirect_uri`, e.g.
+   `https://compass-voxa.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`); otherwise Google answers
+   `Error 400: redirect_uri_mismatch`. After creating or changing the client, store it with
+   `infra/terraform/scripts/load-secrets.sh` (reads `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` from `.env`) and run a
+   Terraform apply so Cognito uses it.
 
 ### 3. Google Cloud: the directory service account
 
 1. In the Compass Google Cloud project, enable the **Admin SDK API**.
 2. **IAM & Admin → Service accounts → Create**: e.g. `compass-directory-mawe`. No project roles.
-3. Open it → **Keys → Add key → JSON**. Keep the file only until step 4.3. Note the service account's **Client ID**
+3. Open it → **Keys → Add key → JSON**. Keep the file outside the repository and only until it is stored. If Google
+   says key creation is disabled, the organization enforces both `iam.disableServiceAccountKeyCreation` and
+   `iam-managed.disableServiceAccountKeyCreation`: an Organization Policy Administrator overrides **both** on this
+   project only (Override parent's policy, enforcement off), then waits a few minutes. Note the service account's **Client ID**
    (a number, on its Details tab).
 
 ### 4. Mawe's Workspace admin: domain-wide delegation
