@@ -439,6 +439,47 @@ class PolicyAdminApiTest : IntegrationTest() {
         }
 
         @Test
+        fun `changes in another language come with their stored translation into the asked one, without calling the model`() {
+            val older = "As férias são comunicadas com 30 dias de antecedência ao empregado."
+            val newer = "As férias são comunicadas com 45 dias de antecedência ao empregado."
+            val parking = "O estacionamento é gratuito para todos os empregados da empresa."
+            val english = "The employee must request time off 14 days in advance."
+            val ferias = uploadIds("ferias.txt").single()
+            workers.complete(
+                UUID.fromString(ferias),
+                listOf(rule("vacation", "BR", older), rule("parking", "BR", parking)),
+                listOf(mapOf(Language.EN_US to "Vacation: 30 days' notice."), mapOf(Language.EN_US to "Parking is free.")),
+            )
+            publish("BR" to null).andExpect(status().isAccepted)
+            val feriasV2 = uploadIds("ferias.txt").single()
+            workers.complete(
+                UUID.fromString(feriasV2),
+                listOf(rule("vacation", "BR", newer), rule("remote work", "BR", english)),
+                listOf(mapOf(Language.EN_US to "Vacation: 45 days' notice."), mapOf(Language.PT_BR to "O empregado pede folga com 14 dias.")),
+            )
+            models.translated.clear()
+            val draft = versionId(0)
+            fun changes(language: String?, type: String) = mvc.perform(
+                get("/api/admin/policy/versions/$draft/changes").param("country", "BR").param("type", type)
+                    .apply { language?.let { param("language", it) } }.asAdmin(),
+            )
+
+            changes("en-US", "CHANGED").andExpect(status().isOk)
+                .andExpect(jsonPath("$.items[0].after.text").value(newer))
+                .andExpect(jsonPath("$.items[0].after.translation.from").value("pt"))
+                .andExpect(jsonPath("$.items[0].after.translation.text").value("Vacation: 45 days' notice."))
+                .andExpect(jsonPath("$.items[0].before.text").value(older))
+                .andExpect(jsonPath("$.items[0].before.translation.text").value("Vacation: 30 days' notice."))
+            changes("en-US", "REMOVED").andExpect(jsonPath("$.items[0].before.translation.text").value("Parking is free."))
+            changes("en-US", "ADDED").andExpect(jsonPath("$.items[0].after.translation").doesNotExist())
+            changes("pt-BR", "ADDED").andExpect(jsonPath("$.items[0].after.translation.text").value("O empregado pede folga com 14 dias."))
+            changes("fr-FR", "CHANGED").andExpect(jsonPath("$.items[0].after.translation").doesNotExist())
+            changes(null, "CHANGED").andExpect(jsonPath("$.items[0].after.translation").doesNotExist())
+            changes("de-DE", "CHANGED").andExpect(status().isBadRequest)
+            assertTrue(models.translated.isEmpty())
+        }
+
+        @Test
         fun `changes of an unknown version are not found`() {
             mvc.perform(get("/api/admin/policy/versions/${UUID.randomUUID()}/changes").param("country", "BR").asAdmin())
                 .andExpect(status().isNotFound)

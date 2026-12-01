@@ -29,6 +29,12 @@ const loadSelection = cache(async (searchParams: SearchParams) => {
   return { overview, selection: selectPolicy(overview, query) };
 });
 
+/** The Admin's UI language, to show rules written in another one translated into it. */
+async function adminLanguage() {
+  const locale = await getLocale();
+  return isLocale(locale) ? locale : undefined;
+}
+
 /**
  * Timeline, status strip, view tabs with counts, actions and country tabs: one parallel fetch after the overview.
  * Every view's count uses the same country filter, so a count stays the same whichever view is open.
@@ -39,12 +45,13 @@ export async function PolicyHeader({ searchParams }: { searchParams: SearchParam
 
   const { timeline, version, views, view, countries, countryFilter, params } = selection;
   const isDraft = version.status === "DRAFT";
+  const language = await adminLanguage();
   // Publish summarises the draft's changes in every country, each change once (the same list as the All tab).
   const [draftFiles, files, topics, changes, draftChanges] = await Promise.all([
     timeline.draft ? listFiles(timeline.draft.id) : [],
     listFiles(version.id),
     listTopics(version.id, countryFilter),
-    views.includes("changes") ? listChanges(version.id, countryFilter) : undefined,
+    views.includes("changes") ? listChanges(version.id, countryFilter, language) : undefined,
     isDraft ? listChanges(version.id) : undefined,
   ]);
   const counts = {
@@ -122,15 +129,14 @@ export async function PolicyBody({ searchParams }: { searchParams: SearchParams 
     );
   }
   if (view === "changes") {
-    const changes = await listChanges(version.id, countryFilter);
+    const changes = await listChanges(version.id, countryFilter, await adminLanguage());
     return (
       <Section aside={<ChangeSidebar items={changes.items} topic={topic} type={type} params={params} />}>
         <ChangeList items={filterChanges(changes.items, topic, type)} />
       </Section>
     );
   }
-  const locale = await getLocale();
-  const language = isLocale(locale) ? locale : undefined;
+  const language = await adminLanguage();
   const [topics, rules] = await Promise.all([
     listTopics(version.id, countryFilter),
     listRules(version.id, countryFilter, topic, undefined, language),

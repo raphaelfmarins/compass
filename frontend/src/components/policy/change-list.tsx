@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { Change, ChangeType, Rule } from "@/lib/api/types";
 import { ruleScope } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { TranslationNote } from "@/components/translation-note";
 import { Empty } from "./rule-list";
 import { SourceLink } from "./source-link";
 
@@ -18,6 +19,7 @@ const EDGE: Record<ChangeType, string> = {
   KEPT: "border-l-pending",
 };
 
+/** Rules written in another language show their translation into the Admin's language, with the original on demand. */
 export async function ChangeList({ items }: { items: Change[] }) {
   const t = await getTranslations("policy");
   const locale = await getLocale();
@@ -55,7 +57,8 @@ function Side({ head, rule, muted }: { head: string; rule: Rule; muted?: boolean
   return (
     <div className="flex flex-col items-start gap-1.5 rounded-lg bg-background p-3">
       <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{head}</span>
-      <p className={cn("text-sm leading-5", muted && "text-muted-foreground line-through")}>{rule.text}</p>
+      <p className={cn("text-sm leading-5", muted && "text-muted-foreground line-through")}>{rule.translation?.text ?? rule.text}</p>
+      {rule.translation && <TranslationNote from={rule.translation.from} original={rule.text} />}
       <SourceLink source={rule.source} />
     </div>
   );
