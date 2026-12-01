@@ -488,10 +488,11 @@ jobs:
             jq -r '"| **total** | \(map(select(.passed)) | length)/\(length) |"' "$RESULTS"
             echo
             jq -r 'def ids: if length == 0 then "none" else join(", ") end;
-              "- **Regressions** (critical, not in `evals/baseline.json`; advisory for now): \(.regressions | ids)",
-              "- **Fixed** (remove from `evals/baseline.json`): \(.fixed | ids)",
+              "- **Regressions** (critical, not in `evals/baseline.json`, failing in 2 of 3 runs; hold the deploy): \(.regressions | ids)",
+              "- **Fixed** (passing in 2 of 3 runs; remove from `evals/baseline.json`): \(.fixed | ids)",
               "- **Still failing** (in `evals/baseline.json`): \(.stillFailing | ids)",
-              "- **Flaky** (passed on the re-run): \(.flaky | ids)"' "$GATE"
+              "- **Flaky** (new critical failures failing in 1 of 3 runs): \(.flaky | ids)",
+              "- **Repeated** (each run): \(.attempts | to_entries | map("\(.key) \(.value | map(if . then "pass" else "fail" end) | join("/"))") | ids)"' "$GATE"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
@@ -503,13 +504,14 @@ jobs:
 
   # Main only: each changed component deploys after its tests and the stack test pass, and after any infra apply
   # of the same merge (so a new component's repository and service exist). deploy-app.yml serialises per component.
-  # Evals are advisory for now (docs/architecture-decisions.md, "Evals in CI"): they report in the run summary but do not hold the deploy,
-  # until the gate needs a critical case to fail in 2 of 3 repetitions.
+  # A backend whose evals ran must pass them (no regression: a critical case not in evals/baseline.json failing in 2 of 3
+  # runs; a cancelled or timed-out run holds it too); skipped evals do not hold it.
   deploy-backend:
-    needs: [changes, backend, images, infra-apply]
+    needs: [changes, backend, images, infra-apply, evals]
     if: >-
       ${{ !cancelled() && github.event_name == 'push' && needs.changes.result == 'success' && contains(fromJSON(needs.changes.outputs.deploys), 'backend')
-      && needs.backend.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure' }}
+      && needs.backend.result == 'success' && needs.images.result == 'success' && needs.infra-apply.result != 'failure'
+      && (needs.evals.result == 'success' || needs.evals.result == 'skipped') }}
     permissions:
       contents: write
       id-token: write

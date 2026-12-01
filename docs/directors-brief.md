@@ -121,7 +121,7 @@ Horizons follow the board's "How we get there": P1 MVP, P2 pilot at one company 
 
 ### Detecting answer-quality drops before managers do
 
-1. **Evals gate in CI with a baseline.** Runs on `main` when prompts, pipeline or evals change. A critical failure not in `baseline.json` is re-run once, then blocks the backend deploy. The baseline only shrinks, and must be empty before the first real manager.
+1. **Evals gate in CI with a baseline.** Runs on `main` when prompts, pipeline or evals change. A critical failure not in `baseline.json` blocks the backend deploy only if it fails in 2 of 3 runs. The baseline only shrinks, and must be empty before the first real manager.
 2. **Production sampling.** 20% of answers are re-run in shadow on the candidate prompt, on an anonymised copy. HR audits a weekly sample.
 3. **Thumbs-down and report rate** per customer, topic and prompt version, with an alert on a shift.
 4. **Citation validity.** Every claim must cite a retrieved, current section. An invalid citation is an alert, not a metric.

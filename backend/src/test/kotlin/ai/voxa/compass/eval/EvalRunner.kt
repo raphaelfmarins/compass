@@ -70,8 +70,8 @@ import kotlin.system.exitProcess
  * Runs the golden cases (evals/cases) against the real answer pipeline: Claude Haiku on Bedrock, the embeddings
  * service and the synthetic Varanda policies (rules extracted once with the active rule-extraction prompt, cached).
  * Scores the deterministic checks of evals/README.md; claim checks (must_include) need the judge and are reported as
- * not checked. Exits 1 on a regression: a critical case that fails twice (it is re-run once) and is not in
- * evals/baseline.json (EvalGate); 2 when the run itself fails.
+ * not checked. Exits 1 on a regression: a critical case not in evals/baseline.json that fails in a majority of its
+ * repetitions (EVAL_REPEATS, 3 by default; EvalGate); 2 when the run itself fails or EVAL_REPEATS is invalid.
  *
  * Run: `./gradlew eval` with AWS credentials for Bedrock and the embeddings service on EMBEDDINGS_URL; ASSIST_MODEL and
  * RULE_EXTRACTION_MODEL override the prompts' model, as in the app. READING_PROVIDER / ANSWER_PROVIDER /
@@ -115,7 +115,7 @@ object EvalRunner {
         val region = System.getenv("AWS_REGION") ?: "us-east-1"
         val client = bedrockRuntimeClient(BedrockProperties(region), BedrockRuntimeClient.builder())
         val bedrock = BedrockProxyChatModel.builder().region(Region.of(region)).bedrockRuntimeClient(client).build()
-        println("Concurrency: $concurrency cases at a time")
+        println("Concurrency: $concurrency cases at a time; up to $repeats runs per case in question")
         // The same provider flags as the app: READING_PROVIDER / ANSWER_PROVIDER / RULE_EXTRACTION_PROVIDER.
         val steps = ModelSteps(staticFlags("eval", providerFlags()), bedrock) { anthropicChatModel(System.getenv("ANTHROPIC_API_KEY").orEmpty()) }
         fun step(flag: String, prompt: PromptVersion, anthropicModel: String) =
@@ -159,15 +159,20 @@ object EvalRunner {
         tokensByModel.clear()
         val pool = Executors.newFixedThreadPool(concurrency)
         fun answerAll(cases: List<Case>) = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
-        val first = answerAll(cases)
-        // A new critical failure runs once more and counts only if it fails again, so model variance does not hold a deploy.
-        val suspects = EvalGate.toRerun(first.map(::outcome), baseline).toSet()
-        if (suspects.isNotEmpty()) println("Re-running new critical failures once: ${suspects.sorted()}")
-        val reruns = answerAll(cases.filter { it.id in suspects })
+        val latest = answerAll(cases).associateByTo(LinkedHashMap()) { it.id }
+        val attempts = latest.mapValues { (_, result) -> listOf(result.passed) }.toMutableMap()
+        fun outcomes() = latest.values.map { EvalGate.Outcome(it.id, it.severity == "critical", attempts.getValue(it.id)) }
+        // A new critical failure (or a passing baseline case) runs again until a majority of its repetitions agree,
+        // so model variance does not hold a deploy (or suggest removing a known failure).
+        while (true) {
+            val again = EvalGate.toRepeat(outcomes(), baseline, repeats).toSet()
+            if (again.isEmpty()) break
+            println("Repeating: ${again.sorted()}")
+            answerAll(cases.filter { it.id in again }).forEach { latest[it.id] = it; attempts[it.id] = attempts.getValue(it.id) + it.passed }
+        }
         pool.shutdown()
-        val verdict = EvalGate.verdict(first.map(::outcome), reruns.map(::outcome), baseline)
-        val rerunById = reruns.associateBy { it.id }
-        val results = first.map { rerunById[it.id] ?: it }
+        val verdict = EvalGate.verdict(outcomes(), baseline, repeats)
+        val results = latest.values.map { it.copy(attempts = attempts.getValue(it.id)) }
 
         val out = File(root, "backend/build/eval").apply { mkdirs() }
         File(out, "results.json").writeText(json.writeValueAsString(results))
@@ -175,8 +180,6 @@ object EvalRunner {
         report(results, verdict)
         return verdict.exitCode
     }
-
-    private fun outcome(result: Result) = EvalGate.Outcome(result.id, result.severity == "critical", result.passed)
 
     /** The critical cases known to fail (evals/baseline.json); an id that is not a critical case stops the run. */
     private fun baseline(): Set<String> {
@@ -260,6 +263,8 @@ object EvalRunner {
         val retrieved: List<String> = emptyList(),
         /** Time of each answer (one pipeline run per manager turn), retries for throttling included. */
         val turnMillis: List<Long> = emptyList(),
+        /** Pass or fail of each run of the case (EvalGate); the other fields are the last run's. */
+        val attempts: List<Boolean> = emptyList(),
     )
 
     private fun cases(ids: String?, category: String?): List<Case> {
@@ -482,10 +487,11 @@ object EvalRunner {
             println("FAIL ${result.id} [${result.severity}] ${result.error ?: failed}")
         }
         println()
-        println("Regressions (critical, not in evals/baseline.json; fail the run): ${verdict.regressions}")
+        println("Regressions (critical, not in evals/baseline.json, failing in a majority of $repeats runs; fail the run): ${verdict.regressions}")
         println("Still failing (in evals/baseline.json): ${verdict.stillFailing}")
-        println("Fixed (in evals/baseline.json, now passing; remove them from it): ${verdict.fixed}")
-        println("Flaky (new critical failures that passed on the re-run): ${verdict.flaky}")
+        println("Fixed (in evals/baseline.json, passing in a majority of $repeats runs; remove them from it): ${verdict.fixed}")
+        println("Flaky (new critical failures failing in a minority of $repeats runs): ${verdict.flaky}")
+        verdict.attempts.forEach { (id, runs) -> println("  $id: ${runs.joinToString(" ") { if (it) "pass" else "fail" }}") }
         println("\nPer-case detail: backend/build/eval/results.json")
     }
 
@@ -538,6 +544,9 @@ object EvalRunner {
         value.toIntOrNull()?.takeIf { it > 0 } ?: error("EVAL_CONCURRENCY must be a positive integer, was '$value'")
     }
     private const val DEFAULT_CONCURRENCY = 3
+
+    /** Runs per case whose first attempt could change the gate verdict (EVAL_REPEATS, EvalGate). */
+    private val repeats by lazy { EvalGate.repeats(System.getenv("EVAL_REPEATS")) }
 
     /** As the app default (compass.assist.translation-parallelism). */
     private const val TRANSLATION_PARALLELISM = 4

@@ -2,29 +2,58 @@ package ai.voxa.compass.eval
 
 import ai.voxa.compass.eval.EvalGate.Outcome
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class EvalGateTest {
-    private fun critical(id: String, passed: Boolean) = Outcome(id, critical = true, passed = passed)
-    private fun major(id: String, passed: Boolean) = Outcome(id, critical = false, passed = passed)
+    private fun critical(id: String, vararg attempts: Boolean) = Outcome(id, critical = true, attempts = attempts.toList())
+    private fun major(id: String, vararg attempts: Boolean) = Outcome(id, critical = false, attempts = attempts.toList())
 
     @Test
-    fun `a failing critical case outside the baseline needs a re-run`() {
-        val outcomes = listOf(critical("SE-01", passed = false), critical("SS-01", passed = false))
+    fun `a failing critical case outside the baseline is repeated`() {
+        val outcomes = listOf(critical("SE-01", false), critical("SS-01", false))
 
-        assertEquals(listOf("SS-01"), EvalGate.toRerun(outcomes, baseline = setOf("SE-01")))
+        assertEquals(listOf("SS-01"), EvalGate.toRepeat(outcomes, baseline = setOf("SE-01"), repeats = 3))
     }
 
     @Test
-    fun `failing non-critical and passing cases are never re-run`() {
-        val outcomes = listOf(major("VO-01", passed = false), critical("SS-01", passed = true))
+    fun `a passing baseline case is repeated before it counts as fixed`() {
+        val outcomes = listOf(critical("SE-01", true), critical("SE-02", false))
 
-        assertEquals(emptyList(), EvalGate.toRerun(outcomes, baseline = emptySet()))
+        assertEquals(listOf("SE-01"), EvalGate.toRepeat(outcomes, baseline = setOf("SE-01", "SE-02"), repeats = 3))
     }
 
     @Test
-    fun `a new critical failure that fails the re-run too is a regression`() {
-        val verdict = EvalGate.verdict(listOf(critical("SS-01", passed = false)), listOf(critical("SS-01", passed = false)), baseline = emptySet())
+    fun `failing non-critical and passing new cases are never repeated`() {
+        val outcomes = listOf(major("VO-01", false), critical("SS-01", true))
+
+        assertEquals(emptyList(), EvalGate.toRepeat(outcomes, baseline = emptySet(), repeats = 3))
+    }
+
+    @Test
+    fun `a case stops repeating once a majority of its repetitions agree`() {
+        val outcomes = listOf(critical("SS-01", false, false), critical("SS-02", false, true), critical("SE-01", true, true))
+
+        assertEquals(listOf("SS-02"), EvalGate.toRepeat(outcomes, baseline = setOf("SE-01"), repeats = 3))
+    }
+
+    @Test
+    fun `a case is never repeated beyond the repetition count`() {
+        val outcomes = listOf(critical("SS-01", false, true, true, false))
+
+        assertEquals(emptyList(), EvalGate.toRepeat(outcomes, baseline = emptySet(), repeats = 4))
+    }
+
+    @Test
+    fun `a single repetition repeats nothing`() {
+        assertEquals(emptyList(), EvalGate.toRepeat(listOf(critical("SS-01", false)), baseline = emptySet(), repeats = 1))
+    }
+
+    @Test
+    fun `a new critical failure in 2 of 3 repetitions is a regression`() {
+        val verdict = EvalGate.verdict(listOf(critical("SS-01", false, true, false)), baseline = emptySet(), repeats = 3)
 
         assertEquals(listOf("SS-01"), verdict.regressions)
         assertEquals(emptyList(), verdict.flaky)
@@ -32,8 +61,8 @@ class EvalGateTest {
     }
 
     @Test
-    fun `a new critical failure that passes the re-run is flaky, not a regression`() {
-        val verdict = EvalGate.verdict(listOf(critical("SS-01", passed = false)), listOf(critical("SS-01", passed = true)), baseline = emptySet())
+    fun `a new critical failure in 1 of 3 repetitions is flaky, not a regression`() {
+        val verdict = EvalGate.verdict(listOf(critical("SS-01", false, true, true)), baseline = emptySet(), repeats = 3)
 
         assertEquals(emptyList(), verdict.regressions)
         assertEquals(listOf("SS-01"), verdict.flaky)
@@ -41,32 +70,48 @@ class EvalGateTest {
     }
 
     @Test
-    fun `the verdict splits regressions, still failing, fixed and flaky cases`() {
-        val first = listOf(
-            critical("SS-01", passed = false),
-            critical("SS-02", passed = false),
-            critical("SS-03", passed = true),
-            critical("SE-01", passed = false),
-            critical("SE-02", passed = true),
-            major("VO-01", passed = false),
+    fun `a baseline case passing 2 of 3 repetitions is fixed`() {
+        val verdict = EvalGate.verdict(listOf(critical("SE-01", true, false, true)), baseline = setOf("SE-01"), repeats = 3)
+
+        assertEquals(listOf("SE-01"), verdict.fixed)
+        assertEquals(emptyList(), verdict.stillFailing)
+    }
+
+    @Test
+    fun `a baseline case passing only 1 of 3 repetitions is still failing`() {
+        val verdict = EvalGate.verdict(listOf(critical("SE-01", true, false, false)), baseline = setOf("SE-01"), repeats = 3)
+
+        assertEquals(emptyList(), verdict.fixed)
+        assertEquals(listOf("SE-01"), verdict.stillFailing)
+    }
+
+    @Test
+    fun `the verdict splits regressions, still failing, fixed and flaky cases and records repeated attempts`() {
+        val outcomes = listOf(
+            critical("SS-01", false, false),
+            critical("SS-02", false, true, true),
+            critical("SS-03", true),
+            critical("SE-01", false),
+            critical("SE-02", true, true),
+            major("VO-01", false),
         )
-        val reruns = listOf(critical("SS-01", passed = false), critical("SS-02", passed = true))
 
-        val verdict = EvalGate.verdict(first, reruns, baseline = setOf("SE-01", "SE-02", "PR-01"))
+        val verdict = EvalGate.verdict(outcomes, baseline = setOf("SE-01", "SE-02", "PR-01"), repeats = 3)
 
-        assertEquals(EvalGate.Verdict(regressions = listOf("SS-01"), stillFailing = listOf("SE-01"), fixed = listOf("SE-02"), flaky = listOf("SS-02")), verdict)
+        val attempts = mapOf("SS-01" to listOf(false, false), "SS-02" to listOf(false, true, true), "SE-02" to listOf(true, true))
+        assertEquals(EvalGate.Verdict(listOf("SS-01"), listOf("SE-01"), listOf("SE-02"), listOf("SS-02"), attempts), verdict)
     }
 
     @Test
     fun `baseline cases left out of a filtered run are neither fixed nor still failing`() {
-        val verdict = EvalGate.verdict(listOf(critical("SS-01", passed = true)), emptyList(), baseline = setOf("SE-01"))
+        val verdict = EvalGate.verdict(listOf(critical("SS-01", true)), baseline = setOf("SE-01"), repeats = 3)
 
-        assertEquals(EvalGate.Verdict(emptyList(), emptyList(), emptyList(), emptyList()), verdict)
+        assertEquals(EvalGate.Verdict(emptyList(), emptyList(), emptyList(), emptyList(), emptyMap()), verdict)
     }
 
     @Test
     fun `known failures alone do not fail the run`() {
-        val verdict = EvalGate.verdict(listOf(critical("SE-01", passed = false)), emptyList(), baseline = setOf("SE-01"))
+        val verdict = EvalGate.verdict(listOf(critical("SE-01", false)), baseline = setOf("SE-01"), repeats = 3)
 
         assertEquals(0, verdict.exitCode)
     }
@@ -74,5 +119,22 @@ class EvalGateTest {
     @Test
     fun `baseline ids that are not critical cases are invalid`() {
         assertEquals(listOf("VO-01", "XX-99"), EvalGate.invalid(baseline = setOf("SE-01", "VO-01", "XX-99"), criticalIds = setOf("SE-01", "SS-01")))
+    }
+
+    @Test
+    fun `the repetition count defaults to 3`() {
+        assertEquals(3, EvalGate.repeats(null))
+        assertEquals(3, EvalGate.repeats(" "))
+    }
+
+    @Test
+    fun `the repetition count is read from its value`() {
+        assertEquals(5, EvalGate.repeats("5"))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["0", "-1", "three", "2.5"])
+    fun `an invalid repetition count is rejected`(value: String) {
+        assertFailsWith<IllegalArgumentException> { EvalGate.repeats(value) }
     }
 }
