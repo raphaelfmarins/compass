@@ -8,6 +8,10 @@ package ai.voxa.compass.eval
 object EvalGate {
     /** [attempts]: pass or fail of each run of the case, the first one included. */
     data class Outcome(val id: String, val critical: Boolean, val attempts: List<Boolean>) {
+        init {
+            require(attempts.isNotEmpty()) { "$id has no attempts" }
+        }
+
         val passes get() = attempts.count { it }
         val failures get() = attempts.size - passes
     }
