@@ -74,7 +74,7 @@ Honest status: the best setup passes about two thirds of the golden cases. The g
 
 ## What managers and HR told me
 
-Three discovery interviews in Brazil, anonymised: two hospital managers and a small retail owner. One HR interview is pending. Full notes: [docs/research/interviews.md](research/interviews.md).
+Four discovery interviews in Brazil, anonymised: two hospital managers, a small retail owner and an HR manager. Full notes: [docs/research/interviews.md](research/interviews.md).
 
 - **Value depends on who writes the rules.** The manager who applies central rules wants it: "permitir uma tomada de decisão mais rápida" *(allow a faster decision)*. The ones who write them do not: "As políticas da empresa sou eu que faço" *(I'm the one who writes the company's policies)*. So the customer stays companies with central HR.
 - **Shifts are the weekly situation.** Last-minute absences and swaps came first: "Nesses casos não tem muito o que se fazer" *(In these cases there isn't much you can do)*.
