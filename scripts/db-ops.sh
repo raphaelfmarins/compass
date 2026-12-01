@@ -11,9 +11,18 @@ region=${AWS_REGION:-us-east-1}
 
 network=$(aws ecs describe-services --region "$region" --cluster "$cluster" --services workers \
   --query 'services[0].networkConfiguration' --output json)
-sql=$(cat scripts/demo/guard-begin.sql "$sql_file" scripts/demo/guard-end.sql)
-overrides=$(jq -n --arg sql "$sql" \
-  '{containerOverrides: [{name: "db-ops", command: ["psql", "-v", "ON_ERROR_STOP=1", "--single-transaction", "-c", $sql]}]}')
+# ECS caps container overrides at 8192 characters, so the SQL travels gzipped and base64-encoded.
+sql_gz=$(cat scripts/demo/guard-begin.sql "$sql_file" scripts/demo/guard-end.sql | gzip -9 | base64 | tr -d '\n')
+overrides=$(jq -n --arg sql "$sql_gz" '{containerOverrides: [{
+  name: "db-ops",
+  environment: [{name: "SQL_GZ", value: $sql}],
+  command: ["bash", "-o", "pipefail", "-c",
+    "printf %s \"$SQL_GZ\" | base64 -d | gunzip | psql -v ON_ERROR_STOP=1 --single-transaction -f -"]
+}]}')
+if [ "${#overrides}" -gt 8192 ]; then
+  echo "The SQL is too large for an ECS override even compressed (${#overrides} > 8192 characters)." >&2
+  exit 1
+fi
 
 task_arn=$(aws ecs run-task --region "$region" --cluster "$cluster" --launch-type FARGATE \
   --task-definition compass-db-ops --network-configuration "$network" --overrides "$overrides" \
