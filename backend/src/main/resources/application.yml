@@ -9,6 +9,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      # Loading a policy fetches each kind of collection (files' rules, versions' files and rules) in a few queries, not one per row.
+      hibernate.default_batch_fetch_size: 100
   jackson:
     default-property-inclusion: non_null
   mvc:

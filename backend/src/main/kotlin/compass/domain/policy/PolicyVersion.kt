@@ -58,8 +58,12 @@ class PolicyVersion internal constructor(
 
     val hasBlockedFiles: Boolean get() = uploads.any { it.status == FileStatus.BLOCKED }
 
+    /** Computed once per change of the files or own rules: reads (every rule's replacement, changes) reuse it. */
+    private var ruleSet: RuleSet? = null
+
     /** Only processed files count: a file's rules wait until they are indexed. */
-    val rules: RuleSet get() = RuleSet.from(uploads.filter { it.status == FileStatus.PROCESSED }, ownRules)
+    val rules: RuleSet
+        get() = ruleSet ?: RuleSet.from(uploads.filter { it.status == FileStatus.PROCESSED }, ownRules).also { ruleSet = it }
 
     val countries: Set<String> get() = rules.active.flatMap { it.scope.countries }.toSet()
 
@@ -68,20 +72,24 @@ class PolicyVersion internal constructor(
     internal fun upload(file: PolicyFile) {
         uploads.removeIf { it.name == file.name }
         uploads.add(file)
+        ruleSet = null
     }
 
     internal fun remove(name: String) {
         require(uploads.removeIf { it.name == name }) { "Unknown file $name" }
+        ruleSet = null
     }
 
     internal fun updateFile(name: String, change: (PolicyFile) -> PolicyFile) {
         val index = uploads.indexOfFirst { it.name == name }
         require(index >= 0) { "Unknown file $name" }
         uploads[index] = change(uploads[index])
+        ruleSet = null
     }
 
     internal fun addVersionRules(rules: List<Rule>) {
         ownRules.addAll(rules)
+        ruleSet = null
     }
 
     internal fun requestPublish(request: PublishRequest?) {

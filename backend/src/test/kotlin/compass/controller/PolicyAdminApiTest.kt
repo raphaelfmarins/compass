@@ -35,6 +35,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import jakarta.persistence.EntityManagerFactory
+import org.hibernate.SessionFactory
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -110,6 +112,33 @@ class PolicyAdminApiTest : IntegrationTest() {
     private fun uploadBytes(name: String, content: ByteArray): ResultActions = mvc.perform(
         multipart("/api/admin/policy/draft/files").file(MockMultipartFile("files", name, null, content)).asAdmin(),
     )
+
+    @Nested
+    inner class Reads {
+        @Autowired
+        private lateinit var entityManagerFactory: EntityManagerFactory
+
+        private fun statementsOf(path: String): Long {
+            val statistics = entityManagerFactory.unwrap(SessionFactory::class.java).statistics.apply { isStatisticsEnabled = true }
+            statistics.clear()
+            mvc.perform(get(path).asAdmin()).andExpect(status().isOk)
+            return statistics.prepareStatementCount.also { statistics.isStatisticsEnabled = false }
+        }
+
+        @Test
+        fun `reading the policy takes the same queries however many files and versions it has`() {
+            uploadProcessed("a.txt", rule("vacation", "BR", "30 days"))
+            publish("BR" to null).andExpect(status().isAccepted)
+            val small = statementsOf("/api/admin/policy")
+
+            listOf("b.txt", "c.txt", "d.txt").forEach { uploadProcessed(it, rule("vacation", "BR", "$it days")) }
+            publish("BR" to null).andExpect(status().isAccepted)
+            uploadProcessed("e.txt", rule("overtime", "BR", "paid"))
+
+            assertEquals(small, statementsOf("/api/admin/policy"))
+            assertEquals(small, statementsOf("/api/admin/policy/versions/${versionId(0)}/rules"))
+        }
+    }
 
     @Nested
     inner class Security {
