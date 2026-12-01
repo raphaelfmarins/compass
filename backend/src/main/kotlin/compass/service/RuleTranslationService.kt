@@ -58,7 +58,7 @@ class RuleTranslationService(
     }
 
     /**
-     * Each text translated into every UI language other than its own (none when its language is unclear), calling
+     * Each text translated into every UI language other than its likely own (none when it has none), calling
      * [afterCall] with the calls done and their total after each one. Fails with [TranslationUnavailableException]
      * when every call failed.
      */
@@ -97,9 +97,9 @@ class RuleTranslationService(
 
     private data class Job(val index: Int, val text: String, val language: Language)
 
-    /** The UI languages [text] is translated into: every one but its own, or none when its language is unclear. */
+    /** The UI languages [text] is translated into: every one but its likely own, or none when it has none. */
     private fun targets(text: String): List<Language> {
-        val source = TextLanguage.detect(text) ?: return emptyList()
+        val source = TextLanguage.likely(text) ?: return emptyList()
         return Language.entries.filter { it.tag.substringBefore('-') != source }
     }
 

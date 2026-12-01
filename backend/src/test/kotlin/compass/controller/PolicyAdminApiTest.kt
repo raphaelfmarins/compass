@@ -863,10 +863,18 @@ class PolicyAdminApiTest : IntegrationTest() {
             workers.complete(
                 UUID.fromString(handbook),
                 listOf(rule("vacation", "BR", "30 days"), rule(hrContact, "BR", ptContact, "§1")),
-                listOf(emptyMap(), mapOf(Language.EN_US to "Sensitive cases go to #people-care.", Language.FR_FR to "Les cas sensibles vont à #people-care.")),
+                listOf(
+                    mapOf(Language.PT_BR to "30 dias", Language.FR_FR to "30 jours"),
+                    mapOf(Language.EN_US to "Sensitive cases go to #people-care.", Language.FR_FR to "Les cas sensibles vont à #people-care."),
+                ),
             )
             publish("BR" to null).andExpect(status().isAccepted)
-            uploadProcessed("handbook.txt", rule("vacation", "BR", "35 days"))
+            // Translated while processed, so the publish has nothing left to translate.
+            workers.complete(
+                UUID.fromString(uploadIds("handbook.txt").single()),
+                listOf(rule("vacation", "BR", "35 days")),
+                listOf(mapOf(Language.PT_BR to "35 dias", Language.FR_FR to "35 jours")),
+            )
 
             publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isAccepted)
 

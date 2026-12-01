@@ -69,6 +69,20 @@ class RuleTranslationServiceTest {
     }
 
     @Test
+    fun `a short or mixed-language rule is translated and listed from the language most of its common words are in`() {
+        val mixed = rule("Dispensa sem justa causa requires notice (aviso prévio) and full severance; HR calculates.")
+        every { translator.translate(mixed.text, Language.PT_BR) } returns "A dispensa sem justa causa exige aviso prévio."
+        every { translator.translate(mixed.text, Language.FR_FR) } returns "Le licenciement exige un préavis."
+        every { store.find(setOf(mixed.id), Language.PT_BR) } returns mapOf(mixed.id to "A dispensa sem justa causa exige aviso prévio.")
+
+        val translations = service.translate(listOf(mixed.text))
+        val stored = service.stored(listOf(mixed), Language.PT_BR)
+
+        assertEquals(setOf(Language.PT_BR, Language.FR_FR), translations.single().keys)
+        assertEquals(mapOf(mixed.id to RuleTranslation("en", "A dispensa sem justa causa exige aviso prévio.")), stored)
+    }
+
+    @Test
     fun `a failed or blank translation is left out`() {
         every { translator.translate(vacation.text, Language.EN_US) } throws IllegalStateException("throttled")
         every { translator.translate(vacation.text, Language.FR_FR) } returns "  "
