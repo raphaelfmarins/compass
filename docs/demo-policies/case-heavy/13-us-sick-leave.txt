@@ -1,0 +1,225 @@
+# Northwind Retail — Sickness Absence and Return to Work (United States)
+
+Scope: The United States only. Applies to full-time employees, independent contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Sickness notification
+
+1.1 **Delivery driver sickness notification.** Sickness absence in the home delivery driver crew is reported by temporary workers in the home delivery driver crew to the manager on duty before the shift, or within 4 hours of its start at the latest.
+
+1.2 **Forklift sickness notification.** Sickness absence in the forklift operator crew is reported by members of the forklift operator crew to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.3 **Loss prevention sickness notification.** Sickness absence in the loss prevention crew is reported by members of the loss prevention crew to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.4 **Stockroom sickness notification.** Members of the stockroom crew who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the stockroom crew.
+
+1.5 **Store management sickness notification.** Sickness absence in the store management crew is reported by members of the store management crew to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.6 **Service desk sickness notification.** Members of the customer service desk crew who are sick inform their manager before the start of the shift and no later than 2 hours after it. A text message to the manager on duty is enough for the customer service desk crew.
+
+1.7 **Field management sickness notification.** Sickness absence in the regional field management crew is reported by members of the regional field management crew to the manager on duty before the shift, or within 4 hours of its start at the latest.
+
+1.8 **Checkout sickness notification.** Sickness absence in the checkout crew is reported by members of the checkout crew to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.9 **Bakery sickness notification.** Sickness absence in the bakery crew is reported by full-time employees in the bakery crew to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+1.10 **Buying office sickness notification.** Sickness absence in the buying office crew is reported by part-time employees in the buying office crew to the manager on duty before the shift, or within 2 hours of its start at the latest.
+
+## 2. Medical certificate deadline
+
+2.1 **Forklift medical certificate deadline.** A medical certificate reaches HR within 5 days of the first sick day of members of the forklift operator crew; HR may accept a justified delay from the forklift operator crew.
+
+2.2 **Weekend shift medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of part-time employees in the weekend shift crew; HR may accept a justified delay from the weekend shift crew.
+
+2.3 **Warehouse medical certificate deadline.** Members of the distribution center warehouse crew send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the distribution center warehouse crew are accepted when the delay is justified.
+
+2.4 **Bakery medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of part-time employees in the bakery crew; HR may accept a justified delay from the bakery crew.
+
+2.5 **Buying office medical certificate deadline.** A medical certificate reaches HR within 5 days of the first sick day of members of the buying office crew; HR may accept a justified delay from the buying office crew.
+
+2.6 **Butchery medical certificate deadline.** Members of the butchery counter crew send the medical certificate through the HR app within 3 days of the first day of absence. Late certificates from the butchery counter crew are accepted when the delay is justified.
+
+2.7 **IT support medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of members of the IT support desk crew; HR may accept a justified delay from the IT support desk crew.
+
+2.8 **Finance office medical certificate deadline.** A medical certificate reaches HR within 5 days of the first sick day of full-time employees in the head office finance crew; HR may accept a justified delay from the head office finance crew.
+
+2.9 **Visual merchandising medical certificate deadline.** A medical certificate reaches HR within 3 days of the first sick day of members of the visual merchandising crew; HR may accept a justified delay from the visual merchandising crew.
+
+2.10 **Field management medical certificate deadline.** A medical certificate reaches HR within 5 days of the first sick day of temporary workers in the regional field management crew; HR may accept a justified delay from the regional field management crew.
+
+## 3. Self-certified absence
+
+3.1 **Contact center self-certified absence.** Part-time employees in the customer contact center crew may be absent for up to 2 day(s) in a row without a certificate, no more than 2 times a year. Beyond that, the customer contact center crew provide a certificate from the first day.
+
+3.2 **Visual merchandising self-certified absence.** Members of the visual merchandising crew may be absent for up to 1 day(s) in a row without a certificate, no more than 4 times a year. Beyond that, the visual merchandising crew provide a certificate from the first day.
+
+3.3 **IT support self-certified absence.** Full-time employees in the IT support desk crew may be absent for up to 2 day(s) in a row without a certificate, no more than 3 times a year. Beyond that, the IT support desk crew provide a certificate from the first day.
+
+3.4 **Stockroom self-certified absence.** Self-certified sickness of up to 3 day(s) is allowed 2 times a year for members of the stockroom crew; after that, the stockroom crew need a certificate from day one.
+
+3.5 **Bakery self-certified absence.** Temporary workers in the bakery crew may be absent for up to 3 day(s) in a row without a certificate, no more than 2 times a year. Beyond that, the bakery crew provide a certificate from the first day.
+
+3.6 **Loss prevention self-certified absence.** Full-time employees in the loss prevention crew may be absent for up to 2 day(s) in a row without a certificate, no more than 3 times a year. Beyond that, the loss prevention crew provide a certificate from the first day.
+
+3.7 **Fresh produce self-certified absence.** Self-certified sickness of up to 1 day(s) is allowed 3 times a year for members of the fresh produce crew; after that, the fresh produce crew need a certificate from day one.
+
+3.8 **Overnight replenishment self-certified absence.** Self-certified sickness of up to 2 day(s) is allowed 3 times a year for part-time employees in the overnight replenishment crew; after that, the overnight replenishment crew need a certificate from day one.
+
+3.9 **Butchery self-certified absence.** Self-certified sickness of up to 1 day(s) is allowed 4 times a year for full-time employees in the butchery counter crew; after that, the butchery counter crew need a certificate from day one.
+
+3.10 **Checkout self-certified absence.** Self-certified sickness of up to 1 day(s) is allowed 3 times a year for members of the checkout crew; after that, the checkout crew need a certificate from day one.
+
+## 4. Company sick pay
+
+4.1 **Buying office company sick pay.** Northwind pays part-time employees in the buying office crew in full for 8 days of each sickness absence; later days for the buying office crew follow the statutory rules of the United States.
+
+4.2 **Loss prevention company sick pay.** Northwind pays temporary workers in the loss prevention crew in full for 7 days of each sickness absence; later days for the loss prevention crew follow the statutory rules of the United States.
+
+4.3 **Finance office company sick pay.** Part-time employees in the head office finance crew receive full pay for the first 6 days of each sickness absence. After that, pay for the head office finance crew follows the statutory scheme of the United States.
+
+4.4 **Delivery driver company sick pay.** Full-time employees in the home delivery driver crew receive full pay for the first 7 days of each sickness absence. After that, pay for the home delivery driver crew follows the statutory scheme of the United States.
+
+4.5 **IT support company sick pay.** Northwind pays full-time employees in the IT support desk crew in full for 7 days of each sickness absence; later days for the IT support desk crew follow the statutory rules of the United States.
+
+4.6 **Stockroom company sick pay.** Members of the stockroom crew receive full pay for the first 5 days of each sickness absence. After that, pay for the stockroom crew follows the statutory scheme of the United States.
+
+4.7 **Service desk company sick pay.** Northwind pays temporary workers in the customer service desk crew in full for 8 days of each sickness absence; later days for the customer service desk crew follow the statutory rules of the United States.
+
+4.8 **Overnight replenishment company sick pay.** Full-time employees in the overnight replenishment crew receive full pay for the first 8 days of each sickness absence. After that, pay for the overnight replenishment crew follows the statutory scheme of the United States.
+
+4.9 **Checkout company sick pay.** Full-time employees in the checkout crew receive full pay for the first 6 days of each sickness absence. After that, pay for the checkout crew follows the statutory scheme of the United States.
+
+4.10 **Warehouse company sick pay.** Northwind pays part-time employees in the distribution center warehouse crew in full for 5 days of each sickness absence; later days for the distribution center warehouse crew follow the statutory rules of the United States.
+
+## 5. Medical privacy
+
+5.1 **E-commerce picking medical privacy.** No manager of the e-commerce picking crew asks for a diagnosis or keeps certificates; HR holds the certificates of the e-commerce picking crew for 3 years.
+
+5.2 **Finance office medical privacy.** Managers of the head office finance crew may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the head office finance crew, for 3 years.
+
+5.3 **Store management medical privacy.** No manager of the store management crew asks for a diagnosis or keeps certificates; HR holds the certificates of the store management crew for 4 years.
+
+5.4 **Forklift medical privacy.** Managers of the forklift operator crew may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the forklift operator crew, for 4 years.
+
+5.5 **Field management medical privacy.** Managers of the regional field management crew may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the regional field management crew, for 7 years.
+
+5.6 **IT support medical privacy.** Managers of the IT support desk crew may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the IT support desk crew, for 3 years.
+
+5.7 **Visual merchandising medical privacy.** Managers of the visual merchandising crew may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the visual merchandising crew, for 3 years.
+
+5.8 **Fresh produce medical privacy.** Managers of the fresh produce crew may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the fresh produce crew, for 4 years.
+
+5.9 **Delivery driver medical privacy.** No manager of the home delivery driver crew asks for a diagnosis or keeps certificates; HR holds the certificates of the home delivery driver crew for 7 years.
+
+5.10 **Overnight replenishment medical privacy.** Managers of the overnight replenishment crew may not ask about a diagnosis or keep copies of medical certificates. Only HR stores certificates for the overnight replenishment crew, for 3 years.
+
+## 6. Return-to-work meeting
+
+6.1 **Checkout return-to-work meeting.** Full-time employees in the checkout crew back from more than 10 days of sickness meet the manager of the checkout crew within 2 working days to agree adjustments.
+
+6.2 **Bakery return-to-work meeting.** After a sickness absence longer than 5 days, the manager of the bakery crew holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.3 **Loss prevention return-to-work meeting.** After a sickness absence longer than 10 days, the manager of the loss prevention crew holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.4 **Stockroom return-to-work meeting.** After a sickness absence longer than 7 days, the manager of the stockroom crew holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.5 **E-commerce picking return-to-work meeting.** After a sickness absence longer than 7 days, the manager of the e-commerce picking crew holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+6.6 **Overnight replenishment return-to-work meeting.** Members of the overnight replenishment crew back from more than 7 days of sickness meet the manager of the overnight replenishment crew within 2 working days to agree adjustments.
+
+6.7 **Forklift return-to-work meeting.** Full-time employees in the forklift operator crew back from more than 7 days of sickness meet the manager of the forklift operator crew within 3 working days to agree adjustments.
+
+6.8 **Warehouse return-to-work meeting.** Members of the distribution center warehouse crew back from more than 7 days of sickness meet the manager of the distribution center warehouse crew within 2 working days to agree adjustments.
+
+6.9 **Buying office return-to-work meeting.** Temporary workers in the buying office crew back from more than 14 days of sickness meet the manager of the buying office crew within 2 working days to agree adjustments.
+
+6.10 **Butchery return-to-work meeting.** After a sickness absence longer than 10 days, the manager of the butchery counter crew holds a return-to-work meeting within 2 working days, covering workload and adjustments and never the diagnosis.
+
+## 7. Fitness for work
+
+7.1 **Field management fitness for work.** Members of the regional field management crew returning from an absence of 30 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the regional field management crew, requests the note.
+
+7.2 **Contact center fitness for work.** A fitness-for-work note is required before members of the customer contact center crew resume work after 30 days of absence; HR asks the customer contact center crew for it.
+
+7.3 **Weekend shift fitness for work.** A fitness-for-work note is required before part-time employees in the weekend shift crew resume work after 21 days of absence; HR asks the weekend shift crew for it.
+
+7.4 **Stockroom fitness for work.** A fitness-for-work note is required before temporary workers in the stockroom crew resume work after 30 days of absence; HR asks the stockroom crew for it.
+
+7.5 **Loss prevention fitness for work.** Members of the loss prevention crew returning from an absence of 21 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the loss prevention crew, requests the note.
+
+7.6 **Delivery driver fitness for work.** A fitness-for-work note is required before full-time employees in the home delivery driver crew resume work after 21 days of absence; HR asks the home delivery driver crew for it.
+
+7.7 **Warehouse fitness for work.** Members of the distribution center warehouse crew returning from an absence of 60 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the distribution center warehouse crew, requests the note.
+
+7.8 **Store management fitness for work.** Members of the store management crew returning from an absence of 30 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the store management crew, requests the note.
+
+7.9 **IT support fitness for work.** A fitness-for-work note is required before full-time employees in the IT support desk crew resume work after 30 days of absence; HR asks the IT support desk crew for it.
+
+7.10 **Overnight replenishment fitness for work.** Members of the overnight replenishment crew returning from an absence of 60 days or more need a fitness-for-work note before resuming duties. HR, not the manager of the overnight replenishment crew, requests the note.
+
+## 8. Phased return
+
+8.1 **Loss prevention phased return.** Full-time employees in the loss prevention crew may return on reduced hours for up to 6 weeks after a long absence, at no less than 60% of contracted hours. The store manager approves the plan for the loss prevention crew.
+
+8.2 **Store management phased return.** Members of the store management crew may return on reduced hours for up to 6 weeks after a long absence, at no less than 50% of contracted hours. The HR business partner in Austin approves the plan for the store management crew.
+
+8.3 **Fresh produce phased return.** Full-time employees in the fresh produce crew may return on reduced hours for up to 2 weeks after a long absence, at no less than 60% of contracted hours. The HR business partner in Austin approves the plan for the fresh produce crew.
+
+8.4 **Butchery phased return.** Temporary workers in the butchery counter crew may return on reduced hours for up to 6 weeks after a long absence, at no less than 60% of contracted hours. The operations director approves the plan for the butchery counter crew.
+
+8.5 **Overnight replenishment phased return.** Full-time employees in the overnight replenishment crew may return on reduced hours for up to 4 weeks after a long absence, at no less than 50% of contracted hours. The department head approves the plan for the overnight replenishment crew.
+
+8.6 **Warehouse phased return.** A phased return of up to 2 weeks at 60% or more of contracted hours is open to temporary workers in the distribution center warehouse crew; the department head signs the plan for the distribution center warehouse crew.
+
+8.7 **Bakery phased return.** A phased return of up to 2 weeks at 50% or more of contracted hours is open to temporary workers in the bakery crew; the area manager signs the plan for the bakery crew.
+
+8.8 **Weekend shift phased return.** A phased return of up to 4 weeks at 50% or more of contracted hours is open to members of the weekend shift crew; the department head signs the plan for the weekend shift crew.
+
+8.9 **Forklift phased return.** A phased return of up to 4 weeks at 60% or more of contracted hours is open to members of the forklift operator crew; the department head signs the plan for the forklift operator crew.
+
+8.10 **Buying office phased return.** A phased return of up to 2 weeks at 50% or more of contracted hours is open to part-time employees in the buying office crew; the department head signs the plan for the buying office crew.
+
+## 9. Sickness during vacation
+
+9.1 **Store management sickness during vacation.** Part-time employees in the store management crew who fall sick during vacation keep the vacation days covered by a medical certificate sent within 7 days. The days are rescheduled with the manager of the store management crew.
+
+9.2 **Fresh produce sickness during vacation.** Vacation days lost to certified sickness are given back to members of the fresh produce crew if HR receives the certificate within 7 days; the fresh produce crew reschedule them with their manager.
+
+9.3 **Loss prevention sickness during vacation.** Full-time employees in the loss prevention crew who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the loss prevention crew.
+
+9.4 **Bakery sickness during vacation.** Vacation days lost to certified sickness are given back to temporary workers in the bakery crew if HR receives the certificate within 5 days; the bakery crew reschedule them with their manager.
+
+9.5 **Field management sickness during vacation.** Members of the regional field management crew who fall sick during vacation keep the vacation days covered by a medical certificate sent within 7 days. The days are rescheduled with the manager of the regional field management crew.
+
+9.6 **Forklift sickness during vacation.** Members of the forklift operator crew who fall sick during vacation keep the vacation days covered by a medical certificate sent within 5 days. The days are rescheduled with the manager of the forklift operator crew.
+
+9.7 **IT support sickness during vacation.** Members of the IT support desk crew who fall sick during vacation keep the vacation days covered by a medical certificate sent within 5 days. The days are rescheduled with the manager of the IT support desk crew.
+
+9.8 **Stockroom sickness during vacation.** Members of the stockroom crew who fall sick during vacation keep the vacation days covered by a medical certificate sent within 5 days. The days are rescheduled with the manager of the stockroom crew.
+
+9.9 **Service desk sickness during vacation.** Vacation days lost to certified sickness are given back to members of the customer service desk crew if HR receives the certificate within 5 days; the customer service desk crew reschedule them with their manager.
+
+9.10 **Delivery driver sickness during vacation.** Members of the home delivery driver crew who fall sick during vacation keep the vacation days covered by a medical certificate sent within 3 days. The days are rescheduled with the manager of the home delivery driver crew.
+
+## 10. Medical appointments
+
+10.1 **Fresh produce medical appointments.** Full-time employees in the fresh produce crew receive up to 3 hours of paid time a month for medical appointments that cannot be held outside working hours, with 2 days' notice to the manager of the fresh produce crew.
+
+10.2 **Service desk medical appointments.** Paid time of up to 4 hours a month covers medical appointments of members of the customer service desk crew; the customer service desk crew give their manager 3 days' notice.
+
+10.3 **Warehouse medical appointments.** Members of the distribution center warehouse crew receive up to 3 hours of paid time a month for medical appointments that cannot be held outside working hours, with 2 days' notice to the manager of the distribution center warehouse crew.
+
+10.4 **Store management medical appointments.** Paid time of up to 2 hours a month covers medical appointments of temporary workers in the store management crew; the store management crew give their manager 2 days' notice.
+
+10.5 **Overnight replenishment medical appointments.** Full-time employees in the overnight replenishment crew receive up to 3 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the overnight replenishment crew.
+
+10.6 **Forklift medical appointments.** Paid time of up to 4 hours a month covers medical appointments of full-time employees in the forklift operator crew; the forklift operator crew give their manager 3 days' notice.
+
+10.7 **Butchery medical appointments.** Members of the butchery counter crew receive up to 2 hours of paid time a month for medical appointments that cannot be held outside working hours, with 3 days' notice to the manager of the butchery counter crew.
+
+10.8 **Visual merchandising medical appointments.** Paid time of up to 2 hours a month covers medical appointments of part-time employees in the visual merchandising crew; the visual merchandising crew give their manager 3 days' notice.
+
+10.9 **Stockroom medical appointments.** Paid time of up to 3 hours a month covers medical appointments of part-time employees in the stockroom crew; the stockroom crew give their manager 2 days' notice.
+
+10.10 **Loss prevention medical appointments.** Paid time of up to 4 hours a month covers medical appointments of part-time employees in the loss prevention crew; the loss prevention crew give their manager 3 days' notice.

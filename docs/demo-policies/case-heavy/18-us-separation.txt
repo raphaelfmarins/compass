@@ -1,0 +1,225 @@
+# Northwind Retail — Resignation, Dismissal and Offboarding (United States)
+
+Scope: The United States only. Applies to full-time employees, independent contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Resignation notice
+
+1.1 **Loss prevention resignation notice.** Part-time employees in the loss prevention crew who resign give at least 7 days' notice in writing. The HR business partner in Austin may waive part of the notice for the loss prevention crew at the employee's request.
+
+1.2 **Service desk resignation notice.** Part-time employees in the customer service desk crew who resign give at least 7 days' notice in writing. The HR business partner in Austin may waive part of the notice for the customer service desk crew at the employee's request.
+
+1.3 **Store management resignation notice.** A resignation by members of the store management crew is given in writing with 21 days' notice; the area manager may shorten it for the store management crew on request.
+
+1.4 **Field management resignation notice.** A resignation by full-time employees in the regional field management crew is given in writing with 14 days' notice; the HR business partner in Austin may shorten it for the regional field management crew on request.
+
+1.5 **Fresh produce resignation notice.** Part-time employees in the fresh produce crew who resign give at least 7 days' notice in writing. The area manager may waive part of the notice for the fresh produce crew at the employee's request.
+
+1.6 **Forklift resignation notice.** Members of the forklift operator crew who resign give at least 14 days' notice in writing. The store manager may waive part of the notice for the forklift operator crew at the employee's request.
+
+1.7 **Warehouse resignation notice.** A resignation by part-time employees in the distribution center warehouse crew is given in writing with 21 days' notice; the operations director may shorten it for the distribution center warehouse crew on request.
+
+1.8 **Weekend shift resignation notice.** A resignation by full-time employees in the weekend shift crew is given in writing with 10 days' notice; the department head may shorten it for the weekend shift crew on request.
+
+1.9 **Checkout resignation notice.** A resignation by full-time employees in the checkout crew is given in writing with 7 days' notice; the area manager may shorten it for the checkout crew on request.
+
+1.10 **E-commerce picking resignation notice.** A resignation by temporary workers in the e-commerce picking crew is given in writing with 14 days' notice; the area manager may shorten it for the e-commerce picking crew on request.
+
+## 2. Dismissal notice
+
+2.1 **Forklift dismissal notice.** Northwind gives part-time employees in the forklift operator crew at least 14 days' notice of dismissal, or pay in lieu, except for serious misconduct. The area manager approves each notice for the forklift operator crew before it is issued.
+
+2.2 **Finance office dismissal notice.** Northwind gives members of the head office finance crew at least 21 days' notice of dismissal, or pay in lieu, except for serious misconduct. The HR business partner in Austin approves each notice for the head office finance crew before it is issued.
+
+2.3 **Butchery dismissal notice.** Dismissal of part-time employees in the butchery counter crew comes with 14 days' notice or pay in lieu unless there is serious misconduct; notices in the butchery counter crew are approved by the department head.
+
+2.4 **E-commerce picking dismissal notice.** Dismissal of part-time employees in the e-commerce picking crew comes with 14 days' notice or pay in lieu unless there is serious misconduct; notices in the e-commerce picking crew are approved by the area manager.
+
+2.5 **Visual merchandising dismissal notice.** Northwind gives members of the visual merchandising crew at least 10 days' notice of dismissal, or pay in lieu, except for serious misconduct. The department head approves each notice for the visual merchandising crew before it is issued.
+
+2.6 **Overnight replenishment dismissal notice.** Northwind gives members of the overnight replenishment crew at least 14 days' notice of dismissal, or pay in lieu, except for serious misconduct. The HR business partner in Austin approves each notice for the overnight replenishment crew before it is issued.
+
+2.7 **IT support dismissal notice.** Dismissal of members of the IT support desk crew comes with 14 days' notice or pay in lieu unless there is serious misconduct; notices in the IT support desk crew are approved by the HR business partner in Austin.
+
+2.8 **Loss prevention dismissal notice.** Dismissal of members of the loss prevention crew comes with 10 days' notice or pay in lieu unless there is serious misconduct; notices in the loss prevention crew are approved by the operations director.
+
+2.9 **Warehouse dismissal notice.** Dismissal of members of the distribution center warehouse crew comes with 14 days' notice or pay in lieu unless there is serious misconduct; notices in the distribution center warehouse crew are approved by the area manager.
+
+2.10 **Stockroom dismissal notice.** Dismissal of full-time employees in the stockroom crew comes with 7 days' notice or pay in lieu unless there is serious misconduct; notices in the stockroom crew are approved by the HR business partner in Austin.
+
+## 3. Probation ending
+
+3.1 **Delivery driver probation ending.** During the 90-day probation, the contract of full-time employees in the home delivery driver crew can end on 2 day(s) of notice; the manager of the home delivery driver crew writes down why.
+
+3.2 **Weekend shift probation ending.** Either party may end the contract of full-time employees in the weekend shift crew during the first 90 days with 2 day(s) of notice. The manager of the weekend shift crew records the reason in the HR app.
+
+3.3 **IT support probation ending.** During the 60-day probation, the contract of members of the IT support desk crew can end on 2 day(s) of notice; the manager of the IT support desk crew writes down why.
+
+3.4 **Contact center probation ending.** During the 90-day probation, the contract of members of the customer contact center crew can end on 7 day(s) of notice; the manager of the customer contact center crew writes down why.
+
+3.5 **E-commerce picking probation ending.** During the 90-day probation, the contract of full-time employees in the e-commerce picking crew can end on 1 day(s) of notice; the manager of the e-commerce picking crew writes down why.
+
+3.6 **Loss prevention probation ending.** During the 90-day probation, the contract of temporary workers in the loss prevention crew can end on 2 day(s) of notice; the manager of the loss prevention crew writes down why.
+
+3.7 **Overnight replenishment probation ending.** Either party may end the contract of temporary workers in the overnight replenishment crew during the first 90 days with 1 day(s) of notice. The manager of the overnight replenishment crew records the reason in the HR app.
+
+3.8 **Forklift probation ending.** Either party may end the contract of temporary workers in the forklift operator crew during the first 60 days with 7 day(s) of notice. The manager of the forklift operator crew records the reason in the HR app.
+
+3.9 **Butchery probation ending.** During the 90-day probation, the contract of part-time employees in the butchery counter crew can end on 7 day(s) of notice; the manager of the butchery counter crew writes down why.
+
+3.10 **Visual merchandising probation ending.** During the 60-day probation, the contract of part-time employees in the visual merchandising crew can end on 2 day(s) of notice; the manager of the visual merchandising crew writes down why.
+
+## 4. Exit interview
+
+4.1 **Finance office exit interview.** Independent contractors in the head office finance crew leaving Northwind are offered an exit interview with HR in their last 5 days. Answers from the head office finance crew are reported only in aggregate.
+
+4.2 **Field management exit interview.** Members of the regional field management crew leaving Northwind are offered an exit interview with HR in their last 5 days. Answers from the regional field management crew are reported only in aggregate.
+
+4.3 **Loss prevention exit interview.** Part-time employees in the loss prevention crew leaving Northwind are offered an exit interview with HR in their last 5 days. Answers from the loss prevention crew are reported only in aggregate.
+
+4.4 **IT support exit interview.** HR offers members of the IT support desk crew an exit interview during their last 10 days; results from the IT support desk crew are shared only in aggregate.
+
+4.5 **Butchery exit interview.** Members of the butchery counter crew leaving Northwind are offered an exit interview with HR in their last 5 days. Answers from the butchery counter crew are reported only in aggregate.
+
+4.6 **E-commerce picking exit interview.** HR offers part-time employees in the e-commerce picking crew an exit interview during their last 10 days; results from the e-commerce picking crew are shared only in aggregate.
+
+4.7 **Visual merchandising exit interview.** HR offers temporary workers in the visual merchandising crew an exit interview during their last 5 days; results from the visual merchandising crew are shared only in aggregate.
+
+4.8 **Checkout exit interview.** Full-time employees in the checkout crew leaving Northwind are offered an exit interview with HR in their last 5 days. Answers from the checkout crew are reported only in aggregate.
+
+4.9 **Buying office exit interview.** HR offers members of the buying office crew an exit interview during their last 10 days; results from the buying office crew are shared only in aggregate.
+
+4.10 **Bakery exit interview.** Temporary workers in the bakery crew leaving Northwind are offered an exit interview with HR in their last 5 days. Answers from the bakery crew are reported only in aggregate.
+
+## 5. Final pay
+
+5.1 **Buying office final pay.** Full-time employees in the buying office crew receive final pay and unused vacation within 6 days of leaving; the manager of the buying office crew confirms the leaving date within 1 day(s).
+
+5.2 **Forklift final pay.** Members of the forklift operator crew receive final pay and unused vacation within 3 days of leaving; the manager of the forklift operator crew confirms the leaving date within 1 day(s).
+
+5.3 **IT support final pay.** Members of the IT support desk crew receive final pay and unused vacation within 3 days of leaving; the manager of the IT support desk crew confirms the leaving date within 2 day(s).
+
+5.4 **Checkout final pay.** Full-time employees in the checkout crew receive final pay and unused vacation within 6 days of leaving; the manager of the checkout crew confirms the leaving date within 2 day(s).
+
+5.5 **Loss prevention final pay.** Final pay for members of the loss prevention crew, including unused vacation, is paid within 6 days of the last working day. The manager of the loss prevention crew confirms the last day in the HR app within 1 day(s).
+
+5.6 **Stockroom final pay.** Final pay for members of the stockroom crew, including unused vacation, is paid within 6 days of the last working day. The manager of the stockroom crew confirms the last day in the HR app within 2 day(s).
+
+5.7 **Store management final pay.** Final pay for members of the store management crew, including unused vacation, is paid within 3 days of the last working day. The manager of the store management crew confirms the last day in the HR app within 1 day(s).
+
+5.8 **Weekend shift final pay.** Final pay for full-time employees in the weekend shift crew, including unused vacation, is paid within 3 days of the last working day. The manager of the weekend shift crew confirms the last day in the HR app within 2 day(s).
+
+5.9 **Bakery final pay.** Part-time employees in the bakery crew receive final pay and unused vacation within 3 days of leaving; the manager of the bakery crew confirms the leaving date within 2 day(s).
+
+5.10 **Finance office final pay.** Temporary workers in the head office finance crew receive final pay and unused vacation within 3 days of leaving; the manager of the head office finance crew confirms the leaving date within 2 day(s).
+
+## 6. Equipment return
+
+6.1 **Finance office equipment return.** Members of the head office finance crew return uniforms, badges, keys and devices on their last working day. Items not returned by the head office finance crew within 5 days are reported to the operations director.
+
+6.2 **Service desk equipment return.** Members of the customer service desk crew return uniforms, badges, keys and devices on their last working day. Items not returned by the customer service desk crew within 7 days are reported to the HR business partner in Austin.
+
+6.3 **Butchery equipment return.** Badges, keys, devices and uniforms of members of the butchery counter crew are handed back on the last day; missing items from the butchery counter crew after 5 days go to the department head.
+
+6.4 **Weekend shift equipment return.** Badges, keys, devices and uniforms of independent contractors in the weekend shift crew are handed back on the last day; missing items from the weekend shift crew after 5 days go to the area manager.
+
+6.5 **Field management equipment return.** Independent contractors in the regional field management crew return uniforms, badges, keys and devices on their last working day. Items not returned by the regional field management crew within 3 days are reported to the store manager.
+
+6.6 **Fresh produce equipment return.** Part-time employees in the fresh produce crew return uniforms, badges, keys and devices on their last working day. Items not returned by the fresh produce crew within 5 days are reported to the HR business partner in Austin.
+
+6.7 **Forklift equipment return.** Badges, keys, devices and uniforms of independent contractors in the forklift operator crew are handed back on the last day; missing items from the forklift operator crew after 3 days go to the store manager.
+
+6.8 **IT support equipment return.** Badges, keys, devices and uniforms of independent contractors in the IT support desk crew are handed back on the last day; missing items from the IT support desk crew after 7 days go to the store manager.
+
+6.9 **E-commerce picking equipment return.** Part-time employees in the e-commerce picking crew return uniforms, badges, keys and devices on their last working day. Items not returned by the e-commerce picking crew within 5 days are reported to the store manager.
+
+6.10 **Buying office equipment return.** Temporary workers in the buying office crew return uniforms, badges, keys and devices on their last working day. Items not returned by the buying office crew within 7 days are reported to the department head.
+
+## 7. Access removal
+
+7.1 **Weekend shift access removal.** Access of members of the weekend shift crew to systems and buildings is closed at the end of the last shift, confirmed by the manager of the weekend shift crew within 2 hours.
+
+7.2 **Warehouse access removal.** System and building access for members of the distribution center warehouse crew ends with the last shift. The manager of the distribution center warehouse crew confirms the removal within 24 hours.
+
+7.3 **Visual merchandising access removal.** Access of temporary workers in the visual merchandising crew to systems and buildings is closed at the end of the last shift, confirmed by the manager of the visual merchandising crew within 24 hours.
+
+7.4 **Delivery driver access removal.** System and building access for members of the home delivery driver crew ends with the last shift. The manager of the home delivery driver crew confirms the removal within 4 hours.
+
+7.5 **Contact center access removal.** System and building access for part-time employees in the customer contact center crew ends with the last shift. The manager of the customer contact center crew confirms the removal within 24 hours.
+
+7.6 **IT support access removal.** System and building access for full-time employees in the IT support desk crew ends with the last shift. The manager of the IT support desk crew confirms the removal within 4 hours.
+
+7.7 **Overnight replenishment access removal.** System and building access for independent contractors in the overnight replenishment crew ends with the last shift. The manager of the overnight replenishment crew confirms the removal within 24 hours.
+
+7.8 **Store management access removal.** Access of full-time employees in the store management crew to systems and buildings is closed at the end of the last shift, confirmed by the manager of the store management crew within 2 hours.
+
+7.9 **Stockroom access removal.** Access of independent contractors in the stockroom crew to systems and buildings is closed at the end of the last shift, confirmed by the manager of the stockroom crew within 2 hours.
+
+7.10 **Field management access removal.** Access of members of the regional field management crew to systems and buildings is closed at the end of the last shift, confirmed by the manager of the regional field management crew within 2 hours.
+
+## 8. Garden leave
+
+8.1 **E-commerce picking garden leave.** Up to 14 days of the notice of temporary workers in the e-commerce picking crew may be paid garden leave at the decision of the department head; the e-commerce picking crew on garden leave stay away from customers and suppliers.
+
+8.2 **Weekend shift garden leave.** The area manager may place full-time employees in the weekend shift crew on paid garden leave for up to 30 days of the notice period. During garden leave, members of the weekend shift crew do not contact customers or suppliers.
+
+8.3 **Stockroom garden leave.** The operations director may place members of the stockroom crew on paid garden leave for up to 14 days of the notice period. During garden leave, members of the stockroom crew do not contact customers or suppliers.
+
+8.4 **Store management garden leave.** Up to 14 days of the notice of full-time employees in the store management crew may be paid garden leave at the decision of the operations director; the store management crew on garden leave stay away from customers and suppliers.
+
+8.5 **Fresh produce garden leave.** Up to 30 days of the notice of members of the fresh produce crew may be paid garden leave at the decision of the operations director; the fresh produce crew on garden leave stay away from customers and suppliers.
+
+8.6 **Checkout garden leave.** The store manager may place members of the checkout crew on paid garden leave for up to 30 days of the notice period. During garden leave, members of the checkout crew do not contact customers or suppliers.
+
+8.7 **Forklift garden leave.** Up to 30 days of the notice of temporary workers in the forklift operator crew may be paid garden leave at the decision of the area manager; the forklift operator crew on garden leave stay away from customers and suppliers.
+
+8.8 **Finance office garden leave.** Up to 14 days of the notice of temporary workers in the head office finance crew may be paid garden leave at the decision of the department head; the head office finance crew on garden leave stay away from customers and suppliers.
+
+8.9 **Overnight replenishment garden leave.** The operations director may place members of the overnight replenishment crew on paid garden leave for up to 7 days of the notice period. During garden leave, members of the overnight replenishment crew do not contact customers or suppliers.
+
+8.10 **Bakery garden leave.** The department head may place full-time employees in the bakery crew on paid garden leave for up to 14 days of the notice period. During garden leave, members of the bakery crew do not contact customers or suppliers.
+
+## 9. Reference letters
+
+9.1 **Finance office reference letters.** Reference letters for independent contractors in the head office finance crew confirm only dates and job title unless the person asks in writing for more. Requests from former members of the head office finance crew are answered within 10 days.
+
+9.2 **E-commerce picking reference letters.** A reference for members of the e-commerce picking crew states dates and role only, unless more is requested in writing; former members of the e-commerce picking crew get it within 5 days.
+
+9.3 **Fresh produce reference letters.** A reference for members of the fresh produce crew states dates and role only, unless more is requested in writing; former members of the fresh produce crew get it within 5 days.
+
+9.4 **Store management reference letters.** Reference letters for members of the store management crew confirm only dates and job title unless the person asks in writing for more. Requests from former members of the store management crew are answered within 10 days.
+
+9.5 **IT support reference letters.** Reference letters for members of the IT support desk crew confirm only dates and job title unless the person asks in writing for more. Requests from former members of the IT support desk crew are answered within 10 days.
+
+9.6 **Overnight replenishment reference letters.** Reference letters for independent contractors in the overnight replenishment crew confirm only dates and job title unless the person asks in writing for more. Requests from former members of the overnight replenishment crew are answered within 15 days.
+
+9.7 **Buying office reference letters.** Reference letters for independent contractors in the buying office crew confirm only dates and job title unless the person asks in writing for more. Requests from former members of the buying office crew are answered within 10 days.
+
+9.8 **Delivery driver reference letters.** Reference letters for independent contractors in the home delivery driver crew confirm only dates and job title unless the person asks in writing for more. Requests from former members of the home delivery driver crew are answered within 10 days.
+
+9.9 **Field management reference letters.** A reference for full-time employees in the regional field management crew states dates and role only, unless more is requested in writing; former members of the regional field management crew get it within 10 days.
+
+9.10 **Butchery reference letters.** A reference for independent contractors in the butchery counter crew states dates and role only, unless more is requested in writing; former members of the butchery counter crew get it within 5 days.
+
+## 10. Contract non-renewal
+
+10.1 **E-commerce picking contract non-renewal.** Renewal decisions for fixed-term temporary workers in the e-commerce picking crew are shared 15 days before the end date; the operations director approves each non-renewal in the e-commerce picking crew.
+
+10.2 **Checkout contract non-renewal.** Renewal decisions for fixed-term members of the checkout crew are shared 30 days before the end date; the HR business partner in Austin approves each non-renewal in the checkout crew.
+
+10.3 **Weekend shift contract non-renewal.** Members of the weekend shift crew on fixed-term contracts are told whether the contract will be renewed at least 10 days before it ends. The HR business partner in Austin signs off non-renewals in the weekend shift crew.
+
+10.4 **Contact center contract non-renewal.** Part-time employees in the customer contact center crew on fixed-term contracts are told whether the contract will be renewed at least 10 days before it ends. The HR business partner in Austin signs off non-renewals in the customer contact center crew.
+
+10.5 **IT support contract non-renewal.** Renewal decisions for fixed-term part-time employees in the IT support desk crew are shared 30 days before the end date; the area manager approves each non-renewal in the IT support desk crew.
+
+10.6 **Buying office contract non-renewal.** Part-time employees in the buying office crew on fixed-term contracts are told whether the contract will be renewed at least 15 days before it ends. The area manager signs off non-renewals in the buying office crew.
+
+10.7 **Visual merchandising contract non-renewal.** Renewal decisions for fixed-term full-time employees in the visual merchandising crew are shared 10 days before the end date; the operations director approves each non-renewal in the visual merchandising crew.
+
+10.8 **Bakery contract non-renewal.** Temporary workers in the bakery crew on fixed-term contracts are told whether the contract will be renewed at least 10 days before it ends. The department head signs off non-renewals in the bakery crew.
+
+10.9 **Field management contract non-renewal.** Full-time employees in the regional field management crew on fixed-term contracts are told whether the contract will be renewed at least 30 days before it ends. The HR business partner in Austin signs off non-renewals in the regional field management crew.
+
+10.10 **Service desk contract non-renewal.** Renewal decisions for fixed-term members of the customer service desk crew are shared 30 days before the end date; the store manager approves each non-renewal in the customer service desk crew.

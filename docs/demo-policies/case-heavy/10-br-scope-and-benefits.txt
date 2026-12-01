@@ -1,0 +1,225 @@
+# Northwind Retail — Policy Scope, Precedence and General Benefits (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, PJ contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Policy scope
+
+1.1 **Field management policy scope.** This policy applies to PJ contractors in the regional field management team at every site in Brazil, including the Campinas distribution center. Where a collective agreement gives the regional field management team better terms, the agreement prevails.
+
+1.2 **IT support policy scope.** This policy applies to members of the IT support desk team at every site in Brazil, including the Porto Alegre Moinhos store. Where a collective agreement gives the IT support desk team better terms, the agreement prevails.
+
+1.3 **Buying office policy scope.** PJ contractors in the buying office team in Brazil, the Salvador Barra store included, are covered by this policy; better terms in a collective agreement for the buying office team prevail.
+
+1.4 **Visual merchandising policy scope.** This policy applies to CLT employees in the visual merchandising team at every site in Brazil, including the Recife Boa Viagem store. Where a collective agreement gives the visual merchandising team better terms, the agreement prevails.
+
+1.5 **Loss prevention policy scope.** This policy applies to part-time employees in the loss prevention team at every site in Brazil, including the Belo Horizonte Savassi store. Where a collective agreement gives the loss prevention team better terms, the agreement prevails.
+
+1.6 **Fresh produce policy scope.** CLT employees in the fresh produce team in Brazil, the Curitiba Batel store included, are covered by this policy; better terms in a collective agreement for the fresh produce team prevail.
+
+1.7 **Weekend shift policy scope.** This policy applies to temporary workers in the weekend shift team at every site in Brazil, including the Curitiba Batel store. Where a collective agreement gives the weekend shift team better terms, the agreement prevails.
+
+1.8 **Overnight replenishment policy scope.** This policy applies to part-time employees in the overnight replenishment team at every site in Brazil, including the Porto Alegre Moinhos store. Where a collective agreement gives the overnight replenishment team better terms, the agreement prevails.
+
+1.9 **Store management policy scope.** This policy applies to part-time employees in the store management team at every site in Brazil, including the Porto Alegre Moinhos store. Where a collective agreement gives the store management team better terms, the agreement prevails.
+
+1.10 **Butchery policy scope.** Members of the butchery counter team in Brazil, the Salvador Barra store included, are covered by this policy; better terms in a collective agreement for the butchery counter team prevail.
+
+## 2. Policy precedence
+
+2.1 **Butchery policy precedence.** When this document and an older Northwind policy disagree on a rule for the butchery counter team, this document prevails from 1 January 2027. Earlier versions for the butchery counter team are kept for 10 years.
+
+2.2 **Field management policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the regional field management team; previous versions for the regional field management team are archived for 5 years.
+
+2.3 **Contact center policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the customer contact center team; previous versions for the customer contact center team are archived for 10 years.
+
+2.4 **Delivery driver policy precedence.** When this document and an older Northwind policy disagree on a rule for the home delivery driver team, this document prevails from 1 January 2027. Earlier versions for the home delivery driver team are kept for 5 years.
+
+2.5 **Finance office policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the head office finance team; previous versions for the head office finance team are archived for 10 years.
+
+2.6 **Checkout policy precedence.** When this document and an older Northwind policy disagree on a rule for the checkout team, this document prevails from 1 January 2027. Earlier versions for the checkout team are kept for 10 years.
+
+2.7 **Fresh produce policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the fresh produce team; previous versions for the fresh produce team are archived for 5 years.
+
+2.8 **Buying office policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the buying office team; previous versions for the buying office team are archived for 5 years.
+
+2.9 **Forklift policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the forklift operator team; previous versions for the forklift operator team are archived for 10 years.
+
+2.10 **Bakery policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the bakery team; previous versions for the bakery team are archived for 10 years.
+
+## 3. Unlisted cases
+
+3.1 **Delivery driver unlisted cases.** The department head decides any situation of the home delivery driver team this policy does not list and writes the decision down within 10 days.
+
+3.2 **Store management unlisted cases.** The operations director decides any situation of the store management team this policy does not list and writes the decision down within 10 days.
+
+3.3 **Weekend shift unlisted cases.** The store manager decides any situation of the weekend shift team this policy does not list and writes the decision down within 10 days.
+
+3.4 **Finance office unlisted cases.** Cases for the head office finance team that this policy does not cover are decided case by case by the store manager, who records the decision within 10 days.
+
+3.5 **Fresh produce unlisted cases.** Cases for the fresh produce team that this policy does not cover are decided case by case by the store manager, who records the decision within 10 days.
+
+3.6 **Forklift unlisted cases.** Cases for the forklift operator team that this policy does not cover are decided case by case by the store manager, who records the decision within 5 days.
+
+3.7 **Buying office unlisted cases.** The area manager decides any situation of the buying office team this policy does not list and writes the decision down within 10 days.
+
+3.8 **Service desk unlisted cases.** Cases for the customer service desk team that this policy does not cover are decided case by case by the operations director, who records the decision within 5 days.
+
+3.9 **E-commerce picking unlisted cases.** The area manager decides any situation of the e-commerce picking team this policy does not list and writes the decision down within 10 days.
+
+3.10 **Bakery unlisted cases.** Cases for the bakery team that this policy does not cover are decided case by case by the department head, who records the decision within 5 days.
+
+## 4. Employee discount
+
+4.1 **Overnight replenishment employee discount.** A personal 20% discount on up to BRL 2000 of purchases a month applies to CLT employees in the overnight replenishment team; the overnight replenishment team may not pass it on.
+
+4.2 **Fresh produce employee discount.** A personal 15% discount on up to BRL 1200 of purchases a month applies to members of the fresh produce team; the fresh produce team may not pass it on.
+
+4.3 **E-commerce picking employee discount.** Members of the e-commerce picking team receive a 20% discount on Northwind products, up to BRL 2000 of purchases a month. The discount for the e-commerce picking team is personal and may not be shared.
+
+4.4 **Buying office employee discount.** A personal 20% discount on up to BRL 2000 of purchases a month applies to CLT employees in the buying office team; the buying office team may not pass it on.
+
+4.5 **Butchery employee discount.** A personal 20% discount on up to BRL 1500 of purchases a month applies to members of the butchery counter team; the butchery counter team may not pass it on.
+
+4.6 **Stockroom employee discount.** A personal 15% discount on up to BRL 2000 of purchases a month applies to CLT employees in the stockroom team; the stockroom team may not pass it on.
+
+4.7 **Contact center employee discount.** A personal 20% discount on up to BRL 2000 of purchases a month applies to part-time employees in the customer contact center team; the customer contact center team may not pass it on.
+
+4.8 **Field management employee discount.** CLT employees in the regional field management team receive a 15% discount on Northwind products, up to BRL 1500 of purchases a month. The discount for the regional field management team is personal and may not be shared.
+
+4.9 **Finance office employee discount.** A personal 20% discount on up to BRL 1500 of purchases a month applies to temporary workers in the head office finance team; the head office finance team may not pass it on.
+
+4.10 **Forklift employee discount.** A personal 10% discount on up to BRL 1200 of purchases a month applies to part-time employees in the forklift operator team; the forklift operator team may not pass it on.
+
+## 5. Uniform allowance
+
+5.1 **IT support uniform allowance.** Members of the IT support desk team receive 4 uniform sets a year at no cost. Extra uniforms for the IT support desk team are charged at cost unless damaged at work.
+
+5.2 **Buying office uniform allowance.** Northwind provides members of the buying office team with 4 free uniform sets a year; extra sets for the buying office team are paid at cost unless worn out by work.
+
+5.3 **Finance office uniform allowance.** Members of the head office finance team receive 4 uniform sets a year at no cost. Extra uniforms for the head office finance team are charged at cost unless damaged at work.
+
+5.4 **Fresh produce uniform allowance.** Northwind provides temporary workers in the fresh produce team with 3 free uniform sets a year; extra sets for the fresh produce team are paid at cost unless worn out by work.
+
+5.5 **Visual merchandising uniform allowance.** Temporary workers in the visual merchandising team receive 2 uniform sets a year at no cost. Extra uniforms for the visual merchandising team are charged at cost unless damaged at work.
+
+5.6 **Store management uniform allowance.** Northwind provides members of the store management team with 4 free uniform sets a year; extra sets for the store management team are paid at cost unless worn out by work.
+
+5.7 **Butchery uniform allowance.** Members of the butchery counter team receive 2 uniform sets a year at no cost. Extra uniforms for the butchery counter team are charged at cost unless damaged at work.
+
+5.8 **Checkout uniform allowance.** Members of the checkout team receive 2 uniform sets a year at no cost. Extra uniforms for the checkout team are charged at cost unless damaged at work.
+
+5.9 **Forklift uniform allowance.** Northwind provides CLT employees in the forklift operator team with 4 free uniform sets a year; extra sets for the forklift operator team are paid at cost unless worn out by work.
+
+5.10 **Bakery uniform allowance.** Members of the bakery team receive 2 uniform sets a year at no cost. Extra uniforms for the bakery team are charged at cost unless damaged at work.
+
+## 6. Meal benefit
+
+6.1 **Checkout meal benefit.** Members of the checkout team receive a meal benefit of BRL 45 per working day, credited monthly. The benefit for the checkout team is not paid for days of absence.
+
+6.2 **Finance office meal benefit.** A meal benefit of BRL 40 per day worked is credited monthly to members of the head office finance team; the head office finance team do not receive it for absent days.
+
+6.3 **Bakery meal benefit.** Members of the bakery team receive a meal benefit of BRL 40 per working day, credited monthly. The benefit for the bakery team is not paid for days of absence.
+
+6.4 **Weekend shift meal benefit.** Members of the weekend shift team receive a meal benefit of BRL 45 per working day, credited monthly. The benefit for the weekend shift team is not paid for days of absence.
+
+6.5 **Store management meal benefit.** A meal benefit of BRL 45 per day worked is credited monthly to members of the store management team; the store management team do not receive it for absent days.
+
+6.6 **E-commerce picking meal benefit.** A meal benefit of BRL 35 per day worked is credited monthly to CLT employees in the e-commerce picking team; the e-commerce picking team do not receive it for absent days.
+
+6.7 **Delivery driver meal benefit.** CLT employees in the home delivery driver team receive a meal benefit of BRL 45 per working day, credited monthly. The benefit for the home delivery driver team is not paid for days of absence.
+
+6.8 **Loss prevention meal benefit.** Members of the loss prevention team receive a meal benefit of BRL 45 per working day, credited monthly. The benefit for the loss prevention team is not paid for days of absence.
+
+6.9 **Field management meal benefit.** A meal benefit of BRL 35 per day worked is credited monthly to temporary workers in the regional field management team; the regional field management team do not receive it for absent days.
+
+6.10 **Warehouse meal benefit.** A meal benefit of BRL 45 per day worked is credited monthly to CLT employees in the distribution center warehouse team; the distribution center warehouse team do not receive it for absent days.
+
+## 7. Training budget
+
+7.1 **Store management training budget.** CLT employees in the store management team may use BRL 1500 a year on training approved by the HR business partner in São Paulo; courses over 3 days for the store management team need a learning plan.
+
+7.2 **Butchery training budget.** Members of the butchery counter team may use BRL 1200 a year on training approved by the store manager; courses over 5 days for the butchery counter team need a learning plan.
+
+7.3 **Checkout training budget.** Temporary workers in the checkout team may use BRL 1200 a year on training approved by the department head; courses over 5 days for the checkout team need a learning plan.
+
+7.4 **Fresh produce training budget.** Each member of the fresh produce team has a training budget of BRL 1500 a year, approved by the store manager. Courses for the fresh produce team longer than 5 days need a written learning plan.
+
+7.5 **IT support training budget.** Members of the IT support desk team may use BRL 1200 a year on training approved by the department head; courses over 3 days for the IT support desk team need a learning plan.
+
+7.6 **Stockroom training budget.** Each member of the stockroom team has a training budget of BRL 1200 a year, approved by the HR business partner in São Paulo. Courses for the stockroom team longer than 3 days need a written learning plan.
+
+7.7 **Warehouse training budget.** Each member of the distribution center warehouse team has a training budget of BRL 1200 a year, approved by the HR business partner in São Paulo. Courses for the distribution center warehouse team longer than 5 days need a written learning plan.
+
+7.8 **Contact center training budget.** Each member of the customer contact center team has a training budget of BRL 1500 a year, approved by the store manager. Courses for the customer contact center team longer than 5 days need a written learning plan.
+
+7.9 **Loss prevention training budget.** Each member of the loss prevention team has a training budget of BRL 1200 a year, approved by the operations director. Courses for the loss prevention team longer than 5 days need a written learning plan.
+
+7.10 **Delivery driver training budget.** Members of the home delivery driver team may use BRL 1500 a year on training approved by the HR business partner in São Paulo; courses over 5 days for the home delivery driver team need a learning plan.
+
+## 8. Travel expenses
+
+8.1 **Service desk travel expenses.** Part-time employees in the customer service desk team claim travel expenses with receipts within 30 days of the trip. Hotel costs for the customer service desk team above BRL 2000 for a whole trip need approval from the HR business partner in São Paulo.
+
+8.2 **Bakery travel expenses.** Members of the bakery team claim travel expenses with receipts within 15 days of the trip. Hotel costs for the bakery team above BRL 2000 for a whole trip need approval from the operations director.
+
+8.3 **Finance office travel expenses.** Travel claims of CLT employees in the head office finance team are filed within 15 days with receipts; hotel spend by the head office finance team over BRL 2000 per trip needs the department head's approval.
+
+8.4 **Forklift travel expenses.** Members of the forklift operator team claim travel expenses with receipts within 30 days of the trip. Hotel costs for the forklift operator team above BRL 2000 for a whole trip need approval from the area manager.
+
+8.5 **Visual merchandising travel expenses.** Part-time employees in the visual merchandising team claim travel expenses with receipts within 30 days of the trip. Hotel costs for the visual merchandising team above BRL 1500 for a whole trip need approval from the store manager.
+
+8.6 **IT support travel expenses.** Travel claims of members of the IT support desk team are filed within 15 days with receipts; hotel spend by the IT support desk team over BRL 1200 per trip needs the HR business partner in São Paulo's approval.
+
+8.7 **Field management travel expenses.** Members of the regional field management team claim travel expenses with receipts within 15 days of the trip. Hotel costs for the regional field management team above BRL 2000 for a whole trip need approval from the operations director.
+
+8.8 **Fresh produce travel expenses.** Travel claims of members of the fresh produce team are filed within 15 days with receipts; hotel spend by the fresh produce team over BRL 2000 per trip needs the operations director's approval.
+
+8.9 **Delivery driver travel expenses.** Travel claims of temporary workers in the home delivery driver team are filed within 15 days with receipts; hotel spend by the home delivery driver team over BRL 2000 per trip needs the department head's approval.
+
+8.10 **Checkout travel expenses.** Travel claims of PJ contractors in the checkout team are filed within 30 days with receipts; hotel spend by the checkout team over BRL 1500 per trip needs the operations director's approval.
+
+## 9. Company devices
+
+9.1 **Stockroom company devices.** Devices given to PJ contractors in the stockroom team are for work use; the stockroom team report a lost or stolen device within 12 hours.
+
+9.2 **Butchery company devices.** Devices given to temporary workers in the butchery counter team are for work use; the butchery counter team report a lost or stolen device within 4 hours.
+
+9.3 **Forklift company devices.** Company phones and laptops issued to the forklift operator team are for work, with limited personal use outside working hours. A lost device of the forklift operator team is reported within 24 hours.
+
+9.4 **Field management company devices.** Devices given to part-time employees in the regional field management team are for work use; the regional field management team report a lost or stolen device within 12 hours.
+
+9.5 **Overnight replenishment company devices.** Company phones and laptops issued to the overnight replenishment team are for work, with limited personal use outside working hours. A lost device of the overnight replenishment team is reported within 4 hours.
+
+9.6 **Weekend shift company devices.** Company phones and laptops issued to the weekend shift team are for work, with limited personal use outside working hours. A lost device of the weekend shift team is reported within 12 hours.
+
+9.7 **Finance office company devices.** Company phones and laptops issued to the head office finance team are for work, with limited personal use outside working hours. A lost device of the head office finance team is reported within 4 hours.
+
+9.8 **Store management company devices.** Devices given to members of the store management team are for work use; the store management team report a lost or stolen device within 24 hours.
+
+9.9 **E-commerce picking company devices.** Devices given to temporary workers in the e-commerce picking team are for work use; the e-commerce picking team report a lost or stolen device within 12 hours.
+
+9.10 **Service desk company devices.** Company phones and laptops issued to the customer service desk team are for work, with limited personal use outside working hours. A lost device of the customer service desk team is reported within 4 hours.
+
+## 10. Personnel file retention
+
+10.1 **IT support personnel file retention.** Personnel files for PJ contractors in the IT support desk team are kept for 5 years after the contract ends and then deleted. Managers of the IT support desk team keep no personal copies of HR documents.
+
+10.2 **E-commerce picking personnel file retention.** HR deletes the personnel files of part-time employees in the e-commerce picking team 5 years after they leave; managers of the e-commerce picking team hold no private copies.
+
+10.3 **Buying office personnel file retention.** Personnel files for PJ contractors in the buying office team are kept for 5 years after the contract ends and then deleted. Managers of the buying office team keep no personal copies of HR documents.
+
+10.4 **Store management personnel file retention.** HR deletes the personnel files of members of the store management team 10 years after they leave; managers of the store management team hold no private copies.
+
+10.5 **Delivery driver personnel file retention.** Personnel files for members of the home delivery driver team are kept for 10 years after the contract ends and then deleted. Managers of the home delivery driver team keep no personal copies of HR documents.
+
+10.6 **Contact center personnel file retention.** HR deletes the personnel files of temporary workers in the customer contact center team 10 years after they leave; managers of the customer contact center team hold no private copies.
+
+10.7 **Butchery personnel file retention.** Personnel files for CLT employees in the butchery counter team are kept for 10 years after the contract ends and then deleted. Managers of the butchery counter team keep no personal copies of HR documents.
+
+10.8 **Warehouse personnel file retention.** HR deletes the personnel files of members of the distribution center warehouse team 10 years after they leave; managers of the distribution center warehouse team hold no private copies.
+
+10.9 **Checkout personnel file retention.** Personnel files for part-time employees in the checkout team are kept for 5 years after the contract ends and then deleted. Managers of the checkout team keep no personal copies of HR documents.
+
+10.10 **Weekend shift personnel file retention.** HR deletes the personnel files of members of the weekend shift team 10 years after they leave; managers of the weekend shift team hold no private copies.

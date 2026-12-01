@@ -1,0 +1,225 @@
+# Northwind Wellbeing Allowance (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Allowance amount
+
+1.1 **Contact center allowance amount.** The Wellbeing Allowance gives CLT employees in the customer contact center team BRL 300 a month; balance not used by the customer contact center team stays available for 3 months.
+
+1.2 **Service desk allowance amount.** Temporary workers in the customer service desk team receive a Northwind Wellbeing Allowance of BRL 250 a month on the wellbeing card. Unused balance for the customer service desk team carries over for 3 months.
+
+1.3 **Stockroom allowance amount.** CLT employees in the stockroom team receive a Northwind Wellbeing Allowance of BRL 300 a month on the wellbeing card. Unused balance for the stockroom team carries over for 6 months.
+
+1.4 **Checkout allowance amount.** Part-time employees in the checkout team receive a Northwind Wellbeing Allowance of BRL 250 a month on the wellbeing card. Unused balance for the checkout team carries over for 6 months.
+
+1.5 **Store management allowance amount.** CLT employees in the store management team receive a Northwind Wellbeing Allowance of BRL 200 a month on the wellbeing card. Unused balance for the store management team carries over for 6 months.
+
+1.6 **Field management allowance amount.** Temporary workers in the regional field management team receive a Northwind Wellbeing Allowance of BRL 250 a month on the wellbeing card. Unused balance for the regional field management team carries over for 3 months.
+
+1.7 **Finance office allowance amount.** CLT employees in the head office finance team receive a Northwind Wellbeing Allowance of BRL 200 a month on the wellbeing card. Unused balance for the head office finance team carries over for 3 months.
+
+1.8 **Weekend shift allowance amount.** The Wellbeing Allowance gives members of the weekend shift team BRL 200 a month; balance not used by the weekend shift team stays available for 6 months.
+
+1.9 **Fresh produce allowance amount.** Part-time employees in the fresh produce team receive a Northwind Wellbeing Allowance of BRL 150 a month on the wellbeing card. Unused balance for the fresh produce team carries over for 3 months.
+
+1.10 **Visual merchandising allowance amount.** Members of the visual merchandising team receive a Northwind Wellbeing Allowance of BRL 250 a month on the wellbeing card. Unused balance for the visual merchandising team carries over for 6 months.
+
+## 2. Gym network
+
+2.1 **Stockroom gym network.** Part-time employees in the stockroom team may use the allowance at partner gyms, pools and studios near the Porto Alegre Moinhos store and may switch provider once every 12 months. Classes outside the network are not reimbursed for the stockroom team.
+
+2.2 **Warehouse gym network.** Partner gyms, pools and studios are covered for members of the distribution center warehouse team, with one provider change every 3 months; the distribution center warehouse team are not refunded for classes outside the network.
+
+2.3 **Visual merchandising gym network.** Partner gyms, pools and studios are covered for members of the visual merchandising team, with one provider change every 12 months; the visual merchandising team are not refunded for classes outside the network.
+
+2.4 **Fresh produce gym network.** Partner gyms, pools and studios are covered for CLT employees in the fresh produce team, with one provider change every 12 months; the fresh produce team are not refunded for classes outside the network.
+
+2.5 **Forklift gym network.** Partner gyms, pools and studios are covered for members of the forklift operator team, with one provider change every 12 months; the forklift operator team are not refunded for classes outside the network.
+
+2.6 **Bakery gym network.** CLT employees in the bakery team may use the allowance at partner gyms, pools and studios near the Campinas distribution center and may switch provider once every 6 months. Classes outside the network are not reimbursed for the bakery team.
+
+2.7 **IT support gym network.** Partner gyms, pools and studios are covered for temporary workers in the IT support desk team, with one provider change every 6 months; the IT support desk team are not refunded for classes outside the network.
+
+2.8 **Loss prevention gym network.** CLT employees in the loss prevention team may use the allowance at partner gyms, pools and studios near the Recife Boa Viagem store and may switch provider once every 12 months. Classes outside the network are not reimbursed for the loss prevention team.
+
+2.9 **Delivery driver gym network.** Partner gyms, pools and studios are covered for members of the home delivery driver team, with one provider change every 6 months; the home delivery driver team are not refunded for classes outside the network.
+
+2.10 **Checkout gym network.** Members of the checkout team may use the allowance at partner gyms, pools and studios near the Belo Horizonte Savassi store and may switch provider once every 6 months. Classes outside the network are not reimbursed for the checkout team.
+
+## 3. Therapy sessions
+
+3.1 **Field management therapy sessions.** The allowance covers 2 online therapy sessions a month for members of the regional field management team; no manager learns whether the regional field management team use them.
+
+3.2 **Service desk therapy sessions.** The allowance covers 4 online therapy sessions a month for members of the customer service desk team; no manager learns whether the customer service desk team use them.
+
+3.3 **Warehouse therapy sessions.** Members of the distribution center warehouse team may book up to 4 online therapy sessions a month through the allowance. Sessions used by the distribution center warehouse team are confidential and never reported to managers.
+
+3.4 **IT support therapy sessions.** The allowance covers 6 online therapy sessions a month for part-time employees in the IT support desk team; no manager learns whether the IT support desk team use them.
+
+3.5 **Bakery therapy sessions.** The allowance covers 6 online therapy sessions a month for members of the bakery team; no manager learns whether the bakery team use them.
+
+3.6 **Stockroom therapy sessions.** Members of the stockroom team may book up to 4 online therapy sessions a month through the allowance. Sessions used by the stockroom team are confidential and never reported to managers.
+
+3.7 **Loss prevention therapy sessions.** CLT employees in the loss prevention team may book up to 2 online therapy sessions a month through the allowance. Sessions used by the loss prevention team are confidential and never reported to managers.
+
+3.8 **Overnight replenishment therapy sessions.** Temporary workers in the overnight replenishment team may book up to 4 online therapy sessions a month through the allowance. Sessions used by the overnight replenishment team are confidential and never reported to managers.
+
+3.9 **Butchery therapy sessions.** The allowance covers 2 online therapy sessions a month for CLT employees in the butchery counter team; no manager learns whether the butchery counter team use them.
+
+3.10 **Fresh produce therapy sessions.** CLT employees in the fresh produce team may book up to 6 online therapy sessions a month through the allowance. Sessions used by the fresh produce team are confidential and never reported to managers.
+
+## 4. Wellness apps
+
+4.1 **Delivery driver wellness apps.** Approved meditation, sleep and fitness apps are covered up to BRL 150 a year for members of the home delivery driver team; other apps used by the home delivery driver team are not refunded.
+
+4.2 **Loss prevention wellness apps.** Temporary workers in the loss prevention team may spend up to BRL 200 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the loss prevention team.
+
+4.3 **Service desk wellness apps.** Approved meditation, sleep and fitness apps are covered up to BRL 250 a year for CLT employees in the customer service desk team; other apps used by the customer service desk team are not refunded.
+
+4.4 **Forklift wellness apps.** Approved meditation, sleep and fitness apps are covered up to BRL 200 a year for temporary workers in the forklift operator team; other apps used by the forklift operator team are not refunded.
+
+4.5 **Contact center wellness apps.** Approved meditation, sleep and fitness apps are covered up to BRL 200 a year for temporary workers in the customer contact center team; other apps used by the customer contact center team are not refunded.
+
+4.6 **Field management wellness apps.** Approved meditation, sleep and fitness apps are covered up to BRL 250 a year for members of the regional field management team; other apps used by the regional field management team are not refunded.
+
+4.7 **E-commerce picking wellness apps.** Approved meditation, sleep and fitness apps are covered up to BRL 250 a year for part-time employees in the e-commerce picking team; other apps used by the e-commerce picking team are not refunded.
+
+4.8 **Store management wellness apps.** Approved meditation, sleep and fitness apps are covered up to BRL 250 a year for temporary workers in the store management team; other apps used by the store management team are not refunded.
+
+4.9 **Checkout wellness apps.** Part-time employees in the checkout team may spend up to BRL 150 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the checkout team.
+
+4.10 **Buying office wellness apps.** Part-time employees in the buying office team may spend up to BRL 200 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the buying office team.
+
+## 5. Allowance eligibility
+
+5.1 **Weekend shift allowance eligibility.** The allowance starts for members of the weekend shift team after 30 days of service and stops for the weekend shift team on the last contract day.
+
+5.2 **Service desk allowance eligibility.** Members of the customer service desk team become eligible for the allowance after 60 days of service. Eligibility for the customer service desk team ends on the last day of the contract.
+
+5.3 **Bakery allowance eligibility.** CLT employees in the bakery team become eligible for the allowance after 60 days of service. Eligibility for the bakery team ends on the last day of the contract.
+
+5.4 **IT support allowance eligibility.** Members of the IT support desk team become eligible for the allowance after 30 days of service. Eligibility for the IT support desk team ends on the last day of the contract.
+
+5.5 **Forklift allowance eligibility.** Part-time employees in the forklift operator team become eligible for the allowance after 90 days of service. Eligibility for the forklift operator team ends on the last day of the contract.
+
+5.6 **Field management allowance eligibility.** The allowance starts for temporary workers in the regional field management team after 60 days of service and stops for the regional field management team on the last contract day.
+
+5.7 **Buying office allowance eligibility.** CLT employees in the buying office team become eligible for the allowance after 30 days of service. Eligibility for the buying office team ends on the last day of the contract.
+
+5.8 **Contact center allowance eligibility.** Part-time employees in the customer contact center team become eligible for the allowance after 30 days of service. Eligibility for the customer contact center team ends on the last day of the contract.
+
+5.9 **Stockroom allowance eligibility.** The allowance starts for temporary workers in the stockroom team after 90 days of service and stops for the stockroom team on the last contract day.
+
+5.10 **Warehouse allowance eligibility.** The allowance starts for part-time employees in the distribution center warehouse team after 60 days of service and stops for the distribution center warehouse team on the last contract day.
+
+## 6. Dependant cover
+
+6.1 **Buying office dependant cover.** Up to 2 dependant(s) of members of the buying office team can join the plan for BRL 35 each a month; cover for dependants of the buying office team ends with the leaving month.
+
+6.2 **Field management dependant cover.** Up to 1 dependant(s) of temporary workers in the regional field management team can join the plan for BRL 35 each a month; cover for dependants of the regional field management team ends with the leaving month.
+
+6.3 **Visual merchandising dependant cover.** Up to 1 dependant(s) of CLT employees in the visual merchandising team can join the plan for BRL 45 each a month; cover for dependants of the visual merchandising team ends with the leaving month.
+
+6.4 **Loss prevention dependant cover.** Part-time employees in the loss prevention team may add up to 3 dependant(s) to the wellbeing plan at BRL 40 per dependant a month, deducted from pay. Dependants of the loss prevention team keep access until the end of the leaving month.
+
+6.5 **Butchery dependant cover.** Up to 2 dependant(s) of members of the butchery counter team can join the plan for BRL 45 each a month; cover for dependants of the butchery counter team ends with the leaving month.
+
+6.6 **Forklift dependant cover.** Members of the forklift operator team may add up to 1 dependant(s) to the wellbeing plan at BRL 40 per dependant a month, deducted from pay. Dependants of the forklift operator team keep access until the end of the leaving month.
+
+6.7 **Bakery dependant cover.** Members of the bakery team may add up to 3 dependant(s) to the wellbeing plan at BRL 40 per dependant a month, deducted from pay. Dependants of the bakery team keep access until the end of the leaving month.
+
+6.8 **IT support dependant cover.** Up to 1 dependant(s) of CLT employees in the IT support desk team can join the plan for BRL 35 each a month; cover for dependants of the IT support desk team ends with the leaving month.
+
+6.9 **E-commerce picking dependant cover.** Up to 1 dependant(s) of members of the e-commerce picking team can join the plan for BRL 40 each a month; cover for dependants of the e-commerce picking team ends with the leaving month.
+
+6.10 **Warehouse dependant cover.** Members of the distribution center warehouse team may add up to 1 dependant(s) to the wellbeing plan at BRL 35 per dependant a month, deducted from pay. Dependants of the distribution center warehouse team keep access until the end of the leaving month.
+
+## 7. Usage confidentiality
+
+7.1 **Butchery usage confidentiality.** Northwind receives only aggregated usage data for the butchery counter team from the wellbeing partner, with a minimum group of 50 people. Managers of the butchery counter team may not ask anyone whether they use the allowance.
+
+7.2 **Service desk usage confidentiality.** Usage data on the customer service desk team reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.3 **Buying office usage confidentiality.** Northwind receives only aggregated usage data for the buying office team from the wellbeing partner, with a minimum group of 50 people. Managers of the buying office team may not ask anyone whether they use the allowance.
+
+7.4 **Visual merchandising usage confidentiality.** Usage data on the visual merchandising team reaches Northwind only in groups of 30 or more, and no manager asks whether a person uses the allowance.
+
+7.5 **Checkout usage confidentiality.** Usage data on the checkout team reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.6 **Field management usage confidentiality.** Usage data on the regional field management team reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.7 **Fresh produce usage confidentiality.** Northwind receives only aggregated usage data for the fresh produce team from the wellbeing partner, with a minimum group of 50 people. Managers of the fresh produce team may not ask anyone whether they use the allowance.
+
+7.8 **Loss prevention usage confidentiality.** Northwind receives only aggregated usage data for the loss prevention team from the wellbeing partner, with a minimum group of 30 people. Managers of the loss prevention team may not ask anyone whether they use the allowance.
+
+7.9 **Contact center usage confidentiality.** Northwind receives only aggregated usage data for the customer contact center team from the wellbeing partner, with a minimum group of 30 people. Managers of the customer contact center team may not ask anyone whether they use the allowance.
+
+7.10 **Stockroom usage confidentiality.** Northwind receives only aggregated usage data for the stockroom team from the wellbeing partner, with a minimum group of 50 people. Managers of the stockroom team may not ask anyone whether they use the allowance.
+
+## 8. Allowance during leave
+
+8.1 **Overnight replenishment allowance during leave.** The allowance continues for members of the overnight replenishment team during leave of up to 12 months; for longer leave, the overnight replenishment team get it back on return.
+
+8.2 **Weekend shift allowance during leave.** Members of the weekend shift team keep the allowance during sick, parental or unpaid leave of up to 12 months. Longer leave suspends the allowance for the weekend shift team until the return.
+
+8.3 **Finance office allowance during leave.** The allowance continues for members of the head office finance team during leave of up to 3 months; for longer leave, the head office finance team get it back on return.
+
+8.4 **Fresh produce allowance during leave.** The allowance continues for part-time employees in the fresh produce team during leave of up to 3 months; for longer leave, the fresh produce team get it back on return.
+
+8.5 **Bakery allowance during leave.** Members of the bakery team keep the allowance during sick, parental or unpaid leave of up to 6 months. Longer leave suspends the allowance for the bakery team until the return.
+
+8.6 **IT support allowance during leave.** The allowance continues for part-time employees in the IT support desk team during leave of up to 3 months; for longer leave, the IT support desk team get it back on return.
+
+8.7 **Visual merchandising allowance during leave.** Temporary workers in the visual merchandising team keep the allowance during sick, parental or unpaid leave of up to 12 months. Longer leave suspends the allowance for the visual merchandising team until the return.
+
+8.8 **Loss prevention allowance during leave.** Members of the loss prevention team keep the allowance during sick, parental or unpaid leave of up to 6 months. Longer leave suspends the allowance for the loss prevention team until the return.
+
+8.9 **Store management allowance during leave.** Temporary workers in the store management team keep the allowance during sick, parental or unpaid leave of up to 3 months. Longer leave suspends the allowance for the store management team until the return.
+
+8.10 **Butchery allowance during leave.** The allowance continues for part-time employees in the butchery counter team during leave of up to 3 months; for longer leave, the butchery counter team get it back on return.
+
+## 9. Allowance misuse
+
+9.1 **Loss prevention allowance misuse.** Use of the allowance by members of the loss prevention team outside its purpose, such as reselling gym passes, is misconduct. Misuse in the loss prevention team is reported to the HR business partner in São Paulo and the amount is recovered from pay within 3 months.
+
+9.2 **Stockroom allowance misuse.** Reselling passes or other misuse of the allowance by temporary workers in the stockroom team is misconduct; the operations director recovers the amount from the stockroom team within 6 months.
+
+9.3 **Buying office allowance misuse.** Use of the allowance by temporary workers in the buying office team outside its purpose, such as reselling gym passes, is misconduct. Misuse in the buying office team is reported to the department head and the amount is recovered from pay within 3 months.
+
+9.4 **Overnight replenishment allowance misuse.** Use of the allowance by part-time employees in the overnight replenishment team outside its purpose, such as reselling gym passes, is misconduct. Misuse in the overnight replenishment team is reported to the area manager and the amount is recovered from pay within 3 months.
+
+9.5 **Butchery allowance misuse.** Reselling passes or other misuse of the allowance by part-time employees in the butchery counter team is misconduct; the HR business partner in São Paulo recovers the amount from the butchery counter team within 3 months.
+
+9.6 **Delivery driver allowance misuse.** Use of the allowance by temporary workers in the home delivery driver team outside its purpose, such as reselling gym passes, is misconduct. Misuse in the home delivery driver team is reported to the operations director and the amount is recovered from pay within 3 months.
+
+9.7 **Contact center allowance misuse.** Reselling passes or other misuse of the allowance by CLT employees in the customer contact center team is misconduct; the area manager recovers the amount from the customer contact center team within 6 months.
+
+9.8 **Checkout allowance misuse.** Reselling passes or other misuse of the allowance by members of the checkout team is misconduct; the store manager recovers the amount from the checkout team within 3 months.
+
+9.9 **Fresh produce allowance misuse.** Use of the allowance by part-time employees in the fresh produce team outside its purpose, such as reselling gym passes, is misconduct. Misuse in the fresh produce team is reported to the HR business partner in São Paulo and the amount is recovered from pay within 3 months.
+
+9.10 **Weekend shift allowance misuse.** Use of the allowance by part-time employees in the weekend shift team outside its purpose, such as reselling gym passes, is misconduct. Misuse in the weekend shift team is reported to the department head and the amount is recovered from pay within 3 months.
+
+## 10. Manager mentions
+
+10.1 **Warehouse manager mentions.** The allowance may be mentioned to members of the distribution center warehouse team at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the distribution center warehouse team.
+
+10.2 **Store management manager mentions.** The allowance may be mentioned to part-time employees in the store management team at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the store management team.
+
+10.3 **Checkout manager mentions.** Managers of the checkout team may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the checkout team.
+
+10.4 **Weekend shift manager mentions.** The allowance may be mentioned to part-time employees in the weekend shift team at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the weekend shift team.
+
+10.5 **Stockroom manager mentions.** The allowance may be mentioned to members of the stockroom team at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the stockroom team.
+
+10.6 **Contact center manager mentions.** The allowance may be mentioned to CLT employees in the customer contact center team at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the customer contact center team.
+
+10.7 **Butchery manager mentions.** Managers of the butchery counter team may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the butchery counter team.
+
+10.8 **Field management manager mentions.** Managers of the regional field management team may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the regional field management team.
+
+10.9 **Bakery manager mentions.** The allowance may be mentioned to temporary workers in the bakery team at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the bakery team.
+
+10.10 **Loss prevention manager mentions.** Managers of the loss prevention team may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the loss prevention team.

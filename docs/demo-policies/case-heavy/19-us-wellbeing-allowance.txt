@@ -1,0 +1,225 @@
+# Northwind Wellbeing Allowance (United States)
+
+Scope: The United States only. Applies to full-time employees, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Allowance amount
+
+1.1 **Finance office allowance amount.** Members of the head office finance crew receive a Northwind Wellbeing Allowance of USD 50 a month on the wellbeing card. Unused balance for the head office finance crew carries over for 6 months.
+
+1.2 **IT support allowance amount.** Part-time employees in the IT support desk crew receive a Northwind Wellbeing Allowance of USD 60 a month on the wellbeing card. Unused balance for the IT support desk crew carries over for 3 months.
+
+1.3 **Weekend shift allowance amount.** Temporary workers in the weekend shift crew receive a Northwind Wellbeing Allowance of USD 40 a month on the wellbeing card. Unused balance for the weekend shift crew carries over for 6 months.
+
+1.4 **Delivery driver allowance amount.** The Wellbeing Allowance gives members of the home delivery driver crew USD 75 a month; balance not used by the home delivery driver crew stays available for 3 months.
+
+1.5 **Fresh produce allowance amount.** Members of the fresh produce crew receive a Northwind Wellbeing Allowance of USD 40 a month on the wellbeing card. Unused balance for the fresh produce crew carries over for 6 months.
+
+1.6 **Warehouse allowance amount.** Members of the distribution center warehouse crew receive a Northwind Wellbeing Allowance of USD 50 a month on the wellbeing card. Unused balance for the distribution center warehouse crew carries over for 6 months.
+
+1.7 **Contact center allowance amount.** Members of the customer contact center crew receive a Northwind Wellbeing Allowance of USD 40 a month on the wellbeing card. Unused balance for the customer contact center crew carries over for 3 months.
+
+1.8 **Stockroom allowance amount.** Temporary workers in the stockroom crew receive a Northwind Wellbeing Allowance of USD 60 a month on the wellbeing card. Unused balance for the stockroom crew carries over for 3 months.
+
+1.9 **Butchery allowance amount.** Part-time employees in the butchery counter crew receive a Northwind Wellbeing Allowance of USD 50 a month on the wellbeing card. Unused balance for the butchery counter crew carries over for 3 months.
+
+1.10 **Checkout allowance amount.** The Wellbeing Allowance gives full-time employees in the checkout crew USD 75 a month; balance not used by the checkout crew stays available for 6 months.
+
+## 2. Gym network
+
+2.1 **E-commerce picking gym network.** Partner gyms, pools and studios are covered for temporary workers in the e-commerce picking crew, with one provider change every 12 months; the e-commerce picking crew are not refunded for classes outside the network.
+
+2.2 **Store management gym network.** Full-time employees in the store management crew may use the allowance at partner gyms, pools and studios near the Portland Pearl store and may switch provider once every 6 months. Classes outside the network are not reimbursed for the store management crew.
+
+2.3 **Weekend shift gym network.** Partner gyms, pools and studios are covered for members of the weekend shift crew, with one provider change every 6 months; the weekend shift crew are not refunded for classes outside the network.
+
+2.4 **Stockroom gym network.** Part-time employees in the stockroom crew may use the allowance at partner gyms, pools and studios near the Columbus Easton store and may switch provider once every 3 months. Classes outside the network are not reimbursed for the stockroom crew.
+
+2.5 **Butchery gym network.** Members of the butchery counter crew may use the allowance at partner gyms, pools and studios near the Raleigh Crabtree store and may switch provider once every 6 months. Classes outside the network are not reimbursed for the butchery counter crew.
+
+2.6 **Visual merchandising gym network.** Partner gyms, pools and studios are covered for part-time employees in the visual merchandising crew, with one provider change every 12 months; the visual merchandising crew are not refunded for classes outside the network.
+
+2.7 **IT support gym network.** Partner gyms, pools and studios are covered for full-time employees in the IT support desk crew, with one provider change every 3 months; the IT support desk crew are not refunded for classes outside the network.
+
+2.8 **Finance office gym network.** Partner gyms, pools and studios are covered for temporary workers in the head office finance crew, with one provider change every 3 months; the head office finance crew are not refunded for classes outside the network.
+
+2.9 **Field management gym network.** Partner gyms, pools and studios are covered for members of the regional field management crew, with one provider change every 12 months; the regional field management crew are not refunded for classes outside the network.
+
+2.10 **Bakery gym network.** Partner gyms, pools and studios are covered for temporary workers in the bakery crew, with one provider change every 12 months; the bakery crew are not refunded for classes outside the network.
+
+## 3. Therapy sessions
+
+3.1 **Delivery driver therapy sessions.** Members of the home delivery driver crew may book up to 6 online therapy sessions a month through the allowance. Sessions used by the home delivery driver crew are confidential and never reported to managers.
+
+3.2 **Service desk therapy sessions.** The allowance covers 4 online therapy sessions a month for part-time employees in the customer service desk crew; no manager learns whether the customer service desk crew use them.
+
+3.3 **IT support therapy sessions.** Members of the IT support desk crew may book up to 2 online therapy sessions a month through the allowance. Sessions used by the IT support desk crew are confidential and never reported to managers.
+
+3.4 **Fresh produce therapy sessions.** Members of the fresh produce crew may book up to 4 online therapy sessions a month through the allowance. Sessions used by the fresh produce crew are confidential and never reported to managers.
+
+3.5 **Visual merchandising therapy sessions.** The allowance covers 2 online therapy sessions a month for temporary workers in the visual merchandising crew; no manager learns whether the visual merchandising crew use them.
+
+3.6 **Butchery therapy sessions.** The allowance covers 4 online therapy sessions a month for temporary workers in the butchery counter crew; no manager learns whether the butchery counter crew use them.
+
+3.7 **Weekend shift therapy sessions.** Full-time employees in the weekend shift crew may book up to 4 online therapy sessions a month through the allowance. Sessions used by the weekend shift crew are confidential and never reported to managers.
+
+3.8 **Field management therapy sessions.** The allowance covers 6 online therapy sessions a month for temporary workers in the regional field management crew; no manager learns whether the regional field management crew use them.
+
+3.9 **Buying office therapy sessions.** Part-time employees in the buying office crew may book up to 6 online therapy sessions a month through the allowance. Sessions used by the buying office crew are confidential and never reported to managers.
+
+3.10 **Stockroom therapy sessions.** The allowance covers 4 online therapy sessions a month for temporary workers in the stockroom crew; no manager learns whether the stockroom crew use them.
+
+## 4. Wellness apps
+
+4.1 **Bakery wellness apps.** Temporary workers in the bakery crew may spend up to USD 50 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the bakery crew.
+
+4.2 **Loss prevention wellness apps.** Approved meditation, sleep and fitness apps are covered up to USD 50 a year for members of the loss prevention crew; other apps used by the loss prevention crew are not refunded.
+
+4.3 **Forklift wellness apps.** Approved meditation, sleep and fitness apps are covered up to USD 75 a year for temporary workers in the forklift operator crew; other apps used by the forklift operator crew are not refunded.
+
+4.4 **IT support wellness apps.** Members of the IT support desk crew may spend up to USD 50 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the IT support desk crew.
+
+4.5 **Visual merchandising wellness apps.** Temporary workers in the visual merchandising crew may spend up to USD 60 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the visual merchandising crew.
+
+4.6 **Stockroom wellness apps.** Approved meditation, sleep and fitness apps are covered up to USD 75 a year for full-time employees in the stockroom crew; other apps used by the stockroom crew are not refunded.
+
+4.7 **Service desk wellness apps.** Members of the customer service desk crew may spend up to USD 60 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the customer service desk crew.
+
+4.8 **Warehouse wellness apps.** Approved meditation, sleep and fitness apps are covered up to USD 75 a year for members of the distribution center warehouse crew; other apps used by the distribution center warehouse crew are not refunded.
+
+4.9 **Overnight replenishment wellness apps.** Temporary workers in the overnight replenishment crew may spend up to USD 75 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the overnight replenishment crew.
+
+4.10 **Field management wellness apps.** Temporary workers in the regional field management crew may spend up to USD 40 of the allowance a year on approved meditation, sleep and fitness apps. Apps not on the approved list are not reimbursed for the regional field management crew.
+
+## 5. Allowance eligibility
+
+5.1 **Overnight replenishment allowance eligibility.** The allowance starts for members of the overnight replenishment crew after 30 days of service and stops for the overnight replenishment crew on the last contract day.
+
+5.2 **Field management allowance eligibility.** Part-time employees in the regional field management crew become eligible for the allowance after 30 days of service. Eligibility for the regional field management crew ends on the last day of the contract.
+
+5.3 **E-commerce picking allowance eligibility.** Temporary workers in the e-commerce picking crew become eligible for the allowance after 90 days of service. Eligibility for the e-commerce picking crew ends on the last day of the contract.
+
+5.4 **Forklift allowance eligibility.** Full-time employees in the forklift operator crew become eligible for the allowance after 60 days of service. Eligibility for the forklift operator crew ends on the last day of the contract.
+
+5.5 **Finance office allowance eligibility.** The allowance starts for members of the head office finance crew after 60 days of service and stops for the head office finance crew on the last contract day.
+
+5.6 **Buying office allowance eligibility.** The allowance starts for full-time employees in the buying office crew after 30 days of service and stops for the buying office crew on the last contract day.
+
+5.7 **Contact center allowance eligibility.** Members of the customer contact center crew become eligible for the allowance after 30 days of service. Eligibility for the customer contact center crew ends on the last day of the contract.
+
+5.8 **Fresh produce allowance eligibility.** Members of the fresh produce crew become eligible for the allowance after 30 days of service. Eligibility for the fresh produce crew ends on the last day of the contract.
+
+5.9 **Weekend shift allowance eligibility.** The allowance starts for part-time employees in the weekend shift crew after 60 days of service and stops for the weekend shift crew on the last contract day.
+
+5.10 **Visual merchandising allowance eligibility.** The allowance starts for members of the visual merchandising crew after 30 days of service and stops for the visual merchandising crew on the last contract day.
+
+## 6. Dependant cover
+
+6.1 **Field management dependant cover.** Members of the regional field management crew may add up to 3 dependant(s) to the wellbeing plan at USD 12 per dependant a month, deducted from pay. Dependants of the regional field management crew keep access until the end of the leaving month.
+
+6.2 **Loss prevention dependant cover.** Up to 2 dependant(s) of members of the loss prevention crew can join the plan for USD 10 each a month; cover for dependants of the loss prevention crew ends with the leaving month.
+
+6.3 **Store management dependant cover.** Full-time employees in the store management crew may add up to 3 dependant(s) to the wellbeing plan at USD 15 per dependant a month, deducted from pay. Dependants of the store management crew keep access until the end of the leaving month.
+
+6.4 **Warehouse dependant cover.** Up to 2 dependant(s) of members of the distribution center warehouse crew can join the plan for USD 12 each a month; cover for dependants of the distribution center warehouse crew ends with the leaving month.
+
+6.5 **Delivery driver dependant cover.** Members of the home delivery driver crew may add up to 3 dependant(s) to the wellbeing plan at USD 15 per dependant a month, deducted from pay. Dependants of the home delivery driver crew keep access until the end of the leaving month.
+
+6.6 **Finance office dependant cover.** Part-time employees in the head office finance crew may add up to 3 dependant(s) to the wellbeing plan at USD 12 per dependant a month, deducted from pay. Dependants of the head office finance crew keep access until the end of the leaving month.
+
+6.7 **Buying office dependant cover.** Members of the buying office crew may add up to 2 dependant(s) to the wellbeing plan at USD 10 per dependant a month, deducted from pay. Dependants of the buying office crew keep access until the end of the leaving month.
+
+6.8 **Fresh produce dependant cover.** Up to 1 dependant(s) of part-time employees in the fresh produce crew can join the plan for USD 10 each a month; cover for dependants of the fresh produce crew ends with the leaving month.
+
+6.9 **Checkout dependant cover.** Up to 2 dependant(s) of members of the checkout crew can join the plan for USD 12 each a month; cover for dependants of the checkout crew ends with the leaving month.
+
+6.10 **Bakery dependant cover.** Full-time employees in the bakery crew may add up to 3 dependant(s) to the wellbeing plan at USD 12 per dependant a month, deducted from pay. Dependants of the bakery crew keep access until the end of the leaving month.
+
+## 7. Usage confidentiality
+
+7.1 **Buying office usage confidentiality.** Northwind receives only aggregated usage data for the buying office crew from the wellbeing partner, with a minimum group of 50 people. Managers of the buying office crew may not ask anyone whether they use the allowance.
+
+7.2 **Visual merchandising usage confidentiality.** Usage data on the visual merchandising crew reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.3 **Loss prevention usage confidentiality.** Usage data on the loss prevention crew reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.4 **IT support usage confidentiality.** Northwind receives only aggregated usage data for the IT support desk crew from the wellbeing partner, with a minimum group of 30 people. Managers of the IT support desk crew may not ask anyone whether they use the allowance.
+
+7.5 **Fresh produce usage confidentiality.** Usage data on the fresh produce crew reaches Northwind only in groups of 30 or more, and no manager asks whether a person uses the allowance.
+
+7.6 **Bakery usage confidentiality.** Northwind receives only aggregated usage data for the bakery crew from the wellbeing partner, with a minimum group of 30 people. Managers of the bakery crew may not ask anyone whether they use the allowance.
+
+7.7 **Delivery driver usage confidentiality.** Northwind receives only aggregated usage data for the home delivery driver crew from the wellbeing partner, with a minimum group of 50 people. Managers of the home delivery driver crew may not ask anyone whether they use the allowance.
+
+7.8 **Overnight replenishment usage confidentiality.** Northwind receives only aggregated usage data for the overnight replenishment crew from the wellbeing partner, with a minimum group of 50 people. Managers of the overnight replenishment crew may not ask anyone whether they use the allowance.
+
+7.9 **Service desk usage confidentiality.** Usage data on the customer service desk crew reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+7.10 **E-commerce picking usage confidentiality.** Usage data on the e-commerce picking crew reaches Northwind only in groups of 50 or more, and no manager asks whether a person uses the allowance.
+
+## 8. Allowance during leave
+
+8.1 **Bakery allowance during leave.** The allowance continues for members of the bakery crew during leave of up to 12 months; for longer leave, the bakery crew get it back on return.
+
+8.2 **Fresh produce allowance during leave.** Full-time employees in the fresh produce crew keep the allowance during sick, parental or unpaid leave of up to 6 months. Longer leave suspends the allowance for the fresh produce crew until the return.
+
+8.3 **Visual merchandising allowance during leave.** Part-time employees in the visual merchandising crew keep the allowance during sick, parental or unpaid leave of up to 3 months. Longer leave suspends the allowance for the visual merchandising crew until the return.
+
+8.4 **Buying office allowance during leave.** Members of the buying office crew keep the allowance during sick, parental or unpaid leave of up to 12 months. Longer leave suspends the allowance for the buying office crew until the return.
+
+8.5 **Warehouse allowance during leave.** The allowance continues for full-time employees in the distribution center warehouse crew during leave of up to 3 months; for longer leave, the distribution center warehouse crew get it back on return.
+
+8.6 **Stockroom allowance during leave.** The allowance continues for temporary workers in the stockroom crew during leave of up to 6 months; for longer leave, the stockroom crew get it back on return.
+
+8.7 **Store management allowance during leave.** The allowance continues for full-time employees in the store management crew during leave of up to 3 months; for longer leave, the store management crew get it back on return.
+
+8.8 **Delivery driver allowance during leave.** Members of the home delivery driver crew keep the allowance during sick, parental or unpaid leave of up to 3 months. Longer leave suspends the allowance for the home delivery driver crew until the return.
+
+8.9 **Contact center allowance during leave.** The allowance continues for full-time employees in the customer contact center crew during leave of up to 6 months; for longer leave, the customer contact center crew get it back on return.
+
+8.10 **Butchery allowance during leave.** The allowance continues for members of the butchery counter crew during leave of up to 12 months; for longer leave, the butchery counter crew get it back on return.
+
+## 9. Allowance misuse
+
+9.1 **Delivery driver allowance misuse.** Use of the allowance by temporary workers in the home delivery driver crew outside its purpose, such as reselling gym passes, is misconduct. Misuse in the home delivery driver crew is reported to the store manager and the amount is recovered from pay within 6 months.
+
+9.2 **IT support allowance misuse.** Reselling passes or other misuse of the allowance by members of the IT support desk crew is misconduct; the area manager recovers the amount from the IT support desk crew within 6 months.
+
+9.3 **Finance office allowance misuse.** Reselling passes or other misuse of the allowance by full-time employees in the head office finance crew is misconduct; the operations director recovers the amount from the head office finance crew within 3 months.
+
+9.4 **Buying office allowance misuse.** Use of the allowance by temporary workers in the buying office crew outside its purpose, such as reselling gym passes, is misconduct. Misuse in the buying office crew is reported to the operations director and the amount is recovered from pay within 3 months.
+
+9.5 **Fresh produce allowance misuse.** Use of the allowance by part-time employees in the fresh produce crew outside its purpose, such as reselling gym passes, is misconduct. Misuse in the fresh produce crew is reported to the area manager and the amount is recovered from pay within 3 months.
+
+9.6 **Overnight replenishment allowance misuse.** Use of the allowance by members of the overnight replenishment crew outside its purpose, such as reselling gym passes, is misconduct. Misuse in the overnight replenishment crew is reported to the HR business partner in Austin and the amount is recovered from pay within 6 months.
+
+9.7 **Store management allowance misuse.** Use of the allowance by temporary workers in the store management crew outside its purpose, such as reselling gym passes, is misconduct. Misuse in the store management crew is reported to the department head and the amount is recovered from pay within 6 months.
+
+9.8 **Visual merchandising allowance misuse.** Use of the allowance by members of the visual merchandising crew outside its purpose, such as reselling gym passes, is misconduct. Misuse in the visual merchandising crew is reported to the operations director and the amount is recovered from pay within 3 months.
+
+9.9 **Stockroom allowance misuse.** Use of the allowance by members of the stockroom crew outside its purpose, such as reselling gym passes, is misconduct. Misuse in the stockroom crew is reported to the HR business partner in Austin and the amount is recovered from pay within 3 months.
+
+9.10 **E-commerce picking allowance misuse.** Reselling passes or other misuse of the allowance by full-time employees in the e-commerce picking crew is misconduct; the department head recovers the amount from the e-commerce picking crew within 6 months.
+
+## 10. Manager mentions
+
+10.1 **Weekend shift manager mentions.** Managers of the weekend shift crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the weekend shift crew.
+
+10.2 **Warehouse manager mentions.** Managers of the distribution center warehouse crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the distribution center warehouse crew.
+
+10.3 **E-commerce picking manager mentions.** Managers of the e-commerce picking crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the e-commerce picking crew.
+
+10.4 **IT support manager mentions.** The allowance may be mentioned to members of the IT support desk crew at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the IT support desk crew.
+
+10.5 **Bakery manager mentions.** Managers of the bakery crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the bakery crew.
+
+10.6 **Loss prevention manager mentions.** Managers of the loss prevention crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the loss prevention crew.
+
+10.7 **Service desk manager mentions.** Managers of the customer service desk crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the customer service desk crew.
+
+10.8 **Fresh produce manager mentions.** The allowance may be mentioned to full-time employees in the fresh produce crew at onboarding or after an intense period, with no assumptions about health; mentions are not recorded in the files of the fresh produce crew.
+
+10.9 **Forklift manager mentions.** Managers of the forklift operator crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the forklift operator crew.
+
+10.10 **Visual merchandising manager mentions.** Managers of the visual merchandising crew may mention the allowance at onboarding and in 1:1s after busy periods, without assumptions about anyone's health. They never note such mentions in the performance records of the visual merchandising crew.

@@ -1,0 +1,225 @@
+# Northwind Retail — Time Off: Stores (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Vacation requests
+
+1.1 **Bakery vacation requests.** Vacation for members of the bakery team is booked through the HR app no later than 15 days in advance; the HR business partner in São Paulo replies to the bakery team within 3 working days.
+
+1.2 **Butchery vacation requests.** Members of the butchery counter team request vacation in the HR app at least 20 days before the first day off. The store manager answers within 3 working days, and a request from the butchery counter team left unanswered by then is escalated to HR.
+
+1.3 **Checkout vacation requests.** Vacation for CLT employees in the checkout team is booked through the HR app no later than 15 days in advance; the area manager replies to the checkout team within 5 working days.
+
+1.4 **Fresh produce vacation requests.** Temporary workers in the fresh produce team request vacation in the HR app at least 30 days before the first day off. The operations director answers within 3 working days, and a request from the fresh produce team left unanswered by then is escalated to HR.
+
+1.5 **Stockroom vacation requests.** Vacation for part-time employees in the stockroom team is booked through the HR app no later than 20 days in advance; the HR business partner in São Paulo replies to the stockroom team within 5 working days.
+
+1.6 **Service desk vacation requests.** Vacation for part-time employees in the customer service desk team is booked through the HR app no later than 15 days in advance; the store manager replies to the customer service desk team within 5 working days.
+
+1.7 **Visual merchandising vacation requests.** Part-time employees in the visual merchandising team request vacation in the HR app at least 20 days before the first day off. The department head answers within 7 working days, and a request from the visual merchandising team left unanswered by then is escalated to HR.
+
+1.8 **Loss prevention vacation requests.** Vacation for members of the loss prevention team is booked through the HR app no later than 30 days in advance; the store manager replies to the loss prevention team within 7 working days.
+
+1.9 **Store management vacation requests.** Members of the store management team request vacation in the HR app at least 15 days before the first day off. The area manager answers within 3 working days, and a request from the store management team left unanswered by then is escalated to HR.
+
+1.10 **Weekend shift vacation requests.** Part-time employees in the weekend shift team request vacation in the HR app at least 20 days before the first day off. The operations director answers within 7 working days, and a request from the weekend shift team left unanswered by then is escalated to HR.
+
+## 2. Peak season blackout
+
+2.1 **Bakery peak season blackout.** CLT employees in the bakery team may not take vacation during the 2 weeks before the year-end holidays at the Salvador Barra store. Exceptions for the bakery team need written approval from the operations director.
+
+2.2 **Butchery peak season blackout.** Part-time employees in the butchery counter team may not take vacation during the 4 weeks before the year-end holidays at the Salvador Barra store. Exceptions for the butchery counter team need written approval from the area manager.
+
+2.3 **Checkout peak season blackout.** Temporary workers in the checkout team may not take vacation during the 4 weeks before the year-end holidays at the Belo Horizonte Savassi store. Exceptions for the checkout team need written approval from the HR business partner in São Paulo.
+
+2.4 **Fresh produce peak season blackout.** No vacation is granted to CLT employees in the fresh produce team in the 4 weeks before the year-end holidays; the operations director may allow an exception for the fresh produce team in writing.
+
+2.5 **Stockroom peak season blackout.** No vacation is granted to temporary workers in the stockroom team in the 4 weeks before the year-end holidays; the department head may allow an exception for the stockroom team in writing.
+
+2.6 **Service desk peak season blackout.** Part-time employees in the customer service desk team may not take vacation during the 2 weeks before the year-end holidays at the Belo Horizonte Savassi store. Exceptions for the customer service desk team need written approval from the HR business partner in São Paulo.
+
+2.7 **Visual merchandising peak season blackout.** No vacation is granted to CLT employees in the visual merchandising team in the 2 weeks before the year-end holidays; the store manager may allow an exception for the visual merchandising team in writing.
+
+2.8 **Loss prevention peak season blackout.** No vacation is granted to part-time employees in the loss prevention team in the 3 weeks before the year-end holidays; the area manager may allow an exception for the loss prevention team in writing.
+
+2.9 **Store management peak season blackout.** No vacation is granted to CLT employees in the store management team in the 3 weeks before the year-end holidays; the area manager may allow an exception for the store management team in writing.
+
+2.10 **Weekend shift peak season blackout.** CLT employees in the weekend shift team may not take vacation during the 3 weeks before the year-end holidays at the São Paulo Paulista store. Exceptions for the weekend shift team need written approval from the department head.
+
+## 3. Vacation carry-over
+
+3.1 **Bakery vacation carry-over.** Temporary workers in the bakery team may carry up to 10 unused vacation days into the next year. Days carried over by the bakery team must be taken within the first 3 months.
+
+3.2 **Butchery vacation carry-over.** Up to 5 vacation days of members of the butchery counter team may move to the following year, to be used by the butchery counter team within 6 months.
+
+3.3 **Checkout vacation carry-over.** CLT employees in the checkout team may carry up to 10 unused vacation days into the next year. Days carried over by the checkout team must be taken within the first 6 months.
+
+3.4 **Fresh produce vacation carry-over.** Up to 5 vacation days of part-time employees in the fresh produce team may move to the following year, to be used by the fresh produce team within 3 months.
+
+3.5 **Stockroom vacation carry-over.** Up to 10 vacation days of members of the stockroom team may move to the following year, to be used by the stockroom team within 6 months.
+
+3.6 **Service desk vacation carry-over.** Members of the customer service desk team may carry up to 5 unused vacation days into the next year. Days carried over by the customer service desk team must be taken within the first 3 months.
+
+3.7 **Visual merchandising vacation carry-over.** Up to 3 vacation days of members of the visual merchandising team may move to the following year, to be used by the visual merchandising team within 3 months.
+
+3.8 **Loss prevention vacation carry-over.** Up to 5 vacation days of temporary workers in the loss prevention team may move to the following year, to be used by the loss prevention team within 6 months.
+
+3.9 **Store management vacation carry-over.** Part-time employees in the store management team may carry up to 3 unused vacation days into the next year. Days carried over by the store management team must be taken within the first 6 months.
+
+3.10 **Weekend shift vacation carry-over.** Up to 10 vacation days of members of the weekend shift team may move to the following year, to be used by the weekend shift team within 3 months.
+
+## 4. Public holiday work
+
+4.1 **Bakery public holiday work.** Work on a public holiday by temporary workers in the bakery team is paid at a 100% premium; instead, the bakery team may take a day off within 30 days.
+
+4.2 **Butchery public holiday work.** CLT employees in the butchery counter team who work on a public holiday receive a 50% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the butchery counter team.
+
+4.3 **Checkout public holiday work.** Part-time employees in the checkout team who work on a public holiday receive a 100% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the checkout team.
+
+4.4 **Fresh produce public holiday work.** Members of the fresh produce team who work on a public holiday receive a 50% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the fresh produce team.
+
+4.5 **Stockroom public holiday work.** Members of the stockroom team who work on a public holiday receive a 100% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the stockroom team.
+
+4.6 **Service desk public holiday work.** CLT employees in the customer service desk team who work on a public holiday receive a 100% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the customer service desk team.
+
+4.7 **Visual merchandising public holiday work.** Work on a public holiday by CLT employees in the visual merchandising team is paid at a 100% premium; instead, the visual merchandising team may take a day off within 60 days.
+
+4.8 **Loss prevention public holiday work.** Part-time employees in the loss prevention team who work on a public holiday receive a 100% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the loss prevention team.
+
+4.9 **Store management public holiday work.** CLT employees in the store management team who work on a public holiday receive a 50% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the store management team.
+
+4.10 **Weekend shift public holiday work.** Part-time employees in the weekend shift team who work on a public holiday receive a 50% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the weekend shift team.
+
+## 5. Parental leave notice
+
+5.1 **Bakery parental leave notice.** Temporary workers in the bakery team tell the operations director about planned parental leave at least 12 weeks before it starts, so cover for the bakery team can be planned.
+
+5.2 **Butchery parental leave notice.** Planned parental leave of members of the butchery counter team is notified 8 weeks in advance; the manager of the butchery counter team arranges cover and asks for no medical details.
+
+5.3 **Checkout parental leave notice.** Planned parental leave of part-time employees in the checkout team is notified 8 weeks in advance; the manager of the checkout team arranges cover and asks for no medical details.
+
+5.4 **Fresh produce parental leave notice.** Planned parental leave of temporary workers in the fresh produce team is notified 8 weeks in advance; the manager of the fresh produce team arranges cover and asks for no medical details.
+
+5.5 **Stockroom parental leave notice.** Planned parental leave of part-time employees in the stockroom team is notified 4 weeks in advance; the manager of the stockroom team arranges cover and asks for no medical details.
+
+5.6 **Service desk parental leave notice.** Planned parental leave of part-time employees in the customer service desk team is notified 4 weeks in advance; the manager of the customer service desk team arranges cover and asks for no medical details.
+
+5.7 **Visual merchandising parental leave notice.** Temporary workers in the visual merchandising team tell the store manager about planned parental leave at least 12 weeks before it starts, so cover for the visual merchandising team can be planned.
+
+5.8 **Loss prevention parental leave notice.** Part-time employees in the loss prevention team tell the store manager about planned parental leave at least 12 weeks before it starts, so cover for the loss prevention team can be planned.
+
+5.9 **Store management parental leave notice.** Members of the store management team tell the operations director about planned parental leave at least 8 weeks before it starts, so cover for the store management team can be planned.
+
+5.10 **Weekend shift parental leave notice.** Part-time employees in the weekend shift team tell the area manager about planned parental leave at least 8 weeks before it starts, so cover for the weekend shift team can be planned.
+
+## 6. Bereavement leave
+
+6.1 **Bakery bereavement leave.** Part-time employees in the bakery team receive 5 paid days off after the death of a spouse, partner, child or parent, and 1 day(s) for a grandparent or sibling. No document is asked of the bakery team within those limits.
+
+6.2 **Butchery bereavement leave.** After the death of a close family member, members of the butchery counter team get 2 paid days off (2 day(s) for a grandparent or sibling); longer absences in the butchery counter team are agreed with the area manager.
+
+6.3 **Checkout bereavement leave.** After the death of a close family member, members of the checkout team get 3 paid days off (1 day(s) for a grandparent or sibling); longer absences in the checkout team are agreed with the department head.
+
+6.4 **Fresh produce bereavement leave.** Part-time employees in the fresh produce team receive 5 paid days off after the death of a spouse, partner, child or parent, and 2 day(s) for a grandparent or sibling. No document is asked of the fresh produce team within those limits.
+
+6.5 **Stockroom bereavement leave.** After the death of a close family member, part-time employees in the stockroom team get 5 paid days off (1 day(s) for a grandparent or sibling); longer absences in the stockroom team are agreed with the operations director.
+
+6.6 **Service desk bereavement leave.** Part-time employees in the customer service desk team receive 2 paid days off after the death of a spouse, partner, child or parent, and 2 day(s) for a grandparent or sibling. No document is asked of the customer service desk team within those limits.
+
+6.7 **Visual merchandising bereavement leave.** After the death of a close family member, temporary workers in the visual merchandising team get 3 paid days off (2 day(s) for a grandparent or sibling); longer absences in the visual merchandising team are agreed with the store manager.
+
+6.8 **Loss prevention bereavement leave.** Part-time employees in the loss prevention team receive 5 paid days off after the death of a spouse, partner, child or parent, and 2 day(s) for a grandparent or sibling. No document is asked of the loss prevention team within those limits.
+
+6.9 **Store management bereavement leave.** After the death of a close family member, members of the store management team get 5 paid days off (1 day(s) for a grandparent or sibling); longer absences in the store management team are agreed with the area manager.
+
+6.10 **Weekend shift bereavement leave.** After the death of a close family member, part-time employees in the weekend shift team get 2 paid days off (2 day(s) for a grandparent or sibling); longer absences in the weekend shift team are agreed with the department head.
+
+## 7. Wedding leave
+
+7.1 **Bakery wedding leave.** Members of the bakery team receive 5 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The department head approves the dates for the bakery team.
+
+7.2 **Butchery wedding leave.** CLT employees in the butchery counter team receive 3 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The store manager approves the dates for the butchery counter team.
+
+7.3 **Checkout wedding leave.** For a wedding or civil partnership, members of the checkout team get 4 paid days, used within 30 days; dates in the checkout team are approved by the area manager.
+
+7.4 **Fresh produce wedding leave.** Members of the fresh produce team receive 4 consecutive paid days off for their wedding or civil partnership, taken within 60 days of the event. The HR business partner in São Paulo approves the dates for the fresh produce team.
+
+7.5 **Stockroom wedding leave.** For a wedding or civil partnership, members of the stockroom team get 3 paid days, used within 60 days; dates in the stockroom team are approved by the store manager.
+
+7.6 **Service desk wedding leave.** Members of the customer service desk team receive 3 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The department head approves the dates for the customer service desk team.
+
+7.7 **Visual merchandising wedding leave.** For a wedding or civil partnership, part-time employees in the visual merchandising team get 3 paid days, used within 60 days; dates in the visual merchandising team are approved by the store manager.
+
+7.8 **Loss prevention wedding leave.** CLT employees in the loss prevention team receive 5 consecutive paid days off for their wedding or civil partnership, taken within 60 days of the event. The store manager approves the dates for the loss prevention team.
+
+7.9 **Store management wedding leave.** CLT employees in the store management team receive 5 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The store manager approves the dates for the store management team.
+
+7.10 **Weekend shift wedding leave.** For a wedding or civil partnership, members of the weekend shift team get 3 paid days, used within 60 days; dates in the weekend shift team are approved by the store manager.
+
+## 8. Half-day leave
+
+8.1 **Bakery half-day leave.** Part-time employees in the bakery team may split up to 6 vacation days a year into half days, booked at least 3 days ahead. Half days are not available to the bakery team during inventory weeks.
+
+8.2 **Butchery half-day leave.** Up to 2 vacation days a year may be taken as half days by part-time employees in the butchery counter team, with 2 days' notice; the butchery counter team cannot book half days in inventory weeks.
+
+8.3 **Checkout half-day leave.** Up to 4 vacation days a year may be taken as half days by members of the checkout team, with 2 days' notice; the checkout team cannot book half days in inventory weeks.
+
+8.4 **Fresh produce half-day leave.** Up to 6 vacation days a year may be taken as half days by temporary workers in the fresh produce team, with 3 days' notice; the fresh produce team cannot book half days in inventory weeks.
+
+8.5 **Stockroom half-day leave.** Up to 2 vacation days a year may be taken as half days by members of the stockroom team, with 3 days' notice; the stockroom team cannot book half days in inventory weeks.
+
+8.6 **Service desk half-day leave.** CLT employees in the customer service desk team may split up to 6 vacation days a year into half days, booked at least 2 days ahead. Half days are not available to the customer service desk team during inventory weeks.
+
+8.7 **Visual merchandising half-day leave.** Temporary workers in the visual merchandising team may split up to 6 vacation days a year into half days, booked at least 2 days ahead. Half days are not available to the visual merchandising team during inventory weeks.
+
+8.8 **Loss prevention half-day leave.** Members of the loss prevention team may split up to 2 vacation days a year into half days, booked at least 3 days ahead. Half days are not available to the loss prevention team during inventory weeks.
+
+8.9 **Store management half-day leave.** Up to 4 vacation days a year may be taken as half days by members of the store management team, with 2 days' notice; the store management team cannot book half days in inventory weeks.
+
+8.10 **Weekend shift half-day leave.** Up to 4 vacation days a year may be taken as half days by CLT employees in the weekend shift team, with 2 days' notice; the weekend shift team cannot book half days in inventory weeks.
+
+## 9. Unpaid leave
+
+9.1 **Bakery unpaid leave.** Unpaid leave of up to 8 weeks is open to members of the bakery team after 6 months of service; the store manager answers the bakery team within 10 days.
+
+9.2 **Butchery unpaid leave.** Unpaid leave of up to 12 weeks is open to members of the butchery counter team after 24 months of service; the store manager answers the butchery counter team within 15 days.
+
+9.3 **Checkout unpaid leave.** Unpaid leave of up to 8 weeks is open to temporary workers in the checkout team after 6 months of service; the department head answers the checkout team within 10 days.
+
+9.4 **Fresh produce unpaid leave.** Temporary workers in the fresh produce team with at least 24 months of service may ask for unpaid leave of up to 4 weeks. The area manager decides within 15 days and records the decision for the fresh produce team in the HR app.
+
+9.5 **Stockroom unpaid leave.** Unpaid leave of up to 12 weeks is open to part-time employees in the stockroom team after 6 months of service; the store manager answers the stockroom team within 15 days.
+
+9.6 **Service desk unpaid leave.** Temporary workers in the customer service desk team with at least 24 months of service may ask for unpaid leave of up to 12 weeks. The department head decides within 10 days and records the decision for the customer service desk team in the HR app.
+
+9.7 **Visual merchandising unpaid leave.** Members of the visual merchandising team with at least 12 months of service may ask for unpaid leave of up to 4 weeks. The HR business partner in São Paulo decides within 10 days and records the decision for the visual merchandising team in the HR app.
+
+9.8 **Loss prevention unpaid leave.** CLT employees in the loss prevention team with at least 24 months of service may ask for unpaid leave of up to 12 weeks. The department head decides within 10 days and records the decision for the loss prevention team in the HR app.
+
+9.9 **Store management unpaid leave.** Members of the store management team with at least 12 months of service may ask for unpaid leave of up to 8 weeks. The HR business partner in São Paulo decides within 10 days and records the decision for the store management team in the HR app.
+
+9.10 **Weekend shift unpaid leave.** Temporary workers in the weekend shift team with at least 12 months of service may ask for unpaid leave of up to 8 weeks. The area manager decides within 15 days and records the decision for the weekend shift team in the HR app.
+
+## 10. Volunteer days
+
+10.1 **Bakery volunteer days.** Members of the bakery team receive 1 paid volunteer day(s) a year for registered charity work, agreed with the HR business partner in São Paulo at least 7 days before. No more than two members of the bakery team may volunteer on the same day.
+
+10.2 **Butchery volunteer days.** Charity volunteering gives members of the butchery counter team 1 paid day(s) a year, requested 7 days ahead; the store manager keeps at least half of the butchery counter team on duty.
+
+10.3 **Checkout volunteer days.** Charity volunteering gives CLT employees in the checkout team 2 paid day(s) a year, requested 7 days ahead; the operations director keeps at least half of the checkout team on duty.
+
+10.4 **Fresh produce volunteer days.** Charity volunteering gives part-time employees in the fresh produce team 2 paid day(s) a year, requested 7 days ahead; the HR business partner in São Paulo keeps at least half of the fresh produce team on duty.
+
+10.5 **Stockroom volunteer days.** Temporary workers in the stockroom team receive 1 paid volunteer day(s) a year for registered charity work, agreed with the HR business partner in São Paulo at least 7 days before. No more than two members of the stockroom team may volunteer on the same day.
+
+10.6 **Service desk volunteer days.** Members of the customer service desk team receive 1 paid volunteer day(s) a year for registered charity work, agreed with the department head at least 14 days before. No more than two members of the customer service desk team may volunteer on the same day.
+
+10.7 **Visual merchandising volunteer days.** Charity volunteering gives part-time employees in the visual merchandising team 1 paid day(s) a year, requested 14 days ahead; the HR business partner in São Paulo keeps at least half of the visual merchandising team on duty.
+
+10.8 **Loss prevention volunteer days.** Temporary workers in the loss prevention team receive 1 paid volunteer day(s) a year for registered charity work, agreed with the HR business partner in São Paulo at least 14 days before. No more than two members of the loss prevention team may volunteer on the same day.
+
+10.9 **Store management volunteer days.** Members of the store management team receive 2 paid volunteer day(s) a year for registered charity work, agreed with the operations director at least 7 days before. No more than two members of the store management team may volunteer on the same day.
+
+10.10 **Weekend shift volunteer days.** Temporary workers in the weekend shift team receive 2 paid volunteer day(s) a year for registered charity work, agreed with the HR business partner in São Paulo at least 7 days before. No more than two members of the weekend shift team may volunteer on the same day.

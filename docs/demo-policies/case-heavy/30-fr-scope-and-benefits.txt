@@ -1,0 +1,225 @@
+# Northwind Retail — Policy Scope, Precedence and General Benefits (France)
+
+Scope: France only. Applies to CDI employees, freelance contractors, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Policy scope
+
+1.1 **Contact center policy scope.** This policy applies to part-time employees in the customer contact center staff at every site in France, including the Toulouse Blagnac store. Where a collective agreement gives the customer contact center staff better terms, the agreement prevails.
+
+1.2 **Finance office policy scope.** This policy applies to CDI employees in the head office finance staff at every site in France, including the Bordeaux Mériadeck store. Where a collective agreement gives the head office finance staff better terms, the agreement prevails.
+
+1.3 **Fresh produce policy scope.** Temporary agency workers in the fresh produce staff in France, the Lyon Part-Dieu store included, are covered by this policy; better terms in a collective agreement for the fresh produce staff prevail.
+
+1.4 **IT support policy scope.** This policy applies to freelance contractors in the IT support desk staff at every site in France, including the Marseille Prado store. Where a collective agreement gives the IT support desk staff better terms, the agreement prevails.
+
+1.5 **Delivery driver policy scope.** This policy applies to members of the home delivery driver staff at every site in France, including the Toulouse Blagnac store. Where a collective agreement gives the home delivery driver staff better terms, the agreement prevails.
+
+1.6 **Store management policy scope.** This policy applies to part-time employees in the store management staff at every site in France, including the Lille Euralille store. Where a collective agreement gives the store management staff better terms, the agreement prevails.
+
+1.7 **Field management policy scope.** This policy applies to CDI employees in the regional field management staff at every site in France, including the Saint-Priest distribution center. Where a collective agreement gives the regional field management staff better terms, the agreement prevails.
+
+1.8 **Weekend shift policy scope.** Freelance contractors in the weekend shift staff in France, the Lyon Part-Dieu store included, are covered by this policy; better terms in a collective agreement for the weekend shift staff prevail.
+
+1.9 **E-commerce picking policy scope.** Part-time employees in the e-commerce picking staff in France, the Marseille Prado store included, are covered by this policy; better terms in a collective agreement for the e-commerce picking staff prevail.
+
+1.10 **Checkout policy scope.** This policy applies to members of the checkout staff at every site in France, including the Marseille Prado store. Where a collective agreement gives the checkout staff better terms, the agreement prevails.
+
+## 2. Policy precedence
+
+2.1 **Overnight replenishment policy precedence.** When this document and an older Northwind policy disagree on a rule for the overnight replenishment staff, this document prevails from 1 January 2027. Earlier versions for the overnight replenishment staff are kept for 6 years.
+
+2.2 **Stockroom policy precedence.** When this document and an older Northwind policy disagree on a rule for the stockroom staff, this document prevails from 1 January 2027. Earlier versions for the stockroom staff are kept for 6 years.
+
+2.3 **Weekend shift policy precedence.** When this document and an older Northwind policy disagree on a rule for the weekend shift staff, this document prevails from 1 January 2027. Earlier versions for the weekend shift staff are kept for 6 years.
+
+2.4 **Fresh produce policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the fresh produce staff; previous versions for the fresh produce staff are archived for 6 years.
+
+2.5 **Contact center policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the customer contact center staff; previous versions for the customer contact center staff are archived for 6 years.
+
+2.6 **Loss prevention policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the loss prevention staff; previous versions for the loss prevention staff are archived for 5 years.
+
+2.7 **Service desk policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the customer service desk staff; previous versions for the customer service desk staff are archived for 6 years.
+
+2.8 **Visual merchandising policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the visual merchandising staff; previous versions for the visual merchandising staff are archived for 5 years.
+
+2.9 **Delivery driver policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the home delivery driver staff; previous versions for the home delivery driver staff are archived for 5 years.
+
+2.10 **Bakery policy precedence.** From 1 January 2027 this document replaces older Northwind policies on any rule for the bakery staff; previous versions for the bakery staff are archived for 5 years.
+
+## 3. Unlisted cases
+
+3.1 **Forklift unlisted cases.** Cases for the forklift operator staff that this policy does not cover are decided case by case by the department head, who records the decision within 5 days.
+
+3.2 **Weekend shift unlisted cases.** The HR business partner in Lyon decides any situation of the weekend shift staff this policy does not list and writes the decision down within 5 days.
+
+3.3 **Stockroom unlisted cases.** The area manager decides any situation of the stockroom staff this policy does not list and writes the decision down within 5 days.
+
+3.4 **Finance office unlisted cases.** The HR business partner in Lyon decides any situation of the head office finance staff this policy does not list and writes the decision down within 5 days.
+
+3.5 **Butchery unlisted cases.** Cases for the butchery counter staff that this policy does not cover are decided case by case by the HR business partner in Lyon, who records the decision within 10 days.
+
+3.6 **Checkout unlisted cases.** The operations director decides any situation of the checkout staff this policy does not list and writes the decision down within 10 days.
+
+3.7 **Loss prevention unlisted cases.** The department head decides any situation of the loss prevention staff this policy does not list and writes the decision down within 10 days.
+
+3.8 **E-commerce picking unlisted cases.** Cases for the e-commerce picking staff that this policy does not cover are decided case by case by the store manager, who records the decision within 5 days.
+
+3.9 **Contact center unlisted cases.** The store manager decides any situation of the customer contact center staff this policy does not list and writes the decision down within 5 days.
+
+3.10 **IT support unlisted cases.** Cases for the IT support desk staff that this policy does not cover are decided case by case by the HR business partner in Lyon, who records the decision within 10 days.
+
+## 4. Employee discount
+
+4.1 **Stockroom employee discount.** A personal 15% discount on up to EUR 400 of purchases a month applies to members of the stockroom staff; the stockroom staff may not pass it on.
+
+4.2 **Delivery driver employee discount.** Members of the home delivery driver staff receive a 20% discount on Northwind products, up to EUR 400 of purchases a month. The discount for the home delivery driver staff is personal and may not be shared.
+
+4.3 **Overnight replenishment employee discount.** A personal 20% discount on up to EUR 400 of purchases a month applies to members of the overnight replenishment staff; the overnight replenishment staff may not pass it on.
+
+4.4 **Field management employee discount.** A personal 15% discount on up to EUR 250 of purchases a month applies to temporary agency workers in the regional field management staff; the regional field management staff may not pass it on.
+
+4.5 **Bakery employee discount.** A personal 20% discount on up to EUR 250 of purchases a month applies to CDI employees in the bakery staff; the bakery staff may not pass it on.
+
+4.6 **Fresh produce employee discount.** A personal 20% discount on up to EUR 250 of purchases a month applies to members of the fresh produce staff; the fresh produce staff may not pass it on.
+
+4.7 **Buying office employee discount.** A personal 20% discount on up to EUR 250 of purchases a month applies to part-time employees in the buying office staff; the buying office staff may not pass it on.
+
+4.8 **Contact center employee discount.** CDI employees in the customer contact center staff receive a 15% discount on Northwind products, up to EUR 400 of purchases a month. The discount for the customer contact center staff is personal and may not be shared.
+
+4.9 **IT support employee discount.** Part-time employees in the IT support desk staff receive a 15% discount on Northwind products, up to EUR 400 of purchases a month. The discount for the IT support desk staff is personal and may not be shared.
+
+4.10 **Store management employee discount.** A personal 20% discount on up to EUR 250 of purchases a month applies to members of the store management staff; the store management staff may not pass it on.
+
+## 5. Uniform allowance
+
+5.1 **Contact center uniform allowance.** Northwind provides temporary agency workers in the customer contact center staff with 4 free uniform sets a year; extra sets for the customer contact center staff are paid at cost unless worn out by work.
+
+5.2 **Weekend shift uniform allowance.** Northwind provides CDI employees in the weekend shift staff with 3 free uniform sets a year; extra sets for the weekend shift staff are paid at cost unless worn out by work.
+
+5.3 **Loss prevention uniform allowance.** Members of the loss prevention staff receive 4 uniform sets a year at no cost. Extra uniforms for the loss prevention staff are charged at cost unless damaged at work.
+
+5.4 **Finance office uniform allowance.** Members of the head office finance staff receive 4 uniform sets a year at no cost. Extra uniforms for the head office finance staff are charged at cost unless damaged at work.
+
+5.5 **E-commerce picking uniform allowance.** Members of the e-commerce picking staff receive 4 uniform sets a year at no cost. Extra uniforms for the e-commerce picking staff are charged at cost unless damaged at work.
+
+5.6 **IT support uniform allowance.** Temporary agency workers in the IT support desk staff receive 3 uniform sets a year at no cost. Extra uniforms for the IT support desk staff are charged at cost unless damaged at work.
+
+5.7 **Service desk uniform allowance.** Northwind provides temporary agency workers in the customer service desk staff with 3 free uniform sets a year; extra sets for the customer service desk staff are paid at cost unless worn out by work.
+
+5.8 **Fresh produce uniform allowance.** Members of the fresh produce staff receive 2 uniform sets a year at no cost. Extra uniforms for the fresh produce staff are charged at cost unless damaged at work.
+
+5.9 **Stockroom uniform allowance.** Part-time employees in the stockroom staff receive 3 uniform sets a year at no cost. Extra uniforms for the stockroom staff are charged at cost unless damaged at work.
+
+5.10 **Store management uniform allowance.** Northwind provides temporary agency workers in the store management staff with 2 free uniform sets a year; extra sets for the store management staff are paid at cost unless worn out by work.
+
+## 6. Meal benefit
+
+6.1 **Loss prevention meal benefit.** Temporary agency workers in the loss prevention staff receive a meal benefit of EUR 9 per working day, credited monthly. The benefit for the loss prevention staff is not paid for days of absence.
+
+6.2 **Field management meal benefit.** Members of the regional field management staff receive a meal benefit of EUR 10 per working day, credited monthly. The benefit for the regional field management staff is not paid for days of absence.
+
+6.3 **Warehouse meal benefit.** A meal benefit of EUR 10 per day worked is credited monthly to members of the distribution center warehouse staff; the distribution center warehouse staff do not receive it for absent days.
+
+6.4 **Finance office meal benefit.** A meal benefit of EUR 9 per day worked is credited monthly to members of the head office finance staff; the head office finance staff do not receive it for absent days.
+
+6.5 **Store management meal benefit.** A meal benefit of EUR 9 per day worked is credited monthly to members of the store management staff; the store management staff do not receive it for absent days.
+
+6.6 **E-commerce picking meal benefit.** A meal benefit of EUR 11 per day worked is credited monthly to part-time employees in the e-commerce picking staff; the e-commerce picking staff do not receive it for absent days.
+
+6.7 **Service desk meal benefit.** Members of the customer service desk staff receive a meal benefit of EUR 10 per working day, credited monthly. The benefit for the customer service desk staff is not paid for days of absence.
+
+6.8 **Butchery meal benefit.** Members of the butchery counter staff receive a meal benefit of EUR 11 per working day, credited monthly. The benefit for the butchery counter staff is not paid for days of absence.
+
+6.9 **Fresh produce meal benefit.** A meal benefit of EUR 11 per day worked is credited monthly to members of the fresh produce staff; the fresh produce staff do not receive it for absent days.
+
+6.10 **Overnight replenishment meal benefit.** A meal benefit of EUR 11 per day worked is credited monthly to temporary agency workers in the overnight replenishment staff; the overnight replenishment staff do not receive it for absent days.
+
+## 7. Training budget
+
+7.1 **Delivery driver training budget.** Each member of the home delivery driver staff has a training budget of EUR 250 a year, approved by the HR business partner in Lyon. Courses for the home delivery driver staff longer than 5 days need a written learning plan.
+
+7.2 **Warehouse training budget.** Members of the distribution center warehouse staff may use EUR 300 a year on training approved by the operations director; courses over 5 days for the distribution center warehouse staff need a learning plan.
+
+7.3 **Stockroom training budget.** Members of the stockroom staff may use EUR 300 a year on training approved by the department head; courses over 3 days for the stockroom staff need a learning plan.
+
+7.4 **Weekend shift training budget.** Each member of the weekend shift staff has a training budget of EUR 400 a year, approved by the area manager. Courses for the weekend shift staff longer than 3 days need a written learning plan.
+
+7.5 **Butchery training budget.** CDI employees in the butchery counter staff may use EUR 400 a year on training approved by the store manager; courses over 3 days for the butchery counter staff need a learning plan.
+
+7.6 **IT support training budget.** Each member of the IT support desk staff has a training budget of EUR 300 a year, approved by the area manager. Courses for the IT support desk staff longer than 3 days need a written learning plan.
+
+7.7 **Loss prevention training budget.** Temporary agency workers in the loss prevention staff may use EUR 300 a year on training approved by the operations director; courses over 5 days for the loss prevention staff need a learning plan.
+
+7.8 **Contact center training budget.** Each member of the customer contact center staff has a training budget of EUR 400 a year, approved by the HR business partner in Lyon. Courses for the customer contact center staff longer than 5 days need a written learning plan.
+
+7.9 **E-commerce picking training budget.** Temporary agency workers in the e-commerce picking staff may use EUR 400 a year on training approved by the operations director; courses over 3 days for the e-commerce picking staff need a learning plan.
+
+7.10 **Finance office training budget.** Members of the head office finance staff may use EUR 400 a year on training approved by the area manager; courses over 5 days for the head office finance staff need a learning plan.
+
+## 8. Travel expenses
+
+8.1 **Forklift travel expenses.** Members of the forklift operator staff claim travel expenses with receipts within 15 days of the trip. Hotel costs for the forklift operator staff above EUR 400 for a whole trip need approval from the HR business partner in Lyon.
+
+8.2 **Checkout travel expenses.** Travel claims of freelance contractors in the checkout staff are filed within 30 days with receipts; hotel spend by the checkout staff over EUR 300 per trip needs the area manager's approval.
+
+8.3 **Stockroom travel expenses.** Travel claims of CDI employees in the stockroom staff are filed within 30 days with receipts; hotel spend by the stockroom staff over EUR 300 per trip needs the department head's approval.
+
+8.4 **Weekend shift travel expenses.** Travel claims of freelance contractors in the weekend shift staff are filed within 30 days with receipts; hotel spend by the weekend shift staff over EUR 400 per trip needs the store manager's approval.
+
+8.5 **E-commerce picking travel expenses.** Travel claims of members of the e-commerce picking staff are filed within 30 days with receipts; hotel spend by the e-commerce picking staff over EUR 300 per trip needs the department head's approval.
+
+8.6 **Finance office travel expenses.** Freelance contractors in the head office finance staff claim travel expenses with receipts within 30 days of the trip. Hotel costs for the head office finance staff above EUR 250 for a whole trip need approval from the department head.
+
+8.7 **Delivery driver travel expenses.** Part-time employees in the home delivery driver staff claim travel expenses with receipts within 15 days of the trip. Hotel costs for the home delivery driver staff above EUR 400 for a whole trip need approval from the area manager.
+
+8.8 **Butchery travel expenses.** Temporary agency workers in the butchery counter staff claim travel expenses with receipts within 15 days of the trip. Hotel costs for the butchery counter staff above EUR 400 for a whole trip need approval from the operations director.
+
+8.9 **Bakery travel expenses.** Members of the bakery staff claim travel expenses with receipts within 15 days of the trip. Hotel costs for the bakery staff above EUR 250 for a whole trip need approval from the store manager.
+
+8.10 **IT support travel expenses.** Travel claims of part-time employees in the IT support desk staff are filed within 15 days with receipts; hotel spend by the IT support desk staff over EUR 400 per trip needs the department head's approval.
+
+## 9. Company devices
+
+9.1 **Field management company devices.** Devices given to members of the regional field management staff are for work use; the regional field management staff report a lost or stolen device within 12 hours.
+
+9.2 **Store management company devices.** Company phones and laptops issued to the store management staff are for work, with limited personal use outside working hours. A lost device of the store management staff is reported within 4 hours.
+
+9.3 **Weekend shift company devices.** Devices given to CDI employees in the weekend shift staff are for work use; the weekend shift staff report a lost or stolen device within 4 hours.
+
+9.4 **Finance office company devices.** Devices given to part-time employees in the head office finance staff are for work use; the head office finance staff report a lost or stolen device within 4 hours.
+
+9.5 **Butchery company devices.** Devices given to CDI employees in the butchery counter staff are for work use; the butchery counter staff report a lost or stolen device within 12 hours.
+
+9.6 **Service desk company devices.** Company phones and laptops issued to the customer service desk staff are for work, with limited personal use outside working hours. A lost device of the customer service desk staff is reported within 4 hours.
+
+9.7 **IT support company devices.** Devices given to members of the IT support desk staff are for work use; the IT support desk staff report a lost or stolen device within 4 hours.
+
+9.8 **Warehouse company devices.** Company phones and laptops issued to the distribution center warehouse staff are for work, with limited personal use outside working hours. A lost device of the distribution center warehouse staff is reported within 12 hours.
+
+9.9 **Checkout company devices.** Company phones and laptops issued to the checkout staff are for work, with limited personal use outside working hours. A lost device of the checkout staff is reported within 4 hours.
+
+9.10 **Contact center company devices.** Company phones and laptops issued to the customer contact center staff are for work, with limited personal use outside working hours. A lost device of the customer contact center staff is reported within 4 hours.
+
+## 10. Personnel file retention
+
+10.1 **Stockroom personnel file retention.** Personnel files for temporary agency workers in the stockroom staff are kept for 6 years after the contract ends and then deleted. Managers of the stockroom staff keep no personal copies of HR documents.
+
+10.2 **Store management personnel file retention.** HR deletes the personnel files of part-time employees in the store management staff 6 years after they leave; managers of the store management staff hold no private copies.
+
+10.3 **Checkout personnel file retention.** HR deletes the personnel files of members of the checkout staff 5 years after they leave; managers of the checkout staff hold no private copies.
+
+10.4 **Buying office personnel file retention.** HR deletes the personnel files of CDI employees in the buying office staff 5 years after they leave; managers of the buying office staff hold no private copies.
+
+10.5 **E-commerce picking personnel file retention.** Personnel files for members of the e-commerce picking staff are kept for 6 years after the contract ends and then deleted. Managers of the e-commerce picking staff keep no personal copies of HR documents.
+
+10.6 **Warehouse personnel file retention.** Personnel files for freelance contractors in the distribution center warehouse staff are kept for 6 years after the contract ends and then deleted. Managers of the distribution center warehouse staff keep no personal copies of HR documents.
+
+10.7 **Delivery driver personnel file retention.** Personnel files for CDI employees in the home delivery driver staff are kept for 6 years after the contract ends and then deleted. Managers of the home delivery driver staff keep no personal copies of HR documents.
+
+10.8 **Overnight replenishment personnel file retention.** HR deletes the personnel files of temporary agency workers in the overnight replenishment staff 6 years after they leave; managers of the overnight replenishment staff hold no private copies.
+
+10.9 **Visual merchandising personnel file retention.** HR deletes the personnel files of freelance contractors in the visual merchandising staff 5 years after they leave; managers of the visual merchandising staff hold no private copies.
+
+10.10 **Loss prevention personnel file retention.** HR deletes the personnel files of temporary agency workers in the loss prevention staff 5 years after they leave; managers of the loss prevention staff hold no private copies.

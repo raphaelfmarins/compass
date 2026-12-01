@@ -1,0 +1,225 @@
+# Northwind Retail — Time Off: Stores (France)
+
+Scope: France only. Applies to CDI employees, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Vacation requests
+
+1.1 **Bakery vacation requests.** Vacation for CDI employees in the bakery staff is booked through the HR app no later than 15 days in advance; the HR business partner in Lyon replies to the bakery staff within 7 working days.
+
+1.2 **Butchery vacation requests.** Vacation for members of the butchery counter staff is booked through the HR app no later than 30 days in advance; the operations director replies to the butchery counter staff within 5 working days.
+
+1.3 **Checkout vacation requests.** Vacation for members of the checkout staff is booked through the HR app no later than 30 days in advance; the store manager replies to the checkout staff within 7 working days.
+
+1.4 **Fresh produce vacation requests.** CDI employees in the fresh produce staff request vacation in the HR app at least 30 days before the first day off. The store manager answers within 5 working days, and a request from the fresh produce staff left unanswered by then is escalated to HR.
+
+1.5 **Stockroom vacation requests.** Vacation for members of the stockroom staff is booked through the HR app no later than 15 days in advance; the operations director replies to the stockroom staff within 7 working days.
+
+1.6 **Service desk vacation requests.** Part-time employees in the customer service desk staff request vacation in the HR app at least 15 days before the first day off. The operations director answers within 5 working days, and a request from the customer service desk staff left unanswered by then is escalated to HR.
+
+1.7 **Visual merchandising vacation requests.** Members of the visual merchandising staff request vacation in the HR app at least 30 days before the first day off. The department head answers within 3 working days, and a request from the visual merchandising staff left unanswered by then is escalated to HR.
+
+1.8 **Loss prevention vacation requests.** Members of the loss prevention staff request vacation in the HR app at least 15 days before the first day off. The store manager answers within 3 working days, and a request from the loss prevention staff left unanswered by then is escalated to HR.
+
+1.9 **Store management vacation requests.** Vacation for part-time employees in the store management staff is booked through the HR app no later than 45 days in advance; the department head replies to the store management staff within 7 working days.
+
+1.10 **Weekend shift vacation requests.** Vacation for part-time employees in the weekend shift staff is booked through the HR app no later than 15 days in advance; the area manager replies to the weekend shift staff within 5 working days.
+
+## 2. Peak season blackout
+
+2.1 **Bakery peak season blackout.** No vacation is granted to part-time employees in the bakery staff in the 3 weeks before the year-end holidays; the store manager may allow an exception for the bakery staff in writing.
+
+2.2 **Butchery peak season blackout.** No vacation is granted to members of the butchery counter staff in the 2 weeks before the year-end holidays; the HR business partner in Lyon may allow an exception for the butchery counter staff in writing.
+
+2.3 **Checkout peak season blackout.** No vacation is granted to part-time employees in the checkout staff in the 4 weeks before the year-end holidays; the HR business partner in Lyon may allow an exception for the checkout staff in writing.
+
+2.4 **Fresh produce peak season blackout.** No vacation is granted to members of the fresh produce staff in the 3 weeks before the year-end holidays; the area manager may allow an exception for the fresh produce staff in writing.
+
+2.5 **Stockroom peak season blackout.** Part-time employees in the stockroom staff may not take vacation during the 4 weeks before the year-end holidays at the Lille Euralille store. Exceptions for the stockroom staff need written approval from the department head.
+
+2.6 **Service desk peak season blackout.** Part-time employees in the customer service desk staff may not take vacation during the 4 weeks before the year-end holidays at the Nantes Atlantis store. Exceptions for the customer service desk staff need written approval from the area manager.
+
+2.7 **Visual merchandising peak season blackout.** No vacation is granted to members of the visual merchandising staff in the 4 weeks before the year-end holidays; the operations director may allow an exception for the visual merchandising staff in writing.
+
+2.8 **Loss prevention peak season blackout.** Temporary agency workers in the loss prevention staff may not take vacation during the 2 weeks before the year-end holidays at the Lyon Part-Dieu store. Exceptions for the loss prevention staff need written approval from the department head.
+
+2.9 **Store management peak season blackout.** Temporary agency workers in the store management staff may not take vacation during the 3 weeks before the year-end holidays at the Lyon Part-Dieu store. Exceptions for the store management staff need written approval from the store manager.
+
+2.10 **Weekend shift peak season blackout.** Temporary agency workers in the weekend shift staff may not take vacation during the 4 weeks before the year-end holidays at the Lyon Part-Dieu store. Exceptions for the weekend shift staff need written approval from the operations director.
+
+## 3. Vacation carry-over
+
+3.1 **Bakery vacation carry-over.** Part-time employees in the bakery staff may carry up to 5 unused vacation days into the next year. Days carried over by the bakery staff must be taken within the first 3 months.
+
+3.2 **Butchery vacation carry-over.** Members of the butchery counter staff may carry up to 3 unused vacation days into the next year. Days carried over by the butchery counter staff must be taken within the first 3 months.
+
+3.3 **Checkout vacation carry-over.** Up to 3 vacation days of part-time employees in the checkout staff may move to the following year, to be used by the checkout staff within 6 months.
+
+3.4 **Fresh produce vacation carry-over.** Members of the fresh produce staff may carry up to 5 unused vacation days into the next year. Days carried over by the fresh produce staff must be taken within the first 6 months.
+
+3.5 **Stockroom vacation carry-over.** Members of the stockroom staff may carry up to 3 unused vacation days into the next year. Days carried over by the stockroom staff must be taken within the first 6 months.
+
+3.6 **Service desk vacation carry-over.** Part-time employees in the customer service desk staff may carry up to 10 unused vacation days into the next year. Days carried over by the customer service desk staff must be taken within the first 3 months.
+
+3.7 **Visual merchandising vacation carry-over.** Up to 3 vacation days of members of the visual merchandising staff may move to the following year, to be used by the visual merchandising staff within 3 months.
+
+3.8 **Loss prevention vacation carry-over.** Up to 10 vacation days of CDI employees in the loss prevention staff may move to the following year, to be used by the loss prevention staff within 6 months.
+
+3.9 **Store management vacation carry-over.** CDI employees in the store management staff may carry up to 10 unused vacation days into the next year. Days carried over by the store management staff must be taken within the first 3 months.
+
+3.10 **Weekend shift vacation carry-over.** Up to 5 vacation days of part-time employees in the weekend shift staff may move to the following year, to be used by the weekend shift staff within 3 months.
+
+## 4. Public holiday work
+
+4.1 **Bakery public holiday work.** Work on a public holiday by members of the bakery staff is paid at a 50% premium; instead, the bakery staff may take a day off within 60 days.
+
+4.2 **Butchery public holiday work.** Part-time employees in the butchery counter staff who work on a public holiday receive a 100% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the butchery counter staff.
+
+4.3 **Checkout public holiday work.** CDI employees in the checkout staff who work on a public holiday receive a 100% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the checkout staff.
+
+4.4 **Fresh produce public holiday work.** CDI employees in the fresh produce staff who work on a public holiday receive a 100% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the fresh produce staff.
+
+4.5 **Stockroom public holiday work.** Work on a public holiday by temporary agency workers in the stockroom staff is paid at a 50% premium; instead, the stockroom staff may take a day off within 60 days.
+
+4.6 **Service desk public holiday work.** Work on a public holiday by CDI employees in the customer service desk staff is paid at a 50% premium; instead, the customer service desk staff may take a day off within 30 days.
+
+4.7 **Visual merchandising public holiday work.** Work on a public holiday by temporary agency workers in the visual merchandising staff is paid at a 50% premium; instead, the visual merchandising staff may take a day off within 30 days.
+
+4.8 **Loss prevention public holiday work.** Work on a public holiday by members of the loss prevention staff is paid at a 100% premium; instead, the loss prevention staff may take a day off within 30 days.
+
+4.9 **Store management public holiday work.** Part-time employees in the store management staff who work on a public holiday receive a 100% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the store management staff.
+
+4.10 **Weekend shift public holiday work.** CDI employees in the weekend shift staff who work on a public holiday receive a 50% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the weekend shift staff.
+
+## 5. Parental leave notice
+
+5.1 **Bakery parental leave notice.** Part-time employees in the bakery staff tell the HR business partner in Lyon about planned parental leave at least 4 weeks before it starts, so cover for the bakery staff can be planned.
+
+5.2 **Butchery parental leave notice.** Members of the butchery counter staff tell the department head about planned parental leave at least 4 weeks before it starts, so cover for the butchery counter staff can be planned.
+
+5.3 **Checkout parental leave notice.** Part-time employees in the checkout staff tell the operations director about planned parental leave at least 4 weeks before it starts, so cover for the checkout staff can be planned.
+
+5.4 **Fresh produce parental leave notice.** Planned parental leave of part-time employees in the fresh produce staff is notified 4 weeks in advance; the manager of the fresh produce staff arranges cover and asks for no medical details.
+
+5.5 **Stockroom parental leave notice.** Part-time employees in the stockroom staff tell the operations director about planned parental leave at least 8 weeks before it starts, so cover for the stockroom staff can be planned.
+
+5.6 **Service desk parental leave notice.** Part-time employees in the customer service desk staff tell the operations director about planned parental leave at least 8 weeks before it starts, so cover for the customer service desk staff can be planned.
+
+5.7 **Visual merchandising parental leave notice.** Planned parental leave of CDI employees in the visual merchandising staff is notified 8 weeks in advance; the manager of the visual merchandising staff arranges cover and asks for no medical details.
+
+5.8 **Loss prevention parental leave notice.** Members of the loss prevention staff tell the department head about planned parental leave at least 4 weeks before it starts, so cover for the loss prevention staff can be planned.
+
+5.9 **Store management parental leave notice.** Temporary agency workers in the store management staff tell the area manager about planned parental leave at least 4 weeks before it starts, so cover for the store management staff can be planned.
+
+5.10 **Weekend shift parental leave notice.** Planned parental leave of members of the weekend shift staff is notified 4 weeks in advance; the manager of the weekend shift staff arranges cover and asks for no medical details.
+
+## 6. Bereavement leave
+
+6.1 **Bakery bereavement leave.** Part-time employees in the bakery staff receive 2 paid days off after the death of a spouse, partner, child or parent, and 1 day(s) for a grandparent or sibling. No document is asked of the bakery staff within those limits.
+
+6.2 **Butchery bereavement leave.** After the death of a close family member, CDI employees in the butchery counter staff get 3 paid days off (1 day(s) for a grandparent or sibling); longer absences in the butchery counter staff are agreed with the area manager.
+
+6.3 **Checkout bereavement leave.** After the death of a close family member, members of the checkout staff get 2 paid days off (1 day(s) for a grandparent or sibling); longer absences in the checkout staff are agreed with the department head.
+
+6.4 **Fresh produce bereavement leave.** After the death of a close family member, temporary agency workers in the fresh produce staff get 2 paid days off (1 day(s) for a grandparent or sibling); longer absences in the fresh produce staff are agreed with the store manager.
+
+6.5 **Stockroom bereavement leave.** After the death of a close family member, members of the stockroom staff get 3 paid days off (1 day(s) for a grandparent or sibling); longer absences in the stockroom staff are agreed with the store manager.
+
+6.6 **Service desk bereavement leave.** After the death of a close family member, members of the customer service desk staff get 5 paid days off (1 day(s) for a grandparent or sibling); longer absences in the customer service desk staff are agreed with the HR business partner in Lyon.
+
+6.7 **Visual merchandising bereavement leave.** Part-time employees in the visual merchandising staff receive 5 paid days off after the death of a spouse, partner, child or parent, and 2 day(s) for a grandparent or sibling. No document is asked of the visual merchandising staff within those limits.
+
+6.8 **Loss prevention bereavement leave.** Temporary agency workers in the loss prevention staff receive 2 paid days off after the death of a spouse, partner, child or parent, and 1 day(s) for a grandparent or sibling. No document is asked of the loss prevention staff within those limits.
+
+6.9 **Store management bereavement leave.** After the death of a close family member, CDI employees in the store management staff get 5 paid days off (1 day(s) for a grandparent or sibling); longer absences in the store management staff are agreed with the store manager.
+
+6.10 **Weekend shift bereavement leave.** Members of the weekend shift staff receive 3 paid days off after the death of a spouse, partner, child or parent, and 2 day(s) for a grandparent or sibling. No document is asked of the weekend shift staff within those limits.
+
+## 7. Wedding leave
+
+7.1 **Bakery wedding leave.** For a wedding or civil partnership, part-time employees in the bakery staff get 5 paid days, used within 60 days; dates in the bakery staff are approved by the department head.
+
+7.2 **Butchery wedding leave.** For a wedding or civil partnership, CDI employees in the butchery counter staff get 4 paid days, used within 60 days; dates in the butchery counter staff are approved by the area manager.
+
+7.3 **Checkout wedding leave.** CDI employees in the checkout staff receive 5 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The department head approves the dates for the checkout staff.
+
+7.4 **Fresh produce wedding leave.** Part-time employees in the fresh produce staff receive 4 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The store manager approves the dates for the fresh produce staff.
+
+7.5 **Stockroom wedding leave.** For a wedding or civil partnership, members of the stockroom staff get 5 paid days, used within 60 days; dates in the stockroom staff are approved by the department head.
+
+7.6 **Service desk wedding leave.** For a wedding or civil partnership, part-time employees in the customer service desk staff get 3 paid days, used within 60 days; dates in the customer service desk staff are approved by the store manager.
+
+7.7 **Visual merchandising wedding leave.** CDI employees in the visual merchandising staff receive 4 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The department head approves the dates for the visual merchandising staff.
+
+7.8 **Loss prevention wedding leave.** Members of the loss prevention staff receive 5 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The department head approves the dates for the loss prevention staff.
+
+7.9 **Store management wedding leave.** For a wedding or civil partnership, members of the store management staff get 4 paid days, used within 30 days; dates in the store management staff are approved by the area manager.
+
+7.10 **Weekend shift wedding leave.** For a wedding or civil partnership, members of the weekend shift staff get 5 paid days, used within 30 days; dates in the weekend shift staff are approved by the department head.
+
+## 8. Half-day leave
+
+8.1 **Bakery half-day leave.** CDI employees in the bakery staff may split up to 6 vacation days a year into half days, booked at least 2 days ahead. Half days are not available to the bakery staff during inventory weeks.
+
+8.2 **Butchery half-day leave.** Up to 6 vacation days a year may be taken as half days by members of the butchery counter staff, with 3 days' notice; the butchery counter staff cannot book half days in inventory weeks.
+
+8.3 **Checkout half-day leave.** Part-time employees in the checkout staff may split up to 2 vacation days a year into half days, booked at least 3 days ahead. Half days are not available to the checkout staff during inventory weeks.
+
+8.4 **Fresh produce half-day leave.** Up to 6 vacation days a year may be taken as half days by part-time employees in the fresh produce staff, with 2 days' notice; the fresh produce staff cannot book half days in inventory weeks.
+
+8.5 **Stockroom half-day leave.** Up to 2 vacation days a year may be taken as half days by temporary agency workers in the stockroom staff, with 2 days' notice; the stockroom staff cannot book half days in inventory weeks.
+
+8.6 **Service desk half-day leave.** Up to 2 vacation days a year may be taken as half days by members of the customer service desk staff, with 7 days' notice; the customer service desk staff cannot book half days in inventory weeks.
+
+8.7 **Visual merchandising half-day leave.** Up to 2 vacation days a year may be taken as half days by part-time employees in the visual merchandising staff, with 7 days' notice; the visual merchandising staff cannot book half days in inventory weeks.
+
+8.8 **Loss prevention half-day leave.** Temporary agency workers in the loss prevention staff may split up to 6 vacation days a year into half days, booked at least 3 days ahead. Half days are not available to the loss prevention staff during inventory weeks.
+
+8.9 **Store management half-day leave.** Members of the store management staff may split up to 6 vacation days a year into half days, booked at least 3 days ahead. Half days are not available to the store management staff during inventory weeks.
+
+8.10 **Weekend shift half-day leave.** Up to 6 vacation days a year may be taken as half days by members of the weekend shift staff, with 2 days' notice; the weekend shift staff cannot book half days in inventory weeks.
+
+## 9. Unpaid leave
+
+9.1 **Bakery unpaid leave.** Unpaid leave of up to 4 weeks is open to part-time employees in the bakery staff after 24 months of service; the area manager answers the bakery staff within 15 days.
+
+9.2 **Butchery unpaid leave.** Members of the butchery counter staff with at least 24 months of service may ask for unpaid leave of up to 4 weeks. The store manager decides within 15 days and records the decision for the butchery counter staff in the HR app.
+
+9.3 **Checkout unpaid leave.** CDI employees in the checkout staff with at least 6 months of service may ask for unpaid leave of up to 4 weeks. The HR business partner in Lyon decides within 15 days and records the decision for the checkout staff in the HR app.
+
+9.4 **Fresh produce unpaid leave.** Temporary agency workers in the fresh produce staff with at least 24 months of service may ask for unpaid leave of up to 8 weeks. The operations director decides within 15 days and records the decision for the fresh produce staff in the HR app.
+
+9.5 **Stockroom unpaid leave.** Unpaid leave of up to 8 weeks is open to members of the stockroom staff after 24 months of service; the store manager answers the stockroom staff within 10 days.
+
+9.6 **Service desk unpaid leave.** Members of the customer service desk staff with at least 6 months of service may ask for unpaid leave of up to 8 weeks. The department head decides within 10 days and records the decision for the customer service desk staff in the HR app.
+
+9.7 **Visual merchandising unpaid leave.** Unpaid leave of up to 8 weeks is open to CDI employees in the visual merchandising staff after 24 months of service; the HR business partner in Lyon answers the visual merchandising staff within 10 days.
+
+9.8 **Loss prevention unpaid leave.** Unpaid leave of up to 8 weeks is open to CDI employees in the loss prevention staff after 24 months of service; the department head answers the loss prevention staff within 15 days.
+
+9.9 **Store management unpaid leave.** Members of the store management staff with at least 6 months of service may ask for unpaid leave of up to 8 weeks. The area manager decides within 15 days and records the decision for the store management staff in the HR app.
+
+9.10 **Weekend shift unpaid leave.** Temporary agency workers in the weekend shift staff with at least 6 months of service may ask for unpaid leave of up to 4 weeks. The department head decides within 10 days and records the decision for the weekend shift staff in the HR app.
+
+## 10. Volunteer days
+
+10.1 **Bakery volunteer days.** Part-time employees in the bakery staff receive 2 paid volunteer day(s) a year for registered charity work, agreed with the area manager at least 7 days before. No more than two members of the bakery staff may volunteer on the same day.
+
+10.2 **Butchery volunteer days.** Members of the butchery counter staff receive 2 paid volunteer day(s) a year for registered charity work, agreed with the store manager at least 14 days before. No more than two members of the butchery counter staff may volunteer on the same day.
+
+10.3 **Checkout volunteer days.** CDI employees in the checkout staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the department head at least 14 days before. No more than two members of the checkout staff may volunteer on the same day.
+
+10.4 **Fresh produce volunteer days.** Charity volunteering gives members of the fresh produce staff 2 paid day(s) a year, requested 7 days ahead; the store manager keeps at least half of the fresh produce staff on duty.
+
+10.5 **Stockroom volunteer days.** Members of the stockroom staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the operations director at least 7 days before. No more than two members of the stockroom staff may volunteer on the same day.
+
+10.6 **Service desk volunteer days.** Charity volunteering gives temporary agency workers in the customer service desk staff 2 paid day(s) a year, requested 14 days ahead; the area manager keeps at least half of the customer service desk staff on duty.
+
+10.7 **Visual merchandising volunteer days.** Temporary agency workers in the visual merchandising staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the area manager at least 7 days before. No more than two members of the visual merchandising staff may volunteer on the same day.
+
+10.8 **Loss prevention volunteer days.** Members of the loss prevention staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the operations director at least 7 days before. No more than two members of the loss prevention staff may volunteer on the same day.
+
+10.9 **Store management volunteer days.** Part-time employees in the store management staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the area manager at least 7 days before. No more than two members of the store management staff may volunteer on the same day.
+
+10.10 **Weekend shift volunteer days.** Charity volunteering gives temporary agency workers in the weekend shift staff 1 paid day(s) a year, requested 7 days ahead; the operations director keeps at least half of the weekend shift staff on duty.

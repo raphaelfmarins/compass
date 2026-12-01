@@ -1,0 +1,225 @@
+# Northwind Retail — Resignation, Dismissal and Offboarding (Brazil)
+
+Scope: Brazil only. Applies to CLT employees, PJ contractors, temporary workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Resignation notice
+
+1.1 **Bakery resignation notice.** A resignation by members of the bakery team is given in writing with 36 days' notice; the store manager may shorten it for the bakery team on request.
+
+1.2 **E-commerce picking resignation notice.** A resignation by members of the e-commerce picking team is given in writing with 33 days' notice; the operations director may shorten it for the e-commerce picking team on request.
+
+1.3 **Field management resignation notice.** Part-time employees in the regional field management team who resign give at least 36 days' notice in writing. The store manager may waive part of the notice for the regional field management team at the employee's request.
+
+1.4 **Checkout resignation notice.** A resignation by temporary workers in the checkout team is given in writing with 30 days' notice; the operations director may shorten it for the checkout team on request.
+
+1.5 **Finance office resignation notice.** Temporary workers in the head office finance team who resign give at least 45 days' notice in writing. The department head may waive part of the notice for the head office finance team at the employee's request.
+
+1.6 **Service desk resignation notice.** A resignation by part-time employees in the customer service desk team is given in writing with 30 days' notice; the store manager may shorten it for the customer service desk team on request.
+
+1.7 **Visual merchandising resignation notice.** A resignation by members of the visual merchandising team is given in writing with 30 days' notice; the department head may shorten it for the visual merchandising team on request.
+
+1.8 **IT support resignation notice.** CLT employees in the IT support desk team who resign give at least 30 days' notice in writing. The HR business partner in São Paulo may waive part of the notice for the IT support desk team at the employee's request.
+
+1.9 **Store management resignation notice.** Members of the store management team who resign give at least 45 days' notice in writing. The department head may waive part of the notice for the store management team at the employee's request.
+
+1.10 **Butchery resignation notice.** A resignation by part-time employees in the butchery counter team is given in writing with 45 days' notice; the department head may shorten it for the butchery counter team on request.
+
+## 2. Dismissal notice
+
+2.1 **Weekend shift dismissal notice.** Northwind gives members of the weekend shift team at least 36 days' notice of dismissal, or pay in lieu, except for serious misconduct. The area manager approves each notice for the weekend shift team before it is issued.
+
+2.2 **Buying office dismissal notice.** Dismissal of members of the buying office team comes with 45 days' notice or pay in lieu unless there is serious misconduct; notices in the buying office team are approved by the store manager.
+
+2.3 **Field management dismissal notice.** Dismissal of members of the regional field management team comes with 33 days' notice or pay in lieu unless there is serious misconduct; notices in the regional field management team are approved by the store manager.
+
+2.4 **Overnight replenishment dismissal notice.** Dismissal of members of the overnight replenishment team comes with 36 days' notice or pay in lieu unless there is serious misconduct; notices in the overnight replenishment team are approved by the operations director.
+
+2.5 **Fresh produce dismissal notice.** Dismissal of part-time employees in the fresh produce team comes with 36 days' notice or pay in lieu unless there is serious misconduct; notices in the fresh produce team are approved by the department head.
+
+2.6 **Service desk dismissal notice.** Northwind gives members of the customer service desk team at least 45 days' notice of dismissal, or pay in lieu, except for serious misconduct. The area manager approves each notice for the customer service desk team before it is issued.
+
+2.7 **E-commerce picking dismissal notice.** Northwind gives part-time employees in the e-commerce picking team at least 33 days' notice of dismissal, or pay in lieu, except for serious misconduct. The area manager approves each notice for the e-commerce picking team before it is issued.
+
+2.8 **Contact center dismissal notice.** Dismissal of CLT employees in the customer contact center team comes with 33 days' notice or pay in lieu unless there is serious misconduct; notices in the customer contact center team are approved by the store manager.
+
+2.9 **Forklift dismissal notice.** Northwind gives temporary workers in the forklift operator team at least 30 days' notice of dismissal, or pay in lieu, except for serious misconduct. The operations director approves each notice for the forklift operator team before it is issued.
+
+2.10 **Store management dismissal notice.** Dismissal of members of the store management team comes with 36 days' notice or pay in lieu unless there is serious misconduct; notices in the store management team are approved by the area manager.
+
+## 3. Probation ending
+
+3.1 **Delivery driver probation ending.** Either party may end the contract of temporary workers in the home delivery driver team during the first 45 days with 2 day(s) of notice. The manager of the home delivery driver team records the reason in the HR app.
+
+3.2 **Field management probation ending.** During the 90-day probation, the contract of CLT employees in the regional field management team can end on 2 day(s) of notice; the manager of the regional field management team writes down why.
+
+3.3 **Forklift probation ending.** Either party may end the contract of CLT employees in the forklift operator team during the first 45 days with 2 day(s) of notice. The manager of the forklift operator team records the reason in the HR app.
+
+3.4 **Checkout probation ending.** During the 90-day probation, the contract of part-time employees in the checkout team can end on 1 day(s) of notice; the manager of the checkout team writes down why.
+
+3.5 **Service desk probation ending.** Either party may end the contract of temporary workers in the customer service desk team during the first 90 days with 1 day(s) of notice. The manager of the customer service desk team records the reason in the HR app.
+
+3.6 **Store management probation ending.** During the 45-day probation, the contract of part-time employees in the store management team can end on 2 day(s) of notice; the manager of the store management team writes down why.
+
+3.7 **Butchery probation ending.** Either party may end the contract of temporary workers in the butchery counter team during the first 45 days with 7 day(s) of notice. The manager of the butchery counter team records the reason in the HR app.
+
+3.8 **Bakery probation ending.** During the 45-day probation, the contract of temporary workers in the bakery team can end on 2 day(s) of notice; the manager of the bakery team writes down why.
+
+3.9 **Finance office probation ending.** Either party may end the contract of CLT employees in the head office finance team during the first 45 days with 1 day(s) of notice. The manager of the head office finance team records the reason in the HR app.
+
+3.10 **Visual merchandising probation ending.** Either party may end the contract of part-time employees in the visual merchandising team during the first 90 days with 2 day(s) of notice. The manager of the visual merchandising team records the reason in the HR app.
+
+## 4. Exit interview
+
+4.1 **Finance office exit interview.** Part-time employees in the head office finance team leaving Northwind are offered an exit interview with HR in their last 10 days. Answers from the head office finance team are reported only in aggregate.
+
+4.2 **Contact center exit interview.** Temporary workers in the customer contact center team leaving Northwind are offered an exit interview with HR in their last 10 days. Answers from the customer contact center team are reported only in aggregate.
+
+4.3 **Weekend shift exit interview.** HR offers members of the weekend shift team an exit interview during their last 5 days; results from the weekend shift team are shared only in aggregate.
+
+4.4 **Visual merchandising exit interview.** HR offers PJ contractors in the visual merchandising team an exit interview during their last 5 days; results from the visual merchandising team are shared only in aggregate.
+
+4.5 **Butchery exit interview.** PJ contractors in the butchery counter team leaving Northwind are offered an exit interview with HR in their last 5 days. Answers from the butchery counter team are reported only in aggregate.
+
+4.6 **Field management exit interview.** HR offers temporary workers in the regional field management team an exit interview during their last 10 days; results from the regional field management team are shared only in aggregate.
+
+4.7 **Fresh produce exit interview.** HR offers part-time employees in the fresh produce team an exit interview during their last 5 days; results from the fresh produce team are shared only in aggregate.
+
+4.8 **Delivery driver exit interview.** HR offers part-time employees in the home delivery driver team an exit interview during their last 5 days; results from the home delivery driver team are shared only in aggregate.
+
+4.9 **Forklift exit interview.** HR offers part-time employees in the forklift operator team an exit interview during their last 5 days; results from the forklift operator team are shared only in aggregate.
+
+4.10 **Overnight replenishment exit interview.** PJ contractors in the overnight replenishment team leaving Northwind are offered an exit interview with HR in their last 10 days. Answers from the overnight replenishment team are reported only in aggregate.
+
+## 5. Final pay
+
+5.1 **Finance office final pay.** Final pay for temporary workers in the head office finance team, including unused vacation, is paid within 10 days of the last working day. The manager of the head office finance team confirms the last day in the HR app within 1 day(s).
+
+5.2 **Stockroom final pay.** Members of the stockroom team receive final pay and unused vacation within 10 days of leaving; the manager of the stockroom team confirms the leaving date within 2 day(s).
+
+5.3 **Store management final pay.** CLT employees in the store management team receive final pay and unused vacation within 10 days of leaving; the manager of the store management team confirms the leaving date within 1 day(s).
+
+5.4 **Weekend shift final pay.** Final pay for members of the weekend shift team, including unused vacation, is paid within 10 days of the last working day. The manager of the weekend shift team confirms the last day in the HR app within 1 day(s).
+
+5.5 **Fresh produce final pay.** Final pay for part-time employees in the fresh produce team, including unused vacation, is paid within 10 days of the last working day. The manager of the fresh produce team confirms the last day in the HR app within 2 day(s).
+
+5.6 **Forklift final pay.** CLT employees in the forklift operator team receive final pay and unused vacation within 10 days of leaving; the manager of the forklift operator team confirms the leaving date within 1 day(s).
+
+5.7 **E-commerce picking final pay.** Members of the e-commerce picking team receive final pay and unused vacation within 10 days of leaving; the manager of the e-commerce picking team confirms the leaving date within 1 day(s).
+
+5.8 **Overnight replenishment final pay.** Members of the overnight replenishment team receive final pay and unused vacation within 10 days of leaving; the manager of the overnight replenishment team confirms the leaving date within 2 day(s).
+
+5.9 **Warehouse final pay.** Part-time employees in the distribution center warehouse team receive final pay and unused vacation within 10 days of leaving; the manager of the distribution center warehouse team confirms the leaving date within 1 day(s).
+
+5.10 **Bakery final pay.** Temporary workers in the bakery team receive final pay and unused vacation within 10 days of leaving; the manager of the bakery team confirms the leaving date within 1 day(s).
+
+## 6. Equipment return
+
+6.1 **Visual merchandising equipment return.** Part-time employees in the visual merchandising team return uniforms, badges, keys and devices on their last working day. Items not returned by the visual merchandising team within 7 days are reported to the department head.
+
+6.2 **Fresh produce equipment return.** Members of the fresh produce team return uniforms, badges, keys and devices on their last working day. Items not returned by the fresh produce team within 5 days are reported to the operations director.
+
+6.3 **Stockroom equipment return.** Badges, keys, devices and uniforms of members of the stockroom team are handed back on the last day; missing items from the stockroom team after 5 days go to the operations director.
+
+6.4 **Overnight replenishment equipment return.** CLT employees in the overnight replenishment team return uniforms, badges, keys and devices on their last working day. Items not returned by the overnight replenishment team within 7 days are reported to the area manager.
+
+6.5 **Butchery equipment return.** Badges, keys, devices and uniforms of part-time employees in the butchery counter team are handed back on the last day; missing items from the butchery counter team after 5 days go to the area manager.
+
+6.6 **Field management equipment return.** Members of the regional field management team return uniforms, badges, keys and devices on their last working day. Items not returned by the regional field management team within 7 days are reported to the store manager.
+
+6.7 **Delivery driver equipment return.** Badges, keys, devices and uniforms of members of the home delivery driver team are handed back on the last day; missing items from the home delivery driver team after 3 days go to the HR business partner in São Paulo.
+
+6.8 **E-commerce picking equipment return.** Badges, keys, devices and uniforms of temporary workers in the e-commerce picking team are handed back on the last day; missing items from the e-commerce picking team after 5 days go to the area manager.
+
+6.9 **Loss prevention equipment return.** Temporary workers in the loss prevention team return uniforms, badges, keys and devices on their last working day. Items not returned by the loss prevention team within 7 days are reported to the area manager.
+
+6.10 **Finance office equipment return.** Badges, keys, devices and uniforms of PJ contractors in the head office finance team are handed back on the last day; missing items from the head office finance team after 5 days go to the store manager.
+
+## 7. Access removal
+
+7.1 **Checkout access removal.** Access of PJ contractors in the checkout team to systems and buildings is closed at the end of the last shift, confirmed by the manager of the checkout team within 4 hours.
+
+7.2 **Stockroom access removal.** System and building access for members of the stockroom team ends with the last shift. The manager of the stockroom team confirms the removal within 2 hours.
+
+7.3 **Service desk access removal.** Access of part-time employees in the customer service desk team to systems and buildings is closed at the end of the last shift, confirmed by the manager of the customer service desk team within 2 hours.
+
+7.4 **Overnight replenishment access removal.** System and building access for members of the overnight replenishment team ends with the last shift. The manager of the overnight replenishment team confirms the removal within 2 hours.
+
+7.5 **Field management access removal.** Access of PJ contractors in the regional field management team to systems and buildings is closed at the end of the last shift, confirmed by the manager of the regional field management team within 4 hours.
+
+7.6 **Visual merchandising access removal.** Access of members of the visual merchandising team to systems and buildings is closed at the end of the last shift, confirmed by the manager of the visual merchandising team within 24 hours.
+
+7.7 **Delivery driver access removal.** Access of members of the home delivery driver team to systems and buildings is closed at the end of the last shift, confirmed by the manager of the home delivery driver team within 4 hours.
+
+7.8 **Warehouse access removal.** System and building access for temporary workers in the distribution center warehouse team ends with the last shift. The manager of the distribution center warehouse team confirms the removal within 2 hours.
+
+7.9 **Weekend shift access removal.** Access of temporary workers in the weekend shift team to systems and buildings is closed at the end of the last shift, confirmed by the manager of the weekend shift team within 4 hours.
+
+7.10 **Buying office access removal.** System and building access for CLT employees in the buying office team ends with the last shift. The manager of the buying office team confirms the removal within 4 hours.
+
+## 8. Garden leave
+
+8.1 **Loss prevention garden leave.** Up to 30 days of the notice of CLT employees in the loss prevention team may be paid garden leave at the decision of the operations director; the loss prevention team on garden leave stay away from customers and suppliers.
+
+8.2 **Checkout garden leave.** Up to 7 days of the notice of temporary workers in the checkout team may be paid garden leave at the decision of the department head; the checkout team on garden leave stay away from customers and suppliers.
+
+8.3 **Bakery garden leave.** The operations director may place CLT employees in the bakery team on paid garden leave for up to 30 days of the notice period. During garden leave, members of the bakery team do not contact customers or suppliers.
+
+8.4 **Delivery driver garden leave.** The store manager may place part-time employees in the home delivery driver team on paid garden leave for up to 7 days of the notice period. During garden leave, members of the home delivery driver team do not contact customers or suppliers.
+
+8.5 **Stockroom garden leave.** Up to 14 days of the notice of part-time employees in the stockroom team may be paid garden leave at the decision of the department head; the stockroom team on garden leave stay away from customers and suppliers.
+
+8.6 **Overnight replenishment garden leave.** Up to 14 days of the notice of members of the overnight replenishment team may be paid garden leave at the decision of the store manager; the overnight replenishment team on garden leave stay away from customers and suppliers.
+
+8.7 **Weekend shift garden leave.** Up to 30 days of the notice of CLT employees in the weekend shift team may be paid garden leave at the decision of the department head; the weekend shift team on garden leave stay away from customers and suppliers.
+
+8.8 **Buying office garden leave.** Up to 14 days of the notice of CLT employees in the buying office team may be paid garden leave at the decision of the HR business partner in São Paulo; the buying office team on garden leave stay away from customers and suppliers.
+
+8.9 **Visual merchandising garden leave.** Up to 14 days of the notice of temporary workers in the visual merchandising team may be paid garden leave at the decision of the area manager; the visual merchandising team on garden leave stay away from customers and suppliers.
+
+8.10 **Field management garden leave.** Up to 30 days of the notice of members of the regional field management team may be paid garden leave at the decision of the operations director; the regional field management team on garden leave stay away from customers and suppliers.
+
+## 9. Reference letters
+
+9.1 **Forklift reference letters.** Reference letters for temporary workers in the forklift operator team confirm only dates and job title unless the person asks in writing for more. Requests from former members of the forklift operator team are answered within 15 days.
+
+9.2 **Contact center reference letters.** A reference for members of the customer contact center team states dates and role only, unless more is requested in writing; former members of the customer contact center team get it within 15 days.
+
+9.3 **Checkout reference letters.** A reference for PJ contractors in the checkout team states dates and role only, unless more is requested in writing; former members of the checkout team get it within 15 days.
+
+9.4 **IT support reference letters.** A reference for PJ contractors in the IT support desk team states dates and role only, unless more is requested in writing; former members of the IT support desk team get it within 15 days.
+
+9.5 **Butchery reference letters.** Reference letters for CLT employees in the butchery counter team confirm only dates and job title unless the person asks in writing for more. Requests from former members of the butchery counter team are answered within 10 days.
+
+9.6 **Loss prevention reference letters.** Reference letters for temporary workers in the loss prevention team confirm only dates and job title unless the person asks in writing for more. Requests from former members of the loss prevention team are answered within 10 days.
+
+9.7 **Store management reference letters.** A reference for members of the store management team states dates and role only, unless more is requested in writing; former members of the store management team get it within 15 days.
+
+9.8 **Visual merchandising reference letters.** A reference for members of the visual merchandising team states dates and role only, unless more is requested in writing; former members of the visual merchandising team get it within 15 days.
+
+9.9 **Warehouse reference letters.** A reference for members of the distribution center warehouse team states dates and role only, unless more is requested in writing; former members of the distribution center warehouse team get it within 10 days.
+
+9.10 **Service desk reference letters.** Reference letters for temporary workers in the customer service desk team confirm only dates and job title unless the person asks in writing for more. Requests from former members of the customer service desk team are answered within 5 days.
+
+## 10. Contract non-renewal
+
+10.1 **Field management contract non-renewal.** CLT employees in the regional field management team on fixed-term contracts are told whether the contract will be renewed at least 15 days before it ends. The operations director signs off non-renewals in the regional field management team.
+
+10.2 **Buying office contract non-renewal.** Renewal decisions for fixed-term members of the buying office team are shared 15 days before the end date; the store manager approves each non-renewal in the buying office team.
+
+10.3 **Stockroom contract non-renewal.** Renewal decisions for fixed-term CLT employees in the stockroom team are shared 30 days before the end date; the operations director approves each non-renewal in the stockroom team.
+
+10.4 **Delivery driver contract non-renewal.** Renewal decisions for fixed-term temporary workers in the home delivery driver team are shared 30 days before the end date; the operations director approves each non-renewal in the home delivery driver team.
+
+10.5 **Overnight replenishment contract non-renewal.** Part-time employees in the overnight replenishment team on fixed-term contracts are told whether the contract will be renewed at least 15 days before it ends. The HR business partner in São Paulo signs off non-renewals in the overnight replenishment team.
+
+10.6 **Weekend shift contract non-renewal.** Renewal decisions for fixed-term part-time employees in the weekend shift team are shared 15 days before the end date; the area manager approves each non-renewal in the weekend shift team.
+
+10.7 **E-commerce picking contract non-renewal.** Renewal decisions for fixed-term part-time employees in the e-commerce picking team are shared 30 days before the end date; the HR business partner in São Paulo approves each non-renewal in the e-commerce picking team.
+
+10.8 **Bakery contract non-renewal.** Renewal decisions for fixed-term temporary workers in the bakery team are shared 10 days before the end date; the HR business partner in São Paulo approves each non-renewal in the bakery team.
+
+10.9 **Fresh produce contract non-renewal.** Renewal decisions for fixed-term temporary workers in the fresh produce team are shared 15 days before the end date; the area manager approves each non-renewal in the fresh produce team.
+
+10.10 **Forklift contract non-renewal.** CLT employees in the forklift operator team on fixed-term contracts are told whether the contract will be renewed at least 15 days before it ends. The HR business partner in São Paulo signs off non-renewals in the forklift operator team.

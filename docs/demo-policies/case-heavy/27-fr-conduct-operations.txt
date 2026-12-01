@@ -1,0 +1,225 @@
+# Northwind Retail — Code of Conduct: Distribution, Delivery and Head Office (France)
+
+Scope: France only. Applies to CDI employees, freelance contractors, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Dress code
+
+1.1 **Warehouse dress code.** The uniform and name badge are worn by CDI employees in the distribution center warehouse staff on every shift; the area manager agrees religious or medical exceptions for the distribution center warehouse staff.
+
+1.2 **Forklift dress code.** Temporary agency workers in the forklift operator staff wear the Northwind uniform and a visible name badge during working hours at the Marseille Prado store. Exceptions for the forklift operator staff on religious or medical grounds are agreed with the department head.
+
+1.3 **Delivery driver dress code.** Temporary agency workers in the home delivery driver staff wear the Northwind uniform and a visible name badge during working hours at the Saint-Priest distribution center. Exceptions for the home delivery driver staff on religious or medical grounds are agreed with the operations director.
+
+1.4 **Overnight replenishment dress code.** Members of the overnight replenishment staff wear the Northwind uniform and a visible name badge during working hours at the Saint-Priest distribution center. Exceptions for the overnight replenishment staff on religious or medical grounds are agreed with the department head.
+
+1.5 **E-commerce picking dress code.** The uniform and name badge are worn by temporary agency workers in the e-commerce picking staff on every shift; the store manager agrees religious or medical exceptions for the e-commerce picking staff.
+
+1.6 **Finance office dress code.** Members of the head office finance staff wear the Northwind uniform and a visible name badge during working hours at the Saint-Priest distribution center. Exceptions for the head office finance staff on religious or medical grounds are agreed with the operations director.
+
+1.7 **IT support dress code.** The uniform and name badge are worn by part-time employees in the IT support desk staff on every shift; the area manager agrees religious or medical exceptions for the IT support desk staff.
+
+1.8 **Buying office dress code.** The uniform and name badge are worn by members of the buying office staff on every shift; the store manager agrees religious or medical exceptions for the buying office staff.
+
+1.9 **Contact center dress code.** The uniform and name badge are worn by members of the customer contact center staff on every shift; the HR business partner in Lyon agrees religious or medical exceptions for the customer contact center staff.
+
+1.10 **Field management dress code.** The uniform and name badge are worn by temporary agency workers in the regional field management staff on every shift; the operations director agrees religious or medical exceptions for the regional field management staff.
+
+## 2. Supplier gifts
+
+2.1 **Warehouse supplier gifts.** Supplier gifts over EUR 35 a year are refused by members of the distribution center warehouse staff; any such offer to the distribution center warehouse staff is declared within 5 days.
+
+2.2 **Forklift supplier gifts.** Supplier gifts over EUR 45 a year are refused by freelance contractors in the forklift operator staff; any such offer to the forklift operator staff is declared within 10 days.
+
+2.3 **Delivery driver supplier gifts.** Part-time employees in the home delivery driver staff may not accept gifts from suppliers worth more than EUR 35 a year. Gifts above that value offered to the home delivery driver staff are declared in the HR app within 7 days.
+
+2.4 **Overnight replenishment supplier gifts.** Supplier gifts over EUR 35 a year are refused by part-time employees in the overnight replenishment staff; any such offer to the overnight replenishment staff is declared within 5 days.
+
+2.5 **E-commerce picking supplier gifts.** Members of the e-commerce picking staff may not accept gifts from suppliers worth more than EUR 50 a year. Gifts above that value offered to the e-commerce picking staff are declared in the HR app within 10 days.
+
+2.6 **Finance office supplier gifts.** Temporary agency workers in the head office finance staff may not accept gifts from suppliers worth more than EUR 45 a year. Gifts above that value offered to the head office finance staff are declared in the HR app within 5 days.
+
+2.7 **IT support supplier gifts.** CDI employees in the IT support desk staff may not accept gifts from suppliers worth more than EUR 35 a year. Gifts above that value offered to the IT support desk staff are declared in the HR app within 7 days.
+
+2.8 **Buying office supplier gifts.** CDI employees in the buying office staff may not accept gifts from suppliers worth more than EUR 35 a year. Gifts above that value offered to the buying office staff are declared in the HR app within 5 days.
+
+2.9 **Contact center supplier gifts.** Temporary agency workers in the customer contact center staff may not accept gifts from suppliers worth more than EUR 60 a year. Gifts above that value offered to the customer contact center staff are declared in the HR app within 5 days.
+
+2.10 **Field management supplier gifts.** CDI employees in the regional field management staff may not accept gifts from suppliers worth more than EUR 60 a year. Gifts above that value offered to the regional field management staff are declared in the HR app within 10 days.
+
+## 3. Personal phone use
+
+3.1 **Warehouse personal phone use.** Part-time employees in the distribution center warehouse staff keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the distribution center warehouse staff may take a call of up to 10 minutes after telling the manager on duty.
+
+3.2 **Forklift personal phone use.** Personal phones of members of the forklift operator staff stay in the locker during shifts; urgent calls of up to 10 minutes in the forklift operator staff are allowed with the manager's consent.
+
+3.3 **Delivery driver personal phone use.** Personal phones of CDI employees in the home delivery driver staff stay in the locker during shifts; urgent calls of up to 10 minutes in the home delivery driver staff are allowed with the manager's consent.
+
+3.4 **Overnight replenishment personal phone use.** Personal phones of temporary agency workers in the overnight replenishment staff stay in the locker during shifts; urgent calls of up to 10 minutes in the overnight replenishment staff are allowed with the manager's consent.
+
+3.5 **E-commerce picking personal phone use.** Temporary agency workers in the e-commerce picking staff keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the e-commerce picking staff may take a call of up to 5 minutes after telling the manager on duty.
+
+3.6 **Finance office personal phone use.** Personal phones of part-time employees in the head office finance staff stay in the locker during shifts; urgent calls of up to 10 minutes in the head office finance staff are allowed with the manager's consent.
+
+3.7 **IT support personal phone use.** Members of the IT support desk staff keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the IT support desk staff may take a call of up to 10 minutes after telling the manager on duty.
+
+3.8 **Buying office personal phone use.** Personal phones of part-time employees in the buying office staff stay in the locker during shifts; urgent calls of up to 10 minutes in the buying office staff are allowed with the manager's consent.
+
+3.9 **Contact center personal phone use.** Part-time employees in the customer contact center staff keep personal phones away from work areas and use them only on breaks. In an emergency, a member of the customer contact center staff may take a call of up to 5 minutes after telling the manager on duty.
+
+3.10 **Field management personal phone use.** Personal phones of members of the regional field management staff stay in the locker during shifts; urgent calls of up to 5 minutes in the regional field management staff are allowed with the manager's consent.
+
+## 4. Conflict of interest
+
+4.1 **Warehouse conflict of interest.** Temporary agency workers in the distribution center warehouse staff declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The store manager decides on the measures for the distribution center warehouse staff.
+
+4.2 **Forklift conflict of interest.** Members of the forklift operator staff declare any family relationship with a colleague in their reporting line or with a supplier within 30 days of becoming aware of it. The operations director decides on the measures for the forklift operator staff.
+
+4.3 **Delivery driver conflict of interest.** Members of the home delivery driver staff declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The area manager decides on the measures for the home delivery driver staff.
+
+4.4 **Overnight replenishment conflict of interest.** Members of the overnight replenishment staff declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The area manager decides on the measures for the overnight replenishment staff.
+
+4.5 **E-commerce picking conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by freelance contractors in the e-commerce picking staff within 10 days; the area manager sets the measures for the e-commerce picking staff.
+
+4.6 **Finance office conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by temporary agency workers in the head office finance staff within 15 days; the HR business partner in Lyon sets the measures for the head office finance staff.
+
+4.7 **IT support conflict of interest.** Members of the IT support desk staff declare any family relationship with a colleague in their reporting line or with a supplier within 15 days of becoming aware of it. The HR business partner in Lyon decides on the measures for the IT support desk staff.
+
+4.8 **Buying office conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by CDI employees in the buying office staff within 15 days; the HR business partner in Lyon sets the measures for the buying office staff.
+
+4.9 **Contact center conflict of interest.** A family link with a supplier or a colleague in the reporting line is declared by part-time employees in the customer contact center staff within 10 days; the area manager sets the measures for the customer contact center staff.
+
+4.10 **Field management conflict of interest.** CDI employees in the regional field management staff declare any family relationship with a colleague in their reporting line or with a supplier within 10 days of becoming aware of it. The operations director decides on the measures for the regional field management staff.
+
+## 5. Confidential information
+
+5.1 **Warehouse confidential information.** CDI employees in the distribution center warehouse staff may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the distribution center warehouse staff is reported to the area manager within 24 hours.
+
+5.2 **Forklift confidential information.** Temporary agency workers in the forklift operator staff may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the forklift operator staff is reported to the department head within 24 hours.
+
+5.3 **Delivery driver confidential information.** Sales figures, unreleased prices and customer data handled by the home delivery driver staff stay inside Northwind, and a suspected leak is reported to the HR business partner in Lyon within 24 hours.
+
+5.4 **Overnight replenishment confidential information.** Freelance contractors in the overnight replenishment staff may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the overnight replenishment staff is reported to the area manager within 24 hours.
+
+5.5 **E-commerce picking confidential information.** Part-time employees in the e-commerce picking staff may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the e-commerce picking staff is reported to the HR business partner in Lyon within 48 hours.
+
+5.6 **Finance office confidential information.** Sales figures, unreleased prices and customer data handled by the head office finance staff stay inside Northwind, and a suspected leak is reported to the store manager within 48 hours.
+
+5.7 **IT support confidential information.** Sales figures, unreleased prices and customer data handled by the IT support desk staff stay inside Northwind, and a suspected leak is reported to the department head within 24 hours.
+
+5.8 **Buying office confidential information.** Temporary agency workers in the buying office staff may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the buying office staff is reported to the area manager within 24 hours.
+
+5.9 **Contact center confidential information.** Sales figures, unreleased prices and customer data handled by the customer contact center staff stay inside Northwind, and a suspected leak is reported to the store manager within 24 hours.
+
+5.10 **Field management confidential information.** Freelance contractors in the regional field management staff may not share sales figures, prices before launch or customer data outside Northwind. A suspected breach by the regional field management staff is reported to the store manager within 24 hours.
+
+## 6. Harassment response
+
+6.1 **Warehouse harassment response.** Harassment of any kind is forbidden in the distribution center warehouse staff, and a manager who witnesses it stops the behaviour at once and records the facts within 24 hours.
+
+6.2 **Forklift harassment response.** Unwanted comments, contact or intimidation are forbidden in the forklift operator staff, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.3 **Delivery driver harassment response.** Unwanted comments, contact or intimidation are forbidden in the home delivery driver staff, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.4 **Overnight replenishment harassment response.** Unwanted comments, contact or intimidation are forbidden in the overnight replenishment staff, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.5 **E-commerce picking harassment response.** Unwanted comments, contact or intimidation are forbidden in the e-commerce picking staff, and a manager who sees them intervenes and writes down the facts within 12 hours.
+
+6.6 **Finance office harassment response.** Harassment of any kind is forbidden in the head office finance staff, and a manager who witnesses it stops the behaviour at once and records the facts within 12 hours.
+
+6.7 **IT support harassment response.** Harassment of any kind is forbidden in the IT support desk staff, and a manager who witnesses it stops the behaviour at once and records the facts within 24 hours.
+
+6.8 **Buying office harassment response.** Harassment of any kind is forbidden in the buying office staff, and a manager who witnesses it stops the behaviour at once and records the facts within 12 hours.
+
+6.9 **Contact center harassment response.** Unwanted comments, contact or intimidation are forbidden in the customer contact center staff, and a manager who sees them intervenes and writes down the facts within 24 hours.
+
+6.10 **Field management harassment response.** Unwanted comments, contact or intimidation are forbidden in the regional field management staff, and a manager who sees them intervenes and writes down the facts within 24 hours.
+
+## 7. Fair decisions
+
+7.1 **Warehouse fair decisions.** Only job-related criteria count when members of the distribution center warehouse staff are given shifts, training or promotion; reasons for decisions in the distribution center warehouse staff are kept for 24 months.
+
+7.2 **Forklift fair decisions.** Decisions about shifts, training and promotion in the forklift operator staff are based only on job-related criteria. The manager keeps the reason for each decision about the forklift operator staff for 12 months.
+
+7.3 **Delivery driver fair decisions.** Decisions about shifts, training and promotion in the home delivery driver staff are based only on job-related criteria. The manager keeps the reason for each decision about the home delivery driver staff for 12 months.
+
+7.4 **Overnight replenishment fair decisions.** Decisions about shifts, training and promotion in the overnight replenishment staff are based only on job-related criteria. The manager keeps the reason for each decision about the overnight replenishment staff for 24 months.
+
+7.5 **E-commerce picking fair decisions.** Only job-related criteria count when members of the e-commerce picking staff are given shifts, training or promotion; reasons for decisions in the e-commerce picking staff are kept for 12 months.
+
+7.6 **Finance office fair decisions.** Decisions about shifts, training and promotion in the head office finance staff are based only on job-related criteria. The manager keeps the reason for each decision about the head office finance staff for 12 months.
+
+7.7 **IT support fair decisions.** Decisions about shifts, training and promotion in the IT support desk staff are based only on job-related criteria. The manager keeps the reason for each decision about the IT support desk staff for 24 months.
+
+7.8 **Buying office fair decisions.** Only job-related criteria count when temporary agency workers in the buying office staff are given shifts, training or promotion; reasons for decisions in the buying office staff are kept for 12 months.
+
+7.9 **Contact center fair decisions.** Only job-related criteria count when part-time employees in the customer contact center staff are given shifts, training or promotion; reasons for decisions in the customer contact center staff are kept for 12 months.
+
+7.10 **Field management fair decisions.** Decisions about shifts, training and promotion in the regional field management staff are based only on job-related criteria. The manager keeps the reason for each decision about the regional field management staff for 12 months.
+
+## 8. Investigation confidentiality
+
+8.1 **Warehouse investigation confidentiality.** An investigation in the distribution center warehouse staff is known only to the investigator, the HR business partner in Lyon and the witnesses; witness statements from the distribution center warehouse staff are kept for 5 years.
+
+8.2 **Forklift investigation confidentiality.** During an investigation involving the forklift operator staff, only the investigator, the store manager and the people interviewed know about the case. Statements from the forklift operator staff are kept for 5 years.
+
+8.3 **Delivery driver investigation confidentiality.** An investigation in the home delivery driver staff is known only to the investigator, the store manager and the witnesses; witness statements from the home delivery driver staff are kept for 6 years.
+
+8.4 **Overnight replenishment investigation confidentiality.** During an investigation involving the overnight replenishment staff, only the investigator, the operations director and the people interviewed know about the case. Statements from the overnight replenishment staff are kept for 6 years.
+
+8.5 **E-commerce picking investigation confidentiality.** An investigation in the e-commerce picking staff is known only to the investigator, the area manager and the witnesses; witness statements from the e-commerce picking staff are kept for 5 years.
+
+8.6 **Finance office investigation confidentiality.** During an investigation involving the head office finance staff, only the investigator, the operations director and the people interviewed know about the case. Statements from the head office finance staff are kept for 6 years.
+
+8.7 **IT support investigation confidentiality.** An investigation in the IT support desk staff is known only to the investigator, the operations director and the witnesses; witness statements from the IT support desk staff are kept for 6 years.
+
+8.8 **Buying office investigation confidentiality.** During an investigation involving the buying office staff, only the investigator, the store manager and the people interviewed know about the case. Statements from the buying office staff are kept for 6 years.
+
+8.9 **Contact center investigation confidentiality.** An investigation in the customer contact center staff is known only to the investigator, the area manager and the witnesses; witness statements from the customer contact center staff are kept for 6 years.
+
+8.10 **Field management investigation confidentiality.** An investigation in the regional field management staff is known only to the investigator, the HR business partner in Lyon and the witnesses; witness statements from the regional field management staff are kept for 5 years.
+
+## 9. Social media
+
+9.1 **Warehouse social media.** Photos of customers, colleagues or back-office areas at the Nantes Atlantis store are not posted by members of the distribution center warehouse staff; online comments by the distribution center warehouse staff about Northwind are clearly personal.
+
+9.2 **Forklift social media.** Members of the forklift operator staff may not post photos of back-office areas, customers or colleagues taken at the Lille Euralille store. Posts about Northwind by the forklift operator staff state that the views are personal.
+
+9.3 **Delivery driver social media.** Members of the home delivery driver staff may not post photos of back-office areas, customers or colleagues taken at the Nantes Atlantis store. Posts about Northwind by the home delivery driver staff state that the views are personal.
+
+9.4 **Overnight replenishment social media.** Photos of customers, colleagues or back-office areas at the Lille Euralille store are not posted by CDI employees in the overnight replenishment staff; online comments by the overnight replenishment staff about Northwind are clearly personal.
+
+9.5 **E-commerce picking social media.** Freelance contractors in the e-commerce picking staff may not post photos of back-office areas, customers or colleagues taken at the Saint-Priest distribution center. Posts about Northwind by the e-commerce picking staff state that the views are personal.
+
+9.6 **Finance office social media.** Freelance contractors in the head office finance staff may not post photos of back-office areas, customers or colleagues taken at the Lille Euralille store. Posts about Northwind by the head office finance staff state that the views are personal.
+
+9.7 **IT support social media.** Photos of customers, colleagues or back-office areas at the Bordeaux Mériadeck store are not posted by freelance contractors in the IT support desk staff; online comments by the IT support desk staff about Northwind are clearly personal.
+
+9.8 **Buying office social media.** Photos of customers, colleagues or back-office areas at the Lille Euralille store are not posted by temporary agency workers in the buying office staff; online comments by the buying office staff about Northwind are clearly personal.
+
+9.9 **Contact center social media.** Photos of customers, colleagues or back-office areas at the Nantes Atlantis store are not posted by members of the customer contact center staff; online comments by the customer contact center staff about Northwind are clearly personal.
+
+9.10 **Field management social media.** Members of the regional field management staff may not post photos of back-office areas, customers or colleagues taken at the Nantes Atlantis store. Posts about Northwind by the regional field management staff state that the views are personal.
+
+## 10. Alcohol and drugs
+
+10.1 **Warehouse alcohol and drugs.** Temporary agency workers in the distribution center warehouse staff may not work under the influence of alcohol or drugs. A manager of the distribution center warehouse staff who suspects impairment removes the person from duty with pay for the rest of the shift and informs the HR business partner in Lyon the same day.
+
+10.2 **Forklift alcohol and drugs.** CDI employees in the forklift operator staff may not work under the influence of alcohol or drugs. A manager of the forklift operator staff who suspects impairment removes the person from duty with pay for the rest of the shift and informs the HR business partner in Lyon the same day.
+
+10.3 **Delivery driver alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for members of the home delivery driver staff; a suspected case in the home delivery driver staff is sent home on full pay and reported to the area manager that day.
+
+10.4 **Overnight replenishment alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for temporary agency workers in the overnight replenishment staff; a suspected case in the overnight replenishment staff is sent home on full pay and reported to the area manager that day.
+
+10.5 **E-commerce picking alcohol and drugs.** Temporary agency workers in the e-commerce picking staff may not work under the influence of alcohol or drugs. A manager of the e-commerce picking staff who suspects impairment removes the person from duty with pay for the rest of the shift and informs the HR business partner in Lyon the same day.
+
+10.6 **Finance office alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for CDI employees in the head office finance staff; a suspected case in the head office finance staff is sent home on full pay and reported to the operations director that day.
+
+10.7 **IT support alcohol and drugs.** Freelance contractors in the IT support desk staff may not work under the influence of alcohol or drugs. A manager of the IT support desk staff who suspects impairment removes the person from duty with pay for the rest of the shift and informs the store manager the same day.
+
+10.8 **Buying office alcohol and drugs.** Temporary agency workers in the buying office staff may not work under the influence of alcohol or drugs. A manager of the buying office staff who suspects impairment removes the person from duty with pay for the rest of the shift and informs the HR business partner in Lyon the same day.
+
+10.9 **Contact center alcohol and drugs.** Working while impaired by alcohol or drugs is forbidden for members of the customer contact center staff; a suspected case in the customer contact center staff is sent home on full pay and reported to the department head that day.
+
+10.10 **Field management alcohol and drugs.** Members of the regional field management staff may not work under the influence of alcohol or drugs. A manager of the regional field management staff who suspects impairment removes the person from duty with pay for the rest of the shift and informs the HR business partner in Lyon the same day.

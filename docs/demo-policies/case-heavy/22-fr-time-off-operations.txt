@@ -1,0 +1,225 @@
+# Northwind Retail — Time Off: Distribution, Delivery and Head Office (France)
+
+Scope: France only. Applies to CDI employees, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Vacation requests
+
+1.1 **Warehouse vacation requests.** Part-time employees in the distribution center warehouse staff request vacation in the HR app at least 45 days before the first day off. The area manager answers within 3 working days, and a request from the distribution center warehouse staff left unanswered by then is escalated to HR.
+
+1.2 **Forklift vacation requests.** Vacation for CDI employees in the forklift operator staff is booked through the HR app no later than 15 days in advance; the HR business partner in Lyon replies to the forklift operator staff within 7 working days.
+
+1.3 **Delivery driver vacation requests.** Members of the home delivery driver staff request vacation in the HR app at least 15 days before the first day off. The HR business partner in Lyon answers within 7 working days, and a request from the home delivery driver staff left unanswered by then is escalated to HR.
+
+1.4 **Overnight replenishment vacation requests.** Vacation for temporary agency workers in the overnight replenishment staff is booked through the HR app no later than 45 days in advance; the area manager replies to the overnight replenishment staff within 5 working days.
+
+1.5 **E-commerce picking vacation requests.** Temporary agency workers in the e-commerce picking staff request vacation in the HR app at least 30 days before the first day off. The area manager answers within 7 working days, and a request from the e-commerce picking staff left unanswered by then is escalated to HR.
+
+1.6 **Finance office vacation requests.** Vacation for CDI employees in the head office finance staff is booked through the HR app no later than 15 days in advance; the department head replies to the head office finance staff within 5 working days.
+
+1.7 **IT support vacation requests.** Members of the IT support desk staff request vacation in the HR app at least 15 days before the first day off. The operations director answers within 5 working days, and a request from the IT support desk staff left unanswered by then is escalated to HR.
+
+1.8 **Buying office vacation requests.** Members of the buying office staff request vacation in the HR app at least 45 days before the first day off. The area manager answers within 5 working days, and a request from the buying office staff left unanswered by then is escalated to HR.
+
+1.9 **Contact center vacation requests.** Vacation for part-time employees in the customer contact center staff is booked through the HR app no later than 15 days in advance; the department head replies to the customer contact center staff within 3 working days.
+
+1.10 **Field management vacation requests.** Members of the regional field management staff request vacation in the HR app at least 15 days before the first day off. The operations director answers within 3 working days, and a request from the regional field management staff left unanswered by then is escalated to HR.
+
+## 2. Peak season blackout
+
+2.1 **Warehouse peak season blackout.** No vacation is granted to CDI employees in the distribution center warehouse staff in the 2 weeks before the year-end holidays; the HR business partner in Lyon may allow an exception for the distribution center warehouse staff in writing.
+
+2.2 **Forklift peak season blackout.** Temporary agency workers in the forklift operator staff may not take vacation during the 3 weeks before the year-end holidays at the Toulouse Blagnac store. Exceptions for the forklift operator staff need written approval from the store manager.
+
+2.3 **Delivery driver peak season blackout.** No vacation is granted to temporary agency workers in the home delivery driver staff in the 2 weeks before the year-end holidays; the department head may allow an exception for the home delivery driver staff in writing.
+
+2.4 **Overnight replenishment peak season blackout.** CDI employees in the overnight replenishment staff may not take vacation during the 3 weeks before the year-end holidays at the Toulouse Blagnac store. Exceptions for the overnight replenishment staff need written approval from the store manager.
+
+2.5 **E-commerce picking peak season blackout.** Members of the e-commerce picking staff may not take vacation during the 3 weeks before the year-end holidays at the Nantes Atlantis store. Exceptions for the e-commerce picking staff need written approval from the area manager.
+
+2.6 **Finance office peak season blackout.** Part-time employees in the head office finance staff may not take vacation during the 4 weeks before the year-end holidays at the Lille Euralille store. Exceptions for the head office finance staff need written approval from the operations director.
+
+2.7 **IT support peak season blackout.** CDI employees in the IT support desk staff may not take vacation during the 2 weeks before the year-end holidays at the Toulouse Blagnac store. Exceptions for the IT support desk staff need written approval from the area manager.
+
+2.8 **Buying office peak season blackout.** No vacation is granted to temporary agency workers in the buying office staff in the 4 weeks before the year-end holidays; the operations director may allow an exception for the buying office staff in writing.
+
+2.9 **Contact center peak season blackout.** Members of the customer contact center staff may not take vacation during the 2 weeks before the year-end holidays at the Bordeaux Mériadeck store. Exceptions for the customer contact center staff need written approval from the store manager.
+
+2.10 **Field management peak season blackout.** No vacation is granted to members of the regional field management staff in the 3 weeks before the year-end holidays; the department head may allow an exception for the regional field management staff in writing.
+
+## 3. Vacation carry-over
+
+3.1 **Warehouse vacation carry-over.** Up to 10 vacation days of temporary agency workers in the distribution center warehouse staff may move to the following year, to be used by the distribution center warehouse staff within 6 months.
+
+3.2 **Forklift vacation carry-over.** Part-time employees in the forklift operator staff may carry up to 3 unused vacation days into the next year. Days carried over by the forklift operator staff must be taken within the first 3 months.
+
+3.3 **Delivery driver vacation carry-over.** Members of the home delivery driver staff may carry up to 10 unused vacation days into the next year. Days carried over by the home delivery driver staff must be taken within the first 3 months.
+
+3.4 **Overnight replenishment vacation carry-over.** Up to 5 vacation days of members of the overnight replenishment staff may move to the following year, to be used by the overnight replenishment staff within 3 months.
+
+3.5 **E-commerce picking vacation carry-over.** Up to 10 vacation days of members of the e-commerce picking staff may move to the following year, to be used by the e-commerce picking staff within 3 months.
+
+3.6 **Finance office vacation carry-over.** Part-time employees in the head office finance staff may carry up to 10 unused vacation days into the next year. Days carried over by the head office finance staff must be taken within the first 6 months.
+
+3.7 **IT support vacation carry-over.** Members of the IT support desk staff may carry up to 10 unused vacation days into the next year. Days carried over by the IT support desk staff must be taken within the first 3 months.
+
+3.8 **Buying office vacation carry-over.** Members of the buying office staff may carry up to 3 unused vacation days into the next year. Days carried over by the buying office staff must be taken within the first 3 months.
+
+3.9 **Contact center vacation carry-over.** Up to 10 vacation days of CDI employees in the customer contact center staff may move to the following year, to be used by the customer contact center staff within 3 months.
+
+3.10 **Field management vacation carry-over.** Up to 5 vacation days of temporary agency workers in the regional field management staff may move to the following year, to be used by the regional field management staff within 6 months.
+
+## 4. Public holiday work
+
+4.1 **Warehouse public holiday work.** Work on a public holiday by CDI employees in the distribution center warehouse staff is paid at a 100% premium; instead, the distribution center warehouse staff may take a day off within 30 days.
+
+4.2 **Forklift public holiday work.** Work on a public holiday by members of the forklift operator staff is paid at a 100% premium; instead, the forklift operator staff may take a day off within 60 days.
+
+4.3 **Delivery driver public holiday work.** Members of the home delivery driver staff who work on a public holiday receive a 50% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the home delivery driver staff.
+
+4.4 **Overnight replenishment public holiday work.** CDI employees in the overnight replenishment staff who work on a public holiday receive a 50% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the overnight replenishment staff.
+
+4.5 **E-commerce picking public holiday work.** Temporary agency workers in the e-commerce picking staff who work on a public holiday receive a 100% premium on those hours or a replacement day off within 30 days, as agreed with the manager of the e-commerce picking staff.
+
+4.6 **Finance office public holiday work.** Work on a public holiday by CDI employees in the head office finance staff is paid at a 50% premium; instead, the head office finance staff may take a day off within 30 days.
+
+4.7 **IT support public holiday work.** Part-time employees in the IT support desk staff who work on a public holiday receive a 50% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the IT support desk staff.
+
+4.8 **Buying office public holiday work.** Work on a public holiday by members of the buying office staff is paid at a 50% premium; instead, the buying office staff may take a day off within 30 days.
+
+4.9 **Contact center public holiday work.** CDI employees in the customer contact center staff who work on a public holiday receive a 50% premium on those hours or a replacement day off within 60 days, as agreed with the manager of the customer contact center staff.
+
+4.10 **Field management public holiday work.** Work on a public holiday by members of the regional field management staff is paid at a 50% premium; instead, the regional field management staff may take a day off within 60 days.
+
+## 5. Parental leave notice
+
+5.1 **Warehouse parental leave notice.** CDI employees in the distribution center warehouse staff tell the department head about planned parental leave at least 12 weeks before it starts, so cover for the distribution center warehouse staff can be planned.
+
+5.2 **Forklift parental leave notice.** Planned parental leave of members of the forklift operator staff is notified 4 weeks in advance; the manager of the forklift operator staff arranges cover and asks for no medical details.
+
+5.3 **Delivery driver parental leave notice.** Planned parental leave of part-time employees in the home delivery driver staff is notified 12 weeks in advance; the manager of the home delivery driver staff arranges cover and asks for no medical details.
+
+5.4 **Overnight replenishment parental leave notice.** Planned parental leave of members of the overnight replenishment staff is notified 12 weeks in advance; the manager of the overnight replenishment staff arranges cover and asks for no medical details.
+
+5.5 **E-commerce picking parental leave notice.** Members of the e-commerce picking staff tell the store manager about planned parental leave at least 12 weeks before it starts, so cover for the e-commerce picking staff can be planned.
+
+5.6 **Finance office parental leave notice.** Planned parental leave of members of the head office finance staff is notified 4 weeks in advance; the manager of the head office finance staff arranges cover and asks for no medical details.
+
+5.7 **IT support parental leave notice.** Temporary agency workers in the IT support desk staff tell the operations director about planned parental leave at least 12 weeks before it starts, so cover for the IT support desk staff can be planned.
+
+5.8 **Buying office parental leave notice.** Temporary agency workers in the buying office staff tell the HR business partner in Lyon about planned parental leave at least 4 weeks before it starts, so cover for the buying office staff can be planned.
+
+5.9 **Contact center parental leave notice.** Members of the customer contact center staff tell the operations director about planned parental leave at least 12 weeks before it starts, so cover for the customer contact center staff can be planned.
+
+5.10 **Field management parental leave notice.** Members of the regional field management staff tell the operations director about planned parental leave at least 4 weeks before it starts, so cover for the regional field management staff can be planned.
+
+## 6. Bereavement leave
+
+6.1 **Warehouse bereavement leave.** Temporary agency workers in the distribution center warehouse staff receive 2 paid days off after the death of a spouse, partner, child or parent, and 2 day(s) for a grandparent or sibling. No document is asked of the distribution center warehouse staff within those limits.
+
+6.2 **Forklift bereavement leave.** After the death of a close family member, members of the forklift operator staff get 2 paid days off (1 day(s) for a grandparent or sibling); longer absences in the forklift operator staff are agreed with the department head.
+
+6.3 **Delivery driver bereavement leave.** After the death of a close family member, part-time employees in the home delivery driver staff get 5 paid days off (2 day(s) for a grandparent or sibling); longer absences in the home delivery driver staff are agreed with the store manager.
+
+6.4 **Overnight replenishment bereavement leave.** After the death of a close family member, members of the overnight replenishment staff get 2 paid days off (1 day(s) for a grandparent or sibling); longer absences in the overnight replenishment staff are agreed with the department head.
+
+6.5 **E-commerce picking bereavement leave.** Members of the e-commerce picking staff receive 5 paid days off after the death of a spouse, partner, child or parent, and 1 day(s) for a grandparent or sibling. No document is asked of the e-commerce picking staff within those limits.
+
+6.6 **Finance office bereavement leave.** CDI employees in the head office finance staff receive 2 paid days off after the death of a spouse, partner, child or parent, and 1 day(s) for a grandparent or sibling. No document is asked of the head office finance staff within those limits.
+
+6.7 **IT support bereavement leave.** Members of the IT support desk staff receive 5 paid days off after the death of a spouse, partner, child or parent, and 1 day(s) for a grandparent or sibling. No document is asked of the IT support desk staff within those limits.
+
+6.8 **Buying office bereavement leave.** After the death of a close family member, part-time employees in the buying office staff get 5 paid days off (1 day(s) for a grandparent or sibling); longer absences in the buying office staff are agreed with the department head.
+
+6.9 **Contact center bereavement leave.** After the death of a close family member, CDI employees in the customer contact center staff get 2 paid days off (1 day(s) for a grandparent or sibling); longer absences in the customer contact center staff are agreed with the store manager.
+
+6.10 **Field management bereavement leave.** After the death of a close family member, part-time employees in the regional field management staff get 5 paid days off (2 day(s) for a grandparent or sibling); longer absences in the regional field management staff are agreed with the department head.
+
+## 7. Wedding leave
+
+7.1 **Warehouse wedding leave.** CDI employees in the distribution center warehouse staff receive 4 consecutive paid days off for their wedding or civil partnership, taken within 60 days of the event. The department head approves the dates for the distribution center warehouse staff.
+
+7.2 **Forklift wedding leave.** Temporary agency workers in the forklift operator staff receive 4 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The operations director approves the dates for the forklift operator staff.
+
+7.3 **Delivery driver wedding leave.** Part-time employees in the home delivery driver staff receive 5 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The operations director approves the dates for the home delivery driver staff.
+
+7.4 **Overnight replenishment wedding leave.** For a wedding or civil partnership, CDI employees in the overnight replenishment staff get 4 paid days, used within 30 days; dates in the overnight replenishment staff are approved by the operations director.
+
+7.5 **E-commerce picking wedding leave.** CDI employees in the e-commerce picking staff receive 4 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The operations director approves the dates for the e-commerce picking staff.
+
+7.6 **Finance office wedding leave.** Temporary agency workers in the head office finance staff receive 5 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The operations director approves the dates for the head office finance staff.
+
+7.7 **IT support wedding leave.** Part-time employees in the IT support desk staff receive 4 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The store manager approves the dates for the IT support desk staff.
+
+7.8 **Buying office wedding leave.** For a wedding or civil partnership, members of the buying office staff get 4 paid days, used within 60 days; dates in the buying office staff are approved by the operations director.
+
+7.9 **Contact center wedding leave.** Part-time employees in the customer contact center staff receive 3 consecutive paid days off for their wedding or civil partnership, taken within 30 days of the event. The department head approves the dates for the customer contact center staff.
+
+7.10 **Field management wedding leave.** Part-time employees in the regional field management staff receive 3 consecutive paid days off for their wedding or civil partnership, taken within 60 days of the event. The department head approves the dates for the regional field management staff.
+
+## 8. Half-day leave
+
+8.1 **Warehouse half-day leave.** Part-time employees in the distribution center warehouse staff may split up to 4 vacation days a year into half days, booked at least 7 days ahead. Half days are not available to the distribution center warehouse staff during inventory weeks.
+
+8.2 **Forklift half-day leave.** Up to 2 vacation days a year may be taken as half days by CDI employees in the forklift operator staff, with 3 days' notice; the forklift operator staff cannot book half days in inventory weeks.
+
+8.3 **Delivery driver half-day leave.** Up to 4 vacation days a year may be taken as half days by CDI employees in the home delivery driver staff, with 3 days' notice; the home delivery driver staff cannot book half days in inventory weeks.
+
+8.4 **Overnight replenishment half-day leave.** Up to 4 vacation days a year may be taken as half days by part-time employees in the overnight replenishment staff, with 7 days' notice; the overnight replenishment staff cannot book half days in inventory weeks.
+
+8.5 **E-commerce picking half-day leave.** Part-time employees in the e-commerce picking staff may split up to 2 vacation days a year into half days, booked at least 7 days ahead. Half days are not available to the e-commerce picking staff during inventory weeks.
+
+8.6 **Finance office half-day leave.** Members of the head office finance staff may split up to 6 vacation days a year into half days, booked at least 3 days ahead. Half days are not available to the head office finance staff during inventory weeks.
+
+8.7 **IT support half-day leave.** Up to 4 vacation days a year may be taken as half days by CDI employees in the IT support desk staff, with 7 days' notice; the IT support desk staff cannot book half days in inventory weeks.
+
+8.8 **Buying office half-day leave.** Up to 2 vacation days a year may be taken as half days by members of the buying office staff, with 3 days' notice; the buying office staff cannot book half days in inventory weeks.
+
+8.9 **Contact center half-day leave.** Up to 4 vacation days a year may be taken as half days by CDI employees in the customer contact center staff, with 2 days' notice; the customer contact center staff cannot book half days in inventory weeks.
+
+8.10 **Field management half-day leave.** Up to 4 vacation days a year may be taken as half days by members of the regional field management staff, with 2 days' notice; the regional field management staff cannot book half days in inventory weeks.
+
+## 9. Unpaid leave
+
+9.1 **Warehouse unpaid leave.** Unpaid leave of up to 4 weeks is open to temporary agency workers in the distribution center warehouse staff after 6 months of service; the area manager answers the distribution center warehouse staff within 15 days.
+
+9.2 **Forklift unpaid leave.** Unpaid leave of up to 4 weeks is open to members of the forklift operator staff after 6 months of service; the department head answers the forklift operator staff within 15 days.
+
+9.3 **Delivery driver unpaid leave.** CDI employees in the home delivery driver staff with at least 6 months of service may ask for unpaid leave of up to 12 weeks. The HR business partner in Lyon decides within 10 days and records the decision for the home delivery driver staff in the HR app.
+
+9.4 **Overnight replenishment unpaid leave.** Members of the overnight replenishment staff with at least 24 months of service may ask for unpaid leave of up to 4 weeks. The department head decides within 10 days and records the decision for the overnight replenishment staff in the HR app.
+
+9.5 **E-commerce picking unpaid leave.** Unpaid leave of up to 12 weeks is open to members of the e-commerce picking staff after 6 months of service; the store manager answers the e-commerce picking staff within 15 days.
+
+9.6 **Finance office unpaid leave.** Temporary agency workers in the head office finance staff with at least 6 months of service may ask for unpaid leave of up to 12 weeks. The operations director decides within 10 days and records the decision for the head office finance staff in the HR app.
+
+9.7 **IT support unpaid leave.** Members of the IT support desk staff with at least 24 months of service may ask for unpaid leave of up to 12 weeks. The HR business partner in Lyon decides within 10 days and records the decision for the IT support desk staff in the HR app.
+
+9.8 **Buying office unpaid leave.** Unpaid leave of up to 8 weeks is open to CDI employees in the buying office staff after 24 months of service; the HR business partner in Lyon answers the buying office staff within 15 days.
+
+9.9 **Contact center unpaid leave.** Members of the customer contact center staff with at least 6 months of service may ask for unpaid leave of up to 4 weeks. The store manager decides within 15 days and records the decision for the customer contact center staff in the HR app.
+
+9.10 **Field management unpaid leave.** Unpaid leave of up to 8 weeks is open to members of the regional field management staff after 24 months of service; the department head answers the regional field management staff within 10 days.
+
+## 10. Volunteer days
+
+10.1 **Warehouse volunteer days.** Members of the distribution center warehouse staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the operations director at least 7 days before. No more than two members of the distribution center warehouse staff may volunteer on the same day.
+
+10.2 **Forklift volunteer days.** Part-time employees in the forklift operator staff receive 2 paid volunteer day(s) a year for registered charity work, agreed with the operations director at least 7 days before. No more than two members of the forklift operator staff may volunteer on the same day.
+
+10.3 **Delivery driver volunteer days.** Temporary agency workers in the home delivery driver staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the department head at least 7 days before. No more than two members of the home delivery driver staff may volunteer on the same day.
+
+10.4 **Overnight replenishment volunteer days.** Charity volunteering gives CDI employees in the overnight replenishment staff 1 paid day(s) a year, requested 14 days ahead; the area manager keeps at least half of the overnight replenishment staff on duty.
+
+10.5 **E-commerce picking volunteer days.** Members of the e-commerce picking staff receive 2 paid volunteer day(s) a year for registered charity work, agreed with the operations director at least 7 days before. No more than two members of the e-commerce picking staff may volunteer on the same day.
+
+10.6 **Finance office volunteer days.** Charity volunteering gives CDI employees in the head office finance staff 2 paid day(s) a year, requested 7 days ahead; the store manager keeps at least half of the head office finance staff on duty.
+
+10.7 **IT support volunteer days.** Charity volunteering gives members of the IT support desk staff 2 paid day(s) a year, requested 14 days ahead; the operations director keeps at least half of the IT support desk staff on duty.
+
+10.8 **Buying office volunteer days.** CDI employees in the buying office staff receive 2 paid volunteer day(s) a year for registered charity work, agreed with the HR business partner in Lyon at least 14 days before. No more than two members of the buying office staff may volunteer on the same day.
+
+10.9 **Contact center volunteer days.** Temporary agency workers in the customer contact center staff receive 1 paid volunteer day(s) a year for registered charity work, agreed with the area manager at least 14 days before. No more than two members of the customer contact center staff may volunteer on the same day.
+
+10.10 **Field management volunteer days.** Charity volunteering gives part-time employees in the regional field management staff 2 paid day(s) a year, requested 7 days ahead; the HR business partner in Lyon keeps at least half of the regional field management staff on duty.

@@ -1,0 +1,225 @@
+# Northwind Retail — Scheduling and Overtime: Stores (France)
+
+Scope: France only. Applies to CDI employees, freelance contractors, temporary agency workers and part-time employees; a clause that names one contract type applies to that type only.
+
+SYNTHETIC DOCUMENT — fictional company for load testing. Not legal advice.
+
+## 1. Schedule publication
+
+1.1 **Bakery schedule publication.** Schedules for the bakery staff are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the bakery staff affected.
+
+1.2 **Butchery schedule publication.** The manager publishes the schedule of the butchery counter staff 7 days ahead; any later change needs the consent of the person in the butchery counter staff it affects.
+
+1.3 **Checkout schedule publication.** The manager publishes the schedule of the checkout staff 7 days ahead; any later change needs the consent of the person in the checkout staff it affects.
+
+1.4 **Fresh produce schedule publication.** The manager publishes the schedule of the fresh produce staff 10 days ahead; any later change needs the consent of the person in the fresh produce staff it affects.
+
+1.5 **Stockroom schedule publication.** Schedules for the stockroom staff are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the stockroom staff affected.
+
+1.6 **Service desk schedule publication.** The manager publishes the schedule of the customer service desk staff 10 days ahead; any later change needs the consent of the person in the customer service desk staff it affects.
+
+1.7 **Visual merchandising schedule publication.** Schedules for the visual merchandising staff are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the visual merchandising staff affected.
+
+1.8 **Loss prevention schedule publication.** Schedules for the loss prevention staff are published in the HR app at least 10 days before the week starts. Later changes need the agreement of the member of the loss prevention staff affected.
+
+1.9 **Store management schedule publication.** The manager publishes the schedule of the store management staff 14 days ahead; any later change needs the consent of the person in the store management staff it affects.
+
+1.10 **Weekend shift schedule publication.** Schedules for the weekend shift staff are published in the HR app at least 7 days before the week starts. Later changes need the agreement of the member of the weekend shift staff affected.
+
+## 2. Overtime approval
+
+2.1 **Bakery overtime approval.** Overtime by members of the bakery staff needs advance approval from the HR business partner in Lyon and is capped at 2 hours a day; the bakery staff receive a 25% premium on it.
+
+2.2 **Butchery overtime approval.** Overtime by members of the butchery counter staff needs advance approval from the store manager and is capped at 2 hours a day; the butchery counter staff receive a 50% premium on it.
+
+2.3 **Checkout overtime approval.** Overtime by part-time employees in the checkout staff needs advance approval from the area manager and is capped at 3 hours a day; the checkout staff receive a 25% premium on it.
+
+2.4 **Fresh produce overtime approval.** Overtime by members of the fresh produce staff needs advance approval from the HR business partner in Lyon and is capped at 3 hours a day; the fresh produce staff receive a 25% premium on it.
+
+2.5 **Stockroom overtime approval.** CDI employees in the stockroom staff work overtime only with prior approval from the store manager, up to 2 hours a day. Overtime in the stockroom staff is paid with a 25% premium.
+
+2.6 **Service desk overtime approval.** Members of the customer service desk staff work overtime only with prior approval from the store manager, up to 3 hours a day. Overtime in the customer service desk staff is paid with a 50% premium.
+
+2.7 **Visual merchandising overtime approval.** Part-time employees in the visual merchandising staff work overtime only with prior approval from the HR business partner in Lyon, up to 2 hours a day. Overtime in the visual merchandising staff is paid with a 50% premium.
+
+2.8 **Loss prevention overtime approval.** Overtime by CDI employees in the loss prevention staff needs advance approval from the area manager and is capped at 2 hours a day; the loss prevention staff receive a 50% premium on it.
+
+2.9 **Store management overtime approval.** Overtime by members of the store management staff needs advance approval from the operations director and is capped at 2 hours a day; the store management staff receive a 25% premium on it.
+
+2.10 **Weekend shift overtime approval.** Overtime by members of the weekend shift staff needs advance approval from the department head and is capped at 3 hours a day; the weekend shift staff receive a 50% premium on it.
+
+## 3. Weekly overtime cap
+
+3.1 **Bakery weekly overtime cap.** Overtime for part-time employees in the bakery staff may not exceed 10 hours a week. Above that cap, the operations director approves in writing for the bakery staff.
+
+3.2 **Butchery weekly overtime cap.** Overtime for part-time employees in the butchery counter staff may not exceed 6 hours a week. Above that cap, the store manager approves in writing for the butchery counter staff.
+
+3.3 **Checkout weekly overtime cap.** Overtime for part-time employees in the checkout staff may not exceed 6 hours a week. Above that cap, the store manager approves in writing for the checkout staff.
+
+3.4 **Fresh produce weekly overtime cap.** Overtime for part-time employees in the fresh produce staff may not exceed 10 hours a week. Above that cap, the store manager approves in writing for the fresh produce staff.
+
+3.5 **Stockroom weekly overtime cap.** Temporary agency workers in the stockroom staff work no more than 8 hours of overtime a week; a higher figure for the stockroom staff needs written approval from the area manager.
+
+3.6 **Service desk weekly overtime cap.** Overtime for CDI employees in the customer service desk staff may not exceed 8 hours a week. Above that cap, the area manager approves in writing for the customer service desk staff.
+
+3.7 **Visual merchandising weekly overtime cap.** CDI employees in the visual merchandising staff work no more than 8 hours of overtime a week; a higher figure for the visual merchandising staff needs written approval from the operations director.
+
+3.8 **Loss prevention weekly overtime cap.** Overtime for temporary agency workers in the loss prevention staff may not exceed 10 hours a week. Above that cap, the store manager approves in writing for the loss prevention staff.
+
+3.9 **Store management weekly overtime cap.** Overtime for members of the store management staff may not exceed 10 hours a week. Above that cap, the store manager approves in writing for the store management staff.
+
+3.10 **Weekend shift weekly overtime cap.** Overtime for CDI employees in the weekend shift staff may not exceed 6 hours a week. Above that cap, the operations director approves in writing for the weekend shift staff.
+
+## 4. Rest between shifts
+
+4.1 **Bakery rest between shifts.** There are at least 11 hours of rest between the shifts of temporary agency workers in the bakery staff; the HR app rejects rosters of the bakery staff that break it.
+
+4.2 **Butchery rest between shifts.** Temporary agency workers in the butchery counter staff have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the butchery counter staff is blocked in the HR app.
+
+4.3 **Checkout rest between shifts.** There are at least 11 hours of rest between the shifts of part-time employees in the checkout staff; the HR app rejects rosters of the checkout staff that break it.
+
+4.4 **Fresh produce rest between shifts.** CDI employees in the fresh produce staff have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the fresh produce staff is blocked in the HR app.
+
+4.5 **Stockroom rest between shifts.** There are at least 11 hours of rest between the shifts of members of the stockroom staff; the HR app rejects rosters of the stockroom staff that break it.
+
+4.6 **Service desk rest between shifts.** There are at least 11 hours of rest between the shifts of members of the customer service desk staff; the HR app rejects rosters of the customer service desk staff that break it.
+
+4.7 **Visual merchandising rest between shifts.** There are at least 11 hours of rest between the shifts of members of the visual merchandising staff; the HR app rejects rosters of the visual merchandising staff that break it.
+
+4.8 **Loss prevention rest between shifts.** CDI employees in the loss prevention staff have at least 11 consecutive hours of rest between two shifts. A roster that breaks this rule for the loss prevention staff is blocked in the HR app.
+
+4.9 **Store management rest between shifts.** There are at least 11 hours of rest between the shifts of CDI employees in the store management staff; the HR app rejects rosters of the store management staff that break it.
+
+4.10 **Weekend shift rest between shifts.** There are at least 11 hours of rest between the shifts of members of the weekend shift staff; the HR app rejects rosters of the weekend shift staff that break it.
+
+## 5. Meal breaks
+
+5.1 **Bakery meal breaks.** A meal break of 45 minutes or more is taken by temporary agency workers in the bakery staff on shifts over 5 hours; the manager of the bakery staff staggers the breaks.
+
+5.2 **Butchery meal breaks.** A meal break of 30 minutes or more is taken by temporary agency workers in the butchery counter staff on shifts over 6 hours; the manager of the butchery counter staff staggers the breaks.
+
+5.3 **Checkout meal breaks.** CDI employees in the checkout staff on shifts longer than 5 hours take a meal break of at least 60 minutes. Breaks in the checkout staff are staggered so the area is never left unattended.
+
+5.4 **Fresh produce meal breaks.** Part-time employees in the fresh produce staff on shifts longer than 6 hours take a meal break of at least 45 minutes. Breaks in the fresh produce staff are staggered so the area is never left unattended.
+
+5.5 **Stockroom meal breaks.** Part-time employees in the stockroom staff on shifts longer than 6 hours take a meal break of at least 45 minutes. Breaks in the stockroom staff are staggered so the area is never left unattended.
+
+5.6 **Service desk meal breaks.** Members of the customer service desk staff on shifts longer than 6 hours take a meal break of at least 45 minutes. Breaks in the customer service desk staff are staggered so the area is never left unattended.
+
+5.7 **Visual merchandising meal breaks.** Part-time employees in the visual merchandising staff on shifts longer than 5 hours take a meal break of at least 60 minutes. Breaks in the visual merchandising staff are staggered so the area is never left unattended.
+
+5.8 **Loss prevention meal breaks.** Members of the loss prevention staff on shifts longer than 5 hours take a meal break of at least 45 minutes. Breaks in the loss prevention staff are staggered so the area is never left unattended.
+
+5.9 **Store management meal breaks.** A meal break of 60 minutes or more is taken by members of the store management staff on shifts over 5 hours; the manager of the store management staff staggers the breaks.
+
+5.10 **Weekend shift meal breaks.** Temporary agency workers in the weekend shift staff on shifts longer than 6 hours take a meal break of at least 60 minutes. Breaks in the weekend shift staff are staggered so the area is never left unattended.
+
+## 6. Shift swaps
+
+6.1 **Bakery shift swaps.** Temporary agency workers in the bakery staff may swap up to 3 shifts a month with a colleague in the same role, approved by the area manager at least 24 hours before the shift. Swaps outside the bakery staff are not allowed.
+
+6.2 **Butchery shift swaps.** Members of the butchery counter staff may swap up to 2 shifts a month with a colleague in the same role, approved by the department head at least 24 hours before the shift. Swaps outside the butchery counter staff are not allowed.
+
+6.3 **Checkout shift swaps.** Members of the checkout staff may swap up to 4 shifts a month with a colleague in the same role, approved by the HR business partner in Lyon at least 24 hours before the shift. Swaps outside the checkout staff are not allowed.
+
+6.4 **Fresh produce shift swaps.** Members of the fresh produce staff may swap up to 4 shifts a month with a colleague in the same role, approved by the department head at least 24 hours before the shift. Swaps outside the fresh produce staff are not allowed.
+
+6.5 **Stockroom shift swaps.** Up to 4 shift swaps a month are allowed within the stockroom staff, approved by the operations director 24 hours before the shift starts.
+
+6.6 **Service desk shift swaps.** Part-time employees in the customer service desk staff may swap up to 3 shifts a month with a colleague in the same role, approved by the operations director at least 48 hours before the shift. Swaps outside the customer service desk staff are not allowed.
+
+6.7 **Visual merchandising shift swaps.** Temporary agency workers in the visual merchandising staff may swap up to 2 shifts a month with a colleague in the same role, approved by the operations director at least 48 hours before the shift. Swaps outside the visual merchandising staff are not allowed.
+
+6.8 **Loss prevention shift swaps.** Up to 4 shift swaps a month are allowed within the loss prevention staff, approved by the area manager 48 hours before the shift starts.
+
+6.9 **Store management shift swaps.** Members of the store management staff may swap up to 4 shifts a month with a colleague in the same role, approved by the department head at least 24 hours before the shift. Swaps outside the store management staff are not allowed.
+
+6.10 **Weekend shift shift swaps.** Up to 3 shift swaps a month are allowed within the weekend shift staff, approved by the department head 24 hours before the shift starts.
+
+## 7. Time clock corrections
+
+7.1 **Bakery time clock corrections.** Missed clock-ins in the bakery staff are corrected by the manager within 5 days with a reason recorded. More than 3 corrections a month for one person in the bakery staff go to the HR business partner in Lyon.
+
+7.2 **Butchery time clock corrections.** Missed clock-ins in the butchery counter staff are corrected by the manager within 3 days with a reason recorded. More than 3 corrections a month for one person in the butchery counter staff go to the store manager.
+
+7.3 **Checkout time clock corrections.** The manager of the checkout staff fixes a missed clock-in within 5 days; a member of the checkout staff with over 3 corrections in a month is referred to the department head.
+
+7.4 **Fresh produce time clock corrections.** The manager of the fresh produce staff fixes a missed clock-in within 5 days; a member of the fresh produce staff with over 4 corrections in a month is referred to the store manager.
+
+7.5 **Stockroom time clock corrections.** Missed clock-ins in the stockroom staff are corrected by the manager within 3 days with a reason recorded. More than 4 corrections a month for one person in the stockroom staff go to the store manager.
+
+7.6 **Service desk time clock corrections.** Missed clock-ins in the customer service desk staff are corrected by the manager within 3 days with a reason recorded. More than 3 corrections a month for one person in the customer service desk staff go to the area manager.
+
+7.7 **Visual merchandising time clock corrections.** The manager of the visual merchandising staff fixes a missed clock-in within 2 days; a member of the visual merchandising staff with over 4 corrections in a month is referred to the department head.
+
+7.8 **Loss prevention time clock corrections.** The manager of the loss prevention staff fixes a missed clock-in within 2 days; a member of the loss prevention staff with over 3 corrections in a month is referred to the store manager.
+
+7.9 **Store management time clock corrections.** Missed clock-ins in the store management staff are corrected by the manager within 5 days with a reason recorded. More than 4 corrections a month for one person in the store management staff go to the operations director.
+
+7.10 **Weekend shift time clock corrections.** Missed clock-ins in the weekend shift staff are corrected by the manager within 3 days with a reason recorded. More than 4 corrections a month for one person in the weekend shift staff go to the department head.
+
+## 8. Split shifts
+
+8.1 **Bakery split shifts.** Split shifts for part-time employees in the bakery staff are limited to 3 a week with a gap of 2 hours or less, and only with the written consent of the member of the bakery staff.
+
+8.2 **Butchery split shifts.** Temporary agency workers in the butchery counter staff may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 4 hours. Split shifts in the butchery counter staff need the employee's written agreement.
+
+8.3 **Checkout split shifts.** Members of the checkout staff may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 3 hours. Split shifts in the checkout staff need the employee's written agreement.
+
+8.4 **Fresh produce split shifts.** Temporary agency workers in the fresh produce staff may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 2 hours. Split shifts in the fresh produce staff need the employee's written agreement.
+
+8.5 **Stockroom split shifts.** Temporary agency workers in the stockroom staff may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 3 hours. Split shifts in the stockroom staff need the employee's written agreement.
+
+8.6 **Service desk split shifts.** CDI employees in the customer service desk staff may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 3 hours. Split shifts in the customer service desk staff need the employee's written agreement.
+
+8.7 **Visual merchandising split shifts.** Temporary agency workers in the visual merchandising staff may be scheduled on a split shift no more than 1 time(s) a week, with a gap of at most 2 hours. Split shifts in the visual merchandising staff need the employee's written agreement.
+
+8.8 **Loss prevention split shifts.** Split shifts for members of the loss prevention staff are limited to 1 a week with a gap of 2 hours or less, and only with the written consent of the member of the loss prevention staff.
+
+8.9 **Store management split shifts.** Temporary agency workers in the store management staff may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 4 hours. Split shifts in the store management staff need the employee's written agreement.
+
+8.10 **Weekend shift split shifts.** Members of the weekend shift staff may be scheduled on a split shift no more than 3 time(s) a week, with a gap of at most 3 hours. Split shifts in the weekend shift staff need the employee's written agreement.
+
+## 9. Sunday work
+
+9.1 **Bakery Sunday work.** Temporary agency workers in the bakery staff work no more than 2 Sunday(s) a month. Each Sunday worked in the bakery staff is paid at a 100% premium or compensated with a day off within 15 days.
+
+9.2 **Butchery Sunday work.** Sunday work by members of the butchery counter staff is limited to 2 a month; the butchery counter staff receive a 100% premium or a day off within 15 days.
+
+9.3 **Checkout Sunday work.** Members of the checkout staff work no more than 3 Sunday(s) a month. Each Sunday worked in the checkout staff is paid at a 50% premium or compensated with a day off within 7 days.
+
+9.4 **Fresh produce Sunday work.** Sunday work by members of the fresh produce staff is limited to 2 a month; the fresh produce staff receive a 100% premium or a day off within 15 days.
+
+9.5 **Stockroom Sunday work.** Sunday work by members of the stockroom staff is limited to 3 a month; the stockroom staff receive a 50% premium or a day off within 15 days.
+
+9.6 **Service desk Sunday work.** Sunday work by CDI employees in the customer service desk staff is limited to 1 a month; the customer service desk staff receive a 100% premium or a day off within 15 days.
+
+9.7 **Visual merchandising Sunday work.** Members of the visual merchandising staff work no more than 2 Sunday(s) a month. Each Sunday worked in the visual merchandising staff is paid at a 50% premium or compensated with a day off within 7 days.
+
+9.8 **Loss prevention Sunday work.** Temporary agency workers in the loss prevention staff work no more than 3 Sunday(s) a month. Each Sunday worked in the loss prevention staff is paid at a 50% premium or compensated with a day off within 15 days.
+
+9.9 **Store management Sunday work.** Temporary agency workers in the store management staff work no more than 1 Sunday(s) a month. Each Sunday worked in the store management staff is paid at a 50% premium or compensated with a day off within 7 days.
+
+9.10 **Weekend shift Sunday work.** Temporary agency workers in the weekend shift staff work no more than 1 Sunday(s) a month. Each Sunday worked in the weekend shift staff is paid at a 50% premium or compensated with a day off within 7 days.
+
+## 10. On-call duty
+
+10.1 **Bakery on-call duty.** Part-time employees in the bakery staff placed on call receive EUR 60 per on-call week, and call-outs are paid as overtime. On-call duty in the bakery staff is limited to 1 week(s) a month.
+
+10.2 **Butchery on-call duty.** An on-call week pays CDI employees in the butchery counter staff EUR 60; no member of the butchery counter staff is on call for more than 2 week(s) a month.
+
+10.3 **Checkout on-call duty.** CDI employees in the checkout staff placed on call receive EUR 45 per on-call week, and call-outs are paid as overtime. On-call duty in the checkout staff is limited to 2 week(s) a month.
+
+10.4 **Fresh produce on-call duty.** Temporary agency workers in the fresh produce staff placed on call receive EUR 50 per on-call week, and call-outs are paid as overtime. On-call duty in the fresh produce staff is limited to 1 week(s) a month.
+
+10.5 **Stockroom on-call duty.** CDI employees in the stockroom staff placed on call receive EUR 35 per on-call week, and call-outs are paid as overtime. On-call duty in the stockroom staff is limited to 1 week(s) a month.
+
+10.6 **Service desk on-call duty.** An on-call week pays members of the customer service desk staff EUR 45; no member of the customer service desk staff is on call for more than 1 week(s) a month.
+
+10.7 **Visual merchandising on-call duty.** Members of the visual merchandising staff placed on call receive EUR 60 per on-call week, and call-outs are paid as overtime. On-call duty in the visual merchandising staff is limited to 1 week(s) a month.
+
+10.8 **Loss prevention on-call duty.** Part-time employees in the loss prevention staff placed on call receive EUR 50 per on-call week, and call-outs are paid as overtime. On-call duty in the loss prevention staff is limited to 1 week(s) a month.
+
+10.9 **Store management on-call duty.** Freelance contractors in the store management staff placed on call receive EUR 45 per on-call week, and call-outs are paid as overtime. On-call duty in the store management staff is limited to 1 week(s) a month.
+
+10.10 **Weekend shift on-call duty.** An on-call week pays temporary agency workers in the weekend shift staff EUR 50; no member of the weekend shift staff is on call for more than 2 week(s) a month.
