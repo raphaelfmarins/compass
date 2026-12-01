@@ -1,6 +1,7 @@
 import { Clock } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { LinkPending } from "@/components/policy/navigation-pending";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Country, PolicyVersion } from "@/lib/api/types";
 import { countryName, formatDate } from "@/lib/format";
@@ -85,6 +86,7 @@ function Tab({ href, active, count, children }: { href: string; active: boolean;
           {count}
         </span>
       )}
+      <LinkPending />
     </Link>
   );
 }

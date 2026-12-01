@@ -55,6 +55,15 @@ Each test job uploads a small `quality-*` artifact; the `summary` job renders th
 
 The security review runs `anthropics/claude-code-security-review` (pinned to a commit) with Claude Haiku on the diff, with instructions loaded from `main` so a pull request cannot weaken its own review. It comments on lines, never fails the run (`continue-on-error`), and only this job receives `ANTHROPIC_API_KEY` and `pull-requests: write`.
 
+### API performance
+
+`PolicyAdminLatencyBenchmark` (opt-in: `COMPASS_BENCHMARK=true ./gradlew test --tests '*PolicyAdminLatencyBenchmark'`) times the calls Admin · Policy makes when the Admin switches version, against Testcontainers Postgres with a Varanda-sized policy (14 files, about 250 rules, three published versions and a draft), and prints p50/p95 and SQL statements per call. Two findings from December 2026, behind the BFF TTFB budget (P1):
+
+- Every policy read loads the whole aggregate. Without batch fetching that was one query per file and per version collection (56 statements); `hibernate.default_batch_fetch_size` brings it to 8, whatever the policy's size. `PolicyAdminApiTest` checks that the count stays flat.
+- A version's `RuleSet` is computed once per change instead of on every read: the rules endpoint used to rebuild it for each rule (140 ms p50, now 28 ms).
+
+Search-param navigations (version cards, tabs, topics) keep the old screen until the new one is ready, so the clicked card spins and the body shows its skeleton meanwhile (`navigation-pending.tsx`).
+
 ## Versions and releases
 
 - The version lives in the component manifest: `version` in `backend/build.gradle.kts`, `frontend/package.json`, `auth/package.json`, `embeddings/pyproject.toml`. Bump it in the pull request.

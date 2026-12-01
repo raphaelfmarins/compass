@@ -1,18 +1,24 @@
 import { Suspense } from "react";
+import { NavigationPendingProvider, PendingContent } from "@/components/policy/navigation-pending";
 import { Bone, Skeleton } from "@/components/skeleton";
 import { PolicyBody, PolicyHeader, type SearchParams } from "./sections";
 
-/** Static shell; each data section streams into its own Suspense boundary. */
+/**
+ * Static shell; each data section streams into its own Suspense boundary. A version, tab or topic link keeps the header
+ * (the clicked card spins) and shows the body's skeleton until the new content is ready.
+ */
 export default function PolicyPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <>
+    <NavigationPendingProvider>
       <Suspense fallback={<HeaderSkeleton />}>
         <PolicyHeader searchParams={searchParams} />
       </Suspense>
-      <Suspense fallback={<BodySkeleton />}>
-        <PolicyBody searchParams={searchParams} />
-      </Suspense>
-    </>
+      <PendingContent fallback={<BodySkeleton />}>
+        <Suspense fallback={<BodySkeleton />}>
+          <PolicyBody searchParams={searchParams} />
+        </Suspense>
+      </PendingContent>
+    </NavigationPendingProvider>
   );
 }
 
