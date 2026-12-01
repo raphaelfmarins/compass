@@ -7,8 +7,8 @@ plugins {
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
-group = "ai.voxa"
-version = "0.8.1"
+group = "compass"
+version = "0.8.2"
 
 kotlin {
     jvmToolchain(25)
@@ -84,7 +84,7 @@ kover {
     reports {
         filters {
             excludes {
-                classes("ai.voxa.compass.CompassApplicationKt")
+                classes("compass.CompassApplicationKt")
             }
         }
         verify {
@@ -103,7 +103,7 @@ tasks.register<JavaExec>("eval") {
     description = "Runs the eval golden cases against Claude Haiku on Bedrock and the embeddings service"
     dependsOn("testClasses")
     classpath = sourceSets["test"].runtimeClasspath
-    mainClass.set("ai.voxa.compass.eval.EvalRunner")
+    mainClass.set("compass.eval.EvalRunner")
     systemProperty("eval.cases", findProperty("cases")?.toString().orEmpty())
     systemProperty("eval.category", findProperty("category")?.toString().orEmpty())
     systemProperty("eval.topics", findProperty("topics")?.toString().orEmpty())
