@@ -30,7 +30,8 @@ object Gaps {
         text.trim().lineSequence().first().trim().trim('"', '\'').removeSuffix(".").trim().take(MAX_TITLE_LENGTH)
 
     /**
-     * The [MAX_SHOWN] most asked topics among [questions] (already limited to a period and country), ties by title.
+     * The [MAX_SHOWN] most asked topics among [questions] (already limited to a period and country). Ties go by topic
+     * id, so Admins in every language see the same topics.
      * A topic shows only when its questions come from at least [Insights.MIN_GROUP] distinct managers.
      */
     fun top(questions: List<GapQuestion>, topics: List<GapTopic>): List<Gap> {
@@ -41,7 +42,7 @@ object Gaps {
                 if (asked.mapTo(HashSet()) { it.managerHash }.size < Insights.MIN_GROUP) return@mapNotNull null
                 Gap(topic, mostFrequent(asked), asked.size)
             }
-            .sortedWith(compareByDescending<Gap> { it.count }.thenBy { it.topic.title })
+            .sortedWith(compareByDescending<Gap> { it.count }.thenBy { it.topic.id })
             .take(MAX_SHOWN)
     }
 

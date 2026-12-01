@@ -243,7 +243,7 @@ class AssistAdaptersTest {
 
         val advice = ChatModelGapAdvisor(chatModel, prompt("gap-advice")).advise("Leave for blood donation", Category.OTHER)
 
-        assertEquals(GapText("pt topic", "pt no rule.", "pt impact.", "pt action."), advice.byLanguage.getValue(Language.PT_BR))
+        assertEquals(GapText("pt topic", "pt no rule.", "pt impact.", "pt action."), advice.ptBr)
         assertEquals(GapText("fr topic", "fr no rule.", "fr impact.", "fr action."), advice.frFr)
         assertEquals("en topic", advice.enUs.title)
         assertTrue(sent().instructions[1].text.orEmpty().contains("Leave for blood donation"))

@@ -31,11 +31,11 @@ class GapsTest {
     }
 
     @Test
-    fun `keeps the 3 most asked, ties by title`() {
-        val topics = listOf("D", "C", "B", "A").map(::topic)
-        val questions = asked(topics[0], 5, questions = 9) + topics.drop(1).flatMap { asked(it, 5) }
+    fun `keeps the 3 most asked, ties by topic id whatever the language of the titles`() {
+        val topics = (1..4).map { GapTopic(UUID.fromString("00000000-0000-4000-8000-00000000000$it"), "T$it", "d", "i", "a") }
+        val questions = asked(topics[3], 5, questions = 9) + topics.take(3).reversed().flatMap { asked(it, 5) }
 
-        assertEquals(listOf("D", "A", "B"), Gaps.top(questions, topics).map { it.topic.title })
+        assertEquals(listOf("T4", "T1", "T2"), Gaps.top(questions, topics).map { it.topic.title })
     }
 
     @Test

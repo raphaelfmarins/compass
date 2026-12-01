@@ -6,6 +6,7 @@ import compass.domain.assist.AnswerDraft
 import compass.domain.assist.Candidate
 import compass.domain.assist.Reading
 import compass.domain.insights.Category
+import compass.domain.insights.Gaps
 import compass.domain.situation.SituationContext
 import java.time.LocalDate
 import java.util.UUID
@@ -71,11 +72,22 @@ fun interface GapTopicNamer {
 }
 
 /** A gap topic's texts in one language. */
-data class GapText(val title: String, val diagnosis: String, val impact: String, val suggestedAction: String)
+data class GapText(val title: String, val diagnosis: String, val impact: String, val suggestedAction: String) {
+    val complete: Boolean get() = listOf(title, diagnosis, impact, suggestedAction).none { it.isBlank() }
+}
 
-/** A new gap topic's texts in every UI language. */
-data class GapAdvice(val enUs: GapText, val ptBr: GapText, val frFr: GapText) {
-    val byLanguage: Map<Language, GapText> get() = mapOf(Language.EN_US to enUs, Language.PT_BR to ptBr, Language.FR_FR to frFr)
+/** A new gap topic's texts in every UI language; a translation the model left out is shown in English. */
+data class GapAdvice(val enUs: GapText, val ptBr: GapText? = null, val frFr: GapText? = null) {
+    /**
+     * The texts to store: English with [englishTitle] (the topic that was embedded), and each complete translation with
+     * its title cleaned like the English one.
+     */
+    fun texts(englishTitle: String): Map<Language, GapText> {
+        check(enUs.copy(title = englishTitle).complete) { "The model returned incomplete English texts" }
+        val translations = mapOf(Language.PT_BR to ptBr, Language.FR_FR to frFr)
+            .mapNotNull { (language, text) -> text?.copy(title = Gaps.topicTitle(text.title))?.takeIf { it.complete }?.let { language to it } }
+        return mapOf(Language.EN_US to enUs.copy(title = englishTitle)) + translations
+    }
 }
 
 /**

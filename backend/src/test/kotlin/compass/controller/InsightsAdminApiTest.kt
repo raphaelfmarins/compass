@@ -120,9 +120,8 @@ class InsightsAdminApiTest : IntegrationTest() {
         ask(donation, 5, questions = 7)
         ask(donation, 5, country = "FR")
         ask(topic("Remote work abroad"), 6)
-        ask(topic("Pet adoption leave"), 5, questions = 6, daysAgo = 40)
+        ask(topic("Pet adoption leave"), 5, questions = 7, daysAgo = 40)
         ask(topic("Moving house leave"), 4, questions = 9)
-        ask(topic("Union meetings"), 5)
         ask(topic("Jury duty"), 5)
         ask(topic("Other company's topic", company = "other-$companyId"), 9, company = "other-$companyId")
 
@@ -158,6 +157,9 @@ class InsightsAdminApiTest : IntegrationTest() {
             .andExpect(jsonPath("$.gaps[1].diagnosis").value("Aucune règle."))
             .andExpect(jsonPath("$.gaps[1].suggestedAction").value("Ajoutez une règle."))
         mvc.perform(get("/api/admin/insights").param("language", "pt-BR").asAdmin())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.gaps[1].title").value("Leave for blood donation"))
+        mvc.perform(get("/api/admin/insights").asAdmin())
             .andExpect(jsonPath("$.gaps[1].title").value("Leave for blood donation"))
         mvc.perform(get("/api/admin/insights").param("language", "de-DE").asAdmin()).andExpect(status().isBadRequest)
     }

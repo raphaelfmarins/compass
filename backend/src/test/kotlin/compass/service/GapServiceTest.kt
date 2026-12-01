@@ -96,6 +96,34 @@ class GapServiceTest {
     }
 
     @Test
+    fun `a translation left out, empty or untidy is stored cleaned or not at all, so it shows in English`() {
+        every { gaps.nearestTopic("varanda", vector) } returns null
+        every { advisor.advise(any(), any()) } returns GapAdvice(
+            GapText("Blood donation leave", "No rule.", "Managers ask HR.", "Add a rule."),
+            ptBr = GapText("\"Licença para doação de sangue.\"", "Sem regra.", "Gestores perguntam ao RH.", "Adicione uma regra."),
+            frFr = GapText("", "", "", ""),
+        )
+        val texts = slot<Map<Language, GapText>>()
+
+        service.recordLater(situationId, "varanda", situation, questions)
+
+        verify { gaps.createTopic("varanda", any(), capture(texts), vector, now) }
+        assertEquals(setOf(Language.EN_US, Language.PT_BR), texts.captured.keys)
+        assertEquals("Licença para doação de sangue", texts.captured.getValue(Language.PT_BR).title)
+    }
+
+    @Test
+    fun `incomplete English texts are a failure`() {
+        every { gaps.nearestTopic("varanda", vector) } returns null
+        every { advisor.advise(any(), any()) } returns GapAdvice(GapText("Blood donation leave", "", "", ""))
+
+        service.recordLater(situationId, "varanda", situation, questions)
+
+        verify(exactly = 0) { gaps.createTopic(any(), any(), any(), any(), any()) }
+        verify(exactly = 0) { gaps.record(any(), any(), any()) }
+    }
+
+    @Test
     fun `a similar topic created meanwhile is joined instead of creating another one`() {
         val meanwhile = UUID.randomUUID()
         every { gaps.nearestTopic("varanda", vector) } returnsMany listOf(null, NearestTopic(meanwhile, 1.0))

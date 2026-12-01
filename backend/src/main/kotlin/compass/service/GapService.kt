@@ -1,6 +1,5 @@
 package compass.service
 
-import compass.domain.access.Language
 import compass.domain.insights.GapQuestion
 import compass.domain.insights.Gaps
 import compass.domain.insights.Situation
@@ -76,7 +75,7 @@ class GapService(
      */
     private fun newTopic(companyId: String, title: String, situation: Situation, embedding: FloatArray): UUID {
         val advice = advisor.advise(title, situation.category)
-        val texts = advice.byLanguage + (Language.EN_US to advice.enUs.copy(title = title))
+        val texts = advice.texts(title)
         return transaction.execute {
             lock.acquire(TOPICS_LOCK, companyId)
             similarTopic(companyId, embedding) ?: UUID.randomUUID().also { gaps.createTopic(companyId, it, texts, embedding, clock.instant()) }
