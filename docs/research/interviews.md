@@ -52,7 +52,7 @@ Notes from four discovery interviews: three managers, run with the [manager inte
 - What HR would want to follow: the most frequent questions; volume and whether specific demands are rising; the questions left unresolved (where the tool falls short or the policy lacks information); the most critical topics; and which areas of the company ask the most.
 - Aggregated indicators are enough to find patterns and act early, and protecting managers' privacy builds trust in the tool. For a critical indicator, they would want more detail on the context, within confidentiality rules, to act more precisely.
 
-**Takeaways.** Confirms the buyer's pain: inconsistent guidance, rework and labour risk, with no measure of demand today. Confirms the policy source (PDF manuals owned by HR with Legal). Adds three asks for Insights that the product does not fully answer yet: unresolved questions, areas of the company, and more context on critical cases.
+**Takeaways.** Confirms the buyer's pain: inconsistent guidance, rework and labour risk, with no measure of demand today. Confirms the policy source (PDF manuals owned by HR with Legal). Raises three asks for Insights to investigate with more HR interviews: unresolved questions, areas of the company, and more context on critical cases.
 
 ## Patterns
 
@@ -75,8 +75,8 @@ Each point is checked against the product as it is today; where the product alre
 5. **Channel.** Mobile web first, no install ([decision log](../architecture-decisions.md), "Channel"). WhatsApp stays an open question (P4, "More channels", proposed), to be decided on pilot data, not opinion.
 6. **Scheduling first.** Shift swaps and staffing are a rule topic of their own ("Scheduling & overtime", decision log "Rule topics"). Out of scope: clinical systems such as patient records; Compass is not a system of record ([Product Strategy](../Product%20Strategy.md), "What Compass does not do").
 7. **Policy source.** HR D's policies are PDF manuals owned by HR and payroll, reviewed by Legal: the format Compass ingests today, with HR reviewing the extracted rules before publishing ("Policy pipeline" in the decision log).
-8. **What HR follows in Insights.** Already there: most frequent situations by category, volume and trend, and outcomes, including situations brought to HR ("Insights" in the decision log). Not there yet, and open for a decision, not changed:
+8. **What HR follows in Insights.** Already there: most frequent situations by category, volume and trend, and outcomes, including situations brought to HR ("Insights" in the decision log). One HR interview is not enough to change the product, so these stay as points to investigate in more HR interviews, not as proposals:
    - **Unresolved questions by topic**, to show where the policy lacks information.
-   - **Areas of the company**, which needs the org structure from the HRIS (P3, "Org chart via HRIS sync").
-   - **More context on critical cases.** Insights stays aggregate (groups of 5+); the path for context is the manager bringing HR in with the drafted request, which the manager reviews and sends.
+   - **Areas of the company** with the most questions.
+   - **More context on critical cases**, and how it fits with aggregate-only Insights (groups of 5+).
 9. **Channel.** HR D's company already serves managers through an internal WhatsApp chatbot: one more signal for the WhatsApp open question, still decided on pilot data.
