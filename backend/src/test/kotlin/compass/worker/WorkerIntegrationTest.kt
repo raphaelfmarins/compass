@@ -135,9 +135,9 @@ class WorkerIntegrationTest : IntegrationTest() {
     }
 
     @Test
-    fun `publishing runs as a workflow that indexes the missing rules, then makes the draft live`() {
+    fun `publishing runs as a workflow that indexes and translates the missing rules, then makes the draft live`() {
         publishing.completes = false
-        val text = "Vacation is 30 days ($companyId)."
+        val text = "As férias são de 30 dias para o empregado ($companyId)."
         val fileId = upload("vacation.txt", text.toByteArray())
         workers.complete(fileId, listOf(ExtractedRule("TIME_OFF", "vacation", listOf("BR"), null, text, null)))
         assertEquals(1, missingEmbeddings())
@@ -155,6 +155,8 @@ class WorkerIntegrationTest : IntegrationTest() {
         assertEquals(0, missingEmbeddings())
         assertEquals(0, jdbc.sql("SELECT count(*) FROM policy_version_rule WHERE company_id = :c AND embedding IS NULL")
             .param("c", companyId).query(Long::class.java).single())
+        assertTrue("[en-US] $text" in JsonPath.read<List<String>>(rules("en-US"), "$[*].translation.text"))
+        assertTrue("[fr-FR] $text" in JsonPath.read<List<String>>(rules("fr-FR"), "$[*].translation.text"))
     }
 
     @Test

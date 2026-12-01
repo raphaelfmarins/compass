@@ -8,14 +8,15 @@ import org.springframework.transaction.support.TransactionTemplate
 import java.util.UUID
 
 /**
- * The steps of the publish workflow: index the publishing draft's rules that miss an embedding, then activate it.
- * Both fail with [NotFoundException] once [versionId] is no longer being published (done, or cancelled), so a
- * second run of the workflow does nothing.
+ * The steps of the publish workflow: index the publishing draft's rules that miss an embedding, translate those that
+ * miss a translation, then activate it. Each fails with [NotFoundException] once [versionId] is no longer being
+ * published (done, or cancelled), so a second run of the workflow does nothing.
  */
 @Service
 class PolicyPublishService(
     private val repository: PolicyRepository,
     private val indexing: RuleIndexing,
+    private val translations: RuleTranslationService,
     private val transaction: TransactionTemplate,
 ) {
     /**
@@ -33,6 +34,17 @@ class PolicyPublishService(
                 reported = percent
             }
         }
+    }
+
+    /**
+     * Translates the publishing draft's rules that miss a translation (e.g. their model call failed while the file was
+     * processed), calling [afterCall] after each model call. Translations already stored are kept; fails with
+     * [TranslationIncompleteException] when some could not be made, so the step is retried.
+     */
+    fun translateMissingRules(companyId: String, versionId: UUID, afterCall: () -> Unit = {}) {
+        val rules = transaction.execute { publishingDraft(repository.load(companyId), versionId).rules.active }!!
+        val filled = translations.fillMissing(rules, afterCall)
+        if (filled.failed > 0) throw TranslationIncompleteException(filled.failed)
     }
 
     fun complete(companyId: String, versionId: UUID) = update(companyId, versionId, Policy::completePublish)

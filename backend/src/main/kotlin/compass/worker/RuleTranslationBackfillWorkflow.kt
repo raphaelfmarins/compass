@@ -60,7 +60,7 @@ class RuleTranslationBackfillActivitiesImpl(
     override fun translateMissingRules(): Int {
         val context = Activity.getExecutionContext()
         return processing.companyIds().sumOf { companyId ->
-            translations.fillMissing(processing.allRules(companyId)) { context.heartbeat(null) }
+            translations.fillMissing(processing.allRules(companyId)) { context.heartbeat(null) }.stored
         }
     }
 }

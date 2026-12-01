@@ -4,6 +4,8 @@ import compass.service.DirectoryCredentials
 import compass.service.PolicyFileProcessing
 import compass.service.PolicyPublishService
 import compass.service.PolicyPublishing
+import compass.service.TranslationIncompleteException
+import compass.service.TranslationUnavailableException
 import org.springframework.beans.factory.ObjectProvider
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.JWSHeader
@@ -125,8 +127,18 @@ abstract class IntegrationTest {
             if (!completes) return
             service.getObject().run {
                 indexMissingRules(companyId, versionId)
+                translatingNeverBlocks { translateMissingRules(companyId, versionId) }
                 complete(companyId, versionId)
             }
+        }
+
+        /** Like the workflow: a translation that keeps failing leaves the rule untranslated and never blocks the publish. */
+        private fun translatingNeverBlocks(step: () -> Unit) = try {
+            step()
+        } catch (e: TranslationIncompleteException) {
+            Unit
+        } catch (e: TranslationUnavailableException) {
+            Unit
         }
     }
 

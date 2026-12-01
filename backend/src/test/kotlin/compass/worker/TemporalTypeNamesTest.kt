@@ -49,7 +49,7 @@ class TemporalTypeNamesTest {
                 "MalwareScanStatus", "ExtractText", "ScreenText", "SplitSections", "ExtractSections", "ExtractRules",
                 "TranslateRules", "StoreRules", "StoreTranslatedRules", "StoreRulesToIndex", "IndexRules", "MarkIndexed",
                 "BlockFile", "FailFile", "DiscardResults",
-                "IndexDraftRules", "CompletePublish",
+                "IndexDraftRules", "TranslateDraftRules", "CompletePublish",
                 "CompaniesWithManagerGroups", "SyncMembership",
                 "DeleteExpiredSituations",
                 "TranslateMissingRules",

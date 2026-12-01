@@ -37,13 +37,35 @@ class PolicyPublishWorkflowTest {
         .publish(publish)
 
     @Test
-    fun `indexes the missing rules, then switches the live version`() {
+    fun `indexes and translates the missing rules, then switches the live version`() {
         run()
 
         verifyOrder {
             activities.indexDraftRules(publish)
+            activities.translateDraftRules(publish)
             activities.completePublish(publish)
         }
+    }
+
+    @Test
+    fun `translation retries a few times, then never blocks the publish`() {
+        every { activities.translateDraftRules(publish) } throws IllegalStateException("throttled")
+
+        run()
+
+        verify(exactly = 3) { activities.translateDraftRules(publish) }
+        verify(exactly = 1) { activities.completePublish(publish) }
+    }
+
+    @Test
+    fun `a version no longer being published while its rules are translated stops quietly`() {
+        every { activities.translateDraftRules(publish) } throws
+            ApplicationFailure.newNonRetryableFailure("Version is not being published", PolicyPublishWorkflow.NOT_PUBLISHING)
+
+        run()
+
+        verify(exactly = 1) { activities.translateDraftRules(publish) }
+        verify(exactly = 0) { activities.completePublish(any()) }
     }
 
     @Test
@@ -67,6 +89,20 @@ class PolicyPublishWorkflowTest {
 
         verify(exactly = 1) { activities.indexDraftRules(publish) }
         verify(exactly = 0) { activities.completePublish(any()) }
+    }
+
+    @Test
+    fun `an execution started before rule translation replays without translating`() {
+        val replay = testEnvironment()
+        try {
+            WorkflowReplayer.replayWorkflowExecutionFromResource(
+                "workflow-histories/policy-publish-before-rule-translation.json",
+                replay,
+                PolicyPublishWorkflowImpl::class.java,
+            )
+        } finally {
+            replay.close()
+        }
     }
 
     @Test

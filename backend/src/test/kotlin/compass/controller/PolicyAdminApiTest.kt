@@ -12,6 +12,7 @@ import compass.service.ExtractedRule
 import compass.service.NotFoundException
 import compass.service.PolicyProcessingService
 import compass.service.PolicyPublishService
+import compass.service.TranslationIncompleteException
 import org.springframework.jdbc.core.simple.JdbcClient
 import com.jayway.jsonpath.JsonPath
 import org.hamcrest.Matchers.containsString
@@ -536,8 +537,44 @@ class PolicyAdminApiTest : IntegrationTest() {
             publish("BR" to null).andExpect(status().isAccepted)
 
             assertThrows<NotFoundException> { publisher.indexMissingRules(companyId, draftId) }
+            assertThrows<NotFoundException> { publisher.translateMissingRules(companyId, draftId) }
             assertThrows<NotFoundException> { publisher.complete(companyId, draftId) }
         }
+
+        @Test
+        fun `publishing translates the rules whose translation failed while their file was processed`() {
+            publishing.completes = false
+            val overtime = "As horas extras são limitadas a 2 horas por dia para o empregado."
+            uploadProcessed("jornada.txt", rule("overtime", "BR", overtime))
+            publish("BR" to null).andExpect(status().isAccepted)
+            val draftId = UUID.fromString(versionId(0))
+
+            publisher.translateMissingRules(companyId, draftId)
+            publisher.translateMissingRules(companyId, draftId)
+
+            translations("en-US").andExpect(jsonPath("$[*].translation.text").value(contains("[en-US] $overtime")))
+            translations("fr-FR").andExpect(jsonPath("$[*].translation.text").value(contains("[fr-FR] $overtime")))
+            assertEquals(2, models.translated.count { it == overtime })
+        }
+
+        @Test
+        fun `a translation that fails again at publish keeps the others and fails the step, so it is retried`() {
+            publishing.completes = false
+            val overtime = "As horas extras são limitadas a 2 horas por dia para o empregado."
+            uploadProcessed("jornada.txt", rule("overtime", "BR", overtime))
+            publish("BR" to null).andExpect(status().isAccepted)
+            val draftId = UUID.fromString(versionId(0))
+            models.translation = { text, language -> check(language != Language.FR_FR) { "throttled" }; "[${language.tag}] $text" }
+
+            assertThrows<TranslationIncompleteException> { publisher.translateMissingRules(companyId, draftId) }
+
+            translations("en-US").andExpect(jsonPath("$[*].translation.text").value(contains("[en-US] $overtime")))
+            translations("fr-FR").andExpect(jsonPath("$[*].translation").isEmpty)
+        }
+
+        private fun translations(language: String) =
+            mvc.perform(get("/api/admin/policy/versions/${versionId(0)}/rules").param("country", "BR").param("language", language).asAdmin())
+                .andExpect(status().isOk)
 
         @Test
         fun `a scheduled country keeps the version rolling out until its date`() {
@@ -826,10 +863,18 @@ class PolicyAdminApiTest : IntegrationTest() {
             workers.complete(
                 UUID.fromString(handbook),
                 listOf(rule("vacation", "BR", "30 days"), rule(hrContact, "BR", ptContact, "§1")),
-                listOf(emptyMap(), mapOf(Language.EN_US to "Sensitive cases go to #people-care.", Language.FR_FR to "Les cas sensibles vont à #people-care.")),
+                listOf(
+                    mapOf(Language.PT_BR to "30 dias", Language.FR_FR to "30 jours"),
+                    mapOf(Language.EN_US to "Sensitive cases go to #people-care.", Language.FR_FR to "Les cas sensibles vont à #people-care."),
+                ),
             )
             publish("BR" to null).andExpect(status().isAccepted)
-            uploadProcessed("handbook.txt", rule("vacation", "BR", "35 days"))
+            // Translated while processed, so the publish has nothing left to translate.
+            workers.complete(
+                UUID.fromString(uploadIds("handbook.txt").single()),
+                listOf(rule("vacation", "BR", "35 days")),
+                listOf(mapOf(Language.PT_BR to "35 dias", Language.FR_FR to "35 jours")),
+            )
 
             publish("BR" to null, gapFix = """{"type": "KEEP_PREVIOUS"}""").andExpect(status().isAccepted)
 
