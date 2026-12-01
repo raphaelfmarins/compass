@@ -56,8 +56,9 @@ class InsightsAdminController(private val service: InsightsService) {
             outcomes = insights.outcomes.toDto(),
             weeks = insights.weeks.map { WeekDto(isoWeek(it.start), it.total, it.outcomes.toDto()) },
             categories = insights.categories.map { (category, count) -> CategoryCountDto(category, count) },
-            // No gap signal exists until the manager answer pipeline reports uncovered questions.
-            gaps = emptyList(),
+            gaps = service.gaps(companyId, country?.name, period).map {
+                GapDto(it.topic.title, it.category, it.count, it.topic.diagnosis, it.topic.impact, it.topic.suggestedAction)
+            },
         )
     }
 

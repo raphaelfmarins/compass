@@ -81,6 +81,9 @@ data class AssistProperties(
     /** Reply texts in another language than the manager's: model calls at a time, and how long a reply waits for them. */
     val translationParallelism: Int = 4,
     val translationTimeout: Duration = Duration.ofSeconds(20),
+    /** Coverage gaps for Insights: the topic of an uncovered question, and a new topic's advice (on Bedrock). */
+    val gapTopicPrompt: String,
+    val gapAdvicePrompt: String,
 )
 
 /** Rule translation while a file is processed and in the backfill: at most [parallelism] model calls at a time (Bedrock quota). */

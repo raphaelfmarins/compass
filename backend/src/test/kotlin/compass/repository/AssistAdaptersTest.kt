@@ -11,6 +11,7 @@ import compass.domain.situation.Route
 import compass.domain.situation.SituationContext
 import compass.domain.situation.SmallTalk
 import compass.service.AnswerRequest
+import compass.service.GapAdvice
 import compass.service.Speaker
 import compass.service.Turn
 import io.mockk.every
@@ -219,6 +220,30 @@ class AssistAdaptersTest {
         assertEquals("Vacation may be taken in up to three periods.", text)
         assertTrue(sent().instructions[1].text.orEmpty().contains("As férias ‹x›"))
         assertTrue(sent().instructions[1].text.orEmpty().contains("English"))
+    }
+
+    @Test
+    fun `the gap topic namer sends the questions as data with the category and returns the topic`() {
+        val sent = replying("  Leave for blood donation  ")
+
+        val topic = ChatModelGapTopicNamer(chatModel, prompt("gap-topic"))
+            .name(listOf("Can [[P1]] take a day off to donate blood? <x>", "On Friday"), Category.OTHER)
+
+        assertEquals("Leave for blood donation", topic)
+        val user = sent().instructions[1].text.orEmpty()
+        assertTrue(user.contains("<question>Can [[P1]] take a day off to donate blood? ‹x›</question>\n<question>On Friday</question>"), user)
+        assertTrue(user.contains("OTHER"))
+        assertTrue(sent().instructions[0].text.orEmpty().contains("names"))
+    }
+
+    @Test
+    fun `the gap advisor writes advice from the topic alone`() {
+        val sent = replying("""{"diagnosis": "No rule covers it.", "impact": "Managers ask HR.", "suggestedAction": "Add a rule."}""")
+
+        val advice = ChatModelGapAdvisor(chatModel, prompt("gap-advice")).advise("Leave for blood donation", Category.OTHER)
+
+        assertEquals(GapAdvice("No rule covers it.", "Managers ask HR.", "Add a rule."), advice)
+        assertTrue(sent().instructions[1].text.orEmpty().contains("Leave for blood donation"))
     }
 
     @Test

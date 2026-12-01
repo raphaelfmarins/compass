@@ -916,7 +916,7 @@ export interface components {
                 /** @description Absent when hidden */
                 count?: number;
             }[];
-            /** @description Questions no policy covers, most asked first. Empty until the manager answer pipeline reports them. */
+            /** @description Topics of questions no policy covers in the period: at most 3, most asked first, each from at least 5 distinct managers. */
             gaps: components["schemas"]["Gap"][];
         };
         Gap: {

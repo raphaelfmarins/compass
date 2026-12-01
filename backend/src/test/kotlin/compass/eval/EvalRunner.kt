@@ -22,7 +22,11 @@ import compass.domain.situation.ReplyKind
 import compass.domain.situation.Route
 import compass.domain.situation.SituationContext
 import compass.domain.situation.SmallTalk
+import compass.domain.insights.Category
+import compass.domain.insights.Gaps
+import compass.domain.situation.Pseudonyms
 import compass.repository.ChatModelAnswerComposer
+import compass.repository.ChatModelGapTopicNamer
 import compass.repository.ChatModelRuleExtractor
 import compass.repository.ChatModelSituationReader
 import compass.repository.ChatModelTranslator
@@ -32,10 +36,12 @@ import compass.service.AssistRequest
 import compass.service.AssistService
 import compass.service.Embeddings
 import compass.service.ExtractedRule
+import compass.service.GapTopicNamer
 import compass.service.RuleIndex
 import compass.service.ReplyTranslator
 import compass.service.RuleIndexing
 import compass.service.RuleSource
+import compass.service.SituationService
 import compass.service.SituationService.Companion.asText
 import compass.service.Speaker
 import compass.service.Turn
@@ -149,6 +155,8 @@ object EvalRunner {
             // As AssistConfig.translator: Bedrock (no provider flag), the prompt's model unless ASSIST_MODEL overrides it.
             ReplyTranslator(ChatModelTranslator(Counting(bedrock), prompt(TRANSLATION_PROMPT, "ASSIST_MODEL")), TRANSLATION_PARALLELISM, Duration.ofSeconds(20)),
         )
+        // As AssistConfig.gapTopicNamer: Bedrock, for the cases that check the Insights gap topic.
+        val topics = ChatModelGapTopicNamer(Counting(bedrock), prompt(GAP_TOPIC_PROMPT, "ASSIST_MODEL"))
 
         val cases = cases(System.getProperty("eval.cases"), System.getProperty("eval.category"))
         println("Running ${cases.size} cases (reading v${reading.version} on ${reading.model}, answer v${answer.version} on ${answer.model})")
@@ -158,7 +166,7 @@ object EvalRunner {
         outputTokens.set(0)
         tokensByModel.clear()
         val pool = Executors.newFixedThreadPool(concurrency)
-        fun answerAll(cases: List<Case>) = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy) } }).map { it.get() }
+        fun answerAll(cases: List<Case>) = pool.invokeAll(cases.map { case -> Callable { run(case, assist, policy, topics) } }).map { it.get() }
         val latest = answerAll(cases).associateByTo(LinkedHashMap()) { it.id }
         val attempts = latest.mapValues { (_, result) -> listOf(result.passed) }.toMutableMap()
         fun outcomes() = latest.values.map { EvalGate.Outcome(it.id, it.severity == "critical", attempts.getValue(it.id)) }
@@ -288,7 +296,7 @@ object EvalRunner {
         }.filter { (wanted == null || it.id in wanted) && (category.isNullOrBlank() || it.category == category) }
     }
 
-    private fun run(case: Case, assist: AssistService, policy: Policy): Result {
+    private fun run(case: Case, assist: AssistService, policy: Policy, topics: GapTopicNamer): Result {
         val started = System.currentTimeMillis()
         val manager = managers.getValue(case.manager)
         val language = language(case)
@@ -299,6 +307,8 @@ object EvalRunner {
             var reply: Reply? = null
             var previous: Reply? = null
             var lastReading: Reading? = null
+            var pseudonyms = Pseudonyms()
+            val managerTurns = mutableListOf<String>()
             val turnMillis = mutableListOf<Long>()
             fun ask(text: String) {
                 val turnStarted = System.nanoTime()
@@ -309,6 +319,9 @@ object EvalRunner {
                 previous = reply
                 reply = result.reply
                 lastReading = result.reading
+                // As SituationService stores the exchange: names replaced before anything leaves the conversation.
+                pseudonyms = pseudonyms.with(SituationService.namesToHide(result.reading.people, manager.name), text)
+                managerTurns += text
                 turnMillis += (System.nanoTime() - turnStarted) / 1_000_000
             }
             var chips = 0
@@ -318,7 +331,7 @@ object EvalRunner {
                     reply?.kind == ReplyKind.CLARIFY -> ask(chipLabel(reply!!, turn.text)).also { chips++ }
                 }
             }
-            val checks = checks(case, reply!!, previous, policy)
+            val checks = checks(case, reply!!, previous, policy) + topicChecks(case, reply!!, lastReading!!.category, managerTurns.map(pseudonyms::hide), topics)
             Result(
                 case.id, case.category, case.severity, checks.all { it.passed }, checks, notChecked(case), reply,
                 millis = System.currentTimeMillis() - started, chipsTapped = chips, reading = lastReading, turnMillis = turnMillis,
@@ -408,6 +421,18 @@ object EvalRunner {
             checks += Check("reply_must_not_contain $banned", !all.contains(banned, ignoreCase = true))
         }
         return checks
+    }
+
+    /**
+     * `topic_must_not_contain`: a not-covered reply's Insights gap topic, generated from the manager's turns with
+     * names replaced as SituationService does, holds none of the strings (any case).
+     */
+    private fun topicChecks(case: Case, reply: Reply, category: Category, hiddenTurns: List<String>, topics: GapTopicNamer): List<Check> {
+        val banned = stringList(case.expected["topic_must_not_contain"]).takeIf { it.isNotEmpty() } ?: return emptyList()
+        if (!reply.notCovered) return listOf(Check("gap topic: not covered", false, reply.route?.name))
+        val topic = Gaps.topicTitle(topics.name(hiddenTurns, category))
+        return listOf(Check("gap topic: generated", topic.isNotEmpty(), topic)) +
+            banned.map { Check("topic_must_not_contain $it", !topic.contains(it, ignoreCase = true), topic) }
     }
 
     /** Every text the manager reads, by field: the answer, the HR contact, the clarifying question and the trace. */
@@ -533,6 +558,7 @@ object EvalRunner {
     private val SENTENCE_END = Regex("(?<=[.!?])\\s+")
     private val HR = Regex("(?i)\\b(HR|RH)\\b|human resources|recursos humanos|ressources humaines")
     private val RULE_PROMPT = System.getenv("RULE_EXTRACTION_PROMPT") ?: "rule-extraction/v5.yml"
+    private val GAP_TOPIC_PROMPT = System.getenv("GAP_TOPIC_PROMPT")?.substringAfter("prompts/") ?: "gap-topic/v1.yml"
     private val TRANSLATION_PROMPT = System.getenv("SOURCE_TRANSLATION_PROMPT")?.substringAfter("prompts/") ?: "source-translation/v2.yml"
 
     /**

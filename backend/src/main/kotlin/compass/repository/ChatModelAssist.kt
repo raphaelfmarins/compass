@@ -5,8 +5,12 @@ import compass.domain.access.Language
 import compass.domain.assist.AnswerDraft
 import compass.domain.assist.Reading
 import compass.domain.assist.countryName
+import compass.domain.insights.Category
 import compass.service.AnswerComposer
 import compass.service.AnswerRequest
+import compass.service.GapAdvice
+import compass.service.GapAdvisor
+import compass.service.GapTopicNamer
 import compass.service.SituationReader
 import compass.service.Speaker
 import compass.service.Translator
@@ -154,4 +158,19 @@ class ChatModelTranslator(chatModel: ChatModel, prompt: PromptVersion) : Transla
 
     override fun translate(text: String, language: Language): String =
         call.text(mapOf("language" to language.englishName, "text" to text.escapeTags())).trim()
+}
+
+class ChatModelGapTopicNamer(chatModel: ChatModel, prompt: PromptVersion) : GapTopicNamer {
+    private val call = PromptCall(chatModel, prompt)
+
+    override fun name(questions: List<String>, category: Category): String = call.text(
+        mapOf("category" to category.name, "questions" to questions.joinToString("\n") { "<question>${it.escapeTags()}</question>" }),
+    ).trim()
+}
+
+class ChatModelGapAdvisor(chatModel: ChatModel, prompt: PromptVersion) : GapAdvisor {
+    private val call = PromptCall(chatModel, prompt)
+
+    override fun advise(topic: String, category: Category): GapAdvice =
+        call.json(mapOf("category" to category.name, "topic" to topic.escapeTags()), GapAdvice::class.java)
 }

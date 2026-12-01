@@ -49,6 +49,7 @@ See the API section of the root [`.env.example`](../.env.example). Local default
 | `RULE_EXTRACTION_PROMPT` | `classpath:prompts/rule-extraction/v5.yml` | Active prompt registry entry |
 | `RULE_EXTRACTION_MODEL` | from the prompt | Bedrock model or inference profile id override |
 | `SITUATION_READING_PROMPT` / `ANSWER_PROMPT` / `SOURCE_TRANSLATION_PROMPT` | `v2.yml` (reading), `v4.yml` (answer), `v1.yml` (translation) | Answer pipeline prompt registry entries |
+| `GAP_TOPIC_PROMPT` / `GAP_ADVICE_PROMPT` | `gap-topic/v1.yml`, `gap-advice/v1.yml` | Coverage gaps for Insights: the topic of a "not covered" question and a new topic's advice (on Bedrock) |
 | `ASSIST_MODEL` | from the prompts | Model override for the answer pipeline |
 | `READING_MODEL` / `ANSWER_MODEL` | `ASSIST_MODEL` | Model for one step only (e.g. a cheaper reading model); see `docs/model-comparison.md` |
 | `READING_PROVIDER` / `ANSWER_PROVIDER` / `RULE_EXTRACTION_PROVIDER` | `bedrock` | Values of the provider feature flags (below): `bedrock` or `anthropic` |
