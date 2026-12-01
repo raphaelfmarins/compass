@@ -12,7 +12,7 @@ Sources: [Product Strategy](Product%20Strategy.md) and the [Product & Architectu
 
 ## 1. Diagnostic
 
-> **TODO(author): add discovery interview insights here (pending).** Guides in `docs/research/`; synthesis on the [discovery board](https://claude.ai/artifact/LdjJKZ7WFQA1Ck2hfXjUok).
+**Interview evidence.** Three discovery interviews in Brazil ([notes](research/interviews.md); one HR interview pending) support the pain where rules come from a central function: a hospital manager facing last-minute absences wants policies on the phone to "permitir uma tomada de decisão mais rápida" *(allow a faster decision)*, and still wants coordination for judgement calls. Managers who write the rules themselves, a hospital lead and a small retail owner, see little value, which keeps the target on companies with central HR. Shift swaps came up weekly, contract type (contractor vs employee) changed which rules applied, and phone and WhatsApp were the only channels named.
 
 Three problems for the first 90 days, in priority order:
 
